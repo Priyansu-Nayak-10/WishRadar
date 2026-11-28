@@ -3,7 +3,7 @@ import { Component } from 'react'
 export default class ErrorBoundary extends Component {
   constructor(props) {
     super(props)
-    this.state = { hasError: false, error: null }
+    this.state = { hasError: false, error: null, errorInfo: null }
   }
 
   static getDerivedStateFromError(error) {
@@ -11,9 +11,12 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, errorInfo) {
-    console.error('Uncaught error caught by ErrorBoundary:', error)
-    if (errorInfo?.componentStack) {
-      console.error('Component stack:', errorInfo.componentStack)
+    this.setState({ errorInfo: errorInfo || null })
+    if (import.meta.env?.DEV) {
+      console.error('Uncaught error caught by ErrorBoundary:', error)
+      if (errorInfo?.componentStack) {
+        console.error('Component stack:', errorInfo.componentStack)
+      }
     }
   }
 
@@ -106,13 +109,13 @@ export default class ErrorBoundary extends Component {
             >
               Reload
             </button>
-            {import.meta.env.DEV && this.state.error && (
+            {this.state.error && (
               <details style={{ marginTop: '16px', textAlign: 'left', fontSize: '12px', color: 'var(--danger)' }}>
                 <summary style={{ cursor: 'pointer' }}>Error details</summary>
                 <pre style={{ whiteSpace: 'pre-wrap', marginTop: '8px' }}>
-                  {this.state.error.toString()}
-                  {'\n'}
-                  {this.state.error.stack}
+                  {this.state.error.message || this.state.error.toString()}
+                  {this.state.error.stack ? `\n\n${this.state.error.stack}` : ''}
+                  {this.state.errorInfo?.componentStack ? `\n\nComponent stack:${this.state.errorInfo.componentStack}` : ''}
                 </pre>
               </details>
             )}

@@ -385,7 +385,10 @@ export default function FreeNow({
   onNavigate = () => {},
 }) {
   // Sync URL query state
-  const initialParams = useMemo(() => parseFreeParams(window.location.search), [])
+  const initialParams = useMemo(
+    () => parseFreeParams(typeof window !== 'undefined' ? window.location.search : ''),
+    []
+  )
   const [tab, setTab] = useState(activeTab || initialParams.tab)
   const [claimType, setClaimType] = useState('games')
   const [store, setStore] = useState(initialParams.store)

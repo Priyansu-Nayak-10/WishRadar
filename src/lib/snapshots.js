@@ -3,6 +3,19 @@ export const SNAPSHOT_TIMEOUT_MS = 12000
 
 const snapshotCache = new Map()
 
+function deepFreeze(value) {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) {
+    return value
+  }
+  Object.freeze(value)
+  if (Array.isArray(value)) {
+    for (const item of value) deepFreeze(item)
+  } else {
+    for (const prop of Object.keys(value)) deepFreeze(value[prop])
+  }
+  return value
+}
+
 function normalizeSnapshotName(name) {
   return String(name || '')
     .trim()
@@ -114,13 +127,15 @@ export async function loadSnapshot(name, { refresh = false, timeoutMs = SNAPSHOT
       throw err
     }
 
+    const frozenOrRaw = import.meta.env?.DEV ? deepFreeze(data) : data
+
     snapshotCache.set(key, {
       promise: null,
       fetchedAt: Date.now(),
-      value: data,
+      value: frozenOrRaw,
     })
 
-    return data
+    return frozenOrRaw
   })()
 
   snapshotCache.set(key, {

@@ -435,6 +435,10 @@ export function HomeRedesign({
   dealsLoading,
   dealsError,
   freeGames,
+  featuredFreeGames = [],
+  freeGamesLoading = false,
+  freeGamesError = false,
+  onRetryFreeGames,
   upcomingGames,
   news,
   newsLoading,
@@ -1003,7 +1007,7 @@ export function HomeRedesign({
                 <button
                   type="button"
                   className="lr-button lr-button--ghost"
-                  onClick={() => loadSectionCounts({ refresh: true })}
+                  onClick={() => onRetryFreeGames?.()}
                 >
                   Retry
                 </button>
@@ -1354,6 +1358,10 @@ export default function Discover({
       dealsLoading={dealsLoading}
       dealsError={dealsError}
       freeGames={freeGames}
+      featuredFreeGames={featuredFreeGames}
+      freeGamesLoading={freeGamesLoading}
+      freeGamesError={freeGamesError}
+      onRetryFreeGames={() => loadSectionCounts({ refresh: true })}
       upcomingGames={upcomingGames}
       news={news}
       newsLoading={newsLoading}

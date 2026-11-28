@@ -11,7 +11,11 @@ export default function useLocalStorage(key, initialValue) {
       const storedValue = window.localStorage.getItem(key);
 
       if (storedValue !== null) {
-        return JSON.parse(storedValue);
+        const parsed = JSON.parse(storedValue);
+        if (Array.isArray(initialValue) && !Array.isArray(parsed)) {
+          return initialValue;
+        }
+        return parsed;
       }
     } catch {
       // Storage can be disabled by the browser, or contain invalid JSON.

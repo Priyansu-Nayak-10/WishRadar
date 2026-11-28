@@ -161,7 +161,7 @@ function WishlistCard({
     ? formatStoreName(deal.store || deal.shop?.name || 'PC Store')
     : isFree
       ? freeGame?.store ||
-        (freeGame?.platforms ? freeGame.platforms.replace('PC, ', '') : 'Epic')
+        (typeof freeGame?.platforms === 'string' ? freeGame.platforms.replace('PC, ', '') : 'Epic')
       : game.platform || 'PC'
 
   const claimUrl =
@@ -189,7 +189,7 @@ function WishlistCard({
           />
         ) : (
           <div className="wishlist-card-fallback" aria-hidden="true">
-            {game.title.slice(0, 1).toUpperCase()}
+            {(game.title || game.name || '?').slice(0, 1).toUpperCase()}
           </div>
         )}
         <div className="wishlist-card-vignette" aria-hidden="true" />
@@ -410,7 +410,6 @@ export default function Wishlist({
     })
     return () => {
       cancelled = true
-      controller.abort()
     }
   }, [])
 
@@ -451,7 +450,6 @@ export default function Wishlist({
 
     return () => {
       cancelled = true
-      controller.abort()
     }
   }, [session])
 
@@ -614,20 +612,26 @@ export default function Wishlist({
     return null
   }
 
+  const safeGames = useMemo(
+    () => (Array.isArray(games) ? games.filter((g) => g && (g.title || g.name)) : []),
+    [games]
+  )
+
   const saleOrFreeCount = useMemo(() => {
-    return games.filter((g) => {
+    return safeGames.filter((g) => {
+      const title = g.title || g.name
       if (isConsoleGame(g.platform)) return false
-      const free = findFreeGame(g.title)
+      const free = findFreeGame(title)
       const deal = getDealForGame(g)
       const isDealFree = Boolean(deal && (Number(deal.cut) >= 100 || Number(deal.price) === 0))
       const isFree = Boolean(free || isDealFree)
       const isOnSale = Boolean(!isFree && deal && Number(deal.cut) > 0)
       return isFree || isOnSale
     }).length
-  }, [games, freeByTitle, livePrices, itadDeals])
+  }, [safeGames, freeByTitle, livePrices, itadDeals])
 
   const sortedGames = useMemo(() => {
-    const list = [...games]
+    const list = [...safeGames]
     if (sortBy === 'recent') {
       return list.sort((a, b) => {
         const aTime = a?.addedAt ? (typeof a.addedAt === 'number' ? a.addedAt : new Date(a.addedAt).getTime()) : -1
@@ -640,7 +644,9 @@ export default function Wishlist({
         return validB - validA
       })
     }
-    if (sortBy === 'alpha') return list.sort((a, b) => a.title.localeCompare(b.title))
+    if (sortBy === 'alpha') {
+      return list.sort((a, b) => String(a.title || a.name || '').localeCompare(String(b.title || b.name || '')))
+    }
 
     return list.sort((a, b) => {
       const freeA = findFreeGame(a.title) ? 1 : 0
