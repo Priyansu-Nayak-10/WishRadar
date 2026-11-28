@@ -4,7 +4,6 @@ import { XMLParser } from 'fast-xml-parser'
 export const USER_AGENT = 'WishRadar/1.0 (free portfolio project)'
 
 export const NEWS_FEEDS = [
-  { source: 'GameBeeper', url: 'https://gamebeeper.gg/feed.json', limit: 20, type: 'json' },
   { source: 'IGN', url: 'https://www.ign.com/rss/v2/articles/feed', limit: 20 },
   { source: 'PC Gamer', url: 'https://www.pcgamer.com/feeds.xml', limit: 20 },
   { source: 'GameSpot', url: 'https://www.gamespot.com/feeds/mashup/', limit: 20 },
@@ -16,7 +15,68 @@ export const NEWS_FEEDS = [
   { source: 'Kotaku', url: 'https://kotaku.com/rss', limit: 20 },
   { source: 'Push Square', url: 'https://www.pushsquare.com/feeds/latest', limit: 20 },
   { source: 'Pure Xbox', url: 'https://www.purexbox.com/feeds/latest', limit: 20 },
+  { source: 'Nintendo Life', url: 'https://www.nintendolife.com/feeds/latest', limit: 20 },
+  { source: 'Nintendo Everything', url: 'https://nintendoeverything.com/feed/', limit: 15 },
+  { source: 'Gematsu', url: 'https://www.gematsu.com/feed', limit: 20 },
+  { source: 'Pocket Gamer', url: 'https://www.pocketgamer.com/index.rss', limit: 20 },
+  { source: 'Insider Gaming', url: 'https://insider-gaming.com/feed/', limit: 15 },
+  { source: 'GamesIndustry.biz', url: 'https://www.gamesindustry.biz/feed', limit: 20 },
 ]
+
+export const MULTI_VERTICAL_SOURCES = new Set([
+  'IGN',
+  'Polygon',
+  'GamesRadar+',
+  'PC Gamer',
+  'GameSpot',
+  'Kotaku',
+  'GameBeeper',
+  "Tom's Hardware",
+])
+
+export const NON_GAMING_URL_PATTERNS = [
+  '/entertainment/',
+  '/movies/',
+  '/movie/',
+  '/tv/',
+  '/television/',
+  '/film/',
+  '/anime/',
+  '/comics/',
+  '/books/',
+  '/software/windows/',
+  '/tech-industry/',
+  '/deals/',
+  '/shopping/',
+  '/reviews/tv',
+  '/live-action-shows/',
+  '/sci-fi-movies/',
+  '/lord-of-the-rings-tv-shows/',
+  '/peripherals/wearable-tech/',
+  '/streaming/',
+  '/music/',
+  '/science/',
+  '/space/',
+]
+
+export const NON_GAMING_CATEGORIES = new Set([
+  'movies',
+  'movie',
+  'tv',
+  'television',
+  'film',
+  'anime',
+  'manga',
+  'comics',
+  'books',
+  'streaming',
+  'deals',
+  'shopping',
+  'black friday',
+  'cyber monday',
+  'windows',
+  'linux',
+])
 
 export const SHOPPING_BLOCKLIST = [
   'black friday',
@@ -29,7 +89,29 @@ export const SHOPPING_BLOCKLIST = [
   'where to buy',
   'preorder bonus',
   /\bbest\b.*\bunder\s*\$/i,
+  /\b\d+%\s*off\b/i,
+  'steal for $',
+  'tech gifts',
+  'trading card',
+  'board game',
+  'gift guide',
+  'save $',
 ]
+
+export const TOPIC_META = {
+  announcements: { id: 'announcements', label: 'Announcements', colorToken: '--c-topic-announcements', icon: 'megaphone' },
+  'upcoming-releases': { id: 'upcoming-releases', label: 'Upcoming releases', colorToken: '--c-topic-upcoming', icon: 'calendar' },
+  'updates-patches': { id: 'updates-patches', label: 'Updates & patches', colorToken: '--c-topic-updates', icon: 'wrench' },
+  reviews: { id: 'reviews', label: 'Reviews', colorToken: '--c-topic-reviews', icon: 'star' },
+  esports: { id: 'esports', label: 'Esports', colorToken: '--c-topic-esports', icon: 'trophy' },
+  'gaming-tech': { id: 'gaming-tech', label: 'Gaming tech', colorToken: '--c-topic-tech', icon: 'chip' },
+  'rumours-leaks': { id: 'rumours-leaks', label: 'Rumours & leaks', colorToken: '--c-topic-rumours', icon: 'eye' },
+  events: { id: 'events', label: 'Events', colorToken: '--c-topic-events', icon: 'sparkles' },
+  'industry-developers': { id: 'industry-developers', label: 'Developers', colorToken: '--c-topic-industry', icon: 'building' },
+  controversies: { id: 'controversies', label: 'Controversies', colorToken: '--c-topic-controversies', icon: 'alert' },
+  community: { id: 'community', label: 'Community', colorToken: '--c-topic-community', icon: 'users' },
+  news: { id: 'news', label: 'News', colorToken: '--c-topic-news', icon: 'gamepad' },
+}
 
 const TRACKING_PARAMS = new Set([
   'utm_source',
@@ -66,29 +148,66 @@ const STOP_WORDS = new Set([
   'announces', 'update', 'updates', 'game', 'games', 'gaming', 'trailer',
 ])
 
-const KNOWN_GAMES = [
-  'gta 6', 'grand theft auto 6', 'grand theft auto vi',
-  'elden ring', 'nightreign',
-  'monster hunter wilds',
-  'hollow knight silksong', 'silksong',
-  'civilization 7', 'civilization vii',
-  'assassin\'s creed shadows', 'assassins creed shadows',
-  'death stranding 2',
-  'ghost of yotei',
-  'witcher 4', 'the witcher 4',
-  'cyberpunk 2077', 'cyberpunk 2',
-  'baldurs gate 3', "baldur's gate 3",
-  'call of duty', 'black ops', 'warzone',
-  'fortnite', 'minecraft', 'roblox', 'valorant', 'apex legends',
-  'overwatch 2', 'marvel rivals', 'helldivers 2', 'destiny 2',
-  'world of warcraft', 'final fantasy', 'zelda', 'mario kart', 'metroid prime 4',
-  'nintendo switch 2', 'switch 2', 'ps5 pro', 'playstation 5', 'xbox series',
-  'steam deck', 'resident evil', 'silent hill', 'doom the dark ages',
-  'fable', 'avowed', 'starfield', 'fallout', 'skyrim', 'elder scrolls',
-  'borderlands 4', 'mafia the old country', 'clair obscur', 'expedition 33',
-  'kingdom come deliverance 2', 'split fiction', 'subnautica 2', 'ark 2',
-  'path of exile 2', 'diablo 4', 'stardew valley', 'palworld', 'terraria',
-  'half life', 'half-life', 'counter strike 2', 'dota 2', 'league of legends',
+const KNOWN_GAME_ALIASES = [
+  ['gta-6', ['gta 6', 'gta vi', 'grand theft auto 6', 'grand theft auto vi']],
+  ['elden-ring-nightreign', ['elden ring nightreign', 'nightreign']],
+  ['elden-ring', ['elden ring']],
+  ['monster-hunter-wilds', ['monster hunter wilds']],
+  ['hollow-knight-silksong', ['hollow knight silksong', 'hollow knight: silksong', 'silksong']],
+  ['civilization-7', ['civilization 7', 'civilization vii']],
+  ['assassins-creed-shadows', ["assassin's creed shadows", 'assassins creed shadows']],
+  ['death-stranding-2', ['death stranding 2']],
+  ['ghost-of-yotei', ['ghost of yotei']],
+  ['witcher-4', ['the witcher 4', 'witcher 4']],
+  ['cyberpunk-2077', ['cyberpunk 2077']],
+  ['cyberpunk-2', ['cyberpunk 2']],
+  ['baldurs-gate-3', ['baldurs gate 3', "baldur's gate 3"]],
+  ['call-of-duty', ['call of duty', 'black ops', 'warzone']],
+  ['fortnite', ['fortnite']],
+  ['minecraft', ['minecraft']],
+  ['roblox', ['roblox']],
+  ['valorant', ['valorant']],
+  ['apex-legends', ['apex legends']],
+  ['overwatch-2', ['overwatch 2']],
+  ['marvel-rivals', ['marvel rivals']],
+  ['marvels-spider-man-2', ["marvel's spider-man 2", 'spider-man 2']],
+  ['helldivers-2', ['helldivers 2']],
+  ['destiny-2', ['destiny 2']],
+  ['world-of-war-craft', ['world of warcraft']],
+  ['final-fantasy', ['final fantasy']],
+  ['zelda', ['zelda']],
+  ['mario-kart', ['mario kart']],
+  ['metroid-prime-4', ['metroid prime 4']],
+  ['nintendo-switch-2', ['nintendo switch 2', 'switch 2']],
+  ['ps5-pro', ['ps5 pro']],
+  ['playstation-5', ['playstation 5']],
+  ['xbox-series', ['xbox series']],
+  ['steam-deck', ['steam deck']],
+  ['resident-evil', ['resident evil']],
+  ['silent-hill', ['silent hill']],
+  ['doom-the-dark-ages', ['doom the dark ages']],
+  ['fable', ['fable']],
+  ['avowed', ['avowed']],
+  ['starfield', ['starfield']],
+  ['fallout', ['fallout']],
+  ['skyrim', ['skyrim']],
+  ['elder-scrolls', ['elder scrolls']],
+  ['borderlands-4', ['borderlands 4']],
+  ['mafia-the-old-country', ['mafia the old country']],
+  ['clair-obscur-expedition-33', ['clair obscur', 'expedition 33']],
+  ['kingdom-come-deliverance-2', ['kingdom come deliverance 2']],
+  ['split-fiction', ['split fiction']],
+  ['subnautica-2', ['subnautica 2']],
+  ['ark-2', ['ark 2']],
+  ['path-of-exile-2', ['path of exile 2']],
+  ['diablo-4', ['diablo 4']],
+  ['stardew-valley', ['stardew valley']],
+  ['palworld', ['palworld']],
+  ['terraria', ['terraria']],
+  ['half-life', ['half life', 'half-life']],
+  ['counter-strike-2', ['counter strike 2', 'counter-strike 2']],
+  ['dota-2', ['dota 2']],
+  ['league-of-legends', ['league of legends']],
 ]
 
 const xmlParser = new XMLParser({
@@ -169,10 +288,20 @@ export function cleanTitle(raw = '', source = '') {
   return title.trim()
 }
 
-export function cleanSummary(raw = '', maxLength = 160) {
-  const plain = stripHtml(raw)
+export function cleanSummary(raw = '', maxLength = 200) {
+  let plain = stripHtml(raw)
+  if (!plain) return ''
+
+  // Strip trailing noise & spoilers
+  plain = plain.replace(/The post[\s\S]*appeared first on[\s\S]*$/i, '')
+  plain = plain.replace(/Warning:\s*spoilers[\s\S]*?(?:follow|ahead)[\s\S]*?[.!?]/gi, '')
+  plain = plain.replace(/(?:\[?\b(?:Read more|Read full article|Read the full article|Continue reading|Source:[\s\S]*)\b\]?[.…\s]*)$/i, '')
+  plain = plain.replace(/^(?:Source:\s*)/i, '')
+  plain = plain.trim()
+
   if (!plain) return ''
   if (plain.length <= maxLength) return plain
+
   const sliced = plain.slice(0, maxLength - 1)
   const lastSpace = sliced.lastIndexOf(' ')
   const cut = lastSpace > maxLength * 0.6 ? sliced.slice(0, lastSpace) : sliced
@@ -245,16 +374,76 @@ function extractLink(item) {
   return ''
 }
 
+export const BLOCKED_IMAGE_HOSTS = [
+  'images.pushsquare.com',
+  'videogameschronicle.com/files',
+]
+
+export function isBlockedImageUrl(url = '') {
+  const lower = String(url || '').toLowerCase()
+  return BLOCKED_IMAGE_HOSTS.some((host) => lower.includes(host))
+}
+
 function sanitizeHttpsImage(url) {
   if (!url || typeof url !== 'string') return null
   const decoded = decodeHtmlEntities(url).trim()
   try {
     const parsed = new URL(decoded)
     if (parsed.protocol !== 'https:') return null
-    return parsed.toString()
+    const normalized = parsed.toString()
+    if (isBlockedImageUrl(normalized)) return null
+    return normalized
   } catch {
     return null
   }
+}
+
+export function extractOgImageFromHtml(html = '') {
+  if (!html || typeof html !== 'string') return null
+  const patterns = [
+    /<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)["'][^>]*>/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>/i,
+  ]
+  for (const re of patterns) {
+    const match = html.match(re)
+    if (match?.[1]) {
+      const clean = sanitizeHttpsImage(match[1])
+      if (clean) return clean
+    }
+  }
+  return null
+}
+
+export async function enrichMissingImagesWithOg(
+  articles = [],
+  { fetchImpl = fetch, timeoutMs = 4000, maxChecks = 12 } = {}
+) {
+  const targets = articles.filter((a) => a && !a.image && a.link).slice(0, maxChecks)
+  await Promise.all(
+    targets.map(async (article) => {
+      try {
+        const res = await fetchImpl(article.link, {
+          headers: { 'User-Agent': USER_AGENT },
+          signal: AbortSignal.timeout(timeoutMs),
+        })
+        if (!res.ok) return
+        const html = await res.text()
+        const ogUrl = extractOgImageFromHtml(html)
+        if (!ogUrl) return
+        const imgCheck = await fetchImpl(ogUrl, {
+          method: 'HEAD',
+          headers: { 'User-Agent': USER_AGENT },
+          signal: AbortSignal.timeout(timeoutMs),
+        })
+        if (imgCheck.ok) {
+          article.image = ogUrl
+        }
+      } catch {
+        // Leave image empty so text-free topic tile renders
+      }
+    })
+  )
+  return articles
 }
 
 function extractImage(item) {
@@ -309,7 +498,69 @@ function detectPlatformsFromText(text = '') {
   if (/\b(playstation|ps5|ps4|psvr|sony)\b/.test(lower)) found.push('PlayStation')
   if (/\b(xbox|series x|series s|game pass)\b/.test(lower)) found.push('Xbox')
   if (/\b(nintendo switch|switch 2|switch)\b/.test(lower)) found.push('Switch')
+  if (/\b(ios|android|mobile|iphone|ipad|apple arcade)\b/.test(lower)) found.push('Mobile')
   return found
+}
+
+export function classifyPlatformGroups(platforms = [], article = {}) {
+  const groups = new Set()
+  for (const p of Array.isArray(platforms) ? platforms : []) {
+    if (p === 'PC') groups.add('pc')
+    if (p === 'PlayStation' || p === 'Xbox' || p === 'Switch') groups.add('console')
+    if (p === 'Mobile') groups.add('mobile')
+  }
+  const source = String(article?.source || '').toLowerCase()
+  if (source === 'pocket gamer') groups.add('mobile')
+  if (source === 'push square' || source === 'pure xbox' || source === 'nintendo life' || source === 'nintendo everything') {
+    groups.add('console')
+  }
+  if (source === 'rock paper shotgun' || source === 'pc gamer') groups.add('pc')
+  return [...groups]
+}
+
+export function classifyArticleTopics(article = {}) {
+  const title = String(article.title || '')
+  const summary = String(article.summary || '')
+  const source = String(article.source || '').toLowerCase()
+  const link = String(article.link || '').toLowerCase()
+  const text = `${title} ${summary}`.toLowerCase()
+  const topics = []
+
+  if (/\b(esports|tournament|championship|worlds|major|lcs|lec|vct|dreamhack|evo|ti\d+|prize pool|roster|pro player|scrim)\b/.test(text) || source === 'dot esports') {
+    topics.push('esports')
+  }
+  if (/\b(rumou?r|leak|leaked|insider|datamine|datamined|unannounced|reportedly|allegedly|speculation)\b/.test(text)) {
+    topics.push('rumours-leaks')
+  }
+  if (/\b(patch|update|hotfix|patch notes|bug fix|balance|season \d+|dlc|expansion|title update|version \d+\.\d+)\b/.test(text)) {
+    topics.push('updates-patches')
+  }
+  if (/\b(review|verdict|scored|hands-on|impressions)\b/.test(text) || /\/reviews?\//.test(link)) {
+    topics.push('reviews')
+  }
+  if (/\b(release date|launches|launching|coming to|out now|delayed|delay|release window|early access|beta|demo|preload|pre-load)\b/.test(text)) {
+    topics.push('upcoming-releases')
+  }
+  if (/\b(announce|announced|announces|reveal|revealed|reveals|unveil|unveiled|teaser|trailer|showcase|first look|confirmed)\b/.test(text)) {
+    topics.push('announcements')
+  }
+  if (/\b(gpu|rtx|radeon|geforce|dlss|fsr|frame gen|steam deck|handheld|controller|dualsense|console|ps5 pro|switch 2|vr|headset|fps|benchmark|oled|hardware)\b/.test(text)) {
+    topics.push('gaming-tech')
+  }
+  if (/\b(game awards|summer game fest|tgs|tokyo game show|gamescom|state of play|nintendo direct|xbox showcase|pax|gdc|event|festival|direct)\b/.test(text)) {
+    topics.push('events')
+  }
+  if (/\b(layoff|layoffs|acquisition|acquired|studio|developer|publisher|ceo|funding|revenue|sales|union|shut down|closure|indie dev)\b/.test(text) || source === 'gamesindustry.biz') {
+    topics.push('industry-developers')
+  }
+  if (/\b(controversy|backlash|lawsuit|sued|boycott|microtransaction|loot box|ban|banned|dmca|crunch|fired|criticism)\b/.test(text)) {
+    topics.push('controversies')
+  }
+  if (/\b(mod|modder|speedrun|speedrunner|cosplay|fan-made|community|discord|reddit)\b/.test(text)) {
+    topics.push('community')
+  }
+
+  return topics.length > 0 ? [...new Set(topics)].slice(0, 3) : ['news']
 }
 
 export function extractPlatforms(categories = [], title = '') {
@@ -352,6 +603,9 @@ export function parseFeedXml(xml, source = '', limit = 20) {
       const rawSummary = getText(item.description) || getText(item.summary)
       const summary = cleanSummary(rawSummary, 160)
       const image = extractImage(item)
+      const categories = (Array.isArray(item.category) ? item.category : item.category ? [item.category] : [])
+        .map((c) => (typeof c === 'object' ? c?.['@_term'] || getText(c) : getText(c)))
+        .filter(Boolean)
       const platforms = extractPlatforms(item.category, title)
 
       return {
@@ -363,6 +617,7 @@ export function parseFeedXml(xml, source = '', limit = 20) {
         image,
         summary,
         platforms,
+        _categories: categories,
       }
     })
     .filter((article) => article.title && article.link && article.publishedAt)
@@ -436,6 +691,68 @@ export function isShoppingArticle(article, blocklist = SHOPPING_BLOCKLIST) {
   })
 }
 
+export function evaluateArticleRelevance(article = {}) {
+  const linkLower = String(article.link || '').toLowerCase()
+  const title = String(article.title || '')
+  const summary = String(article.summary || '')
+  const source = String(article.source || '')
+  const text = `${title} ${summary}`.toLowerCase()
+  const categories = Array.isArray(article._categories) ? article._categories.map((c) => String(c).toLowerCase()) : []
+
+  if (NON_GAMING_URL_PATTERNS.some((pat) => linkLower.includes(pat))) {
+    return { keep: false, reason: 'non-gaming-url', gamingScore: 0, nonGamingScore: 5 }
+  }
+  if (categories.some((cat) => NON_GAMING_CATEGORIES.has(cat.trim()))) {
+    return { keep: false, reason: 'non-gaming-category', gamingScore: 0, nonGamingScore: 5 }
+  }
+  if (isShoppingArticle(article)) {
+    return { keep: false, reason: 'shopping-deal', gamingScore: 0, nonGamingScore: 5 }
+  }
+
+  const knownGame = findKnownGame(title)
+  const platforms = Array.isArray(article.platforms) ? article.platforms : []
+
+  let gamingScore = 0
+  if (platforms.length > 0) gamingScore += platforms.length * 2
+
+  const gamingMatches = text.match(
+    /\b(video ?games?|games?|gaming|gameplay|patch|patch notes|hotfix|update|dlc|expansion|trailer|esports|tournament|steam|epic games|gog|playstation|ps5|ps4|ps plus|xbox|game pass|nintendo|switch|steam deck|handheld|gpu|rtx|radeon|geforce|dlss|fsr|controller|dualsense|console|vr|release date|remake|remaster|sequel|demo|beta|early access|indie|rpg|fps|mmo|mmorpg|roguelike|developer|studio|publisher|speedrun|mod|mods|quest|boss|multiplayer|co-op|single-player)\b/gi
+  )
+  if (gamingMatches) {
+    gamingScore += Math.min(6, new Set(gamingMatches.map((m) => m.toLowerCase())).size)
+  }
+
+  const nonGamingMatches = text.match(
+    /\b(movies?|films?|box office|netflix|disney\+|hbo|prime video|apple tv|streaming|season \d+|episode \d+|showrunner|comics?|manga|anime|sci-fi books?|novels?|windows \d+|telnet|linux|ubuntu|assembly os|iphone|android phone|macbook|laptops?|tv deals?|4k tv|headsets?|microphones?|earbuds|wearables?|eeg|hair dye|tcg|trading cards?|board games?|jenga|merch|gundam|action figures?|rerelease|scene cut|deleted scene|avengers|theaters|cinema|mcu|dcu)\b/gi
+  )
+  const nonGamingScore = nonGamingMatches
+    ? new Set(nonGamingMatches.map((m) => m.toLowerCase())).size * 2
+    : 0
+
+  // Movie/TV adaptations of game IP are dropped unless strong game signals are present
+  const hasExplicitGameSignal =
+    platforms.length > 0 ||
+    /\b(game|gaming|gameplay|patch|dlc|steam|ps5|xbox|switch|release date|demo|beta|early access|trailer.*game|video game)\b/.test(text)
+
+  if (knownGame && (nonGamingScore === 0 || hasExplicitGameSignal)) {
+    gamingScore += 3
+  }
+
+  if (MULTI_VERTICAL_SOURCES.has(source) && gamingScore < 1) {
+    return { keep: false, reason: 'no-gaming-signal', gamingScore, nonGamingScore }
+  }
+
+  if (nonGamingScore > 0 && nonGamingScore >= gamingScore) {
+    return { keep: false, reason: 'non-gaming-score', gamingScore, nonGamingScore }
+  }
+
+  return { keep: true, reason: 'ok', gamingScore, nonGamingScore }
+}
+
+export function isGamingArticle(article) {
+  return evaluateArticleRelevance(article).keep
+}
+
 export function getSignificantWords(title = '') {
   return String(title)
     .toLowerCase()
@@ -451,9 +768,14 @@ export function computeTopicKey(title = '') {
   return [...new Set(words)].slice(0, 6).sort().join('-')
 }
 
-function findKnownGame(title = '') {
+export function findKnownGame(title = '') {
   const lower = String(title).toLowerCase()
-  return KNOWN_GAMES.find((name) => lower.includes(name)) || null
+  for (const [canonicalId, aliases] of KNOWN_GAME_ALIASES) {
+    if (aliases.some((alias) => lower.includes(alias))) {
+      return canonicalId
+    }
+  }
+  return null
 }
 
 function jaccardSimilarity(setA, setB) {
@@ -495,7 +817,10 @@ export function deduplicateArticles(articles) {
   return deduped
 }
 
-export function clusterAndRankNews(rawArticles, { now = Date.now(), targetCount = 15 } = {}) {
+export function clusterAndRankNews(
+  rawArticles,
+  { now = Date.now(), targetCount = 48, maxPerSource = 6 } = {}
+) {
   const maxAgeMs = 7 * 24 * 60 * 60 * 1000
   const recentWindowMs = 72 * 60 * 60 * 1000
 
@@ -505,7 +830,7 @@ export function clusterAndRankNews(rawArticles, { now = Date.now(), targetCount 
     if (!Number.isFinite(ts)) return false
     const ageMs = now - ts
     if (ageMs < -60 * 60 * 1000 || ageMs > maxAgeMs) return false
-    if (isShoppingArticle(article)) return false
+    if (!isGamingArticle(article)) return false
     return true
   })
 
@@ -532,10 +857,13 @@ export function clusterAndRankNews(rawArticles, { now = Date.now(), targetCount 
     if (matchedCluster) {
       matchedCluster.articles.push(article)
       for (const w of words) matchedCluster.words.add(w)
-      if (!matchedCluster.knownGame && knownGame) matchedCluster.knownGame = knownGame
+      if (!matchedCluster.knownGame && knownGame) {
+        matchedCluster.knownGame = knownGame
+        matchedCluster.topicKey = knownGame
+      }
     } else {
       clusters.push({
-        topicKey: computeTopicKey(article.title),
+        topicKey: knownGame || computeTopicKey(article.title),
         knownGame,
         words,
         articles: [article],
@@ -552,6 +880,7 @@ export function clusterAndRankNews(rawArticles, { now = Date.now(), targetCount 
         .map((a) => a.source)
     )
     const coverageCount = Math.max(1, recentSources.size)
+    const outlets = [...new Set(cluster.articles.map((a) => a.source).filter(Boolean))]
 
     for (const article of cluster.articles) {
       const ageMs = Math.max(0, now - Date.parse(article.publishedAt))
@@ -567,10 +896,14 @@ export function clusterAndRankNews(rawArticles, { now = Date.now(), targetCount 
         score *= 0.4
       }
 
+      const { _categories, ...cleanArticle } = article
       scored.push({
-        ...article,
+        ...cleanArticle,
         topicKey: cluster.topicKey,
         coverageCount,
+        outlets,
+        topics: classifyArticleTopics(cleanArticle),
+        platformGroups: classifyPlatformGroups(cleanArticle.platforms, cleanArticle),
         stale: ageHours > 72,
         _score: score,
       })
@@ -594,8 +927,8 @@ export function clusterAndRankNews(rawArticles, { now = Date.now(), targetCount 
 
   function canPick(item) {
     if (selectedIds.has(item.id)) return false
-    if ((topicCounts.get(item.topicKey) || 0) >= 2) return false
-    if ((sourceCounts.get(item.source) || 0) >= 3) return false
+    if ((topicCounts.get(item.topicKey) || 0) >= 1) return false
+    if ((sourceCounts.get(item.source) || 0) >= maxPerSource) return false
     return true
   }
 
@@ -631,12 +964,23 @@ export function clusterAndRankNews(rawArticles, { now = Date.now(), targetCount 
     if (canPick(item)) pick(item)
   }
 
-  return selected
-    .sort((a, b) => {
-      // Keep top 5 image preference if possible while ordering by score
-      return b._score - a._score
-    })
-    .map(({ _score, ...article }) => article)
+  selected.sort((a, b) => b._score - a._score)
+
+  // Hero (slot 0) and first trending item (slot 1) must prefer stories with a working image
+  for (const targetIdx of [0, 1]) {
+    if (selected[targetIdx] && !selected[targetIdx].image) {
+      const imgIdx = selected.findIndex((item, idx) => idx > targetIdx && Boolean(item.image))
+      if (imgIdx > targetIdx) {
+        const [promoted] = selected.splice(imgIdx, 1)
+        selected.splice(targetIdx, 0, promoted)
+      }
+    }
+  }
+
+  return selected.map(({ _score, ...article }) => ({
+    ...article,
+    summary: cleanSummary(article.summary || '', 200),
+  }))
 }
 
 export async function fetchFeedWithRetry(url, { timeoutMs = 10000, fetchImpl = fetch } = {}) {
@@ -698,7 +1042,7 @@ export async function collectNewsSnapshot({
     })
   )
 
-  const articles = clusterAndRankNews(results.flat(), { now, targetCount: 15 })
+  const articles = clusterAndRankNews(results.flat(), { now, targetCount: 48, maxPerSource: 6 })
 
   return {
     generatedAt: new Date(now).toISOString(),

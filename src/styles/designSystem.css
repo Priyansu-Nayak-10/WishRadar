@@ -69,6 +69,55 @@
   --c-ok-soft: rgba(45, 212, 191, 0.14);
   --c-ok-border: rgba(45, 212, 191, 0.35);
 
+  /* News Topic Tokens */
+  --c-topic-announcements: #3AA0FF;
+  --c-topic-announcements-soft: rgba(58, 160, 255, 0.16);
+  --c-topic-announcements-border: rgba(58, 160, 255, 0.36);
+
+  --c-topic-upcoming: #9A7DFF;
+  --c-topic-upcoming-soft: rgba(154, 125, 255, 0.16);
+  --c-topic-upcoming-border: rgba(154, 125, 255, 0.36);
+
+  --c-topic-updates: #2DD4BF;
+  --c-topic-updates-soft: rgba(45, 212, 191, 0.16);
+  --c-topic-updates-border: rgba(45, 212, 191, 0.36);
+
+  --c-topic-reviews: #FFB020;
+  --c-topic-reviews-soft: rgba(255, 176, 32, 0.16);
+  --c-topic-reviews-border: rgba(255, 176, 32, 0.36);
+
+  --c-topic-esports: #86EF4A;
+  --c-topic-esports-soft: rgba(134, 239, 74, 0.16);
+  --c-topic-esports-border: rgba(134, 239, 74, 0.36);
+
+  --c-topic-tech: #38BDF8;
+  --c-topic-tech-soft: rgba(56, 189, 248, 0.16);
+  --c-topic-tech-border: rgba(56, 189, 248, 0.36);
+
+  --c-topic-rumours: #FF5C93;
+  --c-topic-rumours-soft: rgba(255, 92, 147, 0.16);
+  --c-topic-rumours-border: rgba(255, 92, 147, 0.36);
+
+  --c-topic-events: #FBBF24;
+  --c-topic-events-soft: rgba(251, 191, 36, 0.16);
+  --c-topic-events-border: rgba(251, 191, 36, 0.36);
+
+  --c-topic-industry: #94A3B8;
+  --c-topic-industry-soft: rgba(148, 163, 184, 0.16);
+  --c-topic-industry-border: rgba(148, 163, 184, 0.36);
+
+  --c-topic-controversies: #F87171;
+  --c-topic-controversies-soft: rgba(248, 113, 113, 0.16);
+  --c-topic-controversies-border: rgba(248, 113, 113, 0.36);
+
+  --c-topic-community: #A78BFA;
+  --c-topic-community-soft: rgba(167, 139, 250, 0.16);
+  --c-topic-community-border: rgba(167, 139, 250, 0.36);
+
+  --c-topic-news: #168CFF;
+  --c-topic-news-soft: rgba(22, 140, 255, 0.16);
+  --c-topic-news-border: rgba(22, 140, 255, 0.36);
+
   /* Legacy-Cleanup & Utility Tokens */
   --text-secondary: rgba(232, 238, 248, 0.7);
   --shadow-card: 0 18px 45px rgba(0, 0, 0, 0.36);

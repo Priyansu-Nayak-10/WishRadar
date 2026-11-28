@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
-import { collectNewsSnapshot } from './lib/news.mjs'
+import { collectNewsSnapshot, enrichMissingImagesWithOg } from './lib/news.mjs'
 import {
   bestDeal,
   collectItadSnapshot,
@@ -41,6 +41,8 @@ export async function runNewsSnapshot({ outDir = DATA_DIR } = {}) {
     console.warn('All news sources failed or returned 0 valid articles. Keeping previous gaming-news.json untouched.')
     return snapshot
   }
+
+  await enrichMissingImagesWithOg(snapshot.articles)
 
   await saveJson(
     'gaming-news.json',
@@ -291,12 +293,18 @@ if (itadOnly) {
 } else if (newsOnly) {
   runNewsSnapshot({ outDir: resolvedOutDir })
     .then((snapshot) => {
+      if (!snapshot?.articles?.length) {
+        console.error('News-only snapshot failed: 0 articles produced.')
+        process.exitCode = 1
+        return
+      }
       console.log(
         `News-only snapshot: ${snapshot.articles.length} stories from ${snapshot.sources.length} sources (${snapshot.failedSources.length} failed)`
       )
     })
     .catch((error) => {
-      console.warn('News-only snapshot warning:', error.message)
+      console.error('News-only snapshot failed:', error.message)
+      process.exitCode = 1
     })
 } else {
   main().catch((error) => {

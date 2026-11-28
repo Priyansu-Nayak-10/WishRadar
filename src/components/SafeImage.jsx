@@ -17,10 +17,12 @@ export default function SafeImage({
   className = '',
   loading = 'lazy',
   decoding = 'async',
+  referrerPolicy = 'no-referrer',
   fetchPriority,
   width,
   height,
   fallbackText = 'WISHRADAR',
+  fallback = null,
 }) {
   const [candidateIndex, setCandidateIndex] = useState(0)
 
@@ -38,7 +40,7 @@ export default function SafeImage({
       candidates.push(originalRawg)
     }
   }
-  if (wishRadarArt.hero?.src && typeof wishRadarArt.hero.src === 'string' && wishRadarArt.hero.src.trim()) {
+  if (!fallback && wishRadarArt.hero?.src && typeof wishRadarArt.hero.src === 'string' && wishRadarArt.hero.src.trim()) {
     candidates.push(wishRadarArt.hero.src.trim())
   }
 
@@ -50,6 +52,7 @@ export default function SafeImage({
   const currentSrc = candidates[candidateIndex]
 
   if (!currentSrc || candidateIndex >= candidates.length) {
+    if (fallback) return fallback
     const initial = (fallbackText || 'L').trim().charAt(0).toUpperCase()
     return (
       <div className={`lr-art-fallback ${className}`} aria-hidden="true">
@@ -64,6 +67,7 @@ export default function SafeImage({
       alt={alt}
       loading={loading}
       decoding={decoding}
+      referrerPolicy={referrerPolicy}
       fetchPriority={fetchPriority}
       width={width}
       height={height}

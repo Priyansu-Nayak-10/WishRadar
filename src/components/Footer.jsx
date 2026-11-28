@@ -1,4 +1,4 @@
-import { RadarMarkIcon } from './icons'
+import { BrandLogo } from './BrandLogo'
 
 export default function Footer({ onNavigate, onNavigateFreeTab }) {
   function handleInternalClick(event, destination, subTab) {
@@ -39,14 +39,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
               onClick={(e) => handleInternalClick(e, 'discover')}
               aria-label="WishRadar home"
             >
-              <span className="brand-mark footer-brand-mark" aria-hidden="true">
-                <RadarMarkIcon size={22} />
-              </span>
-              <span className="brand-copy">
-                <span className="brand-name">
-                  Wish<span>Radar</span>
-                </span>
-              </span>
+              <BrandLogo variant="footer" />
             </a>
             <p className="footer-tagline">
               Free games, PC deals and alerts for PC, PlayStation and Xbox players.

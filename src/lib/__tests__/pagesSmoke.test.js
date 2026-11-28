@@ -86,4 +86,44 @@ describe('Pages first-render SSR smoke tests (Discover, Wishlist, FreeNow, Deals
 
     assert.deepEqual(errors, [])
   })
+
+  it('renders NewsTopicTile typography-only variants without any topic icons', async () => {
+    const { default: NewsTopicTile } = await viteServer.ssrLoadModule('/src/components/NewsTopicTile.jsx')
+
+    const heroHtml = renderToString(
+      React.createElement(NewsTopicTile, {
+        topic: 'updates-patches',
+        variant: 'hero',
+        source: 'PC Gamer',
+      })
+    )
+    assert.ok(heroHtml.includes('PC Gamer'))
+    assert.ok(heroHtml.includes('Updates'))
+    assert.ok(!heroHtml.includes('TopicGlyph'))
+    assert.ok(!heroHtml.includes('icon-wrap'))
+
+    const thumbHtml = renderToString(
+      React.createElement(NewsTopicTile, {
+        topic: 'reviews',
+        variant: 'thumb',
+        source: 'Nintendo Everything',
+      })
+    )
+    assert.ok(thumbHtml.includes('NE'))
+    assert.ok(!thumbHtml.includes('Nintendo Everything')) // Monogram only
+    assert.ok(!thumbHtml.includes('star'))
+
+    const cardHtml = renderToString(
+      React.createElement(NewsTopicTile, {
+        topic: 'esports',
+        variant: 'card',
+        source: 'Rock Paper Shotgun',
+      })
+    )
+    assert.ok(cardHtml.includes('Rock Paper Shotgun'))
+    assert.ok(!cardHtml.includes('trophy'))
+    assert.ok(!cardHtml.includes('wrench'))
+    assert.ok(!cardHtml.includes('calendar'))
+    assert.ok(!cardHtml.includes('megaphone'))
+  })
 })

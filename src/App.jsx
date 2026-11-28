@@ -7,6 +7,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import { useDeals } from './lib/dealsData'
 import { loadSnapshot } from './lib/snapshots'
 import HeaderSearch from './components/HeaderSearch'
+import { BrandLogo } from './components/BrandLogo'
 import {
   RadarMarkIcon,
   BellIcon,
@@ -570,13 +571,7 @@ export default function App() {
               }}
               aria-label="WishRadar home"
             >
-              <span className="brand-mark" aria-hidden="true">
-                <RadarMarkIcon size={24} />
-              </span>
-              <span className="brand-copy">
-                <span className="brand-name">Wish<em>Radar</em></span>
-                <span className="brand-caption">YOUR GAME INTELLIGENCE</span>
-              </span>
+              <BrandLogo variant="navbar" />
             </a>
             <HeaderSearch
               submittedQuery={submittedSearch}
