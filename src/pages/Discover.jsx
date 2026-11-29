@@ -1092,34 +1092,6 @@ export function HomeRedesign({
           {wishRadarArt.promo.src ? <img src={wishRadarArt.promo.src} alt={wishRadarArt.promo.alt} loading="lazy" /> : <span className="home-promo-radar" aria-hidden="true" />}
           <span><small>WISHRADAR ALERTS</small><strong>Connect Telegram, never miss a free game</strong><em>Connect Telegram</em></span>
       </section>
-
-      {session && (wishlist?.length || 0) > 0 && (
-        <section className="home-wishlist-strip">
-          <div className="lr-section-heading">
-            <div className="lr-section-heading__copy">
-              <span className="lr-section-heading__kicker">SAVED FOR LATER</span>
-              <h2>Your <strong>Wishlist</strong></h2>
-            </div>
-            <button type="button" className="lr-button lr-button--ghost" onClick={() => onNavigate('wishlist')}>View All</button>
-          </div>
-          <div>
-            {(Array.isArray(wishlist) ? wishlist : []).slice(0, 5).map((game, idx) => {
-              const gameTitle = game?.title || game?.name || 'Saved Game'
-              return (
-                <button
-                  type="button"
-                  className="home-wishlist-item"
-                  key={game?.id || gameTitle || idx}
-                  onClick={() => onNavigate('wishlist')}
-                >
-                  {game?.image ? <img src={game.image} alt="" loading="lazy" /> : <div className="lr-art-fallback">{gameTitle.slice(0, 1).toUpperCase()}</div>}
-                  <span>{gameTitle}</span>
-                </button>
-              )
-            })}
-          </div>
-        </section>
-      )}
     </div>
   )
 }
