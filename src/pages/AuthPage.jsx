@@ -187,7 +187,7 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
 
             <div className="wr-auth-card-header">
               <div className="wr-auth-card-logo sm:hidden">
-                <BrandLogo variant="navbar" />
+                <BrandLogo variant="stacked" />
               </div>
 
               {mode === 'forgot' ? (

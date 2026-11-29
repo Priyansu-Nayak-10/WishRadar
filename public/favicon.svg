@@ -1,42 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0E1626" />
-      <stop offset="100%" stop-color="#060B16" />
-    </linearGradient>
-    <linearGradient id="sweep" x1="34" y1="8" x2="50" y2="28" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3AA0FF" stop-opacity="0.9" />
-      <stop offset="100%" stop-color="#168CFF" stop-opacity="0.08" />
-    </linearGradient>
-    <linearGradient id="accent" x1="20" y1="38" x2="50" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3AA0FF" />
-      <stop offset="100%" stop-color="#168CFF" />
-    </linearGradient>
-  </defs>
-
-  <rect width="64" height="64" rx="16" fill="url(#bg)" />
-  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="14.75" stroke="#168CFF" stroke-opacity="0.7" stroke-width="2" />
-
-  <!-- Radar rings -->
-  <circle cx="33" cy="23" r="15" stroke="#168CFF" stroke-opacity="0.48" stroke-width="1.4" />
-  <circle cx="33" cy="23" r="9.5" stroke="#168CFF" stroke-opacity="0.34" stroke-width="1.1" />
-  <path d="M33 7V39M17 23H49" stroke="#168CFF" stroke-opacity="0.28" stroke-width="1" />
-  <path d="M33 23L33 8A15 15 0 0 1 46 15.5Z" fill="url(#sweep)" />
-  <line x1="33" y1="23" x2="45" y2="13.5" stroke="#3AA0FF" stroke-width="1.8" stroke-linecap="round" />
-  <circle cx="40.5" cy="18" r="1.8" fill="#86EF4A" />
-
-  <!-- Orbit swoosh -->
-  <path d="M12 29C10 22 17 15 27 12C19 16 15 22 17 27C20 33 32 34 42 30C32 36 16 36 12 29Z" fill="#168CFF" />
-
-  <!-- Controller -->
-  <path d="M22.5 20.5C20.4 20.5 18.8 21.8 18.2 23.9L16.4 30.4C15.8 32.5 17.3 34.4 19.4 34.4C20.8 34.4 21.9 33.6 22.8 32.2L24.2 29.8C24.8 29 25.5 28.6 26.5 28.6H36.5C37.5 28.6 38.2 29 38.8 29.8L40.2 32.2C41.1 33.6 42.2 34.4 43.6 34.4C45.7 34.4 47.2 32.5 46.6 30.4L44.8 23.9C44.2 21.8 42.6 20.5 40.5 20.5H22.5Z" fill="#E8EEF8" stroke="#060B16" stroke-width="1.2" />
-  <path d="M23.5 23.2H25.2V24.9H26.9V26.6H25.2V28.3H23.5V26.6H21.8V24.9H23.5V23.2Z" fill="#0E1626" />
-  <circle cx="38.8" cy="23.6" r="1.15" fill="#0E1626" />
-  <circle cx="41.1" cy="25.7" r="1.15" fill="#0E1626" />
-  <circle cx="38.8" cy="27.8" r="1.15" fill="#0E1626" />
-  <circle cx="36.5" cy="25.7" r="1.15" fill="#0E1626" />
-
-  <!-- WR Monogram -->
-  <path d="M13.5 40H19.4L21.8 50.6L25.2 40H29.8L32.4 50.6L35.8 40H41.3L35.2 57H30.2L27.5 47.2L24.2 57H19.2L13.5 40Z" fill="#E8EEF8" />
-  <path d="M36.5 40H45.4C49.3 40 51.6 42.1 51.6 45.4C51.6 47.8 50.2 49.6 47.8 50.3L51.5 57H45.8L42.8 50.9H39.9L38.5 57H33.2L36.5 40ZM40.7 46.9H44.1C45.7 46.9 46.6 46.2 46.6 45.1C46.6 44.1 45.8 43.5 44.3 43.5H41.3L40.7 46.9Z" fill="url(#accent)" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3AA0FF"/><stop offset="1" stop-color="#168CFF"/></linearGradient>
+<linearGradient id="sw" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#168CFF" stop-opacity="0"/><stop offset="1" stop-color="#3AA0FF" stop-opacity=".85"/></linearGradient>
+<linearGradient id="tx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3AA0FF"/><stop offset="1" stop-color="#168CFF"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#060B16"/>
+<rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="url(#g)" stroke-width="22"/>
+<path d="M256 262 L256.0 41.0 A215 215 0 0 1 458.0 188.5 Z" fill="url(#sw)" transform="translate(0 0)"/>
+<path d="M256.0 96.0 A160 160 0 0 1 413.6 228.2" fill="none" stroke="#3AA0FF" stroke-width="22" stroke-linecap="round"/>
+<circle cx="373.0" cy="106.3" r="22" fill="#3AA0FF"/>
+<g transform="translate(256 318) scale(1.42)"><path d="M-95 -60 C-95 -78 -80 -85 -62 -85 L62 -85 C80 -85 95 -78 95 -60 L125 40 C132 78 112 95 90 95 C72 95 62 85 52 70 L38 50 L-38 50 L-52 70 C-62 85 -72 95 -90 95 C-112 95 -132 78 -125 40 Z M-70 -42 H-54 V-28 H-40 V-12 H-54 V2 H-70 V-12 H-84 V-28 H-70 Z M49 -38 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z M71 -18 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z M49 2 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z M27 -18 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z M-22 -8 H-6 V-1 H-22 Z M6 -8 H22 V-1 H6 Z" fill="#FFFFFF" fill-rule="evenodd"/></g></svg>

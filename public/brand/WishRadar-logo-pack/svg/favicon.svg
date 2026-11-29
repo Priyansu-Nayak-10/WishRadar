@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3AA0FF"/><stop offset="1" stop-color="#168CFF"/></linearGradient>
+<linearGradient id="sw" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#168CFF" stop-opacity="0"/><stop offset="1" stop-color="#3AA0FF" stop-opacity=".85"/></linearGradient>
+<linearGradient id="tx" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3AA0FF"/><stop offset="1" stop-color="#168CFF"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="#060B16"/>
+<rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="url(#g)" stroke-width="22"/>
+<path d="M256 262 L256.0 41.0 A215 215 0 0 1 458.0 188.5 Z" fill="url(#sw)" transform="translate(0 0)"/>
+<path d="M256.0 96.0 A160 160 0 0 1 413.6 228.2" fill="none" stroke="#3AA0FF" stroke-width="22" stroke-linecap="round"/>
+<circle cx="373.0" cy="106.3" r="22" fill="#3AA0FF"/>
+<g transform="translate(256 318) scale(1.42)"><path d="M-95 -60 C-95 -78 -80 -85 -62 -85 L62 -85 C80 -85 95 -78 95 -60 L125 40 C132 78 112 95 90 95 C72 95 62 85 52 70 L38 50 L-38 50 L-52 70 C-62 85 -72 95 -90 95 C-112 95 -132 78 -125 40 Z M-70 -42 H-54 V-28 H-40 V-12 H-54 V2 H-70 V-12 H-84 V-28 H-70 Z M49 -38 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z M71 -18 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z M49 2 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z M27 -18 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 Z M-22 -8 H-6 V-1 H-22 Z M6 -8 H22 V-1 H6 Z" fill="#FFFFFF" fill-rule="evenodd"/></g></svg>
