@@ -1088,6 +1088,11 @@ export function HomeRedesign({
         )}
       </section>
 
+      <section className="home-promo-banner" style={matchedNewsPanelStyle} onClick={() => onNavigate('account')}>
+          {wishRadarArt.promo.src ? <img src={wishRadarArt.promo.src} alt={wishRadarArt.promo.alt} loading="lazy" /> : <span className="home-promo-radar" aria-hidden="true" />}
+          <span><small>WISHRADAR ALERTS</small><strong>Connect Telegram, never miss a free game</strong><em>Connect Telegram</em></span>
+      </section>
+
       {session && (wishlist?.length || 0) > 0 && (
         <section className="home-wishlist-strip">
           <div className="lr-section-heading">
@@ -1115,10 +1120,6 @@ export function HomeRedesign({
           </div>
         </section>
       )}
-      <section className="home-promo-banner" style={matchedNewsPanelStyle} onClick={() => onNavigate('account')}>
-          {wishRadarArt.promo.src ? <img src={wishRadarArt.promo.src} alt={wishRadarArt.promo.alt} loading="lazy" /> : <span className="home-promo-radar" aria-hidden="true" />}
-          <span><small>WISHRADAR ALERTS</small><strong>Connect Telegram, never miss a free game</strong><em>Connect Telegram</em></span>
-      </section>
     </div>
   )
 }
