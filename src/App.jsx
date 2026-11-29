@@ -32,6 +32,8 @@ const Wishlist = lazy(() => import('./pages/Wishlist'))
 const News = lazy(() => import('./pages/News'))
 const Account = lazy(() => import('./pages/Account'))
 const Library = lazy(() => import('./pages/Library'))
+const LandingPage = lazy(() => import('./pages/LandingPage'))
+const AuthPage = lazy(() => import('./pages/AuthPage'))
 
 function RouteFallback() {
   const [showSpinner, setShowSpinner] = useState(false)
@@ -324,7 +326,7 @@ export default function App() {
 
   useEffect(() => {
     const knownTabs = [
-      'discover', 'free', 'deals', 'library', 'wishlist', 'news', 'account', 'search',
+      'discover', 'free', 'deals', 'library', 'wishlist', 'news', 'account', 'search', 'signin', 'signup', 'forgot',
     ]
     function readRoute() {
       const pathTab = window.location.pathname.replace(/^\/+|\/+$/g, '')
@@ -341,10 +343,9 @@ export default function App() {
         return
       }
 
-      if (route === 'signin' || route === 'signup') {
-        setTab('account')
-        document.title = 'Account | WishRadar'
-        window.history.replaceState({}, '', '/account')
+      if (route === 'signin' || route === 'signup' || route === 'forgot') {
+        setTab(route)
+        document.title = route === 'signup' ? 'Sign Up | WishRadar' : route === 'forgot' ? 'Reset Password | WishRadar' : 'Sign In | WishRadar'
         return
       }
 
@@ -380,6 +381,9 @@ export default function App() {
         news: 'Gaming News | WishRadar',
         account: 'Account | WishRadar',
         search: 'Search | WishRadar',
+        signin: 'Sign In | WishRadar',
+        signup: 'Sign Up | WishRadar',
+        forgot: 'Reset Password | WishRadar',
         'not-found': 'Page Not Found | WishRadar',
       }
       document.title = routeTitles[route] || (knownTabs.includes(route) ? 'WishRadar' : 'Page Not Found | WishRadar')
@@ -411,6 +415,9 @@ export default function App() {
       news: 'Gaming News | WishRadar',
       account: 'Account | WishRadar',
       search: 'Search | WishRadar',
+      signin: 'Sign In | WishRadar',
+      signup: 'Sign Up | WishRadar',
+      forgot: 'Reset Password | WishRadar',
     }
     document.title = titles[nextTab] || 'WishRadar'
     window.history.pushState({}, '', nextTab === 'discover' ? '/' : `/${nextTab}`)
@@ -557,71 +564,75 @@ export default function App() {
     }
   }
 
-  return (
-    <div className="app-shell">
-      <header className="app-header" id="top">
-        <div className="header-inner">
-          <div className="header-top">
-            <a
-              className="brand"
-              href="/"
-              onClick={(event) => {
-                event.preventDefault()
-                navigateTab('discover')
-              }}
-              aria-label="WishRadar home"
-            >
-              <BrandLogo variant="navbar" />
-            </a>
-            <HeaderSearch
-              submittedQuery={submittedSearch}
-              submittedCategory={submittedCategory}
-              onSearchSubmit={executeShellSearch}
-              onSelectGame={handleOpenGameDetail}
-            />
-            <div className="shell-actions">
-              <button
-                type="button"
-                className="wr-icon-btn wr-icon-btn--round shell-bell"
-                aria-label="Notifications: no new alerts"
-                title="Notifications"
-              >
-                <BellIcon size={20} />
-              </button>
-              {session ? (
-                <div className="shell-account-menu">
-                  <button
-                    type="button"
-                    className="shell-avatar"
-                    aria-label="Open account menu"
-                    aria-expanded={accountMenuOpen}
-                    aria-controls="account-navigation-menu"
-                    onClick={() => setAccountMenuOpen((open) => !open)}
-                  >
-                    {session.user.email?.trim().slice(0, 1).toUpperCase() || 'A'}
-                  </button>
-                  {accountMenuOpen && (
-                    <div className="shell-account-dropdown" id="account-navigation-menu" role="menu">
-                      <button type="button" role="menuitem" onClick={() => navigateTab('account')}>Profile &amp; Account</button>
-                      <button type="button" role="menuitem" onClick={() => navigateTab('library')}>My Library ({ownedGames.length})</button>
-                      <button type="button" role="menuitem" onClick={() => navigateTab('account')}>Connect Telegram</button>
-                      <div className="shell-owned-games" role="group" aria-label="Owned games"><strong>Recent Owned ({ownedGames.length})</strong>{ownedGames.length ? ownedGames.slice(0, 4).map((game) => <span key={game.title}>{game.title}</span>) : <span>No owned games yet</span>}</div>
-                      <button type="button" role="menuitem" onClick={() => navigateTab('news')}>News</button>
-                      <span className="shell-account-dropdown__divider" role="separator" />
-                      <button type="button" role="menuitem" className="shell-account-dropdown__signout" onClick={handleShellSignOut}>Sign out</button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <button type="button" className="wr-cta shell-sign-in" onClick={() => navigateTab('account')}>
-                  Sign in
-                </button>
-              )}
-            </div>
-          </div>
+  const isAuthOrLanding = (tab === 'signin' || tab === 'signup' || tab === 'forgot') || (!session && tab === 'discover')
 
-        </div>
-      </header>
+  return (
+    <div className={`app-shell ${isAuthOrLanding ? 'app-shell--clean' : ''}`}>
+      {!isAuthOrLanding && (
+        <header className="app-header" id="top">
+          <div className="header-inner">
+            <div className="header-top">
+              <a
+                className="brand"
+                href="/"
+                onClick={(event) => {
+                  event.preventDefault()
+                  navigateTab('discover')
+                }}
+                aria-label="WishRadar home"
+              >
+                <BrandLogo variant="navbar" />
+              </a>
+              <HeaderSearch
+                submittedQuery={submittedSearch}
+                submittedCategory={submittedCategory}
+                onSearchSubmit={executeShellSearch}
+                onSelectGame={handleOpenGameDetail}
+              />
+              <div className="shell-actions">
+                <button
+                  type="button"
+                  className="wr-icon-btn wr-icon-btn--round shell-bell"
+                  aria-label="Notifications: no new alerts"
+                  title="Notifications"
+                >
+                  <BellIcon size={20} />
+                </button>
+                {session ? (
+                  <div className="shell-account-menu">
+                    <button
+                      type="button"
+                      className="shell-avatar"
+                      aria-label="Open account menu"
+                      aria-expanded={accountMenuOpen}
+                      aria-controls="account-navigation-menu"
+                      onClick={() => setAccountMenuOpen((open) => !open)}
+                    >
+                      {session.user.email?.trim().slice(0, 1).toUpperCase() || 'A'}
+                    </button>
+                    {accountMenuOpen && (
+                      <div className="shell-account-dropdown" id="account-navigation-menu" role="menu">
+                        <button type="button" role="menuitem" onClick={() => navigateTab('account')}>Profile &amp; Account</button>
+                        <button type="button" role="menuitem" onClick={() => navigateTab('library')}>My Library ({ownedGames.length})</button>
+                        <button type="button" role="menuitem" onClick={() => navigateTab('account')}>Connect Telegram</button>
+                        <div className="shell-owned-games" role="group" aria-label="Owned games"><strong>Recent Owned ({ownedGames.length})</strong>{ownedGames.length ? ownedGames.slice(0, 4).map((game) => <span key={game.title}>{game.title}</span>) : <span>No owned games yet</span>}</div>
+                        <button type="button" role="menuitem" onClick={() => navigateTab('news')}>News</button>
+                        <span className="shell-account-dropdown__divider" role="separator" />
+                        <button type="button" role="menuitem" className="shell-account-dropdown__signout" onClick={handleShellSignOut}>Sign out</button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <button type="button" className="wr-cta shell-sign-in" onClick={() => navigateTab('signin')}>
+                    Sign in
+                  </button>
+                )}
+              </div>
+            </div>
+
+          </div>
+        </header>
+      )}
 
       {syncError && (
         <div
@@ -676,7 +687,14 @@ export default function App() {
                 onNavigate={navigateTab}
               />
             )}
-            {(tab === 'discover' || tab === 'search') && (
+            {tab === 'discover' && !session && (
+              <LandingPage
+                onSignIn={() => navigateTab('signin')}
+                onSignUp={() => navigateTab('signup')}
+                onExplore={() => navigateTab('free')}
+              />
+            )}
+            {((tab === 'discover' && session) || tab === 'search') && (
               <Discover
                 library={ownedGames}
                 wishlist={wishlist}
@@ -723,6 +741,16 @@ export default function App() {
                 onSignOut={signOut}
               />
             )}
+            {(tab === 'signin' || tab === 'signup' || tab === 'forgot') && (
+              <AuthPage
+                initialMode={tab}
+                onAuthSuccess={(newSession) => {
+                  setSession(newSession)
+                  navigateTab('discover')
+                }}
+                onBackToLanding={() => navigateTab('discover')}
+              />
+            )}
             {tab === 'not-found' && (
               <section className="not-found-redesign" role="alert">
                 <div className="lr-art-fallback" aria-hidden="true">404</div>
@@ -739,9 +767,11 @@ export default function App() {
         </ErrorBoundary>
       </main>
 
-      <Footer onNavigate={navigateTab} onNavigateFreeTab={navigateFreeTab} />
+      {tab !== 'not-found' && !(tab === 'account' && !session) && tab !== 'signin' && tab !== 'signup' && tab !== 'forgot' && (
+        <Footer onNavigate={navigateTab} onNavigateFreeTab={navigateFreeTab} />
+      )}
 
-      {tab !== 'not-found' && !(tab === 'account' && !session) && tab !== 'signin' && tab !== 'signup' && <nav className="bottom-nav" aria-label="Main navigation">
+      {tab !== 'not-found' && !(tab === 'account' && !session) && tab !== 'signin' && tab !== 'signup' && tab !== 'forgot' && (!(!session && tab === 'discover')) && <nav className="bottom-nav" aria-label="Main navigation">
         {TABS.map((t) => {
           const NavIcon = TAB_ICON_COMPONENTS[t.id] || CompassIcon
           const isActive = activeNavTab === t.id

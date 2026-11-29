@@ -28,6 +28,8 @@ import {
   Info,
   AlertTriangle,
   RotateCcw,
+  Lock,
+  ArrowLeft,
 } from 'lucide-react'
 import { WindowsIcon, GamepadBrandIcon } from './BrandIcons'
 
@@ -170,6 +172,14 @@ export function RotateCcwIcon(props) {
 
 export function AlertTriangleIcon(props) {
   return <Icon icon={AlertTriangle} {...props} />
+}
+
+export function LockIcon(props) {
+  return <Icon icon={Lock} {...props} />
+}
+
+export function ArrowLeftIcon(props) {
+  return <Icon icon={ArrowLeft} {...props} />
 }
 
 // ─── BRAND LOGOS ─────────────────────────────────────────────────────────────

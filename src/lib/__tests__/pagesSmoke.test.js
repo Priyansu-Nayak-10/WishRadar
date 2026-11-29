@@ -126,4 +126,60 @@ describe('Pages first-render SSR smoke tests (Discover, Wishlist, FreeNow, Deals
     assert.ok(!cardHtml.includes('calendar'))
     assert.ok(!cardHtml.includes('megaphone'))
   })
+
+  it('renders LandingPage, AuthPage, and RadarArt without throwing or logging console.error', async () => {
+    const errors = []
+    console.error = (...args) => {
+      errors.push(args.map(String).join(' '))
+    }
+
+    const { default: RadarArt } = await viteServer.ssrLoadModule('/src/components/RadarArt.jsx')
+    const { default: LandingPage } = await viteServer.ssrLoadModule('/src/pages/LandingPage.jsx')
+    const { default: AuthPage } = await viteServer.ssrLoadModule('/src/pages/AuthPage.jsx')
+
+    const radarHtml = renderToString(React.createElement(RadarArt, {}))
+    assert.ok(radarHtml.includes('wr-radar-container'))
+    assert.ok(radarHtml.includes('free game ending soon'))
+    assert.ok(radarHtml.includes('Telegram alert sent'))
+
+    const landingHtml = renderToString(
+      React.createElement(LandingPage, {
+        onSignIn: () => {},
+        onSignUp: () => {},
+      })
+    )
+    assert.ok(landingHtml.includes('Your wishlist, watched'))
+    assert.ok(landingHtml.includes('around the clock.'))
+    assert.ok(landingHtml.includes('Free Now Radar'))
+    assert.ok(landingHtml.includes('Instant Telegram Alerts'))
+
+    const authSignInHtml = renderToString(
+      React.createElement(AuthPage, {
+        initialMode: 'signin',
+      })
+    )
+    assert.ok(authSignInHtml.includes('Welcome back'))
+    assert.ok(authSignInHtml.includes('Continue with Google'))
+    assert.ok(authSignInHtml.includes('Continue with Facebook'))
+    assert.ok(authSignInHtml.includes('Forgot password?'))
+
+    const authSignUpHtml = renderToString(
+      React.createElement(AuthPage, {
+        initialMode: 'signup',
+      })
+    )
+    assert.ok(authSignUpHtml.includes('Create your account'))
+    assert.ok(authSignUpHtml.includes('Name / Gamertag'))
+
+    const { default: AuthLeftPanel } = await viteServer.ssrLoadModule('/src/components/AuthLeftPanel.jsx')
+    const leftPanelHtml = renderToString(React.createElement(AuthLeftPanel, {}))
+    assert.ok(leftPanelHtml.includes("Free games don&#x27;t wait. Neither should you."))
+    assert.ok(leftPanelHtml.includes('Free-game radar:'))
+    assert.ok(leftPanelHtml.includes('Lowest-price alerts:'))
+    assert.ok(leftPanelHtml.includes('Telegram alerts:'))
+    assert.ok(leftPanelHtml.includes('Price drop −75%'))
+    assert.ok(leftPanelHtml.includes('Telegram alert sent'))
+
+    assert.deepEqual(errors, [])
+  })
 })
