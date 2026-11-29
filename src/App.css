@@ -9590,6 +9590,30 @@ body:has(.auth-redesign) .bottom-nav {
   }
 }
 
+@media (max-width: 640px) {
+  .wr-landing__header-inner {
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .wr-landing__telegram-link {
+    display: none !important;
+  }
+  .wr-landing__actions {
+    gap: 8px;
+  }
+  .wr-landing__btn-ghost {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .wr-landing__btn-primary {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .wr-landing__hero {
+    padding: 44px 16px 56px;
+  }
+}
+
 /* ==========================================================================
    Auth Page Styling (Electric Blue Split Screen)
    ========================================================================== */
@@ -10287,6 +10311,7 @@ body:has(.auth-redesign) .bottom-nav {
 
 /* App shell modifier when showing standalone Landing or Auth pages */
 .app-shell--clean .main-content {
+  width: 100% !important;
   padding: 0 !important;
   max-width: 100% !important;
 }

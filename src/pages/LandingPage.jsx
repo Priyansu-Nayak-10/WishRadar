@@ -61,7 +61,7 @@ export default function LandingPage({ onSignIn, onSignUp, onExplore }) {
               href="https://t.me/GameRadar7_bot"
               target="_blank"
               rel="noopener noreferrer"
-              className="wr-landing__nav-link"
+              className="wr-landing__nav-link wr-landing__telegram-link"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             >
               Telegram Bot
