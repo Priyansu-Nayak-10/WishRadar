@@ -8,6 +8,8 @@ import { loadSnapshot } from './lib/snapshots'
 import HeaderSearch from './components/HeaderSearch'
 import SaleHeaderButton from './components/SaleHeaderButton'
 import { BrandLogo } from './components/BrandLogo'
+import Avatar from './components/Avatar'
+import { getCachedProfile, setCachedProfile, getDefaultDisplayName, DEFAULT_AVATAR_ID } from './lib/profileValidation'
 import {
   CompassIcon,
   GiftIcon,
@@ -135,6 +137,41 @@ export default function App() {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const [syncError, setSyncError] = useState(false)
   const [syncingLists, setSyncingLists] = useState(false)
+  const [userProfile, setUserProfile] = useState(() => getCachedProfile())
+
+  useEffect(() => {
+    if (!session || !supabase) {
+      if (!session) setUserProfile(null)
+      return
+    }
+    let cancelled = false
+    supabase
+      .from('profiles')
+      .select('display_name, avatar_id')
+      .eq('id', session.user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (cancelled || error) return
+        if (data) {
+          const prof = {
+            displayName: data.display_name || getDefaultDisplayName(session.user),
+            avatarId: data.avatar_id || DEFAULT_AVATAR_ID,
+          }
+          setUserProfile(prof)
+          setCachedProfile(prof)
+        } else {
+          const fallbackProf = {
+            displayName: getDefaultDisplayName(session.user),
+            avatarId: DEFAULT_AVATAR_ID,
+          }
+          setUserProfile(fallbackProf)
+          setCachedProfile(fallbackProf)
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [session])
 
   // Game detail modal state
   const [selectedGameForModal, setSelectedGameForModal] = useState(null)
@@ -596,16 +633,34 @@ export default function App() {
                   <div className="shell-account-menu">
                     <button
                       type="button"
-                      className="shell-avatar"
+                      className="shell-avatar-button"
                       aria-label="Open account menu"
                       aria-expanded={accountMenuOpen}
                       aria-controls="account-navigation-menu"
                       onClick={() => setAccountMenuOpen((open) => !open)}
                     >
-                      {session.user.email?.trim().slice(0, 1).toUpperCase() || 'A'}
+                      <Avatar
+                        avatarId={userProfile?.avatarId || DEFAULT_AVATAR_ID}
+                        size={38}
+                        className="shell-avatar-img"
+                      />
+                      <span className="shell-avatar-name">
+                        {userProfile?.displayName || getDefaultDisplayName(session.user)}
+                      </span>
                     </button>
                     {accountMenuOpen && (
                       <div className="shell-account-dropdown" id="account-navigation-menu" role="menu">
+                        <div className="shell-account-dropdown__header">
+                          <Avatar
+                            avatarId={userProfile?.avatarId || DEFAULT_AVATAR_ID}
+                            size={34}
+                          />
+                          <div className="shell-account-dropdown__info">
+                            <strong>{userProfile?.displayName || getDefaultDisplayName(session.user)}</strong>
+                            <span>{session.user.email}</span>
+                          </div>
+                        </div>
+                        <span className="shell-account-dropdown__divider" role="separator" />
                         <button type="button" role="menuitem" onClick={() => navigateTab('account')}>Profile &amp; Account</button>
                         <button type="button" role="menuitem" onClick={() => navigateTab('library')}>My Library ({ownedGames.length})</button>
                         <span className="shell-account-dropdown__divider" role="separator" />
@@ -733,6 +788,10 @@ export default function App() {
               <Account
                 session={session}
                 onSignOut={signOut}
+                libraryCount={ownedGames.length}
+                wishlistCount={wishlist.length}
+                onNavigate={navigateTab}
+                onProfileUpdated={(updated) => setUserProfile(updated)}
               />
             )}
             {(tab === 'signin' || tab === 'signup' || tab === 'forgot') && (

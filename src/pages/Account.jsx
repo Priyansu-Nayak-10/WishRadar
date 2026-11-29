@@ -1,26 +1,71 @@
 import { useEffect, useState } from 'react'
-import { hasSupabaseConfig, supabase, getAuthRedirectUrl } from '../lib/supabase'
+import { hasSupabaseConfig, supabase, getAuthRedirectUrl } from '../lib/supabase.js'
+import {
+  getDefaultDisplayName,
+  getCachedProfile,
+  setCachedProfile,
+  DEFAULT_AVATAR_ID,
+} from '../lib/profileValidation.js'
+import AccountSidebar from '../components/account/AccountSidebar.jsx'
+import ProfileCard from '../components/account/ProfileCard.jsx'
+import TelegramCard from '../components/account/TelegramCard.jsx'
+import AlertPreferences from '../components/account/AlertPreferences.jsx'
+import '../styles/accountPage.css'
 
-export default function Account({ session, onSignOut }) {
+export default function Account({
+  session,
+  onSignOut,
+  libraryCount = 0,
+  wishlistCount = 0,
+  onNavigate,
+  onProfileUpdated,
+}) {
+  // Auth state for non-signed in
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+
+  // Feedback toast / alert
+  const [message, setMessage] = useState('')
+  const [toastType, setToastType] = useState('info') // info, success, error
+
+  // Profile data state
+  const [profileLoading, setProfileLoading] = useState(Boolean(session && supabase))
+  const [profileSaving, setProfileSaving] = useState(false)
+  const [profile, setProfile] = useState(() => {
+    return (
+      getCachedProfile() || {
+        displayName: session?.user ? getDefaultDisplayName(session.user) : 'Hunter',
+        avatarId: DEFAULT_AVATAR_ID,
+      }
+    )
+  })
+
+  // Telegram state
   const [telegramConnection, setTelegramConnection] = useState(null)
   const [telegramLink, setTelegramLink] = useState('')
   const [telegramLoading, setTelegramLoading] = useState(false)
+  const [telegramError, setTelegramError] = useState(false)
+
+  // Notification settings state
   const [alertEnabled, setAlertEnabled] = useState(true)
   const [alertMode, setAlertMode] = useState('all')
   const [alertPlatforms, setAlertPlatforms] = useState([])
   const [endingHours, setEndingHours] = useState(6)
-  const [preferencesLoading, setPreferencesLoading] = useState(false)
-  const [loadError, setLoadError] = useState('')
-  const [telegramError, setTelegramError] = useState(false)
   const [settingsLoading, setSettingsLoading] = useState(Boolean(session && supabase))
-  const [telegramStatusLoading, setTelegramStatusLoading] = useState(Boolean(session && supabase))
+  const [preferencesSaving, setPreferencesSaving] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [reloadTrigger, setReloadTrigger] = useState(0)
+
+  const showToast = (msg, type = 'info') => {
+    setMessage(msg)
+    setToastType(type)
+    setTimeout(() => {
+      setMessage((cur) => (cur === msg ? '' : cur))
+    }, 4500)
+  }
 
   const retryLoadData = () => {
     setLoadError('')
@@ -28,6 +73,62 @@ export default function Account({ session, onSignOut }) {
     setReloadTrigger((prev) => prev + 1)
   }
 
+  // Load Profile from DB
+  useEffect(() => {
+    if (!session || !supabase) {
+      setProfileLoading(false)
+      return
+    }
+    let cancelled = false
+    setProfileLoading(true)
+
+    supabase
+      .from('profiles')
+      .select('display_name, avatar_id')
+      .eq('id', session.user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (cancelled) return
+        setProfileLoading(false)
+        if (error) {
+          console.warn('Profiles load error:', error.message)
+          return
+        }
+        if (data) {
+          const loaded = {
+            displayName: data.display_name || getDefaultDisplayName(session.user),
+            avatarId: data.avatar_id || DEFAULT_AVATAR_ID,
+          }
+          setProfile(loaded)
+          setCachedProfile(loaded)
+          onProfileUpdated?.(loaded)
+        } else {
+          // No profile row yet, create default
+          const defaultProf = {
+            displayName: getDefaultDisplayName(session.user),
+            avatarId: DEFAULT_AVATAR_ID,
+          }
+          setProfile(defaultProf)
+          setCachedProfile(defaultProf)
+          onProfileUpdated?.(defaultProf)
+          // Upsert to DB in background
+          supabase
+            .from('profiles')
+            .upsert({
+              id: session.user.id,
+              display_name: defaultProf.displayName,
+              avatar_id: defaultProf.avatarId,
+            })
+            .then(() => {})
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [session, reloadTrigger])
+
+  // Load Notification Settings
   useEffect(() => {
     if (!session || !supabase) {
       setSettingsLoading(false)
@@ -45,7 +146,7 @@ export default function Account({ session, onSignOut }) {
         if (cancelled) return
         setSettingsLoading(false)
         if (error) {
-          setLoadError("Couldn't load your Telegram/alert settings.")
+          setLoadError("Couldn't load your alert settings.")
           return
         }
         if (data) {
@@ -61,13 +162,14 @@ export default function Account({ session, onSignOut }) {
     }
   }, [session, reloadTrigger])
 
+  // Load Telegram Status
   useEffect(() => {
     if (!session || !supabase) {
-      setTelegramStatusLoading(false)
+      setTelegramLoading(false)
       return
     }
     let cancelled = false
-    setTelegramStatusLoading(true)
+    setTelegramLoading(true)
 
     supabase
       .from('telegram_connections')
@@ -76,10 +178,9 @@ export default function Account({ session, onSignOut }) {
       .maybeSingle()
       .then(({ data, error }) => {
         if (cancelled) return
-        setTelegramStatusLoading(false)
+        setTelegramLoading(false)
         if (error) {
           setTelegramError(true)
-          setLoadError("Couldn't load your Telegram/alert settings.")
           return
         }
         setTelegramError(false)
@@ -91,35 +192,69 @@ export default function Account({ session, onSignOut }) {
     }
   }, [session, reloadTrigger])
 
+  // Save Gamer Profile
+  async function handleSaveProfile({ displayName, avatarId }) {
+    if (!session || !supabase) return
+    setProfileSaving(true)
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .upsert(
+          {
+            id: session.user.id,
+            display_name: displayName,
+            avatar_id: avatarId,
+          },
+          { onConflict: 'id' }
+        )
+      if (error) throw error
+
+      const next = { displayName, avatarId }
+      setProfile(next)
+      setCachedProfile(next)
+      onProfileUpdated?.(next)
+      showToast('Profile updated successfully!', 'success')
+    } catch (err) {
+      showToast(err.message || 'Could not save profile.', 'error')
+    } finally {
+      setProfileSaving(false)
+    }
+  }
+
+  // Connect Telegram
   function createCode() {
     const bytes = new Uint8Array(6)
     crypto.getRandomValues(bytes)
-    return [...bytes].map((byte) => byte.toString(36).padStart(2, '0')).join('').slice(0, 8).toUpperCase()
+    return [...bytes]
+      .map((byte) => byte.toString(36).padStart(2, '0'))
+      .join('')
+      .slice(0, 8)
+      .toUpperCase()
   }
 
   async function connectTelegram() {
     if (!session || !supabase) return
     setTelegramLoading(true)
-    setMessage('')
-
     try {
       const code = createCode()
       const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString()
-      const { error } = await supabase
-        .from('telegram_link_codes')
-        .upsert({
+      const { error } = await supabase.from('telegram_link_codes').upsert(
+        {
           user_id: session.user.id,
           code,
           expires_at: expiresAt,
           used_at: null,
-        }, { onConflict: 'user_id' })
+        },
+        { onConflict: 'user_id' }
+      )
       if (error) throw error
 
-      const botUsername = import.meta.env.VITE_TELEGRAM_BOT_USERNAME?.trim() || 'GameRadar7_bot'
+      const botUsername =
+        import.meta.env.VITE_TELEGRAM_BOT_USERNAME?.trim() || 'GameRadar7_bot'
       setTelegramLink(`https://t.me/${botUsername}?start=${encodeURIComponent(code)}`)
-      setMessage('One-time Telegram link created. It expires in 15 minutes.')
-    } catch (error) {
-      setMessage(error.message || 'Could not create a Telegram link.')
+      showToast('One-time Telegram link created (expires in 15 min).', 'info')
+    } catch (err) {
+      showToast(err.message || 'Could not create Telegram link.', 'error')
     } finally {
       setTelegramLoading(false)
     }
@@ -128,72 +263,58 @@ export default function Account({ session, onSignOut }) {
   async function disconnectTelegram() {
     if (!session || !supabase) return
     setTelegramLoading(true)
-    setMessage('')
-    const { error } = await supabase
-      .from('telegram_connections')
-      .delete()
-      .eq('user_id', session.user.id)
-    setTelegramLoading(false)
-    if (error) {
-      setMessage(error.message)
-      return
-    }
-    setTelegramConnection(null)
-    setTelegramLink('')
-    setMessage('Telegram connection removed.')
-  }
-
-  async function saveAlertPreferences() {
-    if (!session || !supabase) return
-    if (alertMode === 'platform' && alertPlatforms.length === 0) {
-      setMessage('Pick at least one platform.')
-      return
-    }
-    setPreferencesLoading(true)
-    setMessage('')
-
     try {
       const { error } = await supabase
-        .from('notification_settings')
-        .upsert({
-          user_id: session.user.id,
-          enabled: alertEnabled,
-          mode: alertMode,
-          platforms: alertMode === 'platform' ? alertPlatforms : [],
-          timezone: 'Asia/Kolkata',
-          ending_hours: Number(endingHours),
-        }, { onConflict: 'user_id' })
+        .from('telegram_connections')
+        .delete()
+        .eq('user_id', session.user.id)
       if (error) throw error
-      setMessage('Telegram alert preferences saved.')
-    } catch (error) {
-      setMessage(error.message || 'Could not save alert preferences.')
+
+      setTelegramConnection(null)
+      setTelegramLink('')
+      showToast('Telegram disconnected.', 'info')
+    } catch (err) {
+      showToast(err.message || 'Could not disconnect Telegram.', 'error')
     } finally {
-      setPreferencesLoading(false)
+      setTelegramLoading(false)
     }
   }
 
-  function togglePlatform(platform) {
-    setAlertPlatforms((current) =>
-      current.includes(platform)
-        ? current.filter((item) => item !== platform)
-        : [...current, platform]
-    )
+  // Save Alert Preferences
+  async function handleSaveAlertPreferences({ enabled, mode: nextMode, platforms: nextPlats, endingHours: nextHours }) {
+    if (!session || !supabase) return
+    setPreferencesSaving(true)
+    try {
+      const { error } = await supabase.from('notification_settings').upsert(
+        {
+          user_id: session.user.id,
+          enabled,
+          mode: nextMode,
+          platforms: nextPlats,
+          timezone: 'Asia/Kolkata',
+          ending_hours: Number(nextHours),
+        },
+        { onConflict: 'user_id' }
+      )
+      if (error) throw error
+
+      setAlertEnabled(enabled)
+      setAlertMode(nextMode)
+      setAlertPlatforms(nextPlats)
+      setEndingHours(nextHours)
+      showToast('Alert preferences saved.', 'success')
+    } catch (err) {
+      showToast(err.message || 'Could not save alert preferences.', 'error')
+    } finally {
+      setPreferencesSaving(false)
+    }
   }
 
-  if (!hasSupabaseConfig || !supabase) {
-    return (
-      <section className="form-panel collection-section">
-        <h2 className="form-heading">Account unavailable</h2>
-        <p className="empty-state">Supabase environment variables are not configured.</p>
-      </section>
-    )
-  }
-
+  // Auth Handlers
   async function handleSubmit(event) {
     event.preventDefault()
     setLoading(true)
     setMessage('')
-
     try {
       if (mode === 'signup') {
         const { error } = await supabase.auth.signUp({
@@ -206,9 +327,7 @@ export default function Account({ session, onSignOut }) {
         if (error) throw error
         setMode('signin')
         setPassword('')
-        setMessage(
-          'Check your email and confirm the account. Then sign in here to enable Connect Telegram.'
-        )
+        showToast('Check your email and confirm your account.', 'info')
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
@@ -216,10 +335,10 @@ export default function Account({ session, onSignOut }) {
         })
         if (error) throw error
         setPassword('')
-        setMessage('Signed in successfully.')
+        showToast('Signed in successfully.', 'success')
       }
-    } catch (error) {
-      setMessage(error.message || 'The account request could not be completed.')
+    } catch (err) {
+      showToast(err.message || 'Authentication failed.', 'error')
     } finally {
       setLoading(false)
     }
@@ -227,16 +346,16 @@ export default function Account({ session, onSignOut }) {
 
   async function signOut() {
     setLoading(true)
-    setMessage('')
     try {
       window.localStorage.removeItem('wishradar_library')
       window.localStorage.removeItem('wishradar_wishlist')
+      window.localStorage.removeItem('wishradar_user_profile')
     } catch {}
     if (typeof onSignOut === 'function') {
       await onSignOut()
     } else {
       const { error } = await supabase.auth.signOut()
-      if (error) setMessage(error.message)
+      if (error) showToast(error.message, 'error')
     }
     setLoading(false)
   }
@@ -245,27 +364,25 @@ export default function Account({ session, onSignOut }) {
     if (!supabase) return
     const cleanEmail = email.trim()
     if (!cleanEmail) {
-      setMessage('Enter your email first, then choose Forgot password.')
+      showToast('Enter your email first, then click Forgot password.', 'info')
       return
     }
-
     setLoading(true)
-    setMessage('')
     const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
       redirectTo: getAuthRedirectUrl(),
     })
     setLoading(false)
-    setMessage(
+    showToast(
       error
         ? error.message
-        : 'Password reset email sent. Check your inbox and spam folder.'
+        : 'Password reset email sent. Check your inbox and spam folder.',
+      error ? 'error' : 'info'
     )
   }
 
   async function signInWithGoogle() {
     if (!supabase) return
     setLoading(true)
-    setMessage('')
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -274,159 +391,103 @@ export default function Account({ session, onSignOut }) {
     })
     if (error) {
       setLoading(false)
-      setMessage(error.message)
+      showToast(error.message, 'error')
     }
+  }
+
+  if (!hasSupabaseConfig || !supabase) {
+    return (
+      <section className="form-panel collection-section">
+        <h2 className="form-heading">Account unavailable</h2>
+        <p className="empty-state">Supabase environment variables are not configured.</p>
+      </section>
+    )
   }
 
   if (session) {
     return (
-      <section className="account-redesign">
-        <header className="redesign-page-header">
-          <div>
-            <span className="lr-section-heading__kicker">YOUR PROFILE</span>
-            <h1>My <strong>Account</strong></h1>
+      <div className="account-page-container">
+        {/* Floating toast notification */}
+        {message && (
+          <div className={`account-toast account-toast--${toastType}`} role="status">
+            <span>{message}</span>
+            <button
+              type="button"
+              className="toast-close"
+              onClick={() => setMessage('')}
+              aria-label="Close notification"
+            >
+              &times;
+            </button>
           </div>
-          <span className="lr-badge">{session.user.email}</span>
-        </header>
+        )}
+
         {loadError && (
-          <div className="form-message" role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', color: 'var(--danger)' }}>
+          <div className="form-message" role="alert" style={{ marginBottom: 20 }}>
             <span>{loadError}</span>
             <button
               type="button"
               className="lr-button lr-button--ghost"
-              style={{ minHeight: '28px', padding: '0 10px', fontSize: '12px' }}
+              style={{ minHeight: '28px', padding: '0 10px', fontSize: '12px', marginLeft: 12 }}
               onClick={retryLoadData}
             >
               Retry
             </button>
           </div>
         )}
-        {message && <p className="form-message" role="status">{message}</p>}
-        <div className="telegram-account-card" id="telegram-settings">
-          <h3>Telegram alerts</h3>
-          {telegramStatusLoading ? (
-            <div className="account-skeleton-stack" aria-busy="true" aria-label="Loading Telegram status">
-              <div className="lr-skeleton" style={{ width: '62%', height: 16 }} />
-              <div className="lr-skeleton" style={{ width: '160px', height: 38, borderRadius: 10 }} />
-            </div>
-          ) : telegramError ? (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-              <p style={{ margin: 0 }}>Couldn&apos;t load Telegram status.</p>
-              <button
-                type="button"
-                className="lr-button lr-button--ghost"
-                style={{ minHeight: '28px', padding: '0 10px', fontSize: '12px' }}
-                onClick={retryLoadData}
-              >
-                Retry
-              </button>
-            </div>
-          ) : telegramConnection ? (
-            <>
-              <p className="telegram-status telegram-status--connected">
-                Connected{telegramConnection.username ? ` to @${telegramConnection.username}` : ''}.
-              </p>
-              <button
-                type="button"
-                className="form-submit account-disconnect-btn"
-                onClick={disconnectTelegram}
-                disabled={telegramLoading}
-              >
-                {telegramLoading ? 'Removing...' : 'Disconnect Telegram'}
-              </button>
-            </>
-          ) : (
-            <>
-              <p>No Telegram account is connected.</p>
-              <button type="button" className="form-submit" onClick={connectTelegram} disabled={telegramLoading}>
-                {telegramLoading ? 'Creating link...' : 'Connect Telegram'}
-              </button>
-              {telegramLink && (
-                <a
-                  className="telegram-link"
-                  href={telegramLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open Telegram bot
-                </a>
-              )}
-            </>
-          )}
-        </div>
-        <div className="alert-settings-card">
-          <h3>Alert preferences</h3>
-          <fieldset
-            disabled={settingsLoading || preferencesLoading}
-            style={{ border: 0, padding: 0, margin: 0, display: 'contents' }}
-          >
-          <label className="settings-toggle">
-            <input
-              type="checkbox"
-              checked={alertEnabled}
-              onChange={(event) => setAlertEnabled(event.target.checked)}
+
+        {/* 2-Column Responsive Layout */}
+        <div className="account-layout-grid">
+          {/* Left Column: Sticky Overview Sidebar */}
+          <AccountSidebar
+            email={session.user.email}
+            displayName={profile.displayName}
+            avatarId={profile.avatarId}
+            libraryCount={libraryCount}
+            wishlistCount={wishlistCount}
+            onSignOut={signOut}
+            signingOut={loading}
+            onNavigate={onNavigate}
+          />
+
+          {/* Right Column: Profile, Telegram, and Alert Preference Cards */}
+          <main className="account-main-cards">
+            {/* 1. Gamer Profile Card */}
+            <ProfileCard
+              initialDisplayName={profile.displayName}
+              initialAvatarId={profile.avatarId}
+              onSave={handleSaveProfile}
+              saving={profileSaving}
             />
-            Notifications enabled
-          </label>
-          <label className="form-field">
-            Which free games?
-            <select
-              value={alertMode}
-              onChange={(event) => setAlertMode(event.target.value)}
-            >
-              <option value="all">All free games</option>
-              <option value="wishlist">Wishlist games only</option>
-              <option value="platform">Selected platforms</option>
-            </select>
-          </label>
-          {alertMode === 'platform' && (
-            <div className="platform-settings" aria-label="Alert platforms">
-              {['Epic', 'Steam', 'GOG', 'itch.io', 'PlayStation', 'Xbox', 'Other'].map((platform) => (
-                <button
-                  key={platform}
-                  type="button"
-                  className={alertPlatforms.includes(platform) ? 'is-selected' : ''}
-                  aria-pressed={alertPlatforms.includes(platform)}
-                  onClick={() => togglePlatform(platform)}
-                >
-                  {platform}
-                </button>
-              ))}
-            </div>
-          )}
-          {alertMode === 'platform' && alertPlatforms.length === 0 && (
-            <p className="form-message" style={{ color: 'var(--danger)', margin: '6px 0 0', fontSize: '13px' }}>
-              Pick at least one platform.
-            </p>
-          )}
-          <label className="form-field">
-            End reminder
-            <select
-              value={endingHours}
-              onChange={(event) => setEndingHours(Number(event.target.value))}
-            >
-              {[1, 3, 6, 12, 24].map((hours) => (
-                <option key={hours} value={hours}>{hours} hours before it ends</option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className="form-submit"
-            onClick={saveAlertPreferences}
-            disabled={settingsLoading || preferencesLoading || (alertMode === 'platform' && alertPlatforms.length === 0)}
-          >
-            {settingsLoading ? 'Loading preferences...' : preferencesLoading ? 'Saving...' : 'Save alert preferences'}
-          </button>
-          </fieldset>
+
+            {/* 2. Telegram Integration Card */}
+            <TelegramCard
+              connection={telegramConnection}
+              loading={telegramLoading}
+              error={telegramError}
+              telegramLink={telegramLink}
+              onConnect={connectTelegram}
+              onDisconnect={disconnectTelegram}
+              onRetry={retryLoadData}
+            />
+
+            {/* 3. Alert Preferences Card */}
+            <AlertPreferences
+              initialEnabled={alertEnabled}
+              initialMode={alertMode}
+              initialPlatforms={alertPlatforms}
+              initialEndingHours={endingHours}
+              onSave={handleSaveAlertPreferences}
+              saving={preferencesSaving}
+              loading={settingsLoading}
+            />
+          </main>
         </div>
-        <button type="button" className="form-submit" onClick={signOut} disabled={loading}>
-          {loading ? 'Signing out...' : 'Sign out'}
-        </button>
-      </section>
+      </div>
     )
   }
 
+  // Not signed in: Auth Card
   return (
     <section className="auth-redesign">
       <div className="auth-redesign__art">
@@ -450,73 +511,100 @@ export default function Account({ session, onSignOut }) {
         <div className="auth-mode-tabs" aria-label="Account mode">
           <button
             type="button"
-            className={mode === 'signin' ? 'is-selected' : ''}
-            aria-pressed={mode === 'signin'}
+            className={mode === 'signin' ? 'is-active' : ''}
             onClick={() => setMode('signin')}
           >
-            Sign In
+            Sign in
           </button>
           <button
             type="button"
-            className={mode === 'signup' ? 'is-selected' : ''}
-            aria-pressed={mode === 'signup'}
+            className={mode === 'signup' ? 'is-active' : ''}
             onClick={() => setMode('signup')}
           >
-            Sign Up
+            Sign up
           </button>
         </div>
-      <form className="form-grid auth-form" onSubmit={handleSubmit}>
-        <label className="form-field is-wide">
-          Email
-          <input
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="email"
-            required
-          />
-        </label>
-        <label className="form-field is-wide">
-          Password
-          <span className="auth-password-field">
+
+        {message && <p className="form-message" role="status">{message}</p>}
+
+        <form onSubmit={handleSubmit} className="auth-form">
+          <label className="form-field">
+            Email
             <input
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              minLength={6}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@domain.com"
               required
             />
+          </label>
+          <label className="form-field">
+            Password
+            <div className="password-input-wrap">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </label>
+
+          {mode === 'signin' && (
             <button
               type="button"
-              onClick={() => setShowPassword((visible) => !visible)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              aria-pressed={showPassword}
+              className="forgot-password-btn"
+              onClick={forgotPassword}
+              disabled={loading}
             >
-              {showPassword ? 'Hide' : 'Show'}
+              Forgot password?
             </button>
-          </span>
-        </label>
-        {mode === 'signin' && (
-          <button type="button" className="auth-forgot" onClick={forgotPassword}>
-            Forgot password?
+          )}
+
+          <button type="submit" className="form-submit" disabled={loading}>
+            {loading ? 'Please wait...' : mode === 'signup' ? 'Create account' : 'Sign in'}
           </button>
-        )}
-        {message && <p className="form-message" role="status">{message}</p>}
-        <button type="submit" className="form-submit" disabled={loading}>
-          {loading ? 'Please wait...' : mode === 'signup' ? 'Create account' : 'Sign in'}
-        </button>
-        <div className="auth-divider"><span>or</span></div>
-        <button
-          type="button"
-          className="auth-google"
-          onClick={signInWithGoogle}
-          disabled={loading}
-        >
-          <span aria-hidden="true">G</span>
-          Continue with Google
-        </button>
-      </form>
+
+          <div className="auth-divider">
+            <span>or</span>
+          </div>
+
+          <button
+            type="button"
+            className="google-auth-btn"
+            onClick={signInWithGoogle}
+            disabled={loading}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+              />
+            </svg>
+            Continue with Google
+          </button>
+        </form>
       </div>
     </section>
   )

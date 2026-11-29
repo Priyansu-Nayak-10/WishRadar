@@ -1,0 +1,735 @@
+/* Account Redesign & Avatar Picker Styles */
+
+.account-page-container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px 16px 48px;
+  box-sizing: border-box;
+}
+
+/* Toast Message */
+.account-toast {
+  position: fixed;
+  top: 84px;
+  right: 24px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(12px);
+  animation: toastFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.account-toast--info {
+  background: rgba(13, 24, 41, 0.95);
+  border: 1px solid var(--accent, #168cff);
+  color: #fff;
+}
+
+.account-toast--success {
+  background: rgba(10, 36, 22, 0.95);
+  border: 1px solid #10b981;
+  color: #34d399;
+}
+
+.account-toast--error {
+  background: rgba(38, 12, 12, 0.95);
+  border: 1px solid #ef4444;
+  color: #f87171;
+}
+
+.toast-close {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+
+.toast-close:hover {
+  opacity: 1;
+}
+
+@keyframes toastFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Layout Grid */
+.account-layout-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .account-layout-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+/* Left Sidebar Overview */
+.account-sidebar-card {
+  background: #09101d;
+  border: 1px solid #162238;
+  border-radius: 16px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: sticky;
+  top: 92px;
+}
+
+.account-sidebar-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.account-sidebar-avatar-wrap {
+  position: relative;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(135deg, rgba(22, 140, 255, 0.4), transparent);
+}
+
+.account-sidebar-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+
+.account-sidebar-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: rgba(22, 140, 255, 0.15);
+  color: var(--accent, #168cff);
+  border-radius: 20px;
+  border: 1px solid rgba(22, 140, 255, 0.3);
+  margin-bottom: 8px;
+}
+
+.account-sidebar-email {
+  font-size: 13px;
+  color: #8c9bb0;
+  word-break: break-all;
+}
+
+.account-sidebar-divider {
+  width: 100%;
+  height: 1px;
+  background: #162238;
+  margin: 20px 0;
+}
+
+.account-sidebar-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+
+.account-stat-box {
+  background: #0d1627;
+  border: 1px solid #1b2944;
+  border-radius: 12px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.account-stat-box:hover {
+  background: #111d33;
+  border-color: var(--accent, #168cff);
+  transform: translateY(-1px);
+}
+
+.stat-number {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #8c9bb0;
+  margin-top: 4px;
+}
+
+.account-sidebar-signout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  background: transparent;
+  border: 1px solid #23334e;
+  border-radius: 10px;
+  color: #a0aec0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.account-sidebar-signout:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+/* Right Main Cards */
+.account-main-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.account-card {
+  background: #09101d;
+  border: 1px solid #162238;
+  border-radius: 16px;
+  padding: 28px;
+  position: relative;
+}
+
+.account-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.account-card__header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+}
+
+.account-card__subhead {
+  font-size: 13px;
+  color: #8c9bb0;
+  margin: 0;
+}
+
+/* Profile Edit & Name */
+.profile-edit-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profile-name-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ccd6e0;
+}
+
+.name-counter {
+  font-size: 12px;
+  color: #8c9bb0;
+  font-weight: 500;
+}
+
+.name-counter.is-overflow {
+  color: #ef4444;
+}
+
+.profile-input-wrapper {
+  position: relative;
+}
+
+.profile-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: #060b16;
+  border: 1px solid #1c2b45;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.profile-input:focus {
+  border-color: var(--accent, #168cff);
+  box-shadow: 0 0 0 3px rgba(22, 140, 255, 0.15);
+}
+
+.profile-input.is-invalid {
+  border-color: #ef4444;
+}
+
+.profile-field-error {
+  font-size: 12px;
+  color: #ef4444;
+  margin: 6px 0 0;
+}
+
+/* Selected Avatar Preview Bar */
+.selected-avatar-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  background: #0d1727;
+  border: 1px solid #1b2a45;
+  border-radius: 12px;
+}
+
+.selected-avatar-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.selected-avatar-text strong {
+  font-size: 15px;
+  color: #fff;
+}
+
+.selected-avatar-text span {
+  font-size: 13px;
+  color: #8c9bb0;
+}
+
+/* Avatar Picker Grid */
+.avatar-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 12px;
+  padding: 4px;
+}
+
+.avatar-option-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 6px;
+  background: #060b16;
+  border: 1px solid #162238;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  outline: none;
+}
+
+.avatar-option-btn:hover {
+  background: #0d1727;
+  border-color: #273b5e;
+  transform: translateY(-2px);
+}
+
+.avatar-option-btn.is-selected {
+  border-color: var(--accent, #168cff);
+  background: rgba(22, 140, 255, 0.08);
+  box-shadow: 0 0 0 2px rgba(22, 140, 255, 0.25);
+}
+
+.avatar-option-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8c9bb0;
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.avatar-option-btn.is-selected .avatar-option-label {
+  color: #fff;
+}
+
+/* Save / Discard Bar */
+.profile-actions-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid #162238;
+}
+
+/* Telegram Card Specifics */
+.telegram-connected-box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.telegram-connected-indicator {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #0c182a;
+  border: 1px solid #1a2c47;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.live-dot--green {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.telegram-connected-text {
+  font-size: 15px;
+  color: #fff;
+  margin: 0 0 4px;
+}
+
+.telegram-connected-hint {
+  font-size: 13px;
+  color: #8c9bb0;
+}
+
+.telegram-intro-text {
+  font-size: 14px;
+  color: #ccd6e0;
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.telegram-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+  background: #060b16;
+  border: 1px solid #162238;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.telegram-step-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #8c9bb0;
+}
+
+.step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(22, 140, 255, 0.15);
+  color: var(--accent, #168cff);
+  font-weight: 700;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.telegram-action-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.telegram-link-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent, #168cff);
+  text-decoration: none;
+  background: rgba(22, 140, 255, 0.1);
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+
+.telegram-link-btn:hover {
+  background: rgba(22, 140, 255, 0.2);
+}
+
+.account-disconnect-btn {
+  align-self: flex-start;
+  padding: 8px 14px;
+  background: transparent;
+  border: 1px solid #3b2323;
+  color: #f87171;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.account-disconnect-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
+}
+
+/* Alert Preferences Card */
+.alert-switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #0c182a;
+  border: 1px solid #1a2c47;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.alert-switch-title {
+  display: block;
+  font-size: 15px;
+  color: #fff;
+  margin-bottom: 2px;
+}
+
+.alert-switch-desc {
+  font-size: 13px;
+  color: #8c9bb0;
+}
+
+.alert-switch {
+  width: 48px;
+  height: 26px;
+  border-radius: 13px;
+  background: #1a273b;
+  border: 1px solid #283b58;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+  padding: 2px;
+  box-sizing: border-box;
+}
+
+.alert-switch.is-checked {
+  background: var(--accent, #168cff);
+  border-color: var(--accent, #168cff);
+}
+
+.alert-switch-thumb {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.alert-switch.is-checked .alert-switch-thumb {
+  transform: translateX(22px);
+}
+
+.alert-prefs-options {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transition: opacity 0.2s ease;
+}
+
+.alert-prefs-options.is-disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.alert-chips-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.alert-chip {
+  padding: 8px 16px;
+  background: #060b16;
+  border: 1px solid #1c2b45;
+  border-radius: 20px;
+  color: #8c9bb0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.alert-chip:hover {
+  border-color: #2b3e60;
+  color: #fff;
+}
+
+.alert-chip.is-selected {
+  background: rgba(22, 140, 255, 0.15);
+  border-color: var(--accent, #168cff);
+  color: #fff;
+}
+
+/* Platforms Multi-select */
+.platform-filter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.platform-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.platform-pill {
+  padding: 6px 14px;
+  background: #060b16;
+  border: 1px solid #1a283f;
+  border-radius: 8px;
+  color: #8c9bb0;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.platform-pill:hover {
+  border-color: #273b5e;
+  color: #fff;
+}
+
+.platform-pill.is-active {
+  background: rgba(22, 140, 255, 0.15);
+  border-color: var(--accent, #168cff);
+  color: #fff;
+}
+
+/* Segmented Control for Ending Hours */
+.segmented-control {
+  display: inline-flex;
+  background: #060b16;
+  border: 1px solid #1a283f;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.segmented-item {
+  padding: 7px 16px;
+  border: none;
+  background: transparent;
+  color: #8c9bb0;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.segmented-item:hover {
+  color: #fff;
+}
+
+.segmented-item.is-selected {
+  background: #16243a;
+  color: var(--accent, #168cff);
+}
+
+.form-field-hint {
+  display: block;
+  font-size: 12px;
+  color: #8c9bb0;
+  margin-top: 6px;
+}
+
+/* Confirm Dialog Backdrop & Card */
+.confirm-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 12, 0.75);
+  backdrop-filter: blur(6px);
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.confirm-dialog-card {
+  background: #09101d;
+  border: 1px solid #1c2b45;
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+.confirm-dialog-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0 0 10px;
+}
+
+.confirm-dialog-desc {
+  font-size: 14px;
+  color: #8c9bb0;
+  line-height: 1.5;
+  margin: 0 0 20px;
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.confirm-btn--destructive {
+  background: #ef4444;
+  color: #fff;
+}
+
+.confirm-btn--destructive:hover {
+  background: #dc2626;
+}
