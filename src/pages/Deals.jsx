@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from 'react'
 import DealCard from '../components/DealCard'
+import DealsSaleLink from '../components/DealsSaleLink'
 import {
   FlameIcon,
   SearchIcon,
@@ -30,7 +31,7 @@ function SkeletonCard() {
   )
 }
 
-export default function Deals({ getGameActions, onAvailabilityChange }) {
+export default function Deals({ getGameActions, onAvailabilityChange, onNavigate }) {
   const initialParams = useMemo(() => {
     if (typeof window === 'undefined') return parseDealsParams('')
     return parseDealsParams(window.location.search)
@@ -172,7 +173,7 @@ export default function Deals({ getGameActions, onAvailabilityChange }) {
 
   return (
     <section className="deals-page-redesign" aria-label="India PC Game Deals">
-      <header className="deals-header">
+      <header id="deals-catalog" className="deals-header">
         <div className="deals-header__titles">
           <span className="lr-section-heading__kicker">India PC store deals</span>
           <div className="deals-header__title-row">
@@ -348,6 +349,8 @@ export default function Deals({ getGameActions, onAvailabilityChange }) {
             </div>
           </div>
         )}
+
+        <DealsSaleLink onOpenSales={() => onNavigate?.('sales')} />
       </div>
 
       {error && (

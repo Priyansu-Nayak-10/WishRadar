@@ -79,6 +79,15 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
               </li>
               <li>
                 <a
+                  href="/sales"
+                  className="footer-link"
+                  onClick={(e) => handleInternalClick(e, 'sales')}
+                >
+                  Sale calendar
+                </a>
+              </li>
+              <li>
+                <a
                   href="/free?tab=coming"
                   className="footer-link"
                   onClick={(e) => handleInternalClick(e, 'upcoming')}

@@ -18,6 +18,7 @@ import GameActions from '../components/GameActions'
 import TopDeals from '../components/TopDeals'
 import PopularGamesSection from '../components/PopularGamesSection'
 import ComingSoonSection from '../components/ComingSoonSection'
+import SaleBanner from '../components/SaleBanner'
 import SafeImage from '../components/SafeImage'
 import TimeLeft from '../components/TimeLeft'
 import {
@@ -1020,6 +1021,8 @@ export function HomeRedesign({
       </section>
 
       <TopDeals getGameActions={getGameActions} onNavigate={onNavigate} />
+
+      <SaleBanner onOpenSales={() => onNavigate('sales')} />
 
       <PopularGamesSection
         deals={deals}

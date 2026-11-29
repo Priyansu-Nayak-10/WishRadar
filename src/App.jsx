@@ -7,6 +7,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import { useDeals } from './lib/dealsData'
 import { loadSnapshot } from './lib/snapshots'
 import HeaderSearch from './components/HeaderSearch'
+import SaleHeaderButton from './components/SaleHeaderButton'
 import { BrandLogo } from './components/BrandLogo'
 import {
   RadarMarkIcon,
@@ -28,6 +29,7 @@ const GameDetailModal = lazy(loadGameDetailModal)
 const Discover = lazy(() => import('./pages/Discover'))
 const FreeNow = lazy(() => import('./pages/FreeNow'))
 const Deals = lazy(() => import('./pages/Deals'))
+const SalesPage = lazy(() => import('./pages/SalesPage'))
 const Wishlist = lazy(() => import('./pages/Wishlist'))
 const News = lazy(() => import('./pages/News'))
 const Account = lazy(() => import('./pages/Account'))
@@ -326,7 +328,7 @@ export default function App() {
 
   useEffect(() => {
     const knownTabs = [
-      'discover', 'free', 'deals', 'library', 'wishlist', 'news', 'account', 'search', 'signin', 'signup', 'forgot',
+      'discover', 'free', 'deals', 'sales', 'library', 'wishlist', 'news', 'account', 'search', 'signin', 'signup', 'forgot',
     ]
     function readRoute() {
       const pathTab = window.location.pathname.replace(/^\/+|\/+$/g, '')
@@ -376,6 +378,7 @@ export default function App() {
         discover: 'WishRadar | Your Game Intelligence',
         free: 'Free Games | WishRadar',
         deals: 'Game Deals | WishRadar',
+        sales: 'Sale Calendar | WishRadar',
         library: 'Library | WishRadar',
         wishlist: 'Wishlist | WishRadar',
         news: 'Gaming News | WishRadar',
@@ -397,7 +400,7 @@ export default function App() {
     }
   }, [])
 
-  function navigateTab(nextTab) {
+  function navigateTab(nextTab, search = '') {
     setAccountMenuOpen(false)
     if (nextTab === 'free') setFreeTab('claim')
     if (nextTab === 'discover') setSubmittedSearch('')
@@ -410,6 +413,7 @@ export default function App() {
       discover: 'WishRadar | Your Game Intelligence',
       free: 'Free Games | WishRadar',
       deals: 'Game Deals | WishRadar',
+      sales: 'Sale Calendar | WishRadar',
       library: 'Library | WishRadar',
       wishlist: 'Wishlist | WishRadar',
       news: 'Gaming News | WishRadar',
@@ -420,7 +424,7 @@ export default function App() {
       forgot: 'Reset Password | WishRadar',
     }
     document.title = titles[nextTab] || 'WishRadar'
-    window.history.pushState({}, '', nextTab === 'discover' ? '/' : `/${nextTab}`)
+    window.history.pushState({}, '', nextTab === 'discover' ? '/' : `/${nextTab}${search}`)
   }
 
   function navigateFreeTab(nextFreeTab) {
@@ -590,6 +594,7 @@ export default function App() {
                 onSelectGame={handleOpenGameDetail}
               />
               <div className="shell-actions">
+                <SaleHeaderButton isActive={tab === 'sales'} onClick={() => navigateTab('sales')} />
                 <button
                   type="button"
                   className="wr-icon-btn wr-icon-btn--round shell-bell"
@@ -616,6 +621,7 @@ export default function App() {
                         <button type="button" role="menuitem" onClick={() => navigateTab('library')}>My Library ({ownedGames.length})</button>
                         <button type="button" role="menuitem" onClick={() => navigateTab('account')}>Connect Telegram</button>
                         <div className="shell-owned-games" role="group" aria-label="Owned games"><strong>Recent Owned ({ownedGames.length})</strong>{ownedGames.length ? ownedGames.slice(0, 4).map((game) => <span key={game.title}>{game.title}</span>) : <span>No owned games yet</span>}</div>
+                        <button type="button" role="menuitem" onClick={() => navigateTab('sales')}>Sale Calendar</button>
                         <button type="button" role="menuitem" onClick={() => navigateTab('news')}>News</button>
                         <span className="shell-account-dropdown__divider" role="separator" />
                         <button type="button" role="menuitem" className="shell-account-dropdown__signout" onClick={handleShellSignOut}>Sign out</button>
@@ -712,7 +718,10 @@ export default function App() {
               />
             )}
             {tab === 'deals' && (
-              <Deals getGameActions={saveActions} />
+              <Deals getGameActions={saveActions} onNavigate={navigateTab} />
+            )}
+            {tab === 'sales' && (
+              <SalesPage onNavigate={navigateTab} />
             )}
             {tab === 'library' && (
               <Library
