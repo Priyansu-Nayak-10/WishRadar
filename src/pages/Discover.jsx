@@ -2,12 +2,16 @@ import { Component, memo, useCallback, useEffect, useMemo, useRef, useState } fr
 import {
   HeartIcon,
   CheckIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   StarIcon,
   CloseIcon,
   ChevronDownIcon,
 } from '../components/icons'
+import {
+  getNextSlideIndex,
+  getPrevSlideTarget,
+  normalizeActiveDotIndex,
+  isCloneIndex,
+} from '../lib/carouselLoop'
 import PlatformIcons from '../components/PlatformIcons'
 import { fetchRawgGames, searchGamesMulti, hasRawgKey } from '../lib/discoverApi'
 import { loadSnapshot } from '../lib/snapshots'
@@ -620,43 +624,159 @@ export function HomeRedesign({
     }
   }, [deals, freeGames, upcomingGames, now])
 
+  // Append a clone of the first slide at the end for seamless forward looping
+  const displaySlides = useMemo(() => {
+    if (!heroSlides.length || heroSlides.length <= 1) return heroSlides
+    const first = heroSlides[0]
+    const clone = {
+      ...first,
+      id: `${first.id}-clone`,
+      isClone: true,
+    }
+    return [...heroSlides, clone]
+  }, [heroSlides])
+
   const isPaused = isHovered || isFocused || isTouching || isTabHidden || reducedMotion
 
-  function goToHero(index) {
+  const resetToFirstSlide = useCallback(() => {
     const carousel = heroCarouselRef.current
-    if (!carousel || !heroSlides.length) return
-    const safeIndex = (index + heroSlides.length) % heroSlides.length
-    heroIndexRef.current = safeIndex
-    setHeroIndex(safeIndex)
+    if (!carousel) return
+    carousel.style.scrollSnapType = 'none'
+    carousel.style.scrollBehavior = 'auto'
     if (typeof carousel.scrollTo === 'function') {
+      carousel.scrollTo({ left: 0, behavior: 'instant' })
+    }
+    carousel.scrollLeft = 0
+    heroIndexRef.current = 0
+    setHeroIndex(0)
+    requestAnimationFrame(() => {
+      if (carousel) {
+        carousel.style.scrollSnapType = ''
+        carousel.style.scrollBehavior = ''
+      }
+    })
+  }, [])
+
+  const goToNext = useCallback(() => {
+    const carousel = heroCarouselRef.current
+    const count = heroSlides.length
+    if (!carousel || count < 2) return
+    const current = heroIndexRef.current
+    const next = getNextSlideIndex(current, count)
+    heroIndexRef.current = next
+    setHeroIndex(next)
+    const leftPos = next * carousel.clientWidth
+
+    if (reducedMotion) {
+      if (isCloneIndex(next, count)) {
+        resetToFirstSlide()
+      } else {
+        carousel.scrollLeft = leftPos
+      }
+      return
+    }
+
+    if (typeof carousel.scrollTo === 'function') {
+      carousel.scrollTo({ left: leftPos, behavior: 'smooth' })
+    } else {
+      carousel.scrollLeft = leftPos
+    }
+
+    if (isCloneIndex(next, count)) {
+      let settled = false
+      const onScrollSettled = () => {
+        if (settled) return
+        settled = true
+        carousel.removeEventListener('scrollend', onScrollSettled)
+        resetToFirstSlide()
+      }
+      carousel.addEventListener('scrollend', onScrollSettled, { once: true })
+      window.setTimeout(onScrollSettled, 700)
+    }
+  }, [heroSlides.length, reducedMotion, resetToFirstSlide])
+
+  const goToPrev = useCallback(() => {
+    const carousel = heroCarouselRef.current
+    const count = heroSlides.length
+    if (!carousel || count < 2) return
+    const current = heroIndexRef.current
+    const target = getPrevSlideTarget(current, count)
+
+    if (target.jumpTo !== null) {
+      carousel.style.scrollSnapType = 'none'
+      carousel.style.scrollBehavior = 'auto'
+      carousel.scrollLeft = target.jumpTo * carousel.clientWidth
+      heroIndexRef.current = target.jumpTo
+
+      requestAnimationFrame(() => {
+        if (!carousel) return
+        carousel.style.scrollSnapType = ''
+        carousel.style.scrollBehavior = ''
+        heroIndexRef.current = target.scrollTo
+        setHeroIndex(target.scrollTo)
+        if (reducedMotion) {
+          carousel.scrollLeft = target.scrollTo * carousel.clientWidth
+        } else if (typeof carousel.scrollTo === 'function') {
+          carousel.scrollTo({
+            left: target.scrollTo * carousel.clientWidth,
+            behavior: 'smooth',
+          })
+        } else {
+          carousel.scrollLeft = target.scrollTo * carousel.clientWidth
+        }
+      })
+    } else {
+      heroIndexRef.current = target.scrollTo
+      setHeroIndex(target.scrollTo)
+      if (reducedMotion) {
+        carousel.scrollLeft = target.scrollTo * carousel.clientWidth
+      } else if (typeof carousel.scrollTo === 'function') {
+        carousel.scrollTo({
+          left: target.scrollTo * carousel.clientWidth,
+          behavior: 'smooth',
+        })
+      } else {
+        carousel.scrollLeft = target.scrollTo * carousel.clientWidth
+      }
+    }
+  }, [heroSlides.length, reducedMotion])
+
+  const goToHero = useCallback((targetIndex) => {
+    const carousel = heroCarouselRef.current
+    const count = heroSlides.length
+    if (!carousel || !count) return
+    const safe = normalizeActiveDotIndex(targetIndex, count)
+    heroIndexRef.current = safe
+    setHeroIndex(safe)
+    if (reducedMotion) {
+      carousel.scrollLeft = safe * carousel.clientWidth
+    } else if (typeof carousel.scrollTo === 'function') {
       carousel.scrollTo({
-        left: safeIndex * carousel.clientWidth,
+        left: safe * carousel.clientWidth,
         behavior: 'smooth',
       })
     } else {
-      carousel.scrollLeft = safeIndex * carousel.clientWidth
+      carousel.scrollLeft = safe * carousel.clientWidth
     }
-  }
+  }, [heroSlides.length, reducedMotion])
 
-  // Autoplay every 6s, loops back to 0 smoothly
+  // Autoplay every 6s, always moving forward smoothly
   useEffect(() => {
-    const carousel = heroCarouselRef.current
     const count = heroSlides.length
-    if (!carousel || isPaused || count < 2) return undefined
+    if (!heroCarouselRef.current || isPaused || count < 2) return undefined
 
     const timer = window.setInterval(() => {
-      const current = heroIndexRef.current
-      const next = (current + 1) % count
-      goToHero(next)
+      goToNext()
     }, 6000)
 
     return () => window.clearInterval(timer)
-  }, [heroSlides.length, isPaused])
+  }, [heroSlides.length, isPaused, goToNext])
 
   // Sync heroIndex with actual scroll position
   useEffect(() => {
     const carousel = heroCarouselRef.current
-    if (!carousel || typeof IntersectionObserver === 'undefined') return undefined
+    const count = heroSlides.length
+    if (!carousel || typeof IntersectionObserver === 'undefined' || count < 2) return undefined
 
     const slideElements = carousel.querySelectorAll('.home-hero-slide')
     if (!slideElements.length) return undefined
@@ -666,9 +786,23 @@ export function HomeRedesign({
         for (const entry of entries) {
           if (entry.isIntersecting) {
             const index = Number(entry.target.getAttribute('data-slide-index'))
-            if (!Number.isNaN(index) && heroIndexRef.current !== index) {
-              heroIndexRef.current = index
-              setHeroIndex(index)
+            if (!Number.isNaN(index)) {
+              if (isCloneIndex(index, count)) {
+                heroIndexRef.current = 0
+                setHeroIndex(0)
+                let settled = false
+                const onScrollSettled = () => {
+                  if (settled) return
+                  settled = true
+                  carousel.removeEventListener('scrollend', onScrollSettled)
+                  resetToFirstSlide()
+                }
+                carousel.addEventListener('scrollend', onScrollSettled, { once: true })
+                window.setTimeout(onScrollSettled, 700)
+              } else if (heroIndexRef.current !== index) {
+                heroIndexRef.current = index
+                setHeroIndex(index)
+              }
             }
           }
         }
@@ -678,15 +812,15 @@ export function HomeRedesign({
 
     slideElements.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
-  }, [heroSlides])
+  }, [displaySlides, heroSlides.length, resetToFirstSlide])
 
   function handleKeyDown(event) {
     if (event.key === 'ArrowLeft') {
       event.preventDefault()
-      goToHero(heroIndex - 1)
+      goToPrev()
     } else if (event.key === 'ArrowRight') {
       event.preventDefault()
-      goToHero(heroIndex + 1)
+      goToNext()
     }
   }
 
@@ -738,8 +872,10 @@ export function HomeRedesign({
                 id="home-hero-carousel"
                 ref={heroCarouselRef}
               >
-                {heroSlides.map((slide, index) => {
-                  const isActive = heroIndex === index
+                {displaySlides.map((slide, index) => {
+                  const isClone = Boolean(slide.isClone)
+                  const activeDotIndex = normalizeActiveDotIndex(heroIndex, heroSlides.length)
+                  const isActive = isClone ? heroIndex === heroSlides.length : heroIndex === index
                   const upcomingActions =
                     slide.type === 'upcoming' && getGameActions
                       ? getGameActions({
@@ -758,16 +894,17 @@ export function HomeRedesign({
                       data-slide-index={index}
                       role="group"
                       aria-roledescription="slide"
-                      aria-label={`${index + 1} of ${heroSlides.length}`}
-                      aria-hidden={!isActive}
+                      aria-label={`${normalizeActiveDotIndex(index, heroSlides.length) + 1} of ${heroSlides.length}`}
+                      aria-hidden={isClone || !isActive}
+                      inert={isClone ? '' : undefined}
                     >
                       <SafeImage
                         src={rawgImage(slide.imageUrl, 640)}
                         steamAppID={slide.steamAppID}
                         alt={slide.title}
-                        loading={index === 0 ? 'eager' : 'lazy'}
-                        fetchPriority={index === 0 ? 'high' : undefined}
-                        decoding={index === 0 ? 'sync' : 'async'}
+                        loading={index === 0 && !isClone ? 'eager' : 'lazy'}
+                        fetchPriority={index === 0 && !isClone ? 'high' : undefined}
+                        decoding={index === 0 && !isClone ? 'sync' : 'async'}
                         className="home-hero-bg"
                       />
                       <div className="home-hero-overlay" />
@@ -854,7 +991,7 @@ export function HomeRedesign({
                               target="_blank"
                               rel="noopener noreferrer"
                               className="wr-cta home-hero-cta"
-                              tabIndex={isActive ? 0 : -1}
+                              tabIndex={isActive && !isClone ? 0 : -1}
                             >
                               {slide.actionLabel}
                             </a>
@@ -866,7 +1003,7 @@ export function HomeRedesign({
                               target="_blank"
                               rel="noopener noreferrer"
                               className="wr-cta home-hero-cta"
-                              tabIndex={isActive ? 0 : -1}
+                              tabIndex={isActive && !isClone ? 0 : -1}
                             >
                               {slide.actionLabel}
                             </a>
@@ -877,7 +1014,7 @@ export function HomeRedesign({
                               <button
                                 type="button"
                                 className={`wr-cta home-hero-cta ${upcomingActions.wishlisted ? 'is-on' : ''}`}
-                                tabIndex={isActive ? 0 : -1}
+                                tabIndex={isActive && !isClone ? 0 : -1}
                                 onClick={() => upcomingActions.onToggleWishlist()}
                               >
                                 {upcomingActions.wishlisted ? 'In Wishlist' : 'Add to wishlist'}
@@ -888,7 +1025,7 @@ export function HomeRedesign({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="wr-cta home-hero-cta"
-                                tabIndex={isActive ? 0 : -1}
+                                tabIndex={isActive && !isClone ? 0 : -1}
                               >
                                 View details
                               </a>
@@ -901,46 +1038,28 @@ export function HomeRedesign({
                 })}
               </div>
 
-              <div className="home-hero-controls">
-                <button
-                  type="button"
-                  className="wr-icon-btn wr-icon-btn--round wr-icon-btn--sm"
-                  aria-label="Previous slide"
-                  onClick={() => goToHero(heroIndex - 1)}
-                >
-                  <ChevronLeftIcon size={16} strokeWidth={2.4} />
-                </button>
-
-                <div className="home-hero-dots" role="tablist" aria-label="Choose featured slide">
-                  {heroSlides.map((slide, index) => (
+              <div className="home-hero-controls" role="tablist" aria-label="Featured slides">
+                {heroSlides.map((slide, index) => {
+                  const isActive = normalizeActiveDotIndex(heroIndex, heroSlides.length) === index
+                  return (
                     <button
                       type="button"
                       key={slide.id}
                       role="tab"
-                      aria-selected={heroIndex === index}
-                      aria-label={`Slide ${index + 1}: ${slide.title}`}
-                      className={heroIndex === index ? 'is-active' : ''}
+                      aria-selected={isActive}
+                      aria-current={isActive ? 'true' : undefined}
+                      aria-label={`Go to slide ${index + 1}: ${slide.title}`}
+                      className={`home-hero-dot ${isActive ? 'is-active' : ''}`}
                       onClick={() => goToHero(index)}
-                    />
-                  ))}
-                </div>
-
-                <span className="home-hero-counter" aria-hidden="true">
-                  {heroIndex + 1} / {heroSlides.length}
-                </span>
-
-                <button
-                  type="button"
-                  className="wr-icon-btn wr-icon-btn--round wr-icon-btn--sm"
-                  aria-label="Next slide"
-                  onClick={() => goToHero(heroIndex + 1)}
-                >
-                  <ChevronRightIcon size={16} strokeWidth={2.4} />
-                </button>
+                    >
+                      <span className="home-hero-dot__inner" aria-hidden="true" />
+                    </button>
+                  )
+                })}
               </div>
 
               <div className="sr-only" aria-live={isPaused ? 'polite' : 'off'}>
-                Slide {heroIndex + 1} of {heroSlides.length}: {heroSlides[heroIndex]?.title}
+                Slide {normalizeActiveDotIndex(heroIndex, heroSlides.length) + 1} of {heroSlides.length}: {heroSlides[normalizeActiveDotIndex(heroIndex, heroSlides.length)]?.title}
               </div>
             </>
           ) : (

@@ -2,7 +2,6 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState, useMemo } fro
 import Footer from './components/Footer'
 import useLocalStorage from './hooks/useLocalStorage'
 import { hasSupabaseConfig, supabase } from './lib/supabase'
-import SafeImage from './components/SafeImage'
 import ErrorBoundary from './components/ErrorBoundary'
 import { useDeals } from './lib/dealsData'
 import { loadSnapshot } from './lib/snapshots'
@@ -10,8 +9,6 @@ import HeaderSearch from './components/HeaderSearch'
 import SaleHeaderButton from './components/SaleHeaderButton'
 import { BrandLogo } from './components/BrandLogo'
 import {
-  RadarMarkIcon,
-  BellIcon,
   CompassIcon,
   GiftIcon,
   TagIcon,
@@ -595,14 +592,6 @@ export default function App() {
               />
               <div className="shell-actions">
                 <SaleHeaderButton isActive={tab === 'sales'} onClick={() => navigateTab('sales')} />
-                <button
-                  type="button"
-                  className="wr-icon-btn wr-icon-btn--round shell-bell"
-                  aria-label="Notifications: no new alerts"
-                  title="Notifications"
-                >
-                  <BellIcon size={20} />
-                </button>
                 {session ? (
                   <div className="shell-account-menu">
                     <button
@@ -619,10 +608,6 @@ export default function App() {
                       <div className="shell-account-dropdown" id="account-navigation-menu" role="menu">
                         <button type="button" role="menuitem" onClick={() => navigateTab('account')}>Profile &amp; Account</button>
                         <button type="button" role="menuitem" onClick={() => navigateTab('library')}>My Library ({ownedGames.length})</button>
-                        <button type="button" role="menuitem" onClick={() => navigateTab('account')}>Connect Telegram</button>
-                        <div className="shell-owned-games" role="group" aria-label="Owned games"><strong>Recent Owned ({ownedGames.length})</strong>{ownedGames.length ? ownedGames.slice(0, 4).map((game) => <span key={game.title}>{game.title}</span>) : <span>No owned games yet</span>}</div>
-                        <button type="button" role="menuitem" onClick={() => navigateTab('sales')}>Sale Calendar</button>
-                        <button type="button" role="menuitem" onClick={() => navigateTab('news')}>News</button>
                         <span className="shell-account-dropdown__divider" role="separator" />
                         <button type="button" role="menuitem" className="shell-account-dropdown__signout" onClick={handleShellSignOut}>Sign out</button>
                       </div>
@@ -797,11 +782,6 @@ export default function App() {
                 strokeWidth={isActive ? 2 : 1.75}
               />
               <span className="nav-label">{t.label}</span>
-              {t.id === 'wishlist' && wishlist.length > 0 && (
-                <span className="nav-count" aria-label={`${wishlist.length} wishlisted games`}>
-                  {wishlist.length}
-                </span>
-              )}
             </button>
           )
         })}

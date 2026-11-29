@@ -25,10 +25,18 @@ export default function SaleHeaderButton({ isActive = false, onClick }) {
       }`}
     >
       <Calendar size={18} strokeWidth={2} className="shrink-0 text-[#3AA0FF]" aria-hidden="true" />
-      <span className="whitespace-nowrap max-[900px]:hidden">Sale calendar</span>
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap max-[900px]:hidden">
+        Sale calendar
+        {isLive && (
+          <span
+            className="h-2 w-2 shrink-0 rounded-full bg-[var(--success)] animate-pulse motion-reduce:animate-none"
+            aria-hidden="true"
+          />
+        )}
+      </span>
       {isLive && (
         <span
-          className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[var(--bg)] bg-[var(--success)]"
+          className="hidden max-[900px]:block absolute top-2 right-2 h-2.5 w-2.5 rounded-full border-2 border-[#0d2347] bg-[var(--success)]"
           aria-hidden="true"
         />
       )}

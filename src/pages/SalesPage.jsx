@@ -10,7 +10,7 @@ export default function SalesPage({ onNavigate }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] py-2 sm:py-4">
+    <div className="mx-auto w-full max-w-[1280px] pt-2 sm:pt-4 pb-6">
       <SaleCalendar onBrowseDeals={handleBrowseDeals} />
     </div>
   )

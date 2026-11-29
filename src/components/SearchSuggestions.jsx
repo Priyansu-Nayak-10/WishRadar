@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import SafeImage from './SafeImage'
 import PlatformIcons from './PlatformIcons'
+import SearchSkeleton from './SearchSkeleton'
 import { rawgImage } from '../lib/rawgImage'
 
 export const SearchSuggestions = memo(function SearchSuggestions({
@@ -24,17 +25,7 @@ export const SearchSuggestions = memo(function SearchSuggestions({
     >
       {/* 1. Loading Skeleton */}
       {loading && suggestions.length === 0 && (
-        <div className="search-suggestions__skeleton" aria-busy="true">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="search-suggestions__skeleton-row">
-              <div className="search-suggestions__skeleton-thumb lr-skeleton" />
-              <div className="search-suggestions__skeleton-meta">
-                <div className="search-suggestions__skeleton-line search-suggestions__skeleton-line--title lr-skeleton" />
-                <div className="search-suggestions__skeleton-line search-suggestions__skeleton-line--sub lr-skeleton" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <SearchSkeleton rows={4} />
       )}
 
       {/* 2. Error / Missing RAWG Key Notice */}

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { useGameSuggestions } from '../hooks/useGameSuggestions'
-import { SearchIcon, ChevronDownIcon } from './icons'
+import { SearchIcon, ChevronDownIcon, CloseIcon } from './icons'
+import SearchSkeleton from './SearchSkeleton'
 
 const loadSearchSuggestions = () => import('./SearchSuggestions')
 const SearchSuggestions = lazy(loadSearchSuggestions)
@@ -8,15 +9,7 @@ const SearchSuggestions = lazy(loadSearchSuggestions)
 function SuggestionsFallback() {
   return (
     <div className="search-suggestions" role="listbox" aria-label="Loading suggestions">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="search-suggestions__skeleton" aria-hidden="true">
-          <div className="search-suggestions__skeleton-thumb lr-skeleton" />
-          <div className="search-suggestions__skeleton-text">
-            <div className="lr-skeleton" style={{ width: '65%', height: 14 }} />
-            <div className="lr-skeleton" style={{ width: '40%', height: 11 }} />
-          </div>
-        </div>
-      ))}
+      <SearchSkeleton rows={4} />
     </div>
   )
 }
@@ -116,6 +109,20 @@ export default function HeaderSearch({
           }
           autoComplete="off"
         />
+        {Boolean(query) && (
+          <button
+            type="button"
+            className="shell-search-clear"
+            aria-label="Clear search"
+            onClick={() => {
+              setQuery('')
+              headerSuggestions.clear()
+              searchInputRef.current?.focus()
+            }}
+          >
+            <CloseIcon size={16} />
+          </button>
+        )}
         {headerSuggestions.isOpen && (
           <Suspense fallback={<SuggestionsFallback />}>
             <SearchSuggestions
