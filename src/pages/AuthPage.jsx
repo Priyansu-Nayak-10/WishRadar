@@ -31,9 +31,9 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
     if (/[0-9]/.test(password)) score += 1
     if (/[^A-Za-z0-9]/.test(password)) score += 1
 
-    if (score <= 1) return { score: 1, label: 'Weak', color: '#F87171' }
-    if (score <= 3) return { score: 2, label: 'Moderate', color: '#FBBF24' }
-    return { score: 3, label: 'Strong', color: '#86EF4A' }
+    if (score <= 1) return { score: 1, label: 'Weak', color: 'var(--danger)' }
+    if (score <= 3) return { score: 2, label: 'Moderate', color: 'var(--warning)' }
+    return { score: 3, label: 'Strong', color: 'var(--success)' }
   }, [password])
 
   const validateForm = () => {
@@ -192,16 +192,16 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
 
               {mode === 'forgot' ? (
                 <>
-                  <h2 className="wr-auth-card-title">Reset your password</h2>
+                  <h1 className="wr-auth-card-title">Reset your password</h1>
                   <p className="wr-auth-card-subtitle">
                     Enter your email and we'll send a password recovery link.
                   </p>
                 </>
               ) : (
                 <>
-                  <h2 className="wr-auth-card-title">
+                  <h1 className="wr-auth-card-title">
                     {mode === 'signup' ? 'Create your account' : 'Welcome back'}
-                  </h2>
+                  </h1>
                   <p className="wr-auth-card-subtitle">
                     {mode === 'signup'
                       ? 'Track deals, free giveaways, and get instant alerts.'

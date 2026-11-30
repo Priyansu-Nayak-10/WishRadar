@@ -11,7 +11,7 @@
   --accent: #168CFF;        /* links, icons, borders, active states, focus ring */
   --accent-hover: #3AA0FF;
   --accent-fill: #0B6FD6;   /* FILLED buttons with white text (contrast 4.9:1) */
-  --accent-fill-hover: #0E77E4;
+  --accent-fill-hover: #1280F0;
   --accent-soft: rgba(22, 140, 255, 0.14);   /* tinted backgrounds */
   --accent-glow: 0 0 0 1px rgba(22, 140, 255, 0.55), 0 0 18px rgba(22, 140, 255, 0.30);
   --success: #86EF4A;       /* discount/sale badges, free, with DARK text */
