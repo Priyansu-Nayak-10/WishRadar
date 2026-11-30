@@ -84,26 +84,41 @@ const LOCAL_STORAGE_KEY = 'wishradar_user_profile'
 
 /**
  * Reads cached profile from localStorage.
+ * If expectedUserId is provided, ensures cache belongs to that user.
+ * Older caches without userId or caches with mismatched userId are treated as a mismatch (return null).
  */
-export function getCachedProfile() {
+export function getCachedProfile(expectedUserId) {
   try {
     const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY)
     if (!raw) return null
-    return JSON.parse(raw)
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return null
+
+    if (expectedUserId) {
+      if (!parsed.userId || parsed.userId !== expectedUserId) {
+        return null
+      }
+    }
+
+    return parsed
   } catch {
     return null
   }
 }
 
 /**
- * Saves profile to localStorage cache.
+ * Saves profile to localStorage cache, preserving or setting userId for safety against account switching.
  */
-export function setCachedProfile(profile) {
+export function setCachedProfile(profile, userId) {
   try {
     if (!profile) {
       window.localStorage.removeItem(LOCAL_STORAGE_KEY)
     } else {
-      window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(profile))
+      const payload = {
+        ...profile,
+        ...(userId ? { userId } : (profile.userId ? { userId: profile.userId } : {})),
+      }
+      window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload))
     }
   } catch {}
 }

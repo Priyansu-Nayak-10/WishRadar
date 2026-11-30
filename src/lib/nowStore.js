@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore, useState, useCallback } from 'react'
 
 const TICK_MS = 60000
 const listeners = new Set()
@@ -26,18 +26,29 @@ function subscribe(listener) {
   }
 }
 
-function getSnapshot() {
+export function getSnapshot() {
   return currentNow
 }
 
-function getServerSnapshot() {
+export function getServerSnapshot() {
   return currentNow
 }
+
+export const noopSubscribe = () => () => {}
+export { subscribe, listeners }
 
 /**
- * Subscribes to a single shared 60-second clock.
+ * Subscribes to a single shared 60-second clock when enabled.
  * Only one setInterval exists across the entire app while >= 1 subscriber is mounted.
+ * When enabled is false, does not subscribe to the clock and returns a stable frozen timestamp.
  */
-export function useNow() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+export function useNow(enabled = true) {
+  const [frozenNow] = useState(() => Date.now())
+  const getFrozenSnapshot = useCallback(() => frozenNow, [frozenNow])
+
+  return useSyncExternalStore(
+    enabled ? subscribe : noopSubscribe,
+    enabled ? getSnapshot : getFrozenSnapshot,
+    enabled ? getServerSnapshot : getFrozenSnapshot
+  )
 }

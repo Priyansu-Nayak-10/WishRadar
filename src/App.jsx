@@ -10,6 +10,7 @@ import SaleHeaderButton from './components/SaleHeaderButton'
 import { BrandLogo } from './components/BrandLogo'
 import Avatar from './components/Avatar'
 import { getCachedProfile, setCachedProfile, getDefaultDisplayName, DEFAULT_AVATAR_ID } from './lib/profileValidation'
+import { clearUserLocalData } from './lib/clearUserLocalData'
 import {
   CompassIcon,
   GiftIcon,
@@ -145,6 +146,12 @@ export default function App() {
       return
     }
     let cancelled = false
+    // If cached profile belongs to this session, load it immediately into state
+    const cached = getCachedProfile(session.user.id)
+    if (cached) {
+      setUserProfile(cached)
+    }
+
     supabase
       .from('profiles')
       .select('display_name, avatar_id')
@@ -158,14 +165,14 @@ export default function App() {
             avatarId: data.avatar_id || DEFAULT_AVATAR_ID,
           }
           setUserProfile(prof)
-          setCachedProfile(prof)
+          setCachedProfile(prof, session.user.id)
         } else {
           const fallbackProf = {
             displayName: getDefaultDisplayName(session.user),
             avatarId: DEFAULT_AVATAR_ID,
           }
           setUserProfile(fallbackProf)
-          setCachedProfile(fallbackProf)
+          setCachedProfile(fallbackProf, session.user.id)
         }
       })
     return () => {
@@ -275,8 +282,20 @@ export default function App() {
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase) return undefined
 
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    let prevSession = null
+    supabase.auth.getSession().then(({ data }) => {
+      prevSession = data.session
+      setSession(data.session)
+    })
+    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      // If transition is SIGNED_OUT from an existing signed-in state, clear user data
+      if (event === 'SIGNED_OUT' && prevSession) {
+        clearUserLocalData()
+        setOwnedGames([])
+        setWishlist([])
+        setUserProfile(null)
+      }
+      prevSession = nextSession
       setSession(nextSession)
     })
     return () => data.subscription.unsubscribe()
@@ -486,12 +505,10 @@ export default function App() {
   }, [submittedSearch, submittedCategory])
 
   async function signOut() {
-    try {
-      window.localStorage.removeItem('wishradar_library')
-      window.localStorage.removeItem('wishradar_wishlist')
-    } catch {}
+    clearUserLocalData()
     setOwnedGames([])
     setWishlist([])
+    setUserProfile(null)
     if (!supabase) return
     await supabase.auth.signOut()
   }

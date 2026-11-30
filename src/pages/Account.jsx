@@ -6,6 +6,7 @@ import {
   setCachedProfile,
   DEFAULT_AVATAR_ID,
 } from '../lib/profileValidation.js'
+import { clearUserLocalData } from '../lib/clearUserLocalData.js'
 import AccountSidebar from '../components/account/AccountSidebar.jsx'
 import ProfileCard from '../components/account/ProfileCard.jsx'
 import TelegramCard from '../components/account/TelegramCard.jsx'
@@ -36,7 +37,7 @@ export default function Account({
   const [profileSaving, setProfileSaving] = useState(false)
   const [profile, setProfile] = useState(() => {
     return (
-      getCachedProfile() || {
+      getCachedProfile(session?.user?.id) || {
         displayName: session?.user ? getDefaultDisplayName(session.user) : 'Hunter',
         avatarId: DEFAULT_AVATAR_ID,
       }
@@ -100,7 +101,7 @@ export default function Account({
             avatarId: data.avatar_id || DEFAULT_AVATAR_ID,
           }
           setProfile(loaded)
-          setCachedProfile(loaded)
+          setCachedProfile(loaded, session.user.id)
           onProfileUpdated?.(loaded)
         } else {
           // No profile row yet, create default
@@ -109,7 +110,7 @@ export default function Account({
             avatarId: DEFAULT_AVATAR_ID,
           }
           setProfile(defaultProf)
-          setCachedProfile(defaultProf)
+          setCachedProfile(defaultProf, session.user.id)
           onProfileUpdated?.(defaultProf)
           // Upsert to DB in background
           supabase
@@ -211,7 +212,7 @@ export default function Account({
 
       const next = { displayName, avatarId }
       setProfile(next)
-      setCachedProfile(next)
+      setCachedProfile(next, session.user.id)
       onProfileUpdated?.(next)
       showToast('Profile updated successfully!', 'success')
     } catch (err) {
@@ -346,11 +347,7 @@ export default function Account({
 
   async function signOut() {
     setLoading(true)
-    try {
-      window.localStorage.removeItem('wishradar_library')
-      window.localStorage.removeItem('wishradar_wishlist')
-      window.localStorage.removeItem('wishradar_user_profile')
-    } catch {}
+    clearUserLocalData()
     if (typeof onSignOut === 'function') {
       await onSignOut()
     } else {

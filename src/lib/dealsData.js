@@ -517,9 +517,7 @@ export function useDealsData() {
 
 export function useDeals({ subscribeToTime = false } = {}) {
   const data = useDealsData()
-  const staticNow = useMemo(() => Date.now(), [])
-  const liveNow = subscribeToTime ? useNow() : staticNow
-  const now = subscribeToTime ? liveNow : staticNow
+  const now = useNow(subscribeToTime)
 
   const ageMs = data.generatedAt ? Math.max(0, now - Date.parse(data.generatedAt)) : 0
   const isStale = Boolean(data.generatedAt) && Number.isFinite(ageMs) && ageMs > STALE_THRESHOLD_MS
