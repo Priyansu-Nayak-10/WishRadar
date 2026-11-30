@@ -224,6 +224,31 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
 
         {/* Bottom bar */}
         <div className="footer-bottom">
+          <div className="footer-bottom-links" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '8px' }}>
+            <a
+              href="/privacy"
+              className="footer-link"
+              onClick={(e) => handleInternalClick(e, 'privacy')}
+            >
+              Privacy Policy
+            </a>
+            <span className="footer-sep" aria-hidden="true">{'\u00b7'}</span>
+            <a
+              href="/terms"
+              className="footer-link"
+              onClick={(e) => handleInternalClick(e, 'terms')}
+            >
+              Terms of Service
+            </a>
+            <span className="footer-sep" aria-hidden="true">{'\u00b7'}</span>
+            <a
+              href="/data-deletion"
+              className="footer-link"
+              onClick={(e) => handleInternalClick(e, 'data-deletion')}
+            >
+              Data Deletion
+            </a>
+          </div>
           <span className="footer-copyright">
             {'\u00a9'} 2026 WishRadar
           </span>

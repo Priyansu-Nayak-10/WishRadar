@@ -11,6 +11,8 @@ import AccountSidebar from '../components/account/AccountSidebar.jsx'
 import ProfileCard from '../components/account/ProfileCard.jsx'
 import TelegramCard from '../components/account/TelegramCard.jsx'
 import AlertPreferences from '../components/account/AlertPreferences.jsx'
+import DeleteAccountDialog from '../components/account/DeleteAccountDialog.jsx'
+import { getDeletionErrorMessage } from '../lib/accountDeletionHelpers.js'
 import '../styles/accountPage.css'
 
 export default function Account({
@@ -59,6 +61,10 @@ export default function Account({
   const [preferencesSaving, setPreferencesSaving] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [reloadTrigger, setReloadTrigger] = useState(0)
+
+  // Account deletion state
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [deletingAccount, setDeletingAccount] = useState(false)
 
   const showToast = (msg, type = 'info') => {
     setMessage(msg)
@@ -357,6 +363,36 @@ export default function Account({
     setLoading(false)
   }
 
+  async function handleDeleteAccount() {
+    if (!supabase || !session) return
+    setDeletingAccount(true)
+    try {
+      const { data, error } = await supabase.functions.invoke('delete-account', {
+        method: 'POST',
+      })
+      if (error) throw error
+      if (data?.error) throw new Error(data.error)
+
+      clearUserLocalData()
+      if (typeof onSignOut === 'function') {
+        await onSignOut()
+      } else {
+        await supabase.auth.signOut()
+      }
+      setShowDeleteDialog(false)
+      onNavigate?.('discover')
+      setTimeout(() => {
+        alert('Your account was deleted.')
+      }, 100)
+    } catch (err) {
+      console.error('Account deletion error:', err)
+      setShowDeleteDialog(false)
+      showToast(getDeletionErrorMessage(err), 'error')
+    } finally {
+      setDeletingAccount(false)
+    }
+  }
+
   async function forgotPassword() {
     if (!supabase) return
     const cleanEmail = email.trim()
@@ -478,8 +514,61 @@ export default function Account({
               saving={preferencesSaving}
               loading={settingsLoading}
             />
+
+            {/* 4. Danger Zone: Self-Serve Account Deletion Card */}
+            <div className="account-card" style={{ borderColor: 'rgba(239, 68, 68, 0.25)', background: 'rgba(239, 68, 68, 0.02)' }}>
+              <div className="account-card__header">
+                <div>
+                  <h3 style={{ color: '#F87171' }}>Delete Account</h3>
+                  <p className="account-card__subhead">Permanently erase your account, game library, wishlist, and alert settings</p>
+                </div>
+              </div>
+              <div style={{ padding: '0 0 16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <p style={{ margin: 0, fontSize: '0.875rem', color: '#94a3b8', lineHeight: 1.5 }}>
+                  Once deleted, your profile data, saved games, Telegram alerts, and custom thresholds cannot be recovered.
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setShowDeleteDialog(true)}
+                    disabled={deletingAccount}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      background: 'transparent',
+                      border: '1px solid #ef4444',
+                      color: '#ef4444',
+                      padding: '8px 16px',
+                      borderRadius: '8px',
+                      fontSize: '0.85rem',
+                      fontWeight: 600,
+                      cursor: deletingAccount ? 'not-allowed' : 'pointer',
+                      transition: 'all 0.15s ease',
+                    }}
+                    onMouseOver={(e) => {
+                      if (!deletingAccount) {
+                        e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)'
+                      }
+                    }}
+                    onMouseOut={(e) => {
+                      e.currentTarget.style.background = 'transparent'
+                    }}
+                  >
+                    Delete my account
+                  </button>
+                </div>
+              </div>
+            </div>
           </main>
         </div>
+
+        <DeleteAccountDialog
+          isOpen={showDeleteDialog}
+          loading={deletingAccount}
+          onConfirm={handleDeleteAccount}
+          onCancel={() => setShowDeleteDialog(false)}
+        />
       </div>
     )
   }
@@ -571,6 +660,33 @@ export default function Account({
             {loading ? 'Please wait...' : mode === 'signup' ? 'Create account' : 'Sign in'}
           </button>
 
+          {mode === 'signup' && (
+            <p className="auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '4px 0 0' }}>
+              By continuing you agree to the{' '}
+              <a
+                href="/terms"
+                onClick={(e) => {
+                  e.preventDefault()
+                  onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
+                }}
+                style={{ color: '#38bdf8', textDecoration: 'underline' }}
+              >
+                Terms
+              </a>{' '}
+              and{' '}
+              <a
+                href="/privacy"
+                onClick={(e) => {
+                  e.preventDefault()
+                  onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
+                }}
+                style={{ color: '#38bdf8', textDecoration: 'underline' }}
+              >
+                Privacy Policy
+              </a>.
+            </p>
+          )}
+
           <div className="auth-divider">
             <span>or</span>
           </div>
@@ -601,6 +717,31 @@ export default function Account({
             </svg>
             Continue with Google
           </button>
+
+          <p className="auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '4px 0 0' }}>
+            By continuing you agree to the{' '}
+            <a
+              href="/terms"
+              onClick={(e) => {
+                e.preventDefault()
+                onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
+              }}
+              style={{ color: '#38bdf8', textDecoration: 'underline' }}
+            >
+              Terms
+            </a>{' '}
+            and{' '}
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                e.preventDefault()
+                onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
+              }}
+              style={{ color: '#38bdf8', textDecoration: 'underline' }}
+            >
+              Privacy Policy
+            </a>.
+          </p>
         </form>
       </div>
     </section>

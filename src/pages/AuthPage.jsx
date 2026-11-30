@@ -11,7 +11,7 @@ import { ArrowLeftIcon } from '../components/icons'
  * - Right panel: Tidy form card with plain inline "Back to home" link, neutral social buttons,
  *   tighter spacing to avoid vertical scrolling on laptops, and inline validation.
  */
-export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBackToLanding }) {
+export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBackToLanding, onNavigate }) {
   const [mode, setMode] = useState(initialMode) // 'signin' | 'signup' | 'forgot'
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -284,6 +284,31 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                   </svg>
                   <span>Continue with Facebook</span>
                 </button>
+
+                <p className="wr-auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '4px 0 0' }}>
+                  By continuing you agree to the{' '}
+                  <a
+                    href="/terms"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
+                    }}
+                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
+                  >
+                    Terms
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href="/privacy"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
+                    }}
+                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
+                  >
+                    Privacy Policy
+                  </a>.
+                </p>
               </div>
             )}
 
@@ -438,6 +463,33 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                   ? 'Sign in'
                   : 'Send recovery link'}
               </button>
+
+              {mode === 'signup' && (
+                <p className="wr-auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '8px 0 0' }}>
+                  By continuing you agree to the{' '}
+                  <a
+                    href="/terms"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
+                    }}
+                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
+                  >
+                    Terms
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href="/privacy"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
+                    }}
+                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
+                  >
+                    Privacy Policy
+                  </a>.
+                </p>
+              )}
             </form>
 
             {/* Footer switcher */}

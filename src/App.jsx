@@ -36,6 +36,9 @@ const Account = lazy(() => import('./pages/Account'))
 const Library = lazy(() => import('./pages/Library'))
 const LandingPage = lazy(() => import('./pages/LandingPage'))
 const AuthPage = lazy(() => import('./pages/AuthPage'))
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
+const TermsOfService = lazy(() => import('./pages/TermsOfService'))
+const DataDeletion = lazy(() => import('./pages/DataDeletion'))
 
 function RouteFallback() {
   const [showSpinner, setShowSpinner] = useState(false)
@@ -382,6 +385,7 @@ export default function App() {
   useEffect(() => {
     const knownTabs = [
       'discover', 'free', 'deals', 'sales', 'library', 'wishlist', 'news', 'account', 'search', 'signin', 'signup', 'forgot',
+      'privacy', 'terms', 'data-deletion',
     ]
     function readRoute() {
       const pathTab = window.location.pathname.replace(/^\/+|\/+$/g, '')
@@ -401,6 +405,22 @@ export default function App() {
       if (route === 'signin' || route === 'signup' || route === 'forgot') {
         setTab(route)
         document.title = route === 'signup' ? 'Sign Up | WishRadar' : route === 'forgot' ? 'Reset Password | WishRadar' : 'Sign In | WishRadar'
+        return
+      }
+
+      if (route === 'privacy') {
+        setTab('privacy')
+        document.title = 'Privacy Policy | WishRadar'
+        return
+      }
+      if (route === 'terms') {
+        setTab('terms')
+        document.title = 'Terms of Service | WishRadar'
+        return
+      }
+      if (route === 'data-deletion') {
+        setTab('data-deletion')
+        document.title = 'Data Deletion Instructions | WishRadar'
         return
       }
 
@@ -440,6 +460,9 @@ export default function App() {
         signin: 'Sign In | WishRadar',
         signup: 'Sign Up | WishRadar',
         forgot: 'Reset Password | WishRadar',
+        privacy: 'Privacy Policy | WishRadar',
+        terms: 'Terms of Service | WishRadar',
+        'data-deletion': 'Data Deletion Instructions | WishRadar',
         'not-found': 'Page Not Found | WishRadar',
       }
       document.title = routeTitles[route] || (knownTabs.includes(route) ? 'WishRadar' : 'Page Not Found | WishRadar')
@@ -475,6 +498,9 @@ export default function App() {
       signin: 'Sign In | WishRadar',
       signup: 'Sign Up | WishRadar',
       forgot: 'Reset Password | WishRadar',
+      privacy: 'Privacy Policy | WishRadar',
+      terms: 'Terms of Service | WishRadar',
+      'data-deletion': 'Data Deletion Instructions | WishRadar',
     }
     document.title = titles[nextTab] || 'WishRadar'
     window.history.pushState({}, '', nextTab === 'discover' ? '/' : `/${nextTab}${search}`)
@@ -819,8 +845,12 @@ export default function App() {
                   navigateTab('discover')
                 }}
                 onBackToLanding={() => navigateTab('discover')}
+                onNavigate={navigateTab}
               />
             )}
+            {tab === 'privacy' && <PrivacyPolicy onNavigate={navigateTab} />}
+            {tab === 'terms' && <TermsOfService onNavigate={navigateTab} />}
+            {tab === 'data-deletion' && <DataDeletion onNavigate={navigateTab} />}
             {tab === 'not-found' && (
               <section className="not-found-redesign" role="alert">
                 <div className="lr-art-fallback" aria-hidden="true">404</div>
