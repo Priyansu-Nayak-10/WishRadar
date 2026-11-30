@@ -15,7 +15,7 @@ import {
  * Public page for signed-out visitors at route "/".
  * Explains WishRadar with Electric Blue theme.
  */
-export default function LandingPage({ onSignIn, onSignUp, onExplore }) {
+export default function LandingPage({ onSignIn, onSignUp, onExplore: _onExplore }) {
   const scrollToSection = (id) => {
     const el = document.getElementById(id)
     if (el) {

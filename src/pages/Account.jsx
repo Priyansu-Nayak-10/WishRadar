@@ -35,7 +35,7 @@ export default function Account({
   const [toastType, setToastType] = useState('info') // info, success, error
 
   // Profile data state
-  const [profileLoading, setProfileLoading] = useState(Boolean(session && supabase))
+  const [_profileLoading, setProfileLoading] = useState(Boolean(session && supabase))
   const [profileSaving, setProfileSaving] = useState(false)
   const [profile, setProfile] = useState(() => {
     return (

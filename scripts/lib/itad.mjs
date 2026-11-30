@@ -1,5 +1,5 @@
 export const ITAD_BASE_URL = 'https://api.isthereanydeal.com'
-export const USER_AGENT = 'LootRadar/1.0 (free portfolio project)'
+export const USER_AGENT = 'WishRadar/1.0 (free portfolio project)'
 export const DEFAULT_COUNTRY = 'IN'
 export const DEFAULT_CURRENCY = 'INR'
 export const REQUEST_TIMEOUT_MS = 15000

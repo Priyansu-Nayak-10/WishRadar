@@ -11,7 +11,6 @@ import {
   isActive,
   formatTimeLeft,
   formatStartsIn,
-  parseEndDate,
   formatWorthInr,
   mergeFreeSources,
   sortFreeGames,
@@ -71,10 +70,8 @@ const FreeCard = memo(function FreeCard({ game, now, fxRate, getGameActions, onG
   const rawTitle = game.title || game.name || 'Free Game'
   const title = cleanTitle(rawTitle) || 'Free Game'
   const store = normalizeStore(game)
-  const isConsole = /(playstation|ps4|ps5|xbox)/i.test(game.platforms || '')
 
   const timeLeft = formatTimeLeft(game.end_date || game.endDate, now)
-  const isTba = !(game.end_date || game.endDate) || timeLeft.text === 'Time TBA'
 
   const actions = getGameActions({
     title,

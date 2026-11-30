@@ -849,7 +849,7 @@ export default function Wishlist({
           </div>
         ) : (
           <div className="wishlist-grid-redesign">
-            {sortedGames.map((game, index) => {
+            {sortedGames.map((game) => {
               const key = titleKey(game.title)
               const deal = getDealForGame(game)
               const freeGame = findFreeGame(game.title)

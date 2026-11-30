@@ -1,7 +1,7 @@
 import { BrandLogo } from './BrandLogo'
 
 export default function Footer({ onNavigate, onNavigateFreeTab }) {
-  function handleInternalClick(event, destination, subTab) {
+  function handleInternalClick(event, destination, _subTab) {
     event.preventDefault()
     if (destination === 'telegram') {
       onNavigate?.('account')

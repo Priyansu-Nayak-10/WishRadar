@@ -55,7 +55,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!data/|api/|assets/).*)",
+      "source": "/((?!data/|api/|assets/|manifest\\.webmanifest).*)",
       "destination": "/index.html"
     }
   ]

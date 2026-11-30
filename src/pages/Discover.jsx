@@ -13,12 +13,11 @@ import {
   isCloneIndex,
 } from '../lib/carouselLoop'
 import PlatformIcons from '../components/PlatformIcons'
-import { fetchRawgGames, searchGamesMulti, hasRawgKey } from '../lib/discoverApi'
+import { searchGamesMulti, hasRawgKey } from '../lib/discoverApi'
 import { loadSnapshot } from '../lib/snapshots'
 import { rawgImage } from '../lib/rawgImage'
 import { useNow } from '../lib/nowStore'
 import { cleanNewsText, fetchNewsSnapshot, formatNewsRelativeTime } from '../lib/newsHelpers'
-import GameActions from '../components/GameActions'
 import TopDeals from '../components/TopDeals'
 import PopularGamesSection from '../components/PopularGamesSection'
 import ComingSoonSection from '../components/ComingSoonSection'
@@ -45,10 +44,6 @@ import { wishRadarArt } from '../assets/art'
 
 const SKELETON_ITEMS = Array.from({ length: 12 }, (_, i) => i)
 
-function dateString(date) {
-  return date.toISOString().slice(0, 10)
-}
-
 function formatDate(value) {
   if (!value || value === 'TBA') return 'Release date TBA'
   const date = new Date(`${value}T00:00:00`)
@@ -58,42 +53,6 @@ function formatDate(value) {
     month: 'short',
     year: 'numeric',
   }).format(date)
-}
-
-function formatNewsDate(value) {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric',
-    month: 'short',
-  }).format(date)
-}
-
-function formatRelativeTime(value) {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
-  const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000))
-  if (minutes < 60) return `${minutes || 1}m ago`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  const days = Math.floor(hours / 24)
-  return `${days}d ago`
-}
-
-function formatCountdown(endDate, now) {
-  if (!endDate || endDate === 'N/A') return 'Limited Time'
-  const str = String(endDate)
-  const cleanDate = str.includes('T') ? str : str.replace(' ', 'T') + 'Z'
-  const end = new Date(cleanDate).getTime()
-  if (Number.isNaN(end)) return 'Limited Time'
-  const diff = end - (now || Date.now())
-  if (diff <= 0) return 'Ended'
-  const days = Math.floor(diff / 86400000)
-  const hours = Math.floor((diff % 86400000) / 3600000)
-  const mins = Math.floor((diff % 3600000) / 60000)
-  if (days > 0) return `${days}d ${hours}h left`
-  if (hours > 0) return `${hours}h ${mins}m left`
-  return `${mins}m left`
 }
 
 const GameTile = memo(function GameTile({ game, badge, getGameActions, onOpenGameDetail }) {
@@ -343,37 +302,6 @@ function SearchResultsView({
   )
 }
 
-const NewsTile = memo(function NewsTile({ article }) {
-  const [imageFailed, setImageFailed] = useState(false)
-
-  return (
-    <article className={`news-card ${article.image ? '' : 'is-no-image'}`}>
-      {article.image && !imageFailed ? (
-        <img
-          src={article.image}
-          alt={article.title}
-          loading="lazy"
-          className="news-image"
-          onError={() => setImageFailed(true)}
-        />
-      ) : (
-        <div className="news-image-fallback" role="img" aria-label="No image available">RADAR</div>
-      )}
-      <div className="news-copy">
-        <div className="news-meta">
-          <span>{article.source || 'Gaming news'}</span>
-          <span>{formatNewsDate(article.publishedAt)}</span>
-        </div>
-        <h3>{article.title}</h3>
-        {article.summary && <p>{article.summary}</p>}
-        <a href={article.link} target="_blank" rel="noopener noreferrer" className="news-link">
-          Read story <span aria-hidden="true">-&gt;</span>
-        </a>
-      </div>
-    </article>
-  )
-})
-
 function SetupHint() {
   return (
     <div className="api-setup-hint">
@@ -392,13 +320,6 @@ function SetupHint() {
       <small>Free plan: up to 20,000 requests per month for personal projects; link back to RAWG where its data is shown.</small>
     </div>
   )
-}
-
-function decodeText(value) {
-  if (!value || typeof document === 'undefined') return value || ''
-  const textArea = document.createElement('textarea')
-  textArea.innerHTML = value
-  return textArea.value
 }
 
 class HeroErrorBoundary extends Component {
@@ -447,17 +368,17 @@ export function HomeRedesign({
   upcomingGames,
   news,
   newsLoading,
-  newsUpdatedAt,
+  newsUpdatedAt: _newsUpdatedAt,
   onNavigate,
   getGameActions,
-  searchSubmitted,
-  searchLoading,
-  searchError,
-  searchTerm,
-  searchResults,
+  searchSubmitted: _searchSubmitted,
+  searchLoading: _searchLoading,
+  searchError: _searchError,
+  searchTerm: _searchTerm,
+  searchResults: _searchResults,
   hasKey,
-  session,
-  wishlist = [],
+  session: _session,
+  wishlist: _wishlist = [],
   onOpenGameDetail,
 }) {
   const [heroIndex, setHeroIndex] = useState(0)
@@ -874,7 +795,6 @@ export function HomeRedesign({
               >
                 {displaySlides.map((slide, index) => {
                   const isClone = Boolean(slide.isClone)
-                  const activeDotIndex = normalizeActiveDotIndex(heroIndex, heroSlides.length)
                   const isActive = isClone ? heroIndex === heroSlides.length : heroIndex === index
                   const upcomingActions =
                     slide.type === 'upcoming' && getGameActions
@@ -1219,7 +1139,7 @@ export function HomeRedesign({
 }
 
 export default function Discover({
-  library,
+  _library,
   wishlist,
   session,
   getGameActions,
@@ -1239,7 +1159,6 @@ export default function Discover({
 
   const [news, setNews] = useState([])
   const [newsUpdatedAt, setNewsUpdatedAt] = useState('')
-  const [newsError, setNewsError] = useState('')
   const [newsLoading, setNewsLoading] = useState(true)
 
   // Search state
@@ -1250,7 +1169,7 @@ export default function Discover({
   const [searchLoading, setSearchLoading] = useState(false)
   const [searchSubmitted, setSearchSubmitted] = useState(Boolean(isSearchPage && searchQuery))
 
-  const [sectionCounts, setSectionCounts] = useState({
+  const [_sectionCounts, setSectionCounts] = useState({
     free: 0,
     deals: 0,
     always: 0,

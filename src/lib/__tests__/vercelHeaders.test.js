@@ -65,6 +65,6 @@ describe('vercel.json security and caching headers configuration', () => {
     // SPA rewrite
     assert.ok(Array.isArray(config.rewrites))
     const spaRewrite = config.rewrites.find((r) => r.destination === '/index.html')
-    assert.equal(spaRewrite?.source, '/((?!data/|api/|assets/).*)')
+    assert.equal(spaRewrite?.source, '/((?!data/|api/|assets/|manifest\\.webmanifest).*)')
   })
 })

@@ -12,6 +12,8 @@ export function BrandLogo({ variant = 'navbar' }) {
       <img
         src="/brand/svg/wishradar-stacked-dark.svg"
         alt="WishRadar"
+        width={903}
+        height={530}
         className="h-14 w-auto"
       />
     )
@@ -24,11 +26,15 @@ export function BrandLogo({ variant = 'navbar' }) {
       <img
         src="/brand/svg/wishradar-desktop-dark.svg"
         alt="WishRadar"
+        width={1410}
+        height={400}
         className={`hidden md:block ${desktopHeight} w-auto`}
       />
       <img
         src="/brand/svg/wishradar-mobile-dark.svg"
         alt="WishRadar"
+        width={626}
+        height={166}
         className="block md:hidden h-8 w-auto"
       />
     </>

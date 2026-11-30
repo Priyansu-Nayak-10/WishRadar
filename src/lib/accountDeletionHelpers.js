@@ -24,6 +24,6 @@ export function isDeletionConfirmed(input) {
 /**
  * Error message formatter when automated self-serve account deletion fails.
  */
-export function getDeletionErrorMessage(err) {
+export function getDeletionErrorMessage(_err) {
   return `We could not delete your account automatically. Please email ${SITE_INFO.contactEmail} and we will do it for you.`
 }
