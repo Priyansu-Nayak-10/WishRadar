@@ -285,26 +285,26 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                   <span>Continue with Facebook</span>
                 </button>
 
-                <p className="wr-auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '4px 0 0' }}>
+                <p className="wr-auth-terms-note">
                   By continuing you confirm you are 18 or older and agree to the{' '}
                   <a
                     href="/terms"
+                    className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
                       onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
                     }}
-                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
                   >
                     Terms
                   </a>{' '}
                   and{' '}
                   <a
                     href="/privacy"
+                    className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
                       onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
                     }}
-                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
                   >
                     Privacy Policy
                   </a>.
@@ -465,26 +465,26 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
               </button>
 
               {mode === 'signup' && (
-                <p className="wr-auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '8px 0 0' }}>
+                <p className="wr-auth-terms-note">
                   By continuing you confirm you are 18 or older and agree to the{' '}
                   <a
                     href="/terms"
+                    className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
                       onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
                     }}
-                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
                   >
                     Terms
                   </a>{' '}
                   and{' '}
                   <a
                     href="/privacy"
+                    className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
                       onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
                     }}
-                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
                   >
                     Privacy Policy
                   </a>.

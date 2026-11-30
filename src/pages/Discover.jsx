@@ -993,7 +993,7 @@ export function HomeRedesign({
             <div className="home-side-card__header">
               <div>
                 <p className="wr-eyebrow">Limited time</p>
-                <h2 className="wr-heading" style={{ fontSize: '22px' }}>
+                <h2 className="wr-heading">
                   Free <em>Games</em>
                 </h2>
               </div>

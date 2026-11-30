@@ -5873,6 +5873,10 @@ textarea:focus-visible {
   flex-shrink: 0;
 }
 
+.home-side-card__header .wr-heading {
+  font-size: 22px;
+}
+
 .home-side-card__view-all {
   background: transparent;
   border: 0;
@@ -7299,6 +7303,40 @@ button.popular-game-card__link-btn {
   border-top: 1px solid var(--line);
   font-size: 12px;
   color: var(--text-muted);
+}
+
+.footer-bottom-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sync-error-banner {
+  position: fixed;
+  top: 88px;
+  right: 20px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  color: var(--text);
+  font-size: 13px;
+  max-width: min(420px, calc(100vw - 32px));
+  box-sizing: border-box;
+}
+
+.sync-error-banner__btn {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  flex-shrink: 0;
 }
 
 .footer-copyright {
@@ -10350,6 +10388,24 @@ body:has(.auth-redesign) .bottom-nav {
 .wr-auth-link:hover {
   color: var(--accent-hover);
   text-decoration: underline;
+}
+
+.wr-auth-terms-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin: 6px 0 0;
+  line-height: 1.4;
+}
+
+.wr-auth-terms-link {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  transition: color 0.15s ease;
+}
+
+.wr-auth-terms-link:hover {
+  color: var(--accent);
 }
 
 /* Responsive: Left panel hidden on screens under 900px */

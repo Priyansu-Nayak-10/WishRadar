@@ -724,34 +724,11 @@ export default function App() {
       )}
 
       {syncError && (
-        <div
-          className="sync-error-banner"
-          role="status"
-          style={{
-            position: 'fixed',
-            top: '88px',
-            right: '20px',
-            zIndex: 60,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-            padding: '10px 14px',
-            background: 'var(--surface)',
-            border: '1px solid var(--border-strong)',
-            borderRadius: '14px',
-            boxShadow: '0 12px 32px rgba(0, 0, 0, 0.45)',
-            color: 'var(--text)',
-            fontSize: '13px',
-            maxWidth: 'min(420px, calc(100vw - 32px))',
-            boxSizing: 'border-box',
-          }}
-        >
+        <div className="sync-error-banner" role="status">
           <span>Couldn&apos;t sync to your account. Your changes are saved on this device.</span>
           <button
             type="button"
-            className="lr-button lr-button--ghost"
-            style={{ minHeight: '28px', padding: '0 10px', fontSize: '12px' }}
+            className="lr-button lr-button--ghost sync-error-banner__btn"
             onClick={() => setSyncError(false)}
             aria-label="Dismiss sync warning"
           >

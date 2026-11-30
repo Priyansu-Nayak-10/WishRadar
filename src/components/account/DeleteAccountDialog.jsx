@@ -42,7 +42,7 @@ export default function DeleteAccountDialog({
         aria-labelledby="delete-dialog-title"
         aria-describedby="delete-dialog-desc"
       >
-        <h4 id="delete-dialog-title" className="confirm-dialog-title" style={{ color: '#F87171' }}>
+        <h4 id="delete-dialog-title" className="confirm-dialog-title confirm-dialog-title--danger">
           Delete Account Permanently?
         </h4>
         <p id="delete-dialog-desc" className="confirm-dialog-desc">
@@ -50,21 +50,14 @@ export default function DeleteAccountDialog({
           Telegram connection, and notification settings will be permanently erased immediately.
         </p>
 
-        <div style={{ margin: '16px 0' }}>
-          <label
-            htmlFor="delete-confirm-input"
-            style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '8px' }}
-          >
+        <div className="delete-dialog-input-wrap">
+          <label htmlFor="delete-confirm-input" className="delete-dialog-label">
             Please type <strong>DELETE</strong> to confirm:
           </label>
           <input
             id="delete-confirm-input"
             type="text"
-            className="lr-input"
-            style={{
-              width: '100%',
-              borderColor: typedConfirmation === 'DELETE' ? '#ef4444' : undefined,
-            }}
+            className={`lr-input delete-dialog-input ${typedConfirmation === 'DELETE' ? 'is-confirmed' : ''}`}
             placeholder="DELETE"
             value={typedConfirmation}
             onChange={(e) => setTypedConfirmation(e.target.value)}

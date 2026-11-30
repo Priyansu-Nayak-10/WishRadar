@@ -224,7 +224,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
 
         {/* Bottom bar */}
         <div className="footer-bottom">
-          <div className="footer-bottom-links" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '8px' }}>
+          <div className="footer-bottom-links">
             <a
               href="/privacy"
               className="footer-link"
