@@ -36,7 +36,7 @@
 .wr-cta:focus-visible { outline:2px solid var(--accent-hover); outline-offset:2px; }
 .wr-cta--secondary { background:var(--surface-2); border:1px solid var(--border-strong); }
 .wr-cta--block { flex:none; width:100%; height:42px; min-height:42px; }
-.wr-cta--disabled { background:var(--surface-2); color:var(--text-muted); border:1px solid var(--border); cursor:not-allowed; pointer-events:none; }
+.wr-cta--disabled, .wr-cta:disabled, .wr-icon-btn:disabled { background:var(--surface-2); color:var(--text-muted); border:1px solid var(--border); cursor:not-allowed; opacity:0.55; pointer-events:none; }
 .wr-title { margin:0; font:700 18px/1.25 var(--font-display); color:#fff; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .wr-price-sale { font:700 26px/1 var(--font-display); color:#fff; }
 .wr-price-old { font-size:14px; color:var(--text-muted); text-decoration:line-through; }

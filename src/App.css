@@ -6734,6 +6734,22 @@ button.popular-game-card__link-btn {
   color: var(--bright);
   text-align: left;
   cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.home-promo-banner:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+}
+
+.home-promo-banner:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.home-promo-banner:active {
+  transform: scale(0.99);
 }
 
 .home-promo-banner > img,
@@ -10172,9 +10188,13 @@ body:has(.auth-redesign) .bottom-nav {
   cursor: pointer;
   transition: all 0.15s ease;
 }
-.wr-auth-social-btn:hover {
+.wr-auth-social-btn:hover:not(:disabled) {
   background: var(--surface-2);
   border-color: var(--border-strong);
+}
+.wr-auth-social-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .wr-social-icon {

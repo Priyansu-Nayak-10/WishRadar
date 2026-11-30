@@ -139,9 +139,30 @@ export default function App() {
   const [submittedSearch, setSubmittedSearch] = useState('')
   const [submittedCategory, setSubmittedCategory] = useState('All')
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const accountMenuRef = useRef(null)
   const [syncError, setSyncError] = useState(false)
   const [syncingLists, setSyncingLists] = useState(false)
   const [userProfile, setUserProfile] = useState(() => getCachedProfile())
+
+  useEffect(() => {
+    if (!accountMenuOpen) return
+    const handleClickOutside = (e) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target)) {
+        setAccountMenuOpen(false)
+      }
+    }
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setAccountMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [accountMenuOpen])
 
   useEffect(() => {
     if (!session || !supabase) {
@@ -673,7 +694,7 @@ export default function App() {
               <div className="shell-actions">
                 <SaleHeaderButton isActive={tab === 'sales'} onClick={() => navigateTab('sales')} />
                 {session ? (
-                  <div className="shell-account-menu">
+                  <div className="shell-account-menu" ref={accountMenuRef}>
                     <button
                       type="button"
                       className="shell-avatar-button"
