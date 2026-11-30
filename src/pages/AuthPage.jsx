@@ -286,7 +286,7 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                 </button>
 
                 <p className="wr-auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '4px 0 0' }}>
-                  By continuing you agree to the{' '}
+                  By continuing you confirm you are 18 or older and agree to the{' '}
                   <a
                     href="/terms"
                     onClick={(e) => {
@@ -466,7 +466,7 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
 
               {mode === 'signup' && (
                 <p className="wr-auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '8px 0 0' }}>
-                  By continuing you agree to the{' '}
+                  By continuing you confirm you are 18 or older and agree to the{' '}
                   <a
                     href="/terms"
                     onClick={(e) => {

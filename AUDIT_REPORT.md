@@ -430,7 +430,7 @@
   - `VITE_RAWG_API_KEY`: Read in `src/lib/discoverApi.js:6`. (Public API key for RAWG client requests).
   - `VITE_SUPABASE_URL`: Read in `src/lib/supabase.js:3`.
   - `VITE_SUPABASE_ANON_KEY`: Read in `src/lib/supabase.js:4`. (Public anon key intended for browser).
-  - `VITE_TELEGRAM_BOT_USERNAME`: Read in `src/pages/Account.jsx:253`. (Public bot handle; defaults to `'GameRadar7_bot'`).
+  - `VITE_TELEGRAM_BOT_USERNAME`: Read in `src/lib/telegramBot.js`. (Public bot handle; defaults to `'WishRadar_bot'`).
   - **Verdict:** No server-only secrets leaked in `VITE_*`.
 - **Server-Side `process.env.*` Variables (in `api/` & `scripts/`):**
   - `ITAD_API_KEY`: Used in `api/itad-prices.js:45`, `scripts/fetchDataSnapshots.mjs`, `scripts/lib/itad.mjs`.

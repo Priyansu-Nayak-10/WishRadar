@@ -7,6 +7,7 @@ import {
   DEFAULT_AVATAR_ID,
 } from '../lib/profileValidation.js'
 import { clearUserLocalData } from '../lib/clearUserLocalData.js'
+import { botUrl } from '../lib/telegramBot.js'
 import AccountSidebar from '../components/account/AccountSidebar.jsx'
 import ProfileCard from '../components/account/ProfileCard.jsx'
 import TelegramCard from '../components/account/TelegramCard.jsx'
@@ -256,9 +257,7 @@ export default function Account({
       )
       if (error) throw error
 
-      const botUsername =
-        import.meta.env.VITE_TELEGRAM_BOT_USERNAME?.trim() || 'GameRadar7_bot'
-      setTelegramLink(`https://t.me/${botUsername}?start=${encodeURIComponent(code)}`)
+      setTelegramLink(botUrl(code))
       showToast('One-time Telegram link created (expires in 15 min).', 'info')
     } catch (err) {
       showToast(err.message || 'Could not create Telegram link.', 'error')

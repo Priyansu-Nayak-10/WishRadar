@@ -11,7 +11,7 @@ export default function PrivacyPolicy({ onNavigate }) {
     { id: 'retention', title: '6. Data Retention' },
     { id: 'your-rights', title: '7. Your Choices & Rights' },
     { id: 'security', title: '8. Security Measures' },
-    { id: 'children', title: '9. Children’s Privacy' },
+    { id: 'children', title: '9. Age Requirement & Children' },
     { id: 'regional', title: '10. Regional Rights (India & EU/UK)' },
     { id: 'changes', title: '11. Changes to This Policy' },
   ]
@@ -200,11 +200,10 @@ export default function PrivacyPolicy({ onNavigate }) {
           </section>
 
           <section id="children" className="wr-legal-section">
-            <h2>9. Children’s Privacy</h2>
+            <h2>9. Age Requirement &amp; Children</h2>
             <p>
-              WishRadar is not directed at children under the age of 13. You must be at least 13 years old
-              to create an account and save games or subscribe to alerts. If we learn an account was created by a child under 13,
-              we will delete it promptly upon notification.
+              WishRadar is for people aged 18 or older. If you are under 18, please do not create an account.
+              If we learn an account was created by anyone under 18, we will delete it promptly upon notification.
             </p>
           </section>
 

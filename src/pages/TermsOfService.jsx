@@ -66,6 +66,9 @@ export default function TermsOfService({ onNavigate }) {
           <section id="accounts" className="wr-legal-section">
             <h2>3. Accounts & Acceptable Use</h2>
             <p>
+              WishRadar is for people aged 18 or older. If you are under 18, please do not create an account.
+            </p>
+            <p>
               You may browse public game listings as an unregistered guest. To sync libraries across devices and configure alerts,
               an account is required. When using WishRadar, you agree:
             </p>

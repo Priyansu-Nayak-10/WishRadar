@@ -11,7 +11,8 @@
     "test": "node --test",
     "fetch:epic": "node scripts/fetchEpicFreeGames.mjs",
     "fetch:snapshots": "node scripts/fetchDataSnapshots.mjs",
-    "send:telegram-alerts": "node scripts/sendTelegramAlerts.mjs"
+    "send:telegram-alerts": "node scripts/sendTelegramAlerts.mjs",
+    "check:launch": "node scripts/checkLaunchReady.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

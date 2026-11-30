@@ -1,6 +1,7 @@
 import React from 'react'
 import { BrandLogo } from '../components/BrandLogo'
 import RadarArt from '../components/RadarArt'
+import { botUrl } from '../lib/telegramBot'
 import {
   GiftIcon,
   TagIcon,
@@ -58,7 +59,7 @@ export default function LandingPage({ onSignIn, onSignUp, onExplore: _onExplore 
 
           <div className="wr-landing__actions">
             <a
-              href="https://t.me/GameRadar7_bot"
+              href={botUrl()}
               target="_blank"
               rel="noopener noreferrer"
               className="wr-landing__nav-link wr-landing__telegram-link"
