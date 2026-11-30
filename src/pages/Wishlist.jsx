@@ -295,8 +295,10 @@ function WishlistCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="wr-cta wr-cta--block wishlist-cta-btn"
+                aria-label={`Claim ${game.title} for free (opens in new tab)`}
               >
                 Claim now <ExternalLinkIcon size={14} />
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             )}
           </div>
@@ -316,8 +318,10 @@ function WishlistCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="wr-cta wr-cta--block wishlist-cta-btn"
+                aria-label={`View deal for ${game.title} (opens in new tab)`}
               >
                 View deal <ExternalLinkIcon size={14} />
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
             )}
           </div>

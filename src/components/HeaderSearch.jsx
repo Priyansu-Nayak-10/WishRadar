@@ -74,7 +74,6 @@ export default function HeaderSearch({
             setCategory(event.target.value)
             headerSuggestions.close()
           }}
-          aria-label="Search category"
         >
           {['All', 'PC', 'PlayStation', 'Xbox'].map((cat) => (
             <option key={cat} value={cat}>{cat}</option>

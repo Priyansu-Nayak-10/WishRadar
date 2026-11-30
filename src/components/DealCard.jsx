@@ -127,11 +127,13 @@ const DealCard = memo(function DealCard({
             target="_blank"
             rel="noopener noreferrer"
             className="wr-cta"
+            aria-label={`Get deal for ${deal.title} (opens in new tab)`}
             onClick={(e) => {
               if (!deal.url || deal.url === '#') e.preventDefault()
             }}
           >
             Get deal
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
           <button
             type="button"

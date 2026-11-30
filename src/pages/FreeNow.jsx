@@ -162,8 +162,10 @@ const FreeCard = memo(function FreeCard({ game, now, fxRate, getGameActions, onG
             target="_blank"
             rel="noopener noreferrer"
             className="wr-cta free-card__claim-btn"
+            aria-label={`Claim ${title} for free (opens in new tab)`}
           >
             Claim now <ExternalLinkIcon size={14} />
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
 
           <button
@@ -344,8 +346,10 @@ const AlwaysFreeCard = memo(function AlwaysFreeCard({ game, onGameOpen }) {
             target="_blank"
             rel="noopener noreferrer"
             className="wr-cta free-card__claim-btn"
+            aria-label={`Play ${game.title} (opens in new tab)`}
           >
             Play now <ExternalLinkIcon size={14} />
+            <span className="sr-only"> (opens in new tab)</span>
           </a>
         </div>
       </div>

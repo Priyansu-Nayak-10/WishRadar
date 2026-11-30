@@ -153,6 +153,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link footer-link--ext"
                 >
                   RAWG
+                  <span className="sr-only"> (opens in new tab)</span>
                 </a>
               </li>
               <li>
@@ -163,6 +164,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link footer-link--ext"
                 >
                   GamerPower
+                  <span className="sr-only"> (opens in new tab)</span>
                 </a>
               </li>
               <li>
@@ -173,6 +175,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link footer-link--ext"
                 >
                   Prices from IsThereAnyDeal
+                  <span className="sr-only"> (opens in new tab)</span>
                 </a>
               </li>
               <li>
@@ -183,6 +186,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link footer-link--ext"
                 >
                   FreeToGame
+                  <span className="sr-only"> (opens in new tab)</span>
                 </a>
               </li>
               <li className="footer-news-credits">
@@ -194,6 +198,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link footer-link--ext"
                 >
                   IGN
+                  <span className="sr-only"> (opens in new tab)</span>
                 </a>
                 <span className="footer-sep" aria-hidden="true">
                   {'\u00b7'}
@@ -205,6 +210,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link footer-link--ext"
                 >
                   PC Gamer
+                  <span className="sr-only"> (opens in new tab)</span>
                 </a>
                 <span className="footer-sep" aria-hidden="true">
                   {'\u00b7'}
@@ -216,6 +222,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link footer-link--ext"
                 >
                   GameSpot
+                  <span className="sr-only"> (opens in new tab)</span>
                 </a>
               </li>
             </ul>

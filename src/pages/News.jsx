@@ -309,8 +309,10 @@ export default function News() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="lr-button"
+                    aria-label={`Read story: ${cleanNewsText(featured.title)} on ${featured.source} (opens in new tab)`}
                   >
                     Read story →
+                    <span className="sr-only"> (opens in new tab)</span>
                   </a>
                 </div>
               </div>
@@ -412,8 +414,10 @@ export default function News() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="lr-button lr-button--ghost news-bottom-cta"
+                          aria-label={`Read story: ${headline} on ${article.source} (opens in new tab)`}
                         >
                           Read story →
+                          <span className="sr-only"> (opens in new tab)</span>
                         </a>
                       </div>
                     </article>

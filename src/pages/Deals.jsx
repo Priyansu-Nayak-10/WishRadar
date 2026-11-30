@@ -368,7 +368,7 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
         </div>
       )}
 
-      <div className="deals-grid-redesign" role="feed" aria-busy={loading}>
+      <div className="deals-grid-redesign" role="region" aria-label="Deals list" aria-busy={loading}>
         {loading
           ? Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)
           : visibleDeals.map((deal) => (
