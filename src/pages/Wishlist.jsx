@@ -178,20 +178,17 @@ function WishlistCard({
   return (
     <article className="wishlist-card-redesign">
       <div className="wishlist-card-media">
-        {coverImage ? (
-          <img
-            src={coverImage}
-            alt={game.title}
-            loading="lazy"
-            decoding="async"
-            onError={() => setImgFailed(true)}
-            className="wishlist-card-img"
-          />
-        ) : (
-          <div className="wishlist-card-fallback" aria-hidden="true">
-            {(game.title || game.name || '?').slice(0, 1).toUpperCase()}
-          </div>
-        )}
+        <SafeImage
+          src={game.image || deal?.image || freeGame?.image || freeGame?.thumbnail}
+          steamAppID={game.steamAppId || deal?.steamAppId}
+          alt={game.title || 'Game cover'}
+          className="wishlist-card-img"
+          fallback={
+            <div className="wishlist-card-fallback" aria-hidden="true">
+              {(game.title || game.name || '?').slice(0, 1).toUpperCase()}
+            </div>
+          }
+        />
         <div className="wishlist-card-vignette" aria-hidden="true" />
       </div>
 
