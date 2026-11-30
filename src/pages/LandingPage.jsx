@@ -63,7 +63,6 @@ export default function LandingPage({ onSignIn, onSignUp, onExplore: _onExplore 
               target="_blank"
               rel="noopener noreferrer"
               className="wr-landing__nav-link wr-landing__telegram-link"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             >
               Telegram Bot
             </a>

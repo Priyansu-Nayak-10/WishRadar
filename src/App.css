@@ -2497,7 +2497,8 @@ textarea:focus-visible {
   }
   .deals-grid-redesign .deal-card-redesign,
   .deals-grid-redesign .deal-card-skeleton {
-    height: 320px;
+    min-height: 320px;
+    height: auto;
   }
   .deal-card__body .wr-cta {
     padding: 0 10px;
@@ -3446,7 +3447,8 @@ textarea:focus-visible {
   .free-grid .free-card--claim,
   .free-grid .free-card--always,
   .free-grid .free-card-skeleton {
-    height: 320px;
+    min-height: 320px;
+    height: auto;
   }
   .free-card--claim .wr-cta,
   .free-card--always .wr-cta {
@@ -5077,7 +5079,8 @@ textarea:focus-visible {
 
 @media (max-width: 480px) {
   .wishlist-card-redesign {
-    height: 380px;
+    min-height: 360px;
+    height: auto;
   }
 
   .wishlist-banner {
@@ -5772,8 +5775,9 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   width: auto;
-  min-width: 24px;
-  height: 24px;
+  min-width: 36px;
+  min-height: 44px;
+  height: 44px;
   padding: 0 3px;
   border: 0;
   background: transparent;
@@ -10449,4 +10453,28 @@ body:has(.auth-redesign) .bottom-nav {
   width: 100% !important;
   padding: 0 !important;
   max-width: 100% !important;
+}
+
+
+/* Responsive Testing: Narrow mobile adjustments (<= 380px) */
+@media (max-width: 380px) {
+  .deals-grid-redesign,
+  .free-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 0 12px;
+  }
+  .header-top {
+    gap: 8px;
+  }
+}
+
+.wr-landing__telegram-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
