@@ -1197,7 +1197,6 @@ export default function Discover({
 
   async function loadNews() {
     setNewsLoading(true)
-    setNewsError('')
     try {
       const data = await fetchNewsSnapshot()
       setNewsUpdatedAt(data.generatedAt || '')
@@ -1208,7 +1207,7 @@ export default function Discover({
           .slice(0, 3)
       )
     } catch {
-      setNewsError('Gaming news could not load right now. Please try again later.')
+      setNews([])
     } finally {
       setNewsLoading(false)
     }
