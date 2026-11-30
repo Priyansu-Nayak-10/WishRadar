@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useState } from 'react'
 import SafeImage from '../components/SafeImage.jsx'
 import TimeLeft from '../components/TimeLeft.jsx'
+import { CloseIcon } from '../components/icons'
 import { supabase } from '../lib/supabase.js'
 import { fetchWithTimeout, loadSnapshot } from '../lib/snapshots.js'
 import { useNow } from '../lib/nowStore.js'
@@ -837,7 +838,7 @@ export default function FreeNow({
               onClick={dismissTelegram}
               aria-label="Dismiss Telegram prompt"
             >
-              ✕
+              <CloseIcon size={16} />
             </button>
           </div>
         </aside>
@@ -1051,7 +1052,7 @@ export default function FreeNow({
                   onClick={() => setAlwaysSearch('')}
                   aria-label="Clear search"
                 >
-                  ✕
+                  <CloseIcon size={14} />
                 </button>
               )}
             </div>

@@ -6,6 +6,7 @@ import {
   SearchIcon,
   ChevronDownIcon,
   RotateCcwIcon,
+  CloseIcon,
 } from '../components/icons'
 import {
   MAX_PRICE_CAP,
@@ -211,7 +212,7 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
               }}
               aria-label="Clear search"
             >
-              ×
+              <CloseIcon size={14} />
             </button>
           )}
         </div>

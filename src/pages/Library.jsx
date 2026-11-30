@@ -213,7 +213,17 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
                         disabled={isOwned}
                         aria-label={`Add ${item.title} to library`}
                       >
-                        {isOwned ? '✓ In Library' : '+ Add to Library'}
+                        {isOwned ? (
+                          <>
+                            <CheckIcon size={13} aria-hidden="true" />
+                            <span>In Library</span>
+                          </>
+                        ) : (
+                          <>
+                            <span aria-hidden="true">+ </span>
+                            <span>Add to Library</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </article>

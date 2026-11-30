@@ -6,6 +6,7 @@ import {
   BellIcon,
   TrashIcon,
   ExternalLinkIcon,
+  CheckIcon,
   CircleCheckIcon as CheckCircleIcon,
   FlameIcon,
   ChevronDownIcon,
@@ -835,7 +836,17 @@ export default function Wishlist({
                           disabled={isSaved}
                           aria-label={`Add ${item.title} to wishlist`}
                         >
-                          {isSaved ? '✓ Added' : '+ Add to Wishlist'}
+                          {isSaved ? (
+                            <>
+                              <CheckIcon size={13} aria-hidden="true" />
+                              <span>Added</span>
+                            </>
+                          ) : (
+                            <>
+                              <span aria-hidden="true">+ </span>
+                              <span>Add to Wishlist</span>
+                            </>
+                          )}
                         </button>
                       </div>
                     </article>

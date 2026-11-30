@@ -7426,14 +7426,6 @@ button.popular-game-card__link-btn {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  .brand-lockup--horizontal {
-    display: none;
-  }
-
-  .brand-lockup--stacked {
-    display: inline-flex;
-  }
-
   .shell-actions {
     width: auto;
   }
