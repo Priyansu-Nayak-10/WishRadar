@@ -172,6 +172,7 @@ export default function PopularGamesSection({
 }) {
   const [platform, setPlatform] = useState('All')
   const [gamesByPlatform, setGamesByPlatform] = useState({})
+  const [liveDeals, setLiveDeals] = useState({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [isVisible, setIsVisible] = useState(false)
@@ -270,6 +271,97 @@ export default function PopularGamesSection({
   }
 
   const currentList = gamesByPlatform[platform] || []
+
+  // Check which popular games are missing deal information from snapshot,
+  // and fetch fallback prices from /api/itad-prices with session caching
+  useEffect(() => {
+    if (!currentList || currentList.length === 0) return
+
+    const missingTitles = []
+    for (const g of currentList) {
+      const match = matchDealForGame(g, deals)
+      if (!match) {
+        const key = titleKey(g.name)
+        if (!liveDeals[key]) {
+          // Check sessionStorage cache first
+          try {
+            const cached = sessionStorage.getItem(`wr_pop_deal_${key}`)
+            if (cached) {
+              const parsed = JSON.parse(cached)
+              if (parsed && Date.now() - parsed.timestamp < 30 * 60 * 1000) {
+                setLiveDeals((prev) => ({ ...prev, [key]: parsed.deal }))
+                continue
+              }
+            }
+          } catch {
+            // ignore session storage error
+          }
+          missingTitles.push(g.name)
+        }
+      }
+    }
+
+    if (missingTitles.length === 0) return
+
+    let cancelled = false
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 3500)
+
+    fetch('/api/itad-prices', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ titles: missingTitles.slice(0, 10) }),
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        clearTimeout(timer)
+        if (cancelled || !data?.prices) return
+        const updates = {}
+        for (const [title, info] of Object.entries(data.prices)) {
+          if (info && info.bestDeal) {
+            const tk = titleKey(title)
+            const dealObj = {
+              price: info.bestDeal.price,
+              regular: info.bestDeal.regular,
+              cut: info.bestDeal.cut,
+              shop: { name: info.bestDeal.store },
+              url: info.bestDeal.url,
+            }
+            updates[tk] = dealObj
+            try {
+              sessionStorage.setItem(
+                `wr_pop_deal_${tk}`,
+                JSON.stringify({ timestamp: Date.now(), deal: dealObj })
+              )
+            } catch {
+              // ignore
+            }
+          }
+        }
+        if (Object.keys(updates).length > 0) {
+          setLiveDeals((prev) => ({ ...prev, ...updates }))
+        }
+      })
+      .catch(() => {
+        clearTimeout(timer)
+      })
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [currentList, deals, liveDeals])
+
+  // Combined deals list including live fallbacks for PopularGameCard
+  const mergedDeals = useMemo(() => {
+    const liveItems = Object.entries(liveDeals).map(([key, d]) => ({
+      ...d,
+      title: key,
+    }))
+    return [...deals, ...liveItems]
+  }, [deals, liveDeals])
 
   const handleRetry = () => {
     setGamesByPlatform((prev) => ({ ...prev, [platform]: undefined }))
@@ -371,7 +463,7 @@ export default function PopularGamesSection({
               key={game.id}
               game={game}
               rank={idx + 1}
-              deals={deals}
+              deals={mergedDeals}
               getGameActions={getGameActions}
               onOpenGameDetail={onOpenGameDetail}
             />

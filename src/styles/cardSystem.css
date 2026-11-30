@@ -14,6 +14,10 @@
 .wr-badge--release  { background:var(--accent-soft); border:1px solid rgba(22, 140, 255, 0.35); color:var(--accent-hover); }
 .wr-badge--accent   { background:var(--accent-fill); color:#fff; }
 .wr-badge--rank     { background:var(--accent); color:#021226; }
+.wr-badge--tier-aaa   { background:#7C3AED; color:#FFFFFF; font-weight:800; }
+.wr-badge--tier-aa    { background:#2563EB; color:#FFFFFF; font-weight:800; }
+.wr-badge--tier-indie { background:#059669; color:#FFFFFF; font-weight:800; }
+.wr-badge--top-pick   { background:#D97706; color:#FFFFFF; font-weight:800; }
 .wr-icon-btn { display:grid; place-items:center; width:44px; height:44px; padding:0; border-radius:12px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); cursor:pointer; transition:border-color .16s ease-out, color .16s ease-out, background-color .16s ease-out, transform .15s ease-out; }
 .wr-icon-btn--sm { width:44px; height:44px; min-width:44px; min-height:44px; flex:none; }
 .wr-icon-btn--round { border-radius:50%; }
@@ -32,6 +36,7 @@
 .wr-icon-btn.is-on .icon-check { stroke-width:2.6; fill:none; }
 .wr-icon-btn--alert.is-on { background:var(--surface); border-color:var(--c-alert-border); color:var(--warning); }
 .wr-store-chip { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:7px; background:var(--surface-2); border:1px solid var(--border-strong); color:#C9D6EE; font-size:12px; font-weight:600; }
+.wr-review-chip { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:7px; background:#162032; border:1px solid rgba(74, 222, 128, 0.25); color:#4ADE80; font-size:12px; font-weight:700; white-space:nowrap; }
 .wr-cta { display:grid; place-items:center; grid-auto-flow:column; gap:8px; flex:1; height:46px; padding:0 16px; border-radius:12px; background:var(--accent-fill); color:#fff; font-size:15px; font-weight:700; text-decoration:none; border:0; cursor:pointer; transition:background-color .16s ease-out, transform .15s ease-out; }
 .wr-cta:focus-visible { outline:2px solid var(--accent-hover); outline-offset:2px; }
 .wr-cta--secondary { background:var(--surface-2); border:1px solid var(--border-strong); }

@@ -27,21 +27,21 @@
 }
 
 .account-toast--info {
-  background: rgba(10, 18, 36, 0.95);
-  border: 1px solid var(--accent);
-  color: var(--text);
+  background: rgba(13, 24, 41, 0.95);
+  border: 1px solid var(--accent, #168cff);
+  color: #fff;
 }
 
 .account-toast--success {
   background: rgba(10, 36, 22, 0.95);
-  border: 1px solid var(--success);
-  color: var(--success);
+  border: 1px solid #10b981;
+  color: #34d399;
 }
 
 .account-toast--error {
   background: rgba(38, 12, 12, 0.95);
-  border: 1px solid var(--danger);
-  color: var(--danger);
+  border: 1px solid #ef4444;
+  color: #f87171;
 }
 
 .toast-close {
@@ -88,8 +88,8 @@
 
 /* Left Sidebar Overview */
 .account-sidebar-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: #09101d;
+  border: 1px solid #162238;
   border-radius: 16px;
   padding: 28px 24px;
   display: flex;
@@ -118,7 +118,7 @@
 .account-sidebar-name {
   font-size: 20px;
   font-weight: 700;
-  color: var(--text);
+  color: #fff;
   margin: 0 0 6px;
   letter-spacing: -0.01em;
 }
@@ -130,8 +130,8 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: rgba(22, 140, 255, 0.15);
+  color: var(--accent, #168cff);
   border-radius: 20px;
   border: 1px solid rgba(22, 140, 255, 0.3);
   margin-bottom: 8px;
@@ -139,14 +139,14 @@
 
 .account-sidebar-email {
   font-size: 13px;
-  color: var(--text-muted);
+  color: #8c9bb0;
   word-break: break-all;
 }
 
 .account-sidebar-divider {
   width: 100%;
   height: 1px;
-  background: var(--border);
+  background: #162238;
   margin: 20px 0;
 }
 
@@ -158,8 +158,8 @@
 }
 
 .account-stat-box {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: #0d1627;
+  border: 1px solid #1b2944;
   border-radius: 12px;
   padding: 14px 10px;
   display: flex;
@@ -170,21 +170,21 @@
 }
 
 .account-stat-box:hover {
-  background: var(--bg-elevated);
-  border-color: var(--accent);
+  background: #111d33;
+  border-color: var(--accent, #168cff);
   transform: translateY(-1px);
 }
 
 .stat-number {
   font-size: 22px;
   font-weight: 800;
-  color: var(--text);
+  color: #fff;
   line-height: 1.2;
 }
 
 .stat-label {
   font-size: 11px;
-  color: var(--text-muted);
+  color: #8c9bb0;
   margin-top: 4px;
 }
 
@@ -196,9 +196,9 @@
   width: 100%;
   padding: 10px 16px;
   background: transparent;
-  border: 1px solid var(--border-strong);
+  border: 1px solid #23334e;
   border-radius: 10px;
-  color: var(--text-muted);
+  color: #a0aec0;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -206,9 +206,9 @@
 }
 
 .account-sidebar-signout:hover {
-  border-color: var(--danger);
-  color: var(--danger);
-  background: rgba(248, 113, 113, 0.08);
+  border-color: #ef4444;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.08);
 }
 
 /* Right Main Cards */
@@ -219,8 +219,8 @@
 }
 
 .account-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: #09101d;
+  border: 1px solid #162238;
   border-radius: 16px;
   padding: 28px;
   position: relative;
@@ -236,14 +236,14 @@
 .account-card__header h3 {
   font-size: 18px;
   font-weight: 700;
-  color: var(--text);
+  color: #fff;
   margin: 0 0 4px;
   letter-spacing: -0.01em;
 }
 
 .account-card__subhead {
   font-size: 13px;
-  color: var(--text-muted);
+  color: #8c9bb0;
   margin: 0;
 }
 
@@ -261,17 +261,17 @@
   margin-bottom: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--text);
+  color: #ccd6e0;
 }
 
 .name-counter {
   font-size: 12px;
-  color: var(--text-muted);
+  color: #8c9bb0;
   font-weight: 500;
 }
 
 .name-counter.is-overflow {
-  color: var(--danger);
+  color: #ef4444;
 }
 
 .profile-input-wrapper {
@@ -281,10 +281,10 @@
 .profile-input {
   width: 100%;
   padding: 12px 14px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: #060b16;
+  border: 1px solid #1c2b45;
   border-radius: 10px;
-  color: var(--text);
+  color: #fff;
   font-size: 14px;
   box-sizing: border-box;
   outline: none;
@@ -292,17 +292,17 @@
 }
 
 .profile-input:focus {
-  border-color: var(--accent);
+  border-color: var(--accent, #168cff);
   box-shadow: 0 0 0 3px rgba(22, 140, 255, 0.15);
 }
 
 .profile-input.is-invalid {
-  border-color: var(--danger);
+  border-color: #ef4444;
 }
 
 .profile-field-error {
   font-size: 12px;
-  color: var(--danger);
+  color: #ef4444;
   margin: 6px 0 0;
 }
 
@@ -312,8 +312,8 @@
   align-items: center;
   gap: 16px;
   padding: 14px 18px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: #0d1727;
+  border: 1px solid #1b2a45;
   border-radius: 12px;
 }
 
@@ -325,12 +325,12 @@
 
 .selected-avatar-text strong {
   font-size: 15px;
-  color: var(--text);
+  color: #fff;
 }
 
 .selected-avatar-text span {
   font-size: 13px;
-  color: var(--text-muted);
+  color: #8c9bb0;
 }
 
 /* Avatar Picker Grid */
@@ -346,8 +346,8 @@
   flex-direction: column;
   align-items: center;
   padding: 10px 6px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: #060b16;
+  border: 1px solid #162238;
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -355,13 +355,13 @@
 }
 
 .avatar-option-btn:hover {
-  background: var(--surface-2);
-  border-color: var(--border-strong);
+  background: #0d1727;
+  border-color: #273b5e;
   transform: translateY(-2px);
 }
 
 .avatar-option-btn.is-selected {
-  border-color: var(--accent);
+  border-color: var(--accent, #168cff);
   background: rgba(22, 140, 255, 0.08);
   box-shadow: 0 0 0 2px rgba(22, 140, 255, 0.25);
 }
@@ -369,7 +369,7 @@
 .avatar-option-label {
   font-size: 11px;
   font-weight: 600;
-  color: var(--text-muted);
+  color: #8c9bb0;
   margin-top: 6px;
   white-space: nowrap;
   overflow: hidden;
@@ -378,7 +378,7 @@
 }
 
 .avatar-option-btn.is-selected .avatar-option-label {
-  color: var(--text);
+  color: #fff;
 }
 
 /* Save / Discard Bar */
@@ -388,7 +388,7 @@
   gap: 12px;
   padding-top: 20px;
   margin-top: 20px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid #162238;
 }
 
 /* Telegram Card Specifics */
@@ -402,8 +402,8 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: #0c182a;
+  border: 1px solid #1a2c47;
   border-radius: 12px;
   padding: 16px;
 }
@@ -412,26 +412,26 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--success);
-  box-shadow: 0 0 8px var(--success);
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
   margin-top: 5px;
   flex-shrink: 0;
 }
 
 .telegram-connected-text {
   font-size: 15px;
-  color: var(--text);
+  color: #fff;
   margin: 0 0 4px;
 }
 
 .telegram-connected-hint {
   font-size: 13px;
-  color: var(--text-muted);
+  color: #8c9bb0;
 }
 
 .telegram-intro-text {
   font-size: 14px;
-  color: var(--text);
+  color: #ccd6e0;
   margin: 0 0 16px;
   line-height: 1.5;
 }
@@ -441,8 +441,8 @@
   flex-direction: column;
   gap: 10px;
   margin-bottom: 24px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: #060b16;
+  border: 1px solid #162238;
   border-radius: 12px;
   padding: 16px;
 }
@@ -452,15 +452,15 @@
   align-items: center;
   gap: 12px;
   font-size: 13px;
-  color: var(--text-muted);
+  color: #8c9bb0;
 }
 
 .step-num {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: rgba(22, 140, 255, 0.15);
+  color: var(--accent, #168cff);
   font-weight: 700;
   font-size: 11px;
   display: inline-flex;
@@ -481,23 +481,23 @@
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent, #168cff);
   text-decoration: none;
-  background: var(--accent-soft);
+  background: rgba(22, 140, 255, 0.1);
   border-radius: 8px;
   transition: all 0.15s ease;
 }
 
 .telegram-link-btn:hover {
-  background: rgba(22, 140, 255, 0.25);
+  background: rgba(22, 140, 255, 0.2);
 }
 
 .account-disconnect-btn {
   align-self: flex-start;
   padding: 8px 14px;
   background: transparent;
-  border: 1px solid rgba(248, 113, 113, 0.35);
-  color: var(--danger);
+  border: 1px solid #3b2323;
+  color: #f87171;
   font-size: 13px;
   font-weight: 600;
   border-radius: 8px;
@@ -506,8 +506,8 @@
 }
 
 .account-disconnect-btn:hover {
-  background: rgba(248, 113, 113, 0.1);
-  border-color: var(--danger);
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #ef4444;
 }
 
 /* Alert Preferences Card */
@@ -516,8 +516,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: #0c182a;
+  border: 1px solid #1a2c47;
   border-radius: 12px;
   margin-bottom: 24px;
 }
@@ -525,21 +525,21 @@
 .alert-switch-title {
   display: block;
   font-size: 15px;
-  color: var(--text);
+  color: #fff;
   margin-bottom: 2px;
 }
 
 .alert-switch-desc {
   font-size: 13px;
-  color: var(--text-muted);
+  color: #8c9bb0;
 }
 
 .alert-switch {
   width: 48px;
   height: 26px;
   border-radius: 13px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
+  background: #1a273b;
+  border: 1px solid #283b58;
   position: relative;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
@@ -548,8 +548,8 @@
 }
 
 .alert-switch.is-checked {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent, #168cff);
+  border-color: var(--accent, #168cff);
 }
 
 .alert-switch-thumb {
@@ -586,10 +586,10 @@
 
 .alert-chip {
   padding: 8px 16px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: #060b16;
+  border: 1px solid #1c2b45;
   border-radius: 20px;
-  color: var(--text-muted);
+  color: #8c9bb0;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -597,14 +597,14 @@
 }
 
 .alert-chip:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
+  border-color: #2b3e60;
+  color: #fff;
 }
 
 .alert-chip.is-selected {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--text);
+  background: rgba(22, 140, 255, 0.15);
+  border-color: var(--accent, #168cff);
+  color: #fff;
 }
 
 /* Platforms Multi-select */
@@ -622,10 +622,10 @@
 
 .platform-pill {
   padding: 6px 14px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: #060b16;
+  border: 1px solid #1a283f;
   border-radius: 8px;
-  color: var(--text-muted);
+  color: #8c9bb0;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -633,21 +633,21 @@
 }
 
 .platform-pill:hover {
-  border-color: var(--border-strong);
-  color: var(--text);
+  border-color: #273b5e;
+  color: #fff;
 }
 
 .platform-pill.is-active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--text);
+  background: rgba(22, 140, 255, 0.15);
+  border-color: var(--accent, #168cff);
+  color: #fff;
 }
 
 /* Segmented Control for Ending Hours */
 .segmented-control {
   display: inline-flex;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: #060b16;
+  border: 1px solid #1a283f;
   border-radius: 10px;
   padding: 3px;
   gap: 2px;
@@ -658,7 +658,7 @@
   padding: 7px 16px;
   border: none;
   background: transparent;
-  color: var(--text-muted);
+  color: #8c9bb0;
   font-size: 13px;
   font-weight: 600;
   border-radius: 8px;
@@ -667,18 +667,18 @@
 }
 
 .segmented-item:hover {
-  color: var(--text);
+  color: #fff;
 }
 
 .segmented-item.is-selected {
-  background: var(--surface-2);
-  color: var(--accent);
+  background: #16243a;
+  color: var(--accent, #168cff);
 }
 
 .form-field-hint {
   display: block;
   font-size: 12px;
-  color: var(--text-muted);
+  color: #8c9bb0;
   margin-top: 6px;
 }
 
@@ -696,8 +696,8 @@
 }
 
 .confirm-dialog-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: #09101d;
+  border: 1px solid #1c2b45;
   border-radius: 16px;
   padding: 24px;
   max-width: 420px;
@@ -708,7 +708,7 @@
 .confirm-dialog-title {
   font-size: 18px;
   font-weight: 700;
-  color: var(--text);
+  color: #fff;
   margin: 0 0 10px;
 }
 
@@ -718,7 +718,7 @@
 
 .confirm-dialog-desc {
   font-size: 14px;
-  color: var(--text-muted);
+  color: #8c9bb0;
   line-height: 1.5;
   margin: 0 0 20px;
 }
@@ -735,7 +735,7 @@
 }
 
 .confirm-btn--destructive:hover {
-  background: var(--urgent-bg, #dc2626);
+  background: #dc2626;
 }
 
 .account-card--danger {

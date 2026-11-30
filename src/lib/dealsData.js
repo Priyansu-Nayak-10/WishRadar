@@ -12,24 +12,30 @@ export const STORE_NAMES = {
   '61': 'Steam',
   '16': 'Epic Game Store',
   '52': 'EA Store',
+  '48': 'Microsoft Store',
 }
 
 export const STORE_SLUGS = {
   '61': 'steam',
   '16': 'epic',
   '52': 'ea',
+  '48': 'microsoft',
 }
 
 export const SLUG_TO_STORE_ID = {
   steam: '61',
   epic: '16',
   ea: '52',
+  microsoft: '48',
+  ms: '48',
+  xbox: '48',
 }
 
 export function formatStoreName(name) {
   if (!name) return 'PC Store'
   if (name === 'Epic Game Store' || name.includes('Epic')) return 'Epic'
   if (name === 'EA Store' || name === 'Origin') return 'EA Store'
+  if (name === 'Microsoft Store' || name.includes('Microsoft') || name.includes('Xbox')) return 'Microsoft Store'
   return name
 }
 
@@ -212,6 +218,9 @@ export function selectHeroDeals(allDeals, count = 3, now = Date.now()) {
     unique.push(d)
   }
 
+  const topPicks = unique.filter((d) => d.topPick)
+  if (topPicks.length >= count) return topPicks.slice(0, count)
+
   const over50 = unique.filter((d) => Number(d.cut) >= 50)
   if (over50.length >= count) return over50.slice(0, count)
 
@@ -229,14 +238,18 @@ export function parseDealsParams(searchString = '') {
   const rawStore = params.get('store') || ''
   const store = SLUG_TO_STORE_ID[rawStore.toLowerCase()] || rawStore
   const rawMax = Number(params.get('maxPrice'))
+  const rawPage = parseInt(params.get('page') || '1', 10)
 
   return {
     store,
+    tier: params.get('tier') || 'all',
     minDiscount: params.get('min') || '0',
     sort: params.get('sort') || 'deals',
     q: params.get('q') || '',
     lowestOnly: params.get('lowest') === 'true' || params.get('lowest') === '1',
+    wellReviewed: params.get('reviewed') === 'true' || params.get('reviewed') === '1',
     maxPrice: Number.isFinite(rawMax) && rawMax > 0 && rawMax <= MAX_PRICE_CAP ? rawMax : MAX_PRICE_CAP,
+    page: Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1,
   }
 }
 
@@ -246,6 +259,9 @@ export function serializeDealsParams(state = {}) {
   if (state.store) {
     const slug = STORE_SLUGS[String(state.store)] || state.store
     params.set('store', slug)
+  }
+  if (state.tier && state.tier !== 'all') {
+    params.set('tier', state.tier.toLowerCase())
   }
   if (state.minDiscount && state.minDiscount !== '0') {
     params.set('min', state.minDiscount)
@@ -259,8 +275,14 @@ export function serializeDealsParams(state = {}) {
   if (state.lowestOnly) {
     params.set('lowest', '1')
   }
+  if (state.wellReviewed) {
+    params.set('reviewed', '1')
+  }
   if (state.maxPrice != null && Number(state.maxPrice) < MAX_PRICE_CAP) {
     params.set('maxPrice', String(state.maxPrice))
+  }
+  if (state.page && Number(state.page) > 1) {
+    params.set('page', String(state.page))
   }
 
   const str = params.toString()
@@ -274,9 +296,11 @@ export function filterAndSortDeals(deals = [], filters = {}, now = Date.now()) {
   const {
     q = '',
     store = '',
+    tier = 'all',
     minDiscount = '0',
     maxPrice = MAX_PRICE_CAP,
     lowestOnly = false,
+    wellReviewed = false,
     sort = 'deals',
   } = filters
 
@@ -284,28 +308,43 @@ export function filterAndSortDeals(deals = [], filters = {}, now = Date.now()) {
   const maxPriceNum = Number(maxPrice)
   const hasMaxCap = Number.isFinite(maxPriceNum) && maxPriceNum < MAX_PRICE_CAP
   const queryNorm = q.trim().toLowerCase()
+  const tierNorm = (tier || 'all').toLowerCase()
 
   const filtered = deals.filter((deal) => {
     if (!deal || typeof deal !== 'object') return false
     if (!isDealActive(deal, now)) return false
     if (queryNorm && !(deal.title || '').toLowerCase().includes(queryNorm)) return false
     if (store && String(deal.shop?.id) !== String(store)) return false
+    if (tierNorm !== 'all' && (deal.tier || '').toLowerCase() !== tierNorm) return false
     if (Number(deal.cut || 0) < minDiscNum) return false
     if (hasMaxCap && Number(deal.price || 0) > maxPriceNum) return false
     if (lowestOnly && !deal.isLowestEver) return false
+    if (wellReviewed) {
+      const hasSteamReviews = deal.reviewPercent != null && deal.reviewPercent >= 75
+      const hasMetacritic = deal.metacritic != null && deal.metacritic >= 75
+      const hasOpenCritic = deal.opencritic != null && deal.opencritic >= 75
+      if (!hasSteamReviews && !hasMetacritic && !hasOpenCritic) return false
+    }
     return true
   })
 
-  if (sort === 'deals') {
-    return filtered
-  }
-
   return [...filtered].sort((a, b) => {
+    if (sort === 'deals') {
+      const scoreA = Number(a.score ?? a.cut ?? 0)
+      const scoreB = Number(b.score ?? b.cut ?? 0)
+      if (scoreA !== scoreB) return scoreB - scoreA
+      return Number(b.cut || 0) - Number(a.cut || 0)
+    }
     if (sort === 'savings') {
       return Number(b.cut || 0) - Number(a.cut || 0)
     }
     if (sort === 'price') {
       return Number(a.price || 0) - Number(b.price || 0)
+    }
+    if (sort === 'newest') {
+      const dateA = a.releaseDate ? Date.parse(a.releaseDate) : 0
+      const dateB = b.releaseDate ? Date.parse(b.releaseDate) : 0
+      return dateB - dateA
     }
     if (sort === 'expiry') {
       const expA = a.expiry ? Date.parse(a.expiry) : Infinity

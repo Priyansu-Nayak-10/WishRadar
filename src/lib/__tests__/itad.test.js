@@ -304,6 +304,9 @@ test('collectItadSnapshot merges across shops, maps Steam appIds, and returns em
     if (url.includes('shops=52')) {
       return { ok: true, status: 200, json: async () => ({ list: [] }) }
     }
+    if (url.includes('shops=48')) {
+      return { ok: true, status: 200, json: async () => ({ list: [] }) }
+    }
     if (url.includes('/lookup/shop/61/id/v1')) {
       return { ok: true, status: 200, json: async () => ({ 'itad-1': ['app/1245620'] }) }
     }
@@ -319,7 +322,7 @@ test('collectItadSnapshot merges across shops, maps Steam appIds, and returns em
   assert.equal(snapshot.deals.length, 1)
   assert.equal(snapshot.deals[0].steamAppId, '1245620')
   assert.equal(snapshot.free.length, 1)
-  assert.deepEqual(snapshot.stats.emptyShops, ['EA Store'])
+  assert.deepEqual(snapshot.stats.emptyShops, ['EA Store', 'Microsoft Store'])
 
   const failedSnapshot = await collectItadSnapshot({
     apiKey: 'test-key',

@@ -13,7 +13,6 @@ import ProfileCard from '../components/account/ProfileCard.jsx'
 import TelegramCard from '../components/account/TelegramCard.jsx'
 import AlertPreferences from '../components/account/AlertPreferences.jsx'
 import DeleteAccountDialog from '../components/account/DeleteAccountDialog.jsx'
-import { CloseIcon } from '../components/icons'
 import { getDeletionErrorMessage } from '../lib/accountDeletionHelpers.js'
 import '../styles/accountPage.css'
 
@@ -450,7 +449,7 @@ export default function Account({
               onClick={() => setMessage('')}
               aria-label="Close notification"
             >
-              <CloseIcon size={14} />
+              &times;
             </button>
           </div>
         )}

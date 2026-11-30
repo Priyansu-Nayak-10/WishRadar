@@ -1130,30 +1130,9 @@ export function HomeRedesign({
         )}
       </section>
 
-      <section
-        className="home-promo-banner"
-        style={matchedNewsPanelStyle}
-        role="button"
-        tabIndex={0}
-        onClick={() => onNavigate('account')}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            onNavigate('account')
-          }
-        }}
-        aria-label="Connect Telegram alerts"
-      >
-        {wishRadarArt.promo.src ? (
-          <img src={wishRadarArt.promo.src} alt={wishRadarArt.promo.alt} loading="lazy" />
-        ) : (
-          <span className="home-promo-radar" aria-hidden="true" />
-        )}
-        <span>
-          <small>WISHRADAR ALERTS</small>
-          <strong>Connect Telegram, never miss a free game</strong>
-          <em>Connect Telegram</em>
-        </span>
+      <section className="home-promo-banner" style={matchedNewsPanelStyle} onClick={() => onNavigate('account')}>
+          {wishRadarArt.promo.src ? <img src={wishRadarArt.promo.src} alt={wishRadarArt.promo.alt} loading="lazy" /> : <span className="home-promo-radar" aria-hidden="true" />}
+          <span><small>WISHRADAR ALERTS</small><strong>Connect Telegram, never miss a free game</strong><em>Connect Telegram</em></span>
       </section>
     </div>
   )

@@ -12,6 +12,7 @@ import {
   HeartIcon,
   CheckIcon,
   StoreIcon,
+  SteamIcon,
 } from './icons'
 
 const DealCard = memo(function DealCard({
@@ -26,6 +27,7 @@ const DealCard = memo(function DealCard({
   const regularPrice = Number(deal.regular || 0)
   const expiryLabel = formatDealExpiry(deal.expiry)
   const displayTitle = formatDealTitle(deal.title) || deal.title || 'Game'
+  const finalDealUrl = deal.directUrl || deal.url || '#'
 
   const actions =
     typeof getGameActions === 'function'
@@ -35,7 +37,7 @@ const DealCard = memo(function DealCard({
           image: deal.image,
           source: 'deal',
           sourceId: deal.itadId,
-          url: deal.url,
+          url: finalDealUrl,
         })
       : { owned: false, wishlisted: false, onToggleOwned: () => {}, onToggleWishlist: () => {} }
 
@@ -55,10 +57,23 @@ const DealCard = memo(function DealCard({
       {/* Dark gradient fade over bottom of image */}
       <div className="deal-card__fade" aria-hidden="true" />
 
-      {/* Top row: discount badge, record/new-low badge, wishlist heart */}
+      {/* Top row: discount badge, tier badge, top pick badge, record badge, wishlist heart */}
       <div className="deal-card__tags">
         {discount > 0 && (
           <span className="wr-badge wr-badge--discount">-{discount}%</span>
+        )}
+        {deal.tier && (
+          <span
+            className={`wr-badge wr-badge--tier-${deal.tier.toLowerCase()}`}
+            title={`Tier: ${deal.tier}`}
+          >
+            {deal.tier}
+          </span>
+        )}
+        {deal.topPick && (
+          <span className="wr-badge wr-badge--top-pick" title="Top Pick">
+            ★ Pick
+          </span>
         )}
         {deal.isLowestEver ? (
           <span
@@ -67,7 +82,7 @@ const DealCard = memo(function DealCard({
             aria-label="Lowest ever"
           >
             <FlameIcon gradient={false} size={12} />
-            <span className="deal-card__flag-text">Lowest ever</span>
+            <span className="deal-card__flag-text">Lowest</span>
           </span>
         ) : deal.isNewLow ? (
           <span
@@ -105,6 +120,19 @@ const DealCard = memo(function DealCard({
             <StoreIcon store={resolvedStore} size={14} />
             {resolvedStore}
           </span>
+          {deal.reviewPercent != null && (
+            <span
+              className="wr-review-chip"
+              title={deal.reviewCount ? `${deal.reviewCount.toLocaleString()} Steam reviews (${deal.reviewPercent}% positive)` : `${deal.reviewPercent}% positive`}
+            >
+              ★ {deal.reviewPercent}%
+            </span>
+          )}
+          {!deal.reviewPercent && deal.metacritic != null && (
+            <span className="wr-review-chip" title={`Metascore: ${deal.metacritic}/100`}>
+              MC {deal.metacritic}
+            </span>
+          )}
           {expiryLabel ? (
             <TimeLeft endDate={deal.expiry} label={expiryLabel} />
           ) : null}
@@ -123,18 +151,33 @@ const DealCard = memo(function DealCard({
 
         <div className="deal-card__actions-row">
           <a
-            href={deal.url || '#'}
+            href={finalDealUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="wr-cta"
             aria-label={`Get deal for ${deal.title} (opens in new tab)`}
             onClick={(e) => {
-              if (!deal.url || deal.url === '#') e.preventDefault()
+              if (!finalDealUrl || finalDealUrl === '#') e.preventDefault()
             }}
           >
             Get deal
             <span className="sr-only"> (opens in new tab)</span>
           </a>
+
+          {/* Secondary Steam link if available on non-Steam stores */}
+          {deal.steamUrl && resolvedStore !== 'Steam' && (
+            <a
+              href={deal.steamUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="wr-icon-btn deal-card__steam-link"
+              title="View on Steam"
+              aria-label={`View ${deal.title} on Steam`}
+            >
+              <SteamIcon size={14} />
+            </a>
+          )}
+
           <button
             type="button"
             onClick={(e) => {
