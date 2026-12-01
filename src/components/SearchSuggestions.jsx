@@ -3,6 +3,7 @@ import SafeImage from './SafeImage'
 import PlatformIcons from './PlatformIcons'
 import SearchSkeleton from './SearchSkeleton'
 import { rawgImage } from '../lib/rawgImage'
+import { formatDealPrice } from '../lib/dealsData'
 
 export const SearchSuggestions = memo(function SearchSuggestions({
   suggestions = [],
@@ -52,10 +53,13 @@ export const SearchSuggestions = memo(function SearchSuggestions({
       {suggestions.map((game, idx) => {
         const releaseYear = game.released ? game.released.slice(0, 4) : ''
         const rating = Number(game.rating) > 0 ? Number(game.rating).toFixed(1) : null
+        const title = game.title || game.name || ''
+        const bestPrice = game.bestPrice
+        const showEditionBadge = Boolean(game.editionLabel && game.editionLabel !== 'Base Game')
 
         return (
           <div
-            key={game.id}
+            key={game.id || game.itadId}
             id={`${listId}-opt-${idx}`}
             role="option"
             aria-selected={highlightedIndex === idx}
@@ -71,23 +75,43 @@ export const SearchSuggestions = memo(function SearchSuggestions({
             }}
           >
             <SafeImage
-              src={rawgImage(game.background_image, 200)}
+              steamAppID={game.steamAppId}
+              src={rawgImage(game.image || game.background_image, 200)}
               alt=""
               className="search-suggestions__thumb"
               loading="eager"
               width={64}
               height={40}
+              fallbackText={title.slice(0, 1)}
             />
             <div className="search-suggestions__info">
-              <strong className="search-suggestions__title">{game.name}</strong>
+              <div className="search-suggestions__title-row">
+                <strong className="search-suggestions__title">{title}</strong>
+                {showEditionBadge && (
+                  <span className={`wr-badge wr-badge--edition-${game.editionTone || 'edition'}`}>
+                    {game.editionLabel}
+                  </span>
+                )}
+              </div>
               <div className="search-suggestions__meta">
+                {bestPrice && typeof bestPrice.price === 'number' && (
+                  <span className="search-suggestions__price">
+                    {bestPrice.cut > 0 && (
+                      <span className="search-suggestions__cut">-{bestPrice.cut}%</span>
+                    )}
+                    <span>{formatDealPrice(bestPrice.price)}</span>
+                    {bestPrice.store && <span className="search-suggestions__store">· {bestPrice.store}</span>}
+                  </span>
+                )}
+                {bestPrice && (releaseYear || rating) && <span>·</span>}
                 {releaseYear && <span>{releaseYear}</span>}
                 {releaseYear && rating && <span>·</span>}
                 {rating && <span className="search-suggestions__rating">★ {rating}</span>}
-                {(releaseYear || rating) && game.platforms?.length > 0 && <span>·</span>}
-                <div className="search-suggestions__platforms">
-                  <PlatformIcons platforms={game.platforms} size={14} />
-                </div>
+                {!bestPrice && game.platforms?.length > 0 && (
+                  <div className="search-suggestions__platforms">
+                    <PlatformIcons platforms={game.platforms} size={14} />
+                  </div>
+                )}
               </div>
             </div>
           </div>

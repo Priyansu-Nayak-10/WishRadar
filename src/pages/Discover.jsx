@@ -24,6 +24,17 @@ import ComingSoonSection from '../components/ComingSoonSection'
 import SaleBanner from '../components/SaleBanner'
 import SafeImage from '../components/SafeImage'
 import TimeLeft from '../components/TimeLeft'
+import GameCard from '../components/GameCard'
+import Pagination from '../components/Pagination'
+import {
+  SEARCH_PAGE_SIZE,
+  SEARCH_FILTER_CHIPS,
+  mapSearchResultToCardProps,
+  computeSearchFilterCounts,
+  filterSearchResults,
+  sortSearchResults,
+  paginateSearchResults,
+} from '../lib/gameCardMapper'
 import {
   formatStoreName,
   formatDealPrice,
@@ -42,7 +53,7 @@ import {
 } from '../lib/freeGames'
 import { wishRadarArt } from '../assets/art'
 
-const SKELETON_ITEMS = Array.from({ length: 12 }, (_, i) => i)
+const SKELETON_ITEMS = Array.from({ length: SEARCH_PAGE_SIZE }, (_, i) => i)
 
 function formatDate(value) {
   if (!value || value === 'TBA') return 'Release date TBA'
@@ -54,110 +65,6 @@ function formatDate(value) {
     year: 'numeric',
   }).format(date)
 }
-
-const GameTile = memo(function GameTile({ game, badge, getGameActions, onOpenGameDetail }) {
-  const platformNames = (game.platforms || [])
-    .map((item) => item.platform?.name)
-    .filter(Boolean)
-    .slice(0, 3)
-    .join(', ')
-
-  const actions = getGameActions ? getGameActions({
-    title: game.name,
-    platform: platformNames || 'Multiple platforms',
-    image: game.background_image,
-    source: 'catalog',
-    sourceId: game.id,
-  }) : { owned: false, wishlisted: false, onToggleOwned: () => {}, onToggleWishlist: () => {} }
-
-  const releaseYear = game.released ? game.released.slice(0, 4) : ''
-
-  return (
-    <article className="search-game-card">
-      <div
-        className="search-tile__main-link"
-        role="button"
-        tabIndex={0}
-        onClick={(e) => onOpenGameDetail?.(game, e.currentTarget)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            onOpenGameDetail?.(game, e.currentTarget)
-          }
-        }}
-        aria-label={`View details for ${game.name}`}
-      >
-        <div className="search-tile__media">
-          <SafeImage
-            src={rawgImage(game.background_image, 420)}
-            alt={game.name}
-            loading="lazy"
-            className="search-tile__image"
-          />
-          {badge && <span className="discovery-image-badge">{badge}</span>}
-        </div>
-        <div className="search-tile__content">
-          <div className="search-tile__meta">
-            {releaseYear && <span className="search-tile__year">{releaseYear}</span>}
-            {releaseYear && Number(game.rating) > 0 && <span className="search-tile__sep">&middot;</span>}
-            {Number(game.rating) > 0 && (
-              <span className="search-tile__rating">
-                <StarIcon size={14} /> {Number(game.rating).toFixed(1)}
-              </span>
-            )}
-          </div>
-          <h3 className="wr-title" title={game.name}>
-            {game.name}
-          </h3>
-          {(game.genres || []).length > 0 && (
-            <div className="search-tile__genres">
-              {(game.genres || []).slice(0, 2).map((genre) => (
-                <span key={genre.id || genre.name} className="wr-store-chip">
-                  {genre.name}
-                </span>
-              ))}
-            </div>
-          )}
-          <div className="search-tile__platforms" aria-label="Platforms">
-            <PlatformIcons platforms={game.platforms} size={16} maxIcons={3} />
-          </div>
-        </div>
-      </div>
-      <div className="search-tile__actions">
-        <button
-          type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            if (!actions.owned) actions.onToggleWishlist()
-          }}
-          disabled={actions.owned}
-          aria-pressed={actions.wishlisted}
-          aria-disabled={actions.owned}
-          aria-label={actions.owned ? `${game.name} is in your library` : actions.wishlisted ? `Remove ${game.name} from wishlist` : `Add ${game.name} to wishlist`}
-          title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'In wishlist' : 'Add to wishlist'}
-        >
-          <HeartIcon size={16} />
-        </button>
-        <button
-          type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.owned ? 'is-on' : ''}`}
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            actions.onToggleOwned()
-          }}
-          aria-pressed={actions.owned}
-          aria-label={actions.owned ? `Remove ${game.name} from library` : `Mark ${game.name} as owned`}
-          title={actions.owned ? 'In library' : 'Mark as owned'}
-        >
-          <CheckIcon size={16} strokeWidth={2.4} />
-        </button>
-      </div>
-    </article>
-  )
-})
 
 const SUGGESTED_SEARCHES = ['Spider-Man', 'Grand Theft Auto V', 'Elden Ring']
 const SEARCH_PLATFORMS = ['All', 'PC', 'PlayStation', 'Xbox']
@@ -173,30 +80,62 @@ function SearchResultsView({
   onSelectSuggestion,
   onRetry,
   getGameActions,
-  hasKey,
   onOpenGameDetail,
 }) {
-  const [sortBy, setSortBy] = useState('relevant')
+  const resultsTopRef = useRef(null)
+  const [activeFilter, setActiveFilter] = useState('all')
+  const [sortBy, setSortBy] = useState('sale_first')
+  const [page, setPage] = useState(() => {
+    if (typeof window === 'undefined') return 1
+    const p = Number(new URLSearchParams(window.location.search).get('page') || 1)
+    return Number.isFinite(p) && p >= 1 ? Math.floor(p) : 1
+  })
 
-  const sortedResults = useMemo(() => {
-    if (sortBy === 'relevant') return searchResults
-    const copy = [...searchResults]
-    if (sortBy === 'rating') {
-      copy.sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0))
-    } else if (sortBy === 'newest') {
-      copy.sort((a, b) => {
-        const ta = a.released ? Date.parse(a.released) || 0 : 0
-        const tb = b.released ? Date.parse(b.released) || 0 : 0
-        return tb - ta
-      })
+  // Reset filter & page when the search query changes
+  useEffect(() => {
+    setActiveFilter('all')
+    setPage(1)
+  }, [searchTerm])
+
+  // Sync page to URL query string
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const url = new URL(window.location.href)
+    if (url.pathname !== '/search') return
+    if (page > 1) {
+      url.searchParams.set('page', String(page))
+    } else {
+      url.searchParams.delete('page')
     }
-    return copy
-  }, [searchResults, sortBy])
+    window.history.replaceState({}, '', `${url.pathname}${url.search}`)
+  }, [page])
+
+  const filterCounts = useMemo(() => computeSearchFilterCounts(searchResults), [searchResults])
+
+  const filteredResults = useMemo(
+    () => filterSearchResults(searchResults, activeFilter, activePlatform),
+    [searchResults, activeFilter, activePlatform]
+  )
+
+  const sortedResults = useMemo(
+    () => sortSearchResults(filteredResults, sortBy),
+    [filteredResults, sortBy]
+  )
+
+  const { pageItems, safePage, totalPages } = useMemo(
+    () => paginateSearchResults(sortedResults, page, SEARCH_PAGE_SIZE),
+    [sortedResults, page]
+  )
+
+  const handlePageChange = useCallback((nextPage) => {
+    setPage(nextPage)
+    if (resultsTopRef.current && typeof resultsTopRef.current.scrollIntoView === 'function') {
+      resultsTopRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [])
 
   return (
-    <div className="search-results-page">
-      {!hasKey && <SetupHint />}
-
+    <div className="search-results-page" ref={resultsTopRef}>
       <div className="search-results-header">
         <div className="search-results-heading">
           <p className="wr-eyebrow">Search results</p>
@@ -214,53 +153,83 @@ function SearchResultsView({
           </div>
           {!searchLoading && !searchError && (
             <p className="search-results-meta">
-              {searchResults.length} {searchResults.length === 1 ? 'game' : 'games'} found
+              {filteredResults.length} {filteredResults.length === 1 ? 'result' : 'results'}
               {activePlatform !== 'All' ? ` for ${activePlatform}` : ''}
             </p>
           )}
         </div>
 
         <div className="search-results-controls">
-          <div className="search-platform-filters" role="group" aria-label="Platform filters">
-            {SEARCH_PLATFORMS.map((platform) => (
-              <button
-                key={platform}
-                type="button"
-                aria-pressed={activePlatform === platform}
-                className={`wr-chip ${activePlatform === platform ? 'is-active' : ''}`}
-                onClick={() => onSelectPlatform(platform)}
-              >
-                {platform}
-              </button>
-            ))}
+          <div className="search-type-filters" role="group" aria-label="Filter results by type">
+            {SEARCH_FILTER_CHIPS.map((chip) => {
+              const count = filterCounts[chip.id] ?? 0
+              const isActive = activeFilter === chip.id
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  className={`wr-chip ${isActive ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setActiveFilter(chip.id)
+                    setPage(1)
+                  }}
+                >
+                  {chip.label} <span className="search-chip-count">{count}</span>
+                </button>
+              )
+            })}
           </div>
-          <label className="search-sort-wrap">
-            <select
-              className="wr-chip search-sort-select"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort search results"
-            >
-              <option value="relevant">Most relevant</option>
-              <option value="rating">Top rated</option>
-              <option value="newest">Newest</option>
-            </select>
-            <ChevronDownIcon size={16} className="search-sort-chevron" aria-hidden="true" />
-          </label>
+
+          <div className="search-results-controls__right">
+            <div className="search-platform-filters" role="group" aria-label="Platform filters">
+              {SEARCH_PLATFORMS.map((platform) => (
+                <button
+                  key={platform}
+                  type="button"
+                  aria-pressed={activePlatform === platform}
+                  className={`wr-chip ${activePlatform === platform ? 'is-active' : ''}`}
+                  onClick={() => {
+                    onSelectPlatform(platform)
+                    setPage(1)
+                  }}
+                >
+                  {platform}
+                </button>
+              ))}
+            </div>
+            <label className="search-sort-wrap">
+              <select
+                className="wr-chip search-sort-select"
+                value={sortBy}
+                onChange={(e) => {
+                  setSortBy(e.target.value)
+                  setPage(1)
+                }}
+                aria-label="Sort search results"
+              >
+                <option value="sale_first">On sale first</option>
+                <option value="relevant">Relevance</option>
+                <option value="price">Lowest price</option>
+                <option value="discount">Biggest discount</option>
+              </select>
+              <ChevronDownIcon size={16} className="search-sort-chevron" aria-hidden="true" />
+            </label>
+          </div>
         </div>
       </div>
 
       {searchLoading && (
-        <div className="search-grid-loading" aria-label="Loading search results">
+        <div className="search-results-grid" aria-busy="true" aria-label="Loading search results">
           {SKELETON_ITEMS.map((i) => (
-            <div key={i} className="search-tile-skeleton lr-skeleton" />
+            <GameCard key={`skel-${i}`} loading />
           ))}
         </div>
       )}
 
       {searchError && (
         <div className="search-error-state" role="alert">
-          <p>{searchError}</p>
+          <p>Search unavailable right now. {searchError}</p>
           <button type="button" className="lr-button" onClick={onRetry}>
             Retry search
           </button>
@@ -270,7 +239,7 @@ function SearchResultsView({
       {!searchLoading && !searchError && searchResults.length === 0 && (
         <div className="search-empty-state">
           <div className="lr-art-fallback" aria-hidden="true">?</div>
-          <h2>No games matched.</h2>
+          <h2>No results for &ldquo;{searchTerm}&rdquo;.</h2>
           <p>Try the full title or check the spelling.</p>
           <div className="search-popular-searches">
             <span>Popular searches:</span>
@@ -288,17 +257,68 @@ function SearchResultsView({
         </div>
       )}
 
-      {!searchLoading && !searchError && searchResults.length > 0 && (
-        <div className="search-results-grid">
-          {sortedResults.map((game) => (
-            <GameTile
-              key={game.id}
-              game={game}
-              getGameActions={getGameActions}
-              onOpenGameDetail={onOpenGameDetail}
-            />
-          ))}
+      {!searchLoading && !searchError && searchResults.length > 0 && filteredResults.length === 0 && (
+        <div className="search-empty-state">
+          <h2>No results in this filter.</h2>
+          <p>Try switching back to All to see all {searchResults.length} results for &ldquo;{searchTerm}&rdquo;.</p>
+          <button
+            type="button"
+            className="lr-button"
+            onClick={() => {
+              setActiveFilter('all')
+              onSelectPlatform('All')
+              setPage(1)
+            }}
+          >
+            Show all results
+          </button>
         </div>
+      )}
+
+      {!searchLoading && !searchError && pageItems.length > 0 && (
+        <>
+          <div className="search-results-grid">
+            {pageItems.map((game) => {
+              const cardProps = mapSearchResultToCardProps(game)
+              if (!cardProps) return null
+              const platformNames = (cardProps.platforms || [])
+                .map((item) => item.platform?.name)
+                .filter(Boolean)
+                .slice(0, 3)
+                .join(', ')
+
+              const actions = getGameActions
+                ? getGameActions({
+                    title: cardProps.title,
+                    platform: platformNames || 'PC',
+                    image: cardProps.image,
+                    source: game.source || 'catalog',
+                    sourceId: cardProps.id,
+                    steamAppId: cardProps.steamAppId,
+                  })
+                : { owned: false, wishlisted: false, onToggleOwned: () => {}, onToggleWishlist: () => {} }
+
+              return (
+                <GameCard
+                  key={cardProps.id}
+                  {...cardProps}
+                  wishlisted={actions.wishlisted}
+                  owned={actions.owned}
+                  onToggleWishlist={actions.onToggleWishlist}
+                  onToggleOwned={actions.onToggleOwned}
+                  onOpen={(el) => onOpenGameDetail?.(game, el)}
+                />
+              )
+            })}
+          </div>
+
+          <Pagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            ariaLabel="Search results pagination"
+          />
+        </>
       )}
     </div>
   )
@@ -1223,25 +1243,35 @@ export default function Discover({
     loadNews()
   }, [])
 
+  const searchAbortRef = useRef(null)
   const searchGames = useCallback(async (event, queryParam, platformParam) => {
     if (event?.preventDefault) event.preventDefault()
     const query = (queryParam !== undefined ? queryParam : searchTerm).trim()
     const platform = platformParam !== undefined ? platformParam : activePlatform
     if (!query) return
 
+    if (searchAbortRef.current) searchAbortRef.current.abort()
+    const controller = new AbortController()
+    searchAbortRef.current = controller
+
     setSearchSubmitted(true)
     setSearchLoading(true)
     setSearchError('')
     try {
-      const results = await searchGamesMulti(query, platform)
-      setSearchResults(results)
+      const results = await searchGamesMulti(query, platform, controller.signal)
+      if (!controller.signal.aborted) {
+        setSearchResults(results)
+      }
     } catch (error) {
+      if (error?.name === 'AbortError' || controller.signal.aborted) return
       setSearchError(error.message?.startsWith('Add your free RAWG')
         ? error.message
         : 'Search could not load. Check your connection and try again.')
       setSearchResults([])
     } finally {
-      setSearchLoading(false)
+      if (!controller.signal.aborted) {
+        setSearchLoading(false)
+      }
     }
   }, [searchTerm, activePlatform])
 

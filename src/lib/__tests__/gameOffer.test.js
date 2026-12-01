@@ -89,7 +89,7 @@ describe('resolveGameOffer pure price resolution', () => {
     assert.equal(offer.badge, '-50%')
     assert.equal(offer.store, 'Steam')
     assert.equal(offer.isLowestEver, true)
-    assert.equal(offer.ctaText, 'Get deal')
+    assert.equal(offer.ctaText, 'Get deal on Steam')
   })
 
   test('resolves live ITAD price with cut > 0 as deal (Branch 4)', () => {
@@ -113,7 +113,7 @@ describe('resolveGameOffer pure price resolution', () => {
     assert.equal(offer.discount, 75)
     assert.equal(offer.badge, '-75%')
     assert.equal(offer.store, 'GOG')
-    assert.equal(offer.ctaText, 'Get deal')
+    assert.equal(offer.ctaText, 'Get deal on GOG')
     assert.equal(offer.ctaUrl, 'https://gog.com/witcher3')
   })
 
@@ -138,10 +138,10 @@ describe('resolveGameOffer pure price resolution', () => {
     assert.equal(offer.discount, 0)
     assert.equal(offer.badge, null)
     assert.equal(offer.store, 'Steam')
-    assert.equal(offer.ctaText, 'Get deal')
+    assert.equal(offer.ctaText, 'View on Steam')
   })
 
-  test('resolves no_deal when ITAD checked and returned zero prices, with RAWG fallback CTA', () => {
+  test('resolves no_deal when ITAD checked and returned zero prices', () => {
     const game = { name: 'Grand Theft Auto V' }
     const offer = resolveGameOffer(game, {
       deals: [],
@@ -153,9 +153,9 @@ describe('resolveGameOffer pure price resolution', () => {
     })
 
     assert.equal(offer.type, 'no_deal')
-    assert.equal(offer.message, 'No current price from tracked stores')
-    assert.equal(offer.ctaUrl, 'https://store.steampowered.com/app/3240220/')
-    assert.equal(offer.ctaText, 'View on Steam')
+    assert.equal(offer.message, 'No active deals right now')
+    assert.equal(offer.ctaUrl, null)
+    assert.equal(offer.ctaText, null)
   })
 
   test('handles fetch errors with RAWG store fallback URL (Branch 5 - error)', () => {

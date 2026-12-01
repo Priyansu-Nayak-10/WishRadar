@@ -1,9 +1,11 @@
 import {
   bestDeal,
   createItadClient,
+  extractSteamAppId,
   fetchPrices,
   resolveItadId,
 } from '../scripts/lib/itad.mjs'
+import { buildStorePriceList } from '../src/lib/itadSearch.js'
 
 // Note for Netlify Functions:
 // Replace `export default async function handler(req, res)` with
@@ -107,7 +109,13 @@ export default async function handler(req, res) {
     if (cached && now - cached.time < CACHE_TTL_MS) {
       results[item.id || item.title] = cached.value
     } else if (item.id) {
-      idsToFetch.push({ key: item.id, itadId: item.id, cacheKey })
+      idsToFetch.push({
+        key: item.id,
+        itadId: item.id,
+        title: item.title || '',
+        steamAppId: item.steamAppId || null,
+        cacheKey,
+      })
     } else {
       toResolve.push({ key: item.title, title: item.title, steamAppId: item.steamAppId, cacheKey })
     }
@@ -119,25 +127,49 @@ export default async function handler(req, res) {
     for (const entry of toResolve) {
       const resolvedId = await resolveItadId(client, entry.title, entry.steamAppId)
       if (resolvedId) {
-        idsToFetch.push({ key: entry.key, itadId: resolvedId, cacheKey: entry.cacheKey })
+        idsToFetch.push({
+          key: entry.key,
+          itadId: resolvedId,
+          title: entry.title,
+          steamAppId: entry.steamAppId || null,
+          cacheKey: entry.cacheKey,
+        })
       } else {
-        const unresolvedVal = { itadId: null, deal: null }
+        const unresolvedVal = { itadId: null, deal: null, stores: [], historyLow: null, steamAppId: null }
         responseCache.set(entry.cacheKey, { time: now, value: unresolvedVal })
         results[entry.key] = unresolvedVal
       }
     }
 
     if (idsToFetch.length > 0) {
-      const priceEntries = await fetchPrices(
-        client,
-        idsToFetch.map((x) => x.itadId)
-      )
+      const targetIds = idsToFetch.map((x) => x.itadId)
+      const [pricesRes, steamMapRes] = await Promise.allSettled([
+        fetchPrices(client, targetIds, null),
+        client.lookupShopGameIds(targetIds, 61),
+      ])
+      const priceEntries = pricesRes.status === 'fulfilled' && Array.isArray(pricesRes.value)
+        ? pricesRes.value
+        : []
+      const steamMap = steamMapRes.status === 'fulfilled' && steamMapRes.value && typeof steamMapRes.value === 'object'
+        ? steamMapRes.value
+        : {}
       const byId = new Map(priceEntries.map((p) => [p.id, p]))
 
       for (const reqItem of idsToFetch) {
         const rawEntry = byId.get(reqItem.itadId)
+        const resolvedAppId = reqItem.steamAppId || extractSteamAppId(steamMap[reqItem.itadId]) || null
         const normalized = rawEntry ? bestDeal(rawEntry) : null
-        const payload = { itadId: reqItem.itadId, deal: normalized }
+        const { stores, bestPrice, historyLow } = buildStorePriceList(rawEntry, {
+          title: reqItem.title || '',
+          steamAppId: resolvedAppId,
+        })
+        const payload = {
+          itadId: reqItem.itadId,
+          deal: normalized || (bestPrice ? { ...bestPrice, itadId: reqItem.itadId, historyLow, isLowestEver: historyLow !== null && bestPrice.price <= historyLow } : null),
+          stores,
+          historyLow,
+          steamAppId: resolvedAppId,
+        }
         responseCache.set(reqItem.cacheKey, { time: now, value: payload })
         results[reqItem.key] = payload
       }

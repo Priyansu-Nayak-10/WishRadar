@@ -14,10 +14,11 @@ import {
   AlertTriangleIcon,
 } from './icons'
 import { resolveGameOffer, fetchLiveItadPrice } from '../lib/gameOffer'
-import { fetchGameStores, hasRawgKey } from '../lib/discoverApi'
-import { canonicalStoreName, normalizeRawgStore, sortStoresByPriority } from '../lib/rawgStores'
+import { fetchItadSearch } from '../lib/discoverApi'
+import { extractBaseTitle } from '../lib/itadSearch'
+import { titleKey } from '../lib/wishlistAlerts'
 import { formatTimeLeft } from '../lib/freeGames'
-import { formatDealExpiry } from '../lib/dealsData'
+import { formatDealExpiry, formatDealPrice } from '../lib/dealsData'
 
 export default function GameDetailModal({
   game,
@@ -29,18 +30,18 @@ export default function GameDetailModal({
   const dialogRef = useRef(null)
   const closeBtnRef = useRef(null)
 
-  const [stores, setStores] = useState(() => {
-    if (Array.isArray(game?.stores) && game.stores.length > 0) {
-      return game.stores.map(normalizeRawgStore).filter(Boolean)
-    }
-    return []
-  })
-  const [storesLoading, setStoresLoading] = useState(false)
-  const [storesError, setStoresError] = useState(false)
+  const [activeGame, setActiveGame] = useState(game)
+  useEffect(() => {
+    setActiveGame(game)
+    setLivePrice(null)
+    setLivePriceError(null)
+  }, [game])
 
   const [livePrice, setLivePrice] = useState(null)
   const [livePriceLoading, setLivePriceLoading] = useState(false)
   const [livePriceError, setLivePriceError] = useState(null)
+  const [otherEditions, setOtherEditions] = useState([])
+  const [editionsLoading, setEditionsLoading] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
   const [closing, setClosing] = useState(false)
   const closeTimerRef = useRef(null)
@@ -66,29 +67,32 @@ export default function GameDetailModal({
     }
   }, [])
 
-  // 1. Resolve offer with available synchronous sources + RAWG stores
+  // 1. Resolve offer with available synchronous sources + ITAD live prices
   const offer = useMemo(() => {
-    return resolveGameOffer(game, {
+    return resolveGameOffer(activeGame, {
       ...sources,
-      rawgStores: stores,
       livePrice,
       fetchError: livePriceError,
     })
-  }, [game, sources, stores, livePrice, livePriceError])
+  }, [activeGame, sources, livePrice, livePriceError])
 
-  // 2. Lazy fetch live ITAD price only if game is not console and not resolved in static sources
+  // 2. Fetch live ITAD per-store prices whenever activeGame lacks full ITAD stores
   useEffect(() => {
-    if (!game) return
-    const rawTitle = game.name || game.title || ''
-    if (!rawTitle) return
+    if (!activeGame) return
+    const rawTitle = activeGame.name || activeGame.title || ''
+    if (!rawTitle && !activeGame.itadId) return
 
-    // If already resolved by Giveaway, Always Free, Deals snapshot, or Console, no need to query live ITAD
-    const quickCheck = resolveGameOffer(game, sources)
+    const hasPreloadedStores = Array.isArray(activeGame.stores) && activeGame.stores[0]?.store
+    if (hasPreloadedStores) {
+      setLivePriceLoading(false)
+      return
+    }
+
+    const quickCheck = resolveGameOffer(activeGame, sources)
     if (
       quickCheck.type === 'console' ||
       quickCheck.type === 'free_now' ||
-      quickCheck.type === 'always_free' ||
-      quickCheck.type === 'deal'
+      quickCheck.type === 'always_free'
     ) {
       setLivePriceLoading(false)
       return
@@ -101,7 +105,7 @@ export default function GameDetailModal({
       setLivePriceLoading(true)
       setLivePriceError(null)
       try {
-        const deal = await fetchLiveItadPrice(rawTitle, controller.signal)
+        const deal = await fetchLiveItadPrice(activeGame, controller.signal)
         if (!cancelled) {
           setLivePrice(deal)
           setLivePriceLoading(false)
@@ -120,76 +124,71 @@ export default function GameDetailModal({
       cancelled = true
       controller.abort()
     }
-  }, [game, sources, retryCount])
+  }, [activeGame, sources, retryCount])
 
-  // 3. Lazy fetch RAWG stores if URLs are missing from list response
+  // 3. Fetch related editions & bundles sharing the base title
   useEffect(() => {
-    if (!game?.id) return
-    const hasUrls = Array.isArray(game.stores) && game.stores.some((s) => Boolean(s?.url))
-    if (hasUrls) {
-      setStoresLoading(false)
-      setStoresError(false)
+    if (!activeGame) return
+    const rawTitle = activeGame.name || activeGame.title || ''
+    const baseTitle = extractBaseTitle(rawTitle)
+    if (!baseTitle || baseTitle.length < 3) {
+      setOtherEditions([])
       return
     }
 
     let cancelled = false
     const controller = new AbortController()
+    const currentId = activeGame.itadId || activeGame.id || null
+    const currentKey = titleKey(rawTitle)
+    const baseKey = titleKey(baseTitle)
 
-    async function loadStores() {
-      setStoresLoading(true)
-      setStoresError(false)
-      try {
-        const results = await fetchGameStores(game.id, controller.signal)
+    setEditionsLoading(true)
+    fetchItadSearch(baseTitle, { limit: 15, signal: controller.signal })
+      .then((results) => {
+        if (cancelled) return
+        const filtered = (Array.isArray(results) ? results : [])
+          .filter((item) => {
+            if (!item || !item.itadId) return false
+            if (currentId && item.itadId === currentId) return false
+            const itemKey = titleKey(item.title)
+            if (!itemKey || itemKey === currentKey) return false
+            return itemKey.startsWith(baseKey) || itemKey.includes(baseKey)
+          })
+          .slice(0, 6)
+        setOtherEditions(filtered)
+        setEditionsLoading(false)
+      })
+      .catch(() => {
         if (!cancelled) {
-          if (Array.isArray(results) && results.length > 0) {
-            setStores(results)
-          }
-          setStoresLoading(false)
+          setOtherEditions([])
+          setEditionsLoading(false)
         }
-      } catch (err) {
-        if (!cancelled && err?.name !== 'AbortError') {
-          setStoresError(true)
-          setStoresLoading(false)
-        }
-      }
-    }
-
-    if (hasRawgKey) {
-      loadStores()
-    } else {
-      setStoresLoading(false)
-    }
+      })
 
     return () => {
       cancelled = true
       controller.abort()
     }
-  }, [game?.id, game?.stores])
+  }, [activeGame])
 
-  // 4. Combine stores from RAWG and resolved offer store, keeping URLs and priority
-  const allStoreChips = useMemo(() => {
-    const byName = new Map()
-    for (const s of stores) {
-      const item = typeof s === 'string' ? { storeId: null, name: canonicalStoreName(s) || s, url: null, key: `name:${s.toLowerCase()}` } : s
-      if (!item?.name) continue
-      const existing = byName.get(item.name)
-      if (!existing || (!existing.url && item.url)) {
-        byName.set(item.name, item)
-      }
+  // 4. Per-store price list from ITAD (sorted lowest price first)
+  const storePrices = useMemo(() => {
+    if (Array.isArray(livePrice?.stores) && livePrice.stores.length > 0) {
+      return livePrice.stores
     }
-    if (offer?.store && offer.store !== 'Store') {
-      const canon = canonicalStoreName(offer.store) || offer.store
-      if (!byName.has(canon)) {
-        byName.set(canon, { storeId: null, name: offer.store, url: null, key: `offer:${canon.toLowerCase()}` })
-      }
+    if (Array.isArray(activeGame?.stores) && activeGame.stores[0]?.store) {
+      return activeGame.stores
     }
-    return sortStoresByPriority([...byName.values()], offer?.store)
-  }, [stores, offer])
+    if (Array.isArray(offer?.stores) && offer.stores.length > 0) {
+      return offer.stores
+    }
+    return []
+  }, [livePrice, activeGame, offer])
 
   // 5. Game actions (Wishlist and Owned state)
   const actions = useMemo(() => {
-    if (getGameActions && game) {
-      return getGameActions(game)
+    if (getGameActions && activeGame) {
+      return getGameActions(activeGame)
     }
     return {
       owned: false,
@@ -197,7 +196,7 @@ export default function GameDetailModal({
       onToggleOwned: () => {},
       onToggleWishlist: () => {},
     }
-  }, [getGameActions, game])
+  }, [getGameActions, activeGame])
 
   // 6. Keyboard handling (Escape to close, Focus Trap)
   const handleKeyDown = useCallback(
@@ -262,22 +261,24 @@ export default function GameDetailModal({
     }
   }, [onClose, triggerRef])
 
-  if (!game) return null
+  if (!activeGame) return null
 
-  const title = game.name || game.title || 'Game Details'
-  const releaseYear = game.released ? game.released.slice(0, 4) : ''
-  const rating = Number(game.rating) > 0 ? Number(game.rating).toFixed(1) : null
-  const rawgUrl = game.slug
-    ? `https://rawg.io/games/${game.slug}`
-    : `https://rawg.io/games/${game.id}`
+  const title = activeGame.name || activeGame.title || 'Game Details'
+  const releaseYear = activeGame.released ? activeGame.released.slice(0, 4) : ''
+  const rating = Number(activeGame.rating) > 0 ? Number(activeGame.rating).toFixed(1) : null
+  const rawgUrl = activeGame.rawgId
+    ? `https://rawg.io/games/${activeGame.rawgId}`
+    : activeGame.slug
+      ? `https://rawg.io/games/${activeGame.slug}`
+      : `https://rawg.io/games/${activeGame.id}`
 
-  const hasPlatforms = Array.isArray(game.platforms) && game.platforms.length > 0
+  const hasPlatforms = Array.isArray(activeGame.platforms) && activeGame.platforms.length > 0
   const isDealOrPrice = offer.type === 'deal' || offer.type === 'price'
   const isFree = offer.type === 'free_now' || offer.type === 'always_free'
   const ctaLabel =
     offer.type === 'free_now'
       ? 'Claim now'
-      : offer.ctaText || 'Get deal'
+      : offer.ctaText || (offer.store ? `Get deal on ${offer.store}` : 'Get deal')
 
   return (
     <div
@@ -298,7 +299,8 @@ export default function GameDetailModal({
         {/* 1. Header Art with Top-Right Controls */}
         <div className="game-modal-art">
           <SafeImage
-            src={rawgImage(game.background_image || game.image, 640)}
+            steamAppID={activeGame.steamAppId}
+            src={rawgImage(activeGame.background_image || activeGame.image, 640)}
             alt={title}
             className="game-modal-art__img"
             fallbackText={title.slice(0, 1)}
@@ -357,49 +359,62 @@ export default function GameDetailModal({
                 )}
                 {hasPlatforms && (
                   <div className="game-modal-platforms" aria-label="Platforms">
-                    <PlatformIcons platforms={game.platforms} size={16} />
+                    <PlatformIcons platforms={activeGame.platforms} size={16} />
                   </div>
                 )}
               </div>
             )}
           </div>
 
-          {/* 3. Available On Store Chips */}
-          {(storesLoading || storesError || allStoreChips.length > 0) && (
-            <div className="game-modal-stores" aria-label="Available on stores">
-              <span className="game-modal-stores-label">Available on</span>
-              {storesLoading && allStoreChips.length === 0 ? (
+          {/* 3. Per-Store Prices from ITAD */}
+          {(livePriceLoading || storePrices.length > 0) && (
+            <div className="game-modal-stores" aria-label="Store prices">
+              <span className="game-modal-stores-label">
+                {storePrices.length > 1 ? `Compare ${storePrices.length} stores` : 'Available on'}
+              </span>
+              {livePriceLoading && storePrices.length === 0 ? (
                 <div className="game-modal-chips-row" aria-busy="true">
                   {[0, 1, 2].map((i) => (
                     <span
                       key={i}
                       className="lr-skeleton"
-                      style={{ width: 78, height: 28, borderRadius: 999, display: 'inline-block' }}
+                      style={{ width: 112, height: 32, borderRadius: 10, display: 'inline-block' }}
                     />
                   ))}
                 </div>
-              ) : allStoreChips.length > 0 ? (
-                <div className="game-modal-chips-row">
-                  {allStoreChips.map((chip) =>
-                    chip.url ? (
-                      <a
-                        key={chip.key || chip.name}
-                        href={chip.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="wr-store-chip wr-store-chip--link"
-                      >
-                        {chip.name} <ExternalLinkIcon size={12} />
-                      </a>
-                    ) : (
-                      <span key={chip.key || chip.name} className="wr-store-chip">
-                        {chip.name}
-                      </span>
-                    )
-                  )}
-                </div>
               ) : (
-                <p className="game-modal-stores-muted">Store list unavailable</p>
+                <div className="game-modal-store-list" role="list">
+                  {storePrices.map((s) => (
+                    <a
+                      key={`${s.storeId || s.store}`}
+                      href={s.url || '#'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      role="listitem"
+                      className={`game-modal-store-row ${s.isBest ? 'is-best' : ''}`}
+                      onClick={(e) => {
+                        if (!s.url) e.preventDefault()
+                      }}
+                    >
+                      <span className="game-modal-store-row__name">
+                        {s.store}
+                        {s.isBest && (
+                          <span className="wr-badge wr-badge--best-price">Best</span>
+                        )}
+                      </span>
+                      <span className="game-modal-store-row__pricing">
+                        {s.cut > 0 && (
+                          <span className="wr-badge wr-badge--discount">-{s.cut}%</span>
+                        )}
+                        <strong className="game-modal-store-row__price">{s.formattedPrice}</strong>
+                        {s.formattedRegular && (
+                          <del className="wr-price-old">{s.formattedRegular}</del>
+                        )}
+                        <ExternalLinkIcon size={12} aria-hidden="true" />
+                      </span>
+                    </a>
+                  ))}
+                </div>
               )}
             </div>
           )}
@@ -486,10 +501,17 @@ export default function GameDetailModal({
                 )}
               </>
             ) : (
-              <p className="game-modal-notice-text">
-                <InfoIcon size={16} />
-                <span>No current price from tracked stores</span>
-              </p>
+              <div className="game-modal-no-deal">
+                <p className="game-modal-notice-text">
+                  <InfoIcon size={16} />
+                  <span>No active deals right now</span>
+                </p>
+                {offer.formattedHistoryLow && (
+                  <p className="game-modal-history-low">
+                    Lowest price ever: <strong>{offer.formattedHistoryLow}</strong>
+                  </p>
+                )}
+              </div>
             )}
           </div>
 
@@ -506,7 +528,7 @@ export default function GameDetailModal({
               </a>
             ) : (
               <span className="wr-cta wr-cta--disabled" aria-disabled="true">
-                No store link available
+                No active deal link
               </span>
             )}
 
@@ -521,6 +543,48 @@ export default function GameDetailModal({
               <CheckIcon size={16} /> {actions.owned ? 'Owned' : 'I own this'}
             </button>
           </div>
+
+          {/* 6. Other Editions & Bundles */}
+          {!editionsLoading && otherEditions.length > 0 && (
+            <div className="game-modal-editions" aria-label="Other editions and bundles">
+              <span className="game-modal-stores-label">Other editions &amp; bundles</span>
+              <div className="game-modal-editions-list">
+                {otherEditions.map((ed) => (
+                  <button
+                    key={ed.itadId}
+                    type="button"
+                    className="game-modal-edition-btn"
+                    onClick={() => {
+                      setActiveGame(ed)
+                      setLivePrice(null)
+                      setLivePriceError(null)
+                    }}
+                  >
+                    <span className="game-modal-edition-btn__title">
+                      {ed.title}
+                      {ed.editionLabel && ed.editionLabel !== 'Base Game' && (
+                        <span className={`wr-badge wr-badge--edition-${ed.editionTone || 'edition'}`}>
+                          {ed.editionLabel}
+                        </span>
+                      )}
+                    </span>
+                    <span className="game-modal-edition-btn__price">
+                      {ed.bestPrice ? (
+                        <>
+                          {ed.bestPrice.cut > 0 && (
+                            <span className="wr-badge wr-badge--discount">-{ed.bestPrice.cut}%</span>
+                          )}
+                          <strong>{formatDealPrice(ed.bestPrice.price)}</strong>
+                        </>
+                      ) : (
+                        <span className="game-modal-edition-btn__none">No deal</span>
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* 6. RAWG Attribution */}
           <footer className="game-modal-footer">

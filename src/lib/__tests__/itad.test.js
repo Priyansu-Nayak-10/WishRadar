@@ -103,7 +103,7 @@ const FIXTURE_DEALS = [
       cut: 100,
       historyLow: { amount: 0, currency: 'INR' },
       flag: 'N',
-      expiry: '2026-11-30T16:00:00Z',
+      expiry: '2099-11-30T16:00:00Z',
       url: 'https://isthereanydeal.com/deals/free-game',
     },
   },
@@ -144,7 +144,7 @@ test('processItadDeals filters type=game, cut>=20, dedupes by itadId keeping bes
   assert.equal(free.length, 1)
   assert.equal(free[0].itadId, 'itad-free')
   assert.equal(free[0].price, 0)
-  assert.equal(free[0].expiry, '2026-11-30T16:00:00.000Z')
+  assert.equal(free[0].expiry, '2099-11-30T16:00:00.000Z')
 })
 
 test('createItadClient retries on 429 using Retry-After, enforces budget cap, and never leaks API key', async () => {
