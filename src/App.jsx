@@ -61,7 +61,6 @@ const TABS = [
   { id: 'discover', label: 'Home' },
   { id: 'free', label: 'Free Now' },
   { id: 'deals', label: 'Deals' },
-  { id: 'library', label: 'Library' },
   { id: 'wishlist', label: 'Wishlist' },
   { id: 'news', label: 'News' },
 ]

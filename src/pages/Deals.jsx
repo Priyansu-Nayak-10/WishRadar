@@ -30,24 +30,7 @@ const PRICE_CAP_OPTIONS = [
 ]
 
 function SkeletonCard() {
-  return (
-    <div className="deal-card-skeleton" aria-hidden="true">
-      <div className="deal-card-skeleton__media" />
-      <div className="deal-card-skeleton__tags">
-        <div className="deal-card-skeleton__tag" />
-        <div className="deal-card-skeleton__tag deal-card-skeleton__tag--sm" />
-      </div>
-      <div className="deal-card-skeleton__body">
-        <div className="deal-card-skeleton__title" />
-        <div className="deal-card-skeleton__meta" />
-        <div className="deal-card-skeleton__price" />
-        <div className="deal-card-skeleton__actions">
-          <div className="deal-card-skeleton__cta" />
-          <div className="deal-card-skeleton__icon-btn" />
-        </div>
-      </div>
-    </div>
-  )
+  return <DealCard loading />
 }
 
 function DealsPagination({ currentPage, totalPages, onPageChange }) {

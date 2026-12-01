@@ -67,7 +67,6 @@ import {
 } from './searchRank.js'
 import { normalizeRawgStore } from './rawgStores.js'
 
-const suggestionMemoryCache = new Map()
 const itadSearchMemoryCache = new Map()
 const gameStoresMemoryCache = new Map()
 
@@ -165,57 +164,6 @@ export async function enrichItadResultsWithRawg(itadResults = [], rawQuery = '',
   }
 }
 
-/**
- * Lightweight typeahead search for suggestions:
- * Uses ITAD-backed search first (so editions, bundles, and prices appear),
- * falling back to RAWG only if ITAD search fails.
- */
-export async function fetchRawgSuggestions(rawQuery, category = 'All', signal) {
-  const norm = normalizeQuery(rawQuery)
-  if (!norm || norm.length < 2) return []
-
-  const cacheKey = `sug_${norm.toLowerCase()}__${category || 'All'}`
-  if (suggestionMemoryCache.has(cacheKey)) {
-    return suggestionMemoryCache.get(cacheKey)
-  }
-
-  try {
-    const itadResults = await fetchItadSearch(norm, { limit: 8, signal })
-    const enriched = await enrichItadResultsWithRawg(itadResults, norm, category, signal)
-    suggestionMemoryCache.set(cacheKey, enriched)
-    return enriched
-  } catch (err) {
-    if (err?.name === 'AbortError') throw err
-    // Fallback to RAWG if ITAD search is unavailable
-    if (!rawgKey) {
-      throw err
-    }
-  }
-
-  const params = new URLSearchParams({
-    search: norm,
-    page_size: '6',
-    exclude_additions: 'true',
-    key: rawgKey,
-  })
-
-  const platformIds = PLATFORM_IDS[category] || ''
-  if (platformIds) params.set('platforms', platformIds)
-
-  const response = await fetchWithTimeout(`${RAWG_BASE}?${params}`, { signal })
-  if (!response.ok) {
-    const err = new Error(`RAWG_ERROR_${response.status}`)
-    err.status = response.status
-    throw err
-  }
-
-  const data = await response.json()
-  const rawList = Array.isArray(data.results) ? data.results : []
-  const ranked = rankAndFilter(dedupeGames(rawList), norm).slice(0, 6)
-
-  suggestionMemoryCache.set(cacheKey, ranked)
-  return ranked
-}
 
 /**
  * Fetch available stores for a specific game, normalized with store names & URLs.

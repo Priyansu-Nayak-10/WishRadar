@@ -1,12 +1,13 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  SEARCH_PAGE_SIZE,
+  SEARCH_INITIAL_COUNT,
+  SEARCH_LOAD_BATCH,
   mapSearchResultToCardProps,
   computeSearchFilterCounts,
   filterSearchResults,
   sortSearchResults,
-  paginateSearchResults,
+  sliceSearchResults,
 } from '../gameCardMapper.js'
 
 const NOW_MS = Date.parse('2026-12-01T00:00:00.000Z')
@@ -141,20 +142,21 @@ describe('gameCardMapper', () => {
     )
   })
 
-  it('paginates at 10 per page and clamps out-of-range pages', () => {
-    assert.equal(SEARCH_PAGE_SIZE, 10)
-    const items = Array.from({ length: 23 }, (_, i) => ({ id: i + 1 }))
+  it('slices initial 20 results and supports progressive +10 batches', () => {
+    assert.equal(SEARCH_INITIAL_COUNT, 20)
+    assert.equal(SEARCH_LOAD_BATCH, 10)
+    const items = Array.from({ length: 25 }, (_, i) => ({ id: i + 1 }))
 
-    const page1 = paginateSearchResults(items, 1, SEARCH_PAGE_SIZE)
-    assert.equal(page1.totalPages, 3)
-    assert.equal(page1.safePage, 1)
-    assert.equal(page1.pageItems.length, 10)
+    const initial = sliceSearchResults(items, SEARCH_INITIAL_COUNT)
+    assert.equal(initial.visibleItems.length, 20)
+    assert.equal(initial.hasMore, true)
 
-    const page3 = paginateSearchResults(items, 3, SEARCH_PAGE_SIZE)
-    assert.equal(page3.safePage, 3)
-    assert.equal(page3.pageItems.length, 3)
+    const nextBatch = sliceSearchResults(items, SEARCH_INITIAL_COUNT + SEARCH_LOAD_BATCH)
+    assert.equal(nextBatch.visibleItems.length, 25)
+    assert.equal(nextBatch.hasMore, false)
 
-    const clamped = paginateSearchResults(items, 99, SEARCH_PAGE_SIZE)
-    assert.equal(clamped.safePage, 3)
+    const small = sliceSearchResults(items.slice(0, 12), SEARCH_INITIAL_COUNT)
+    assert.equal(small.visibleItems.length, 12)
+    assert.equal(small.hasMore, false)
   })
 })

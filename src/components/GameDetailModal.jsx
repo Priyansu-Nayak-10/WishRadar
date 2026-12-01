@@ -254,9 +254,9 @@ export default function GameDetailModal({
       document.body.style.overflow = originalOverflow
       window.removeEventListener('popstate', handlePopState)
 
-      // Return focus to trigger
+      // Return focus to trigger without scrolling
       if (triggerNode) {
-        triggerNode.focus()
+        triggerNode.focus({ preventScroll: true })
       }
     }
   }, [onClose, triggerRef])

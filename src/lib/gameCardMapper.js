@@ -1,4 +1,6 @@
-export const SEARCH_PAGE_SIZE = 10
+export const SEARCH_INITIAL_COUNT = 20
+export const SEARCH_LOAD_BATCH = 10
+export const SEARCH_INITIAL_SKELETONS = 10
 
 export const SEARCH_FILTER_CHIPS = [
   { id: 'all', label: 'All' },
@@ -180,15 +182,12 @@ export function sortSearchResults(items = [], sortBy = 'sale_first', nowMs = Dat
     .map((entry) => entry.item)
 }
 
-export function paginateSearchResults(items = [], page = 1, pageSize = SEARCH_PAGE_SIZE) {
-  const total = Array.isArray(items) ? items.length : 0
-  const totalPages = Math.max(1, Math.ceil(total / pageSize))
-  const safePage = Math.min(Math.max(1, Number(page) || 1), totalPages)
-  const start = (safePage - 1) * pageSize
+export function sliceSearchResults(items = [], visibleCount = SEARCH_INITIAL_COUNT) {
+  if (!Array.isArray(items)) return { visibleItems: [], hasMore: false, total: 0 }
+  const count = Math.max(0, Number(visibleCount) || SEARCH_INITIAL_COUNT)
   return {
-    pageItems: Array.isArray(items) ? items.slice(start, start + pageSize) : [],
-    safePage,
-    totalPages,
-    total,
+    visibleItems: items.slice(0, count),
+    hasMore: items.length > count,
+    total: items.length,
   }
 }

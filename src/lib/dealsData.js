@@ -107,6 +107,80 @@ export function formatDealExpiry(expiry, now = Date.now()) {
   return `Ends ${formatted}`
 }
 
+/**
+ * Compact time chip for single-line DealCard meta rows ("2d 10h left", "14h left", "Ends 7 Dec").
+ */
+export function formatShortDealTime(expiry, now = Date.now()) {
+  if (!expiry) return null
+  const ms = Date.parse(expiry)
+  if (!Number.isFinite(ms)) return null
+  const diff = ms - now
+  if (diff <= 0) return 'Ended'
+
+  const hoursTotal = Math.floor(diff / 3600000)
+  if (hoursTotal < 72) {
+    const days = Math.floor(hoursTotal / 24)
+    const hours = hoursTotal % 24
+    if (days > 0) return hours > 0 ? `${days}d ${hours}h left` : `${days}d left`
+    if (hours > 0) return `${hours}h left`
+    const mins = Math.max(1, Math.floor(diff / 60000))
+    return `${mins}m left`
+  }
+
+  const formatted = new Intl.DateTimeFormat('en-IN', {
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date(ms))
+  return `Ends ${formatted}`
+}
+
+export function formatShortStoreName(name = '') {
+  const s = formatStoreName(name)
+  if (s === 'Epic Games' || s === 'Epic Game Store') return 'Epic'
+  if (s === 'Microsoft Store') return 'MS Store'
+  if (s === 'EA Store') return 'EA'
+  return s
+}
+
+/**
+ * Selects up to 2 badges for a DealCard.
+ * Slot 1: Discount pill (always first if cut > 0).
+ * Slot 2: Priority order: Lowest ever -> Top pick -> Tier -> New low.
+ * Returns { badges, tooltip } so hidden attributes remain available in title tooltip.
+ */
+export function selectDealBadges(deal = {}) {
+  const badges = []
+  const details = []
+  const discount = Math.round(Number(deal?.cut || 0))
+
+  if (discount > 0) {
+    badges.push({ type: 'discount', label: `-${discount}%` })
+    details.push(`${discount}% off`)
+  }
+
+  if (deal?.isLowestEver) details.push('Lowest ever')
+  if (deal?.topPick) details.push('Top pick')
+  if (deal?.tier) details.push(`Tier: ${deal.tier}`)
+  if (deal?.isNewLow && !deal?.isLowestEver) details.push('New low')
+
+  if (badges.length < 2) {
+    if (deal?.isLowestEver) {
+      badges.push({ type: 'record', label: 'Lowest' })
+    } else if (deal?.topPick) {
+      badges.push({ type: 'top-pick', label: '★ Pick' })
+    } else if (deal?.tier) {
+      badges.push({ type: 'tier', tier: deal.tier, label: deal.tier })
+    } else if (deal?.isNewLow) {
+      badges.push({ type: 'accent', label: 'New low' })
+    }
+  }
+
+  return {
+    badges: badges.slice(0, 2),
+    tooltip: details.join(' · '),
+  }
+}
+
 export function isDealActive(deal, now = Date.now()) {
   if (!deal || typeof deal !== 'object') return false
   const expiry = deal.expiry || deal.endsAt || deal.validUntil

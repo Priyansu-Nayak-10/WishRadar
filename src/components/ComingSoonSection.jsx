@@ -117,7 +117,9 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
         {isGiveaway ? (
           <span className="wr-badge wr-badge--free">Free soon</span>
         ) : (
-          <span className="wr-badge wr-badge--release">Release</span>
+          <span className="wr-badge wr-badge--release" title={dateText}>
+            {dateText && dateText !== 'Coming soon' ? `Releases ${dateText}` : 'Coming soon'}
+          </span>
         )}
 
         <button
@@ -149,16 +151,20 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
           </a>
         </h3>
 
-        <div className="coming-game-card__date-row">
-          <div className="coming-game-card__date" title={dateText}>
-            {dateText}
+        {(isGiveaway || (dealMatch && Number(dealMatch.cut) > 0)) && (
+          <div className="coming-game-card__date-row">
+            {isGiveaway && (
+              <div className="coming-game-card__date" title={dateText}>
+                {dateText}
+              </div>
+            )}
+            {dealMatch && Number(dealMatch.cut) > 0 && (
+              <span className="wr-badge wr-badge--discount coming-game-card__price-badge">
+                -{Math.round(Number(dealMatch.cut))}% {formatDealPrice(dealMatch.price)}
+              </span>
+            )}
           </div>
-          {dealMatch && Number(dealMatch.cut) > 0 && (
-            <span className="wr-badge wr-badge--discount coming-game-card__price-badge">
-              -{Math.round(Number(dealMatch.cut))}% {formatDealPrice(dealMatch.price)}
-            </span>
-          )}
-        </div>
+        )}
 
         <div className="coming-game-card__footer">
           <ComingSoonPlatformIcons item={item} />

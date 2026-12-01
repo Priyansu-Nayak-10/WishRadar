@@ -25,15 +25,16 @@ import SaleBanner from '../components/SaleBanner'
 import SafeImage from '../components/SafeImage'
 import TimeLeft from '../components/TimeLeft'
 import GameCard from '../components/GameCard'
-import Pagination from '../components/Pagination'
 import {
-  SEARCH_PAGE_SIZE,
+  SEARCH_INITIAL_COUNT,
+  SEARCH_LOAD_BATCH,
+  SEARCH_INITIAL_SKELETONS,
   SEARCH_FILTER_CHIPS,
   mapSearchResultToCardProps,
   computeSearchFilterCounts,
   filterSearchResults,
   sortSearchResults,
-  paginateSearchResults,
+  sliceSearchResults,
 } from '../lib/gameCardMapper'
 import {
   formatStoreName,
@@ -53,7 +54,8 @@ import {
 } from '../lib/freeGames'
 import { wishRadarArt } from '../assets/art'
 
-const SKELETON_ITEMS = Array.from({ length: SEARCH_PAGE_SIZE }, (_, i) => i)
+const SKELETON_ITEMS = Array.from({ length: SEARCH_INITIAL_SKELETONS }, (_, i) => i)
+const LOAD_MORE_SKELETONS = Array.from({ length: 5 }, (_, i) => i)
 
 function formatDate(value) {
   if (!value || value === 'TBA') return 'Release date TBA'
@@ -82,33 +84,18 @@ function SearchResultsView({
   getGameActions,
   onOpenGameDetail,
 }) {
-  const resultsTopRef = useRef(null)
   const [activeFilter, setActiveFilter] = useState('all')
   const [sortBy, setSortBy] = useState('sale_first')
-  const [page, setPage] = useState(() => {
-    if (typeof window === 'undefined') return 1
-    const p = Number(new URLSearchParams(window.location.search).get('page') || 1)
-    return Number.isFinite(p) && p >= 1 ? Math.floor(p) : 1
-  })
+  const [visibleCount, setVisibleCount] = useState(SEARCH_INITIAL_COUNT)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const loadMoreSentinelRef = useRef(null)
 
-  // Reset filter & page when the search query changes
+  // Reset filter & visible count when the search query changes
   useEffect(() => {
     setActiveFilter('all')
-    setPage(1)
+    setVisibleCount(SEARCH_INITIAL_COUNT)
+    setLoadingMore(false)
   }, [searchTerm])
-
-  // Sync page to URL query string
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const url = new URL(window.location.href)
-    if (url.pathname !== '/search') return
-    if (page > 1) {
-      url.searchParams.set('page', String(page))
-    } else {
-      url.searchParams.delete('page')
-    }
-    window.history.replaceState({}, '', `${url.pathname}${url.search}`)
-  }, [page])
 
   const filterCounts = useMemo(() => computeSearchFilterCounts(searchResults), [searchResults])
 
@@ -122,20 +109,39 @@ function SearchResultsView({
     [filteredResults, sortBy]
   )
 
-  const { pageItems, safePage, totalPages } = useMemo(
-    () => paginateSearchResults(sortedResults, page, SEARCH_PAGE_SIZE),
-    [sortedResults, page]
+  const { visibleItems, hasMore } = useMemo(
+    () => sliceSearchResults(sortedResults, visibleCount),
+    [sortedResults, visibleCount]
   )
 
-  const handlePageChange = useCallback((nextPage) => {
-    setPage(nextPage)
-    if (resultsTopRef.current && typeof resultsTopRef.current.scrollIntoView === 'function') {
-      resultsTopRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // Progressive batch loading (+10) on scroll via IntersectionObserver
+  useEffect(() => {
+    if (!hasMore || searchLoading) return undefined
+    const node = loadMoreSentinelRef.current
+    if (!node || typeof IntersectionObserver === 'undefined') return undefined
+
+    let timerId = null
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !loadingMore) {
+          setLoadingMore(true)
+          timerId = window.setTimeout(() => {
+            setVisibleCount((prev) => prev + SEARCH_LOAD_BATCH)
+            setLoadingMore(false)
+          }, 120)
+        }
+      },
+      { rootMargin: '220px' }
+    )
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      if (timerId !== null) window.clearTimeout(timerId)
     }
-  }, [])
+  }, [hasMore, searchLoading, loadingMore])
 
   return (
-    <div className="search-results-page" ref={resultsTopRef}>
+    <div className="search-results-page">
       <div className="search-results-header">
         <div className="search-results-heading">
           <p className="wr-eyebrow">Search results</p>
@@ -172,7 +178,7 @@ function SearchResultsView({
                   className={`wr-chip ${isActive ? 'is-active' : ''}`}
                   onClick={() => {
                     setActiveFilter(chip.id)
-                    setPage(1)
+                    setVisibleCount(SEARCH_INITIAL_COUNT)
                   }}
                 >
                   {chip.label} <span className="search-chip-count">{count}</span>
@@ -191,7 +197,7 @@ function SearchResultsView({
                   className={`wr-chip ${activePlatform === platform ? 'is-active' : ''}`}
                   onClick={() => {
                     onSelectPlatform(platform)
-                    setPage(1)
+                    setVisibleCount(SEARCH_INITIAL_COUNT)
                   }}
                 >
                   {platform}
@@ -204,7 +210,7 @@ function SearchResultsView({
                 value={sortBy}
                 onChange={(e) => {
                   setSortBy(e.target.value)
-                  setPage(1)
+                  setVisibleCount(SEARCH_INITIAL_COUNT)
                 }}
                 aria-label="Sort search results"
               >
@@ -267,7 +273,7 @@ function SearchResultsView({
             onClick={() => {
               setActiveFilter('all')
               onSelectPlatform('All')
-              setPage(1)
+              setVisibleCount(SEARCH_INITIAL_COUNT)
             }}
           >
             Show all results
@@ -275,10 +281,10 @@ function SearchResultsView({
         </div>
       )}
 
-      {!searchLoading && !searchError && pageItems.length > 0 && (
+      {!searchLoading && !searchError && visibleItems.length > 0 && (
         <>
           <div className="search-results-grid">
-            {pageItems.map((game) => {
+            {visibleItems.map((game) => {
               const cardProps = mapSearchResultToCardProps(game)
               if (!cardProps) return null
               const platformNames = (cardProps.platforms || [])
@@ -312,12 +318,17 @@ function SearchResultsView({
             })}
           </div>
 
-          <Pagination
-            currentPage={safePage}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
-            ariaLabel="Search results pagination"
-          />
+          {hasMore && (
+            <div ref={loadMoreSentinelRef} className="search-load-more-sentinel" aria-hidden="true">
+              {loadingMore && (
+                <div className="search-results-grid">
+                  {LOAD_MORE_SKELETONS.map((i) => (
+                    <GameCard key={`more-skel-${i}`} loading />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </>
       )}
     </div>
