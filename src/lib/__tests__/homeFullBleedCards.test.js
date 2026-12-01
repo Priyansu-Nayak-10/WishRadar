@@ -26,12 +26,16 @@ describe('Home full-bleed cards (Popular Games & Upcoming Releases)', () => {
       kind: 'free',
       label: 'Free soon',
       title: 'Free giveaway starting soon',
+      ariaLabel: 'Free giveaway starting soon',
+      showCalendar: false,
     })
 
     const dec3 = formatReleaseChip({ type: 'release', released: '2026-12-03' }, 2026)
     assert.equal(dec3.kind, 'release')
-    assert.ok(dec3.label.startsWith('Releases '))
-    assert.ok(dec3.label.includes('3'))
+    assert.equal(dec3.showCalendar, true)
+    assert.ok(dec3.label.includes('3') && dec3.label.includes('Dec'))
+    assert.ok(dec3.title.startsWith('Releases '))
+    assert.ok(dec3.ariaLabel.startsWith('Releases '))
 
     const future = formatReleaseChip({ type: 'release', released: '2027-03-15' }, 2026)
     assert.equal(future.kind, 'release')
@@ -41,12 +45,16 @@ describe('Home full-bleed cards (Popular Games & Upcoming Releases)', () => {
       kind: 'tba',
       label: 'TBA',
       title: 'Release date TBA',
+      ariaLabel: 'Release date TBA',
+      showCalendar: false,
     })
 
     assert.deepEqual(formatReleaseChip({ type: 'release', released: '2026-12-10', tba: true }, 2026), {
       kind: 'tba',
       label: 'TBA',
       title: 'Release date TBA',
+      ariaLabel: 'Release date TBA',
+      showCalendar: false,
     })
   })
 

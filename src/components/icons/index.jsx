@@ -25,6 +25,7 @@ import {
   Star,
   Send,
   Clock,
+  Calendar,
   Info,
   AlertTriangle,
   RotateCcw,
@@ -160,6 +161,10 @@ export function GamepadIcon(props) {
 
 export function ClockIcon(props) {
   return <Icon icon={Clock} {...props} />
+}
+
+export function CalendarIcon(props) {
+  return <Icon icon={Calendar} {...props} />
 }
 
 export function InfoIcon(props) {

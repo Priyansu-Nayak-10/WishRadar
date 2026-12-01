@@ -9,7 +9,7 @@
 .wr-badge { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:8px; font:800 12px/1 Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
 .wr-badge--discount { background:var(--badge-discount-bg); color:var(--badge-discount-text); }
 .wr-badge--record   { background:var(--badge-record-bg);   color:var(--badge-record-text); }
-.wr-badge--free     { background:var(--c-free); color:#060B16; }
+.wr-badge--free     { background:var(--c-free); color:#060B16; border:1px solid #65C431; }
 .wr-badge--urgent   { background:var(--urgent-bg); color:var(--urgent-text); }
 .wr-badge--neutral  { background:var(--surface-2); color:#C9D6EE; border:1px solid var(--border-strong); }
 .wr-badge--release  { background:#CFE3FF; border:1px solid #99C2FF; color:#0A2E5C; }
@@ -148,17 +148,28 @@
   align-items: center;
   gap: 6px;
   flex-wrap: nowrap;
-  overflow: hidden;
+}
+.wr-fullbleed-card__top-left--single {
+  max-width: calc(100% - 62px);
+}
+.wr-fullbleed-card__top-left--full {
+  max-width: calc(100% - 20px);
 }
 .wr-fullbleed-card__top-left .wr-badge {
-  padding: 5px 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 8px;
   font-size: 11px;
   letter-spacing: 0.02em;
-  flex: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
 }
 .wr-fullbleed-card__top-left .wr-badge svg {
-  color: currentColor !important;
-  fill: currentColor !important;
+  color: currentColor;
+  flex: none;
 }
 .wr-fullbleed-card__top-right {
   position: absolute;

@@ -191,3 +191,51 @@ export function sliceSearchResults(items = [], visibleCount = SEARCH_INITIAL_COU
     total: items.length,
   }
 }
+
+/**
+ * Normalizes a catalog/RAWG game (e.g. from Popular Games) into the same
+ * modal input shape produced by ITAD search results so GameDetailModal
+ * always receives consistent string/normalized fields.
+ */
+export function mapCatalogGameToModalInput(game, dealMatch = null) {
+  if (!game || typeof game !== 'object') return null
+  const title = game.title || game.name || 'Untitled'
+  const image = game.background_image || game.image || null
+  const hasDeal = dealMatch && typeof dealMatch.price === 'number'
+  const rawStoreName = dealMatch?.shop?.name || dealMatch?.shop || dealMatch?.store || ''
+
+  return {
+    itadId: dealMatch?.itadId || game.itadId || null,
+    rawgId: game.rawgId || game.id || null,
+    id: dealMatch?.itadId || game.id || title,
+    slug: game.slug || null,
+    title,
+    name: title,
+    image,
+    background_image: image,
+    steamAppId: dealMatch?.steamAppId || game.steamAppId || null,
+    released: game.released || null,
+    rating: Number(game.rating) > 0 ? Number(game.rating) : null,
+    genres: Array.isArray(game.genres) ? game.genres : [],
+    platforms: Array.isArray(game.platforms)
+      ? game.platforms
+      : Array.isArray(game.parent_platforms)
+        ? game.parent_platforms
+        : [],
+    bestPrice: hasDeal
+      ? {
+          price: dealMatch.price,
+          regular: dealMatch.regular ?? dealMatch.price,
+          cut: Math.round(Number(dealMatch.cut || 0)),
+          store: typeof rawStoreName === 'string' ? rawStoreName : '',
+          url: dealMatch.directUrl || dealMatch.url || null,
+          expiry: dealMatch.expiry || null,
+        }
+      : null,
+    historyLow: dealMatch?.historyLow ?? game.historyLow ?? null,
+    // Keep ITAD stores empty so GameDetailModal triggers live per-store lookup
+    // instead of misreading RAWG store objects as ITAD price entries.
+    stores: [],
+    source: game.source || 'rawg-popular',
+  }
+}

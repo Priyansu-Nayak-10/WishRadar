@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import SafeImage from '../components/SafeImage'
 import NewsPlatformBadges from '../components/NewsPlatformBadges'
 import NewsTopicTile from '../components/NewsTopicTile'
@@ -11,10 +11,10 @@ import {
   getNewsFreshnessState,
   NEWS_TOPIC_STYLE_MAP,
   readNewsCache,
+  selectNewsBuckets,
   writeNewsCache,
 } from '../lib/newsHelpers'
 
-const PAGE_SIZE = 12
 const AUTO_REFRESH_INTERVAL_MS = 60 * 60 * 1000 // 60 minutes
 const EARLY_SNAPSHOT_TIMEOUT_MS = 2500 // 2.5s early snapshot threshold
 const CLIENT_FETCH_BUDGET_MS = 9000 // 9s client timeout budget
@@ -78,7 +78,6 @@ export default function News() {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState('')
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const [now, setNow] = useState(() => Date.now())
 
   const lastFetchedRef = useRef(0)
@@ -215,11 +214,10 @@ export default function News() {
 
   const freshness = getNewsFreshnessState({ generatedAt, fallbackUsed, now })
 
-  const featured = articles[0] || null
-  const trending = articles.slice(1, 4)
-  const latestAll = articles.slice(4)
-  const latestVisible = latestAll.slice(0, visibleCount)
-  const hasMore = latestVisible.length < latestAll.length
+  const { featured, trending, latest: latestVisible } = useMemo(
+    () => selectNewsBuckets(articles),
+    [articles]
+  )
 
   return (
     <section className="news-page news-redesign">
@@ -424,17 +422,6 @@ export default function News() {
                   )
                 })}
               </div>
-              {hasMore && (
-                <div className="news-load-more-wrap">
-                  <button
-                    type="button"
-                    className="lr-button lr-button--ghost news-load-more-btn"
-                    onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                  >
-                    Load more stories ({latestAll.length - latestVisible.length} remaining)
-                  </button>
-                </div>
-              )}
             </section>
           )}
         </>

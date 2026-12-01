@@ -3709,8 +3709,7 @@ textarea:focus-visible {
   }
 }
 
-.news-reload-btn:focus-visible,
-.news-load-more-btn:focus-visible {
+.news-reload-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -4156,12 +4155,6 @@ textarea:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-}
-
-.news-load-more-wrap {
-  display: flex;
-  justify-content: center;
-  padding-top: 6px;
 }
 
 .news-bottom-card,
@@ -6643,34 +6636,6 @@ button.popular-game-card__link-btn {
   min-height: 36px;
 }
 
-.popular-game-card__deal-trigger {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-
-.popular-game-card__cut-pill {
-  padding: 4px 7px;
-  font-size: 11px;
-  flex: none;
-}
-
-.popular-game-card__sale-price {
-  font-size: 18px;
-  line-height: 1;
-}
-
-.popular-game-card__old-price {
-  font-size: 12px;
-}
-
 .popular-game-card__check-btn {
   height: 36px;
   font-size: 13px;
@@ -6693,6 +6658,12 @@ button.popular-game-card__link-btn {
 }
 
 /* ─── Skeletons ─── */
+.popular-game-card__skel-rank {
+  width: 34px;
+  height: 24px;
+  color: transparent;
+}
+
 .popular-game-card__skel-title,
 .coming-game-card__skel-title {
   height: 20px;
@@ -6714,6 +6685,7 @@ button.popular-game-card__link-btn {
   border-radius: 6px;
 }
 
+.popular-game-card__skel-cta,
 .popular-game-card__skel-price {
   height: 36px;
   width: 100%;

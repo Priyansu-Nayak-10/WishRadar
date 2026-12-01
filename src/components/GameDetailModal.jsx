@@ -69,11 +69,18 @@ export default function GameDetailModal({
 
   // 1. Resolve offer with available synchronous sources + ITAD live prices
   const offer = useMemo(() => {
-    return resolveGameOffer(activeGame, {
-      ...sources,
-      livePrice,
-      fetchError: livePriceError,
-    })
+    try {
+      return resolveGameOffer(activeGame, {
+        ...sources,
+        livePrice,
+        fetchError: livePriceError,
+      })
+    } catch {
+      return {
+        type: 'error',
+        message: 'Price details unavailable',
+      }
+    }
   }, [activeGame, sources, livePrice, livePriceError])
 
   // 2. Fetch live ITAD per-store prices whenever activeGame lacks full ITAD stores
@@ -82,13 +89,21 @@ export default function GameDetailModal({
     const rawTitle = activeGame.name || activeGame.title || ''
     if (!rawTitle && !activeGame.itadId) return
 
-    const hasPreloadedStores = Array.isArray(activeGame.stores) && activeGame.stores[0]?.store
+    const hasPreloadedStores =
+      Array.isArray(activeGame.stores) &&
+      typeof activeGame.stores[0]?.store === 'string' &&
+      typeof activeGame.stores[0]?.price === 'number'
     if (hasPreloadedStores) {
       setLivePriceLoading(false)
       return
     }
 
-    const quickCheck = resolveGameOffer(activeGame, sources)
+    let quickCheck = { type: 'none' }
+    try {
+      quickCheck = resolveGameOffer(activeGame, sources)
+    } catch {
+      quickCheck = { type: 'none' }
+    }
     if (
       quickCheck.type === 'console' ||
       quickCheck.type === 'free_now' ||

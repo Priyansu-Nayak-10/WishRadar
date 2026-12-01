@@ -33,6 +33,7 @@ import {
   SendIcon as TelegramIcon,
   PcIcon as PcPlatformIcon,
   StoreIcon,
+  CalendarIcon,
   RotateCcwIcon,
   ChevronDownIcon,
 } from '../components/icons'
@@ -68,11 +69,10 @@ export function formatComingStartBadge(startDate) {
   if (!startDate) return 'TBA'
   const d = new Date(startDate)
   if (Number.isNaN(d.getTime())) return 'TBA'
-  const formatted = new Intl.DateTimeFormat('en-IN', {
+  return new Intl.DateTimeFormat('en-IN', {
     month: 'short',
     day: 'numeric',
   }).format(d)
-  return `Starts ${formatted}`
 }
 
 const STORE_CHIPS = [
@@ -173,6 +173,7 @@ const FreeCard = memo(function FreeCard({
       imageResetKey={`${game.id || title}|${game.steamAppId || ''}`}
       className="free-card free-card--claim"
       testId="free-card"
+      topRightCount={1}
       topLeft={
         <div className="free-card__tags">
           <span className="wr-badge wr-badge--free">Free</span>
@@ -324,9 +325,17 @@ const ComingSoonCard = memo(function ComingSoonCard({
       imageResetKey={`${game.id || title}|${game.startDate || ''}`}
       className="free-card free-card--coming"
       testId="free-coming-card"
+      topRightCount={1}
       topLeft={
         <div className="free-card__tags">
-          <span className="wr-badge wr-badge--release">{startBadge}</span>
+          <span
+            className="wr-badge wr-badge--release"
+            title={startBadge === 'TBA' ? 'Start date TBA' : `Starts ${startBadge}`}
+            aria-label={startBadge === 'TBA' ? 'Start date TBA' : `Starts ${startBadge}`}
+          >
+            {startBadge !== 'TBA' && <CalendarIcon size={12} aria-hidden="true" />}
+            <span>{startBadge}</span>
+          </span>
         </div>
       }
       topRight={

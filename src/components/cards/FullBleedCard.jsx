@@ -24,8 +24,10 @@ const FullBleedCard = memo(function FullBleedCard({
   imageResetKey = '',
   topLeft = null,
   topRight = null,
+  topRightCount = 2,
   children = null,
   loading = false,
+  skeletonTopLeft = null,
   skeletonBottom = null,
   className = '',
   testId,
@@ -46,6 +48,11 @@ const FullBleedCard = memo(function FullBleedCard({
       >
         <div className="wr-fullbleed-card__media lr-skeleton" />
         <div className="wr-fullbleed-card__shade" aria-hidden="true" />
+        {skeletonTopLeft && (
+          <div className="wr-fullbleed-card__top-left">
+            {skeletonTopLeft}
+          </div>
+        )}
         <div className="wr-fullbleed-card__bottom">
           {skeletonBottom}
         </div>
@@ -90,7 +97,15 @@ const FullBleedCard = memo(function FullBleedCard({
       <div className="wr-fullbleed-card__shade" aria-hidden="true" />
 
       {topLeft && (
-        <div className="wr-fullbleed-card__top-left">
+        <div
+          className={`wr-fullbleed-card__top-left ${
+            topRightCount === 0
+              ? 'wr-fullbleed-card__top-left--full'
+              : topRightCount <= 1
+                ? 'wr-fullbleed-card__top-left--single'
+                : ''
+          }`.trim()}
+        >
           {topLeft}
         </div>
       )}

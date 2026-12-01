@@ -126,16 +126,19 @@ export function resolveGameOffer(game, sources = {}) {
   }
 
   // 3. ITAD stores already attached on the game (e.g. from ITAD search) or livePrice.stores
-  const preloadedStores = Array.isArray(game.stores) && game.stores[0]?.store
-    ? game.stores
-    : []
+  const preloadedStores =
+    Array.isArray(game.stores) &&
+    typeof game.stores[0]?.store === 'string' &&
+    typeof game.stores[0]?.price === 'number'
+      ? game.stores
+      : []
   const liveStores = Array.isArray(livePrice?.stores) ? livePrice.stores : []
   const itadStores = liveStores.length > 0 ? liveStores : preloadedStores
 
   if (itadStores.length > 0) {
     const best = itadStores[0]
     const discount = Math.round(Number(best.cut || 0))
-    const storeName = formatStoreName(best.store || 'Store')
+    const storeName = formatStoreName(best.store) || 'Store'
     const historyLow = livePrice?.historyLow ?? game.historyLow ?? null
     const isLowestEver = historyLow !== null && best.price <= historyLow
     return {
@@ -163,7 +166,7 @@ export function resolveGameOffer(game, sources = {}) {
     const matchedDeal = matchDealForGame(game, deals)
     if (matchedDeal && typeof matchedDeal.price === 'number') {
       const discount = Math.round(Number(matchedDeal.cut || 0))
-      const storeName = formatStoreName(matchedDeal.shop?.name || matchedDeal.shop || 'Store')
+      const storeName = formatStoreName(matchedDeal.shop?.name || matchedDeal.shop) || 'Store'
       const fallback = pickRawgFallback(rawgStores, storeName)
       const ctaUrl = matchedDeal.url || fallback?.url || null
       return {
@@ -196,7 +199,7 @@ export function resolveGameOffer(game, sources = {}) {
     const deal = livePrice.deal || (typeof livePrice.price === 'number' ? livePrice : null)
     if (deal && typeof deal.price === 'number') {
       const discount = Math.round(Number(deal.cut || 0))
-      const storeName = formatStoreName(deal.shop?.name || deal.shop || deal.store || 'Store')
+      const storeName = formatStoreName(deal.shop?.name || deal.shop || deal.store) || 'Store'
       const fallback = pickRawgFallback(rawgStores, storeName)
       const ctaUrl = deal.url || fallback?.url || null
       return {

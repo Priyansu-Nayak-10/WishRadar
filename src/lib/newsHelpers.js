@@ -213,4 +213,44 @@ export function getNewsFreshnessState({ generatedAt, fallbackUsed = false, now =
   }
 }
 
+export const NEWS_FEATURED_COUNT = 1
+export const NEWS_TRENDING_COUNT = 3
+export const NEWS_LATEST_COUNT = 12
+export const NEWS_TOTAL_COUNT = NEWS_FEATURED_COUNT + NEWS_TRENDING_COUNT + NEWS_LATEST_COUNT
+
+/**
+ * Selects up to 16 unique newest stories (1 featured + 3 trending + 12 latest)
+ * without duplicating any story across buckets.
+ */
+export function selectNewsBuckets(articles = []) {
+  if (!Array.isArray(articles) || articles.length === 0) {
+    return { featured: null, trending: [], latest: [], total: 0 }
+  }
+
+  const seen = new Set()
+  const unique = []
+  for (const item of articles) {
+    if (!item || typeof item !== 'object') continue
+    const key = String(item.id || item.link || item.title || '').trim().toLowerCase()
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    unique.push(item)
+  }
+
+  const capped = unique.slice(0, NEWS_TOTAL_COUNT)
+  const featured = capped[0] || null
+  const trending = capped.slice(NEWS_FEATURED_COUNT, NEWS_FEATURED_COUNT + NEWS_TRENDING_COUNT)
+  const latest = capped.slice(
+    NEWS_FEATURED_COUNT + NEWS_TRENDING_COUNT,
+    NEWS_TOTAL_COUNT
+  )
+
+  return {
+    featured,
+    trending,
+    latest,
+    total: (featured ? 1 : 0) + trending.length + latest.length,
+  }
+}
+
 

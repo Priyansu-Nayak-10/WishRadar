@@ -131,7 +131,7 @@ describe('FreeNow page redesign (pagination, filters, cards, headings)', () => {
       assert.equal(formatComingStartBadge(null), 'TBA')
       assert.equal(formatComingStartBadge('invalid-date'), 'TBA')
       const dec = formatComingStartBadge('2026-12-03T16:00:00.000Z')
-      assert.ok(dec.startsWith('Starts '))
+      assert.ok(dec.includes('3') && dec.includes('Dec'))
     })
 
     it('renders FreeNow with 10 FullBleedCard skeletons, no Show more button, and non-repetitive Coming Next heading', async () => {

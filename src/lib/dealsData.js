@@ -32,11 +32,23 @@ export const SLUG_TO_STORE_ID = {
 }
 
 export function formatStoreName(name) {
-  if (!name) return 'PC Store'
-  if (name === 'Epic Game Store' || name.includes('Epic')) return 'Epic'
-  if (name === 'EA Store' || name === 'Origin') return 'EA Store'
-  if (name === 'Microsoft Store' || name.includes('Microsoft') || name.includes('Xbox')) return 'Microsoft Store'
-  return name
+  if (name == null) return ''
+  if (typeof name === 'object') {
+    const nested = name.name ?? name.store ?? name.shop ?? name.id
+    return nested != null && nested !== name ? formatStoreName(nested) : ''
+  }
+  if (typeof name === 'number') {
+    const byId = STORE_NAMES[String(name)]
+    return byId ? formatStoreName(byId) : ''
+  }
+  if (typeof name !== 'string') return ''
+  const trimmed = name.trim()
+  if (!trimmed) return ''
+  if (STORE_NAMES[trimmed]) return formatStoreName(STORE_NAMES[trimmed])
+  if (trimmed === 'Epic Game Store' || trimmed.includes('Epic')) return 'Epic'
+  if (trimmed === 'EA Store' || trimmed === 'Origin') return 'EA Store'
+  if (trimmed === 'Microsoft Store' || trimmed.includes('Microsoft') || trimmed.includes('Xbox')) return 'Microsoft Store'
+  return trimmed
 }
 
 export function formatDealTitle(rawTitle) {
