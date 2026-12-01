@@ -126,15 +126,17 @@ const GameTile = memo(function GameTile({ game, badge, getGameActions, onOpenGam
       <div className="search-tile__actions">
         <button
           type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''}`}
+          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
-            actions.onToggleWishlist()
+            if (!actions.owned) actions.onToggleWishlist()
           }}
+          disabled={actions.owned}
           aria-pressed={actions.wishlisted}
-          aria-label={actions.wishlisted ? `Remove ${game.name} from wishlist` : `Add ${game.name} to wishlist`}
-          title={actions.wishlisted ? 'In wishlist' : 'Add to wishlist'}
+          aria-disabled={actions.owned}
+          aria-label={actions.owned ? `${game.name} is in your library` : actions.wishlisted ? `Remove ${game.name} from wishlist` : `Add ${game.name} to wishlist`}
+          title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'In wishlist' : 'Add to wishlist'}
         >
           <HeartIcon size={16} />
         </button>
@@ -933,11 +935,15 @@ export function HomeRedesign({
                             upcomingActions ? (
                               <button
                                 type="button"
-                                className={`wr-cta home-hero-cta ${upcomingActions.wishlisted ? 'is-on' : ''}`}
+                                className={`wr-cta home-hero-cta ${upcomingActions.wishlisted ? 'is-on' : ''} ${upcomingActions.owned ? 'is-disabled' : ''}`}
                                 tabIndex={isActive && !isClone ? 0 : -1}
-                                onClick={() => upcomingActions.onToggleWishlist()}
+                                onClick={() => {
+                                  if (!upcomingActions.owned) upcomingActions.onToggleWishlist()
+                                }}
+                                disabled={upcomingActions.owned}
+                                aria-disabled={upcomingActions.owned}
                               >
-                                {upcomingActions.wishlisted ? 'In Wishlist' : 'Add to wishlist'}
+                                {upcomingActions.owned ? 'In Library' : upcomingActions.wishlisted ? 'In Wishlist' : 'Add to wishlist'}
                               </button>
                             ) : (
                               <a

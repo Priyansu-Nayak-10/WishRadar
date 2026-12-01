@@ -16,11 +16,14 @@ export default function GameActions({
       </button>
       <button
         type="button"
-        onClick={onToggleWishlist}
+        onClick={owned ? undefined : onToggleWishlist}
+        disabled={owned}
         aria-pressed={wishlisted}
-        className={`game-action ${wishlisted ? 'is-on' : ''}`}
+        aria-disabled={owned}
+        className={`game-action ${wishlisted ? 'is-on' : ''} ${owned ? 'is-disabled' : ''}`}
+        title={owned ? 'In Library (Owned)' : wishlisted ? 'Wishlisted' : 'Add to wishlist'}
       >
-        {wishlisted ? 'Wishlisted' : 'Add to wishlist'}
+        {owned ? 'In Library' : wishlisted ? 'Wishlisted' : 'Add to wishlist'}
       </button>
     </div>
   )

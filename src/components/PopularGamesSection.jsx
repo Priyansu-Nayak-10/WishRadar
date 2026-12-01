@@ -115,14 +115,16 @@ const PopularGameCard = memo(function PopularGameCard({
 
         <button
           type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''}`}
+          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
           onClick={(e) => {
             e.stopPropagation()
-            actions.onToggleWishlist()
+            if (!actions.owned) actions.onToggleWishlist()
           }}
+          disabled={actions.owned}
           aria-pressed={Boolean(actions.wishlisted)}
-          aria-label={actions.wishlisted ? `Remove ${game.name} from wishlist` : `Add ${game.name} to wishlist`}
-          title={actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
+          aria-disabled={actions.owned}
+          aria-label={actions.owned ? `${game.name} is in your library` : actions.wishlisted ? `Remove ${game.name} from wishlist` : `Add ${game.name} to wishlist`}
+          title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
         >
           <HeartIcon />
         </button>

@@ -122,14 +122,16 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
 
         <button
           type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''}`}
+          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
           onClick={(e) => {
             e.stopPropagation()
-            actions.onToggleWishlist()
+            if (!actions.owned) actions.onToggleWishlist()
           }}
+          disabled={actions.owned}
           aria-pressed={Boolean(actions.wishlisted)}
-          aria-label={actions.wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`}
-          title={actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
+          aria-disabled={actions.owned}
+          aria-label={actions.owned ? `${title} is in your library` : actions.wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`}
+          title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
         >
           <HeartIcon />
         </button>

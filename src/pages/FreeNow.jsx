@@ -122,13 +122,15 @@ const FreeCard = memo(function FreeCard({ game, now, fxRate, getGameActions, onG
         />
         <button
           type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''}`}
+          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
           aria-pressed={Boolean(actions.wishlisted)}
-          aria-label={actions.wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          title={actions.wishlisted ? 'In Wishlist' : 'Add to Wishlist'}
+          aria-disabled={actions.owned}
+          disabled={actions.owned}
+          aria-label={actions.owned ? `${title} is in your library` : actions.wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+          title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'In Wishlist' : 'Add to Wishlist'}
           onClick={(e) => {
             e.stopPropagation()
-            actions.onToggleWishlist()
+            if (!actions.owned) actions.onToggleWishlist()
           }}
         >
           <HeartIcon />
@@ -246,14 +248,16 @@ function ComingSoonCard({ game, now, getGameActions, onGameOpen }) {
           {/* Top-right Wishlist heart */}
           <button
             type="button"
-            className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''}`}
+            className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
             onClick={(e) => {
               e.stopPropagation()
-              actions.onToggleWishlist()
+              if (!actions.owned) actions.onToggleWishlist()
             }}
+            disabled={actions.owned}
             aria-pressed={Boolean(actions.wishlisted)}
-            aria-label={actions.wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`}
-            title={actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
+            aria-disabled={actions.owned}
+            aria-label={actions.owned ? `${title} is in your library` : actions.wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`}
+            title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
           >
             <HeartIcon />
           </button>

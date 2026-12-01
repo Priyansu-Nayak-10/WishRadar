@@ -7,10 +7,12 @@ import { useDeals } from './lib/dealsData'
 import { loadSnapshot } from './lib/snapshots'
 import HeaderSearch from './components/HeaderSearch'
 import SaleHeaderButton from './components/SaleHeaderButton'
+import LibraryHeaderButton from './components/LibraryHeaderButton'
 import { BrandLogo } from './components/BrandLogo'
 import Avatar from './components/Avatar'
 import { getCachedProfile, setCachedProfile, getDefaultDisplayName, DEFAULT_AVATAR_ID } from './lib/profileValidation'
 import { clearUserLocalData } from './lib/clearUserLocalData'
+import { titleKey } from './lib/wishlistAlerts'
 import {
   CompassIcon,
   GiftIcon,
@@ -59,8 +61,9 @@ const TABS = [
   { id: 'discover', label: 'Home' },
   { id: 'free', label: 'Free Now' },
   { id: 'deals', label: 'Deals' },
-  { id: 'news', label: 'News' },
+  { id: 'library', label: 'Library' },
   { id: 'wishlist', label: 'Wishlist' },
+  { id: 'news', label: 'News' },
 ]
 
 const TAB_ICON_COMPONENTS = {
@@ -71,10 +74,6 @@ const TAB_ICON_COMPONENTS = {
   wishlist: HeartIcon,
   news: NewspaperIcon,
   account: AccountIcon,
-}
-
-function titleKey(title = '') {
-  return String(title || '').trim().toLocaleLowerCase()
 }
 
 function mergeSavedGames(localGames, databaseRows, listType, keepLocalOnly = true) {
@@ -142,6 +141,21 @@ export default function App() {
   const [syncError, setSyncError] = useState(false)
   const [syncingLists, setSyncingLists] = useState(false)
   const [userProfile, setUserProfile] = useState(() => getCachedProfile())
+  const [appToast, setAppToast] = useState(null)
+  const toastTimeoutRef = useRef(null)
+
+  const showToast = useCallback((message, onUndo) => {
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current)
+    setAppToast({ message, onUndo })
+    toastTimeoutRef.current = setTimeout(() => {
+      setAppToast(null)
+    }, 5000)
+  }, [])
+
+  const closeToast = useCallback(() => {
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current)
+    setAppToast(null)
+  }, [])
 
   useEffect(() => {
     if (!session || !supabase) {
@@ -304,6 +318,43 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  // Idempotent duplicate cleaner: if any game exists in both library and wishlist,
+  // library (owned) wins. Remove the duplicate from wishlist locally and in Supabase.
+  useEffect(() => {
+    if (!Array.isArray(ownedGames) || !Array.isArray(wishlist) || ownedGames.length === 0 || wishlist.length === 0) {
+      return
+    }
+
+    const ownedKeys = new Set(ownedGames.map((g) => titleKey(g?.title || g?.name)).filter(Boolean))
+    const duplicates = wishlist.filter((g) => ownedKeys.has(titleKey(g?.title || g?.name)))
+
+    if (duplicates.length > 0) {
+      const cleanWishlist = wishlist.filter((g) => !ownedKeys.has(titleKey(g?.title || g?.name)))
+      console.log(`[WishRadar] Cleaned ${duplicates.length} duplicate game(s) from wishlist (owned wins).`)
+      setWishlist(cleanWishlist)
+
+      if (session && supabase) {
+        queueMicrotask(async () => {
+          try {
+            for (const dup of duplicates) {
+              const k = titleKey(dup?.title || dup?.name)
+              if (k) {
+                await supabase
+                  .from('saved_games')
+                  .delete()
+                  .eq('user_id', session.user.id)
+                  .eq('list_type', 'wishlist')
+                  .eq('title_key', k)
+              }
+            }
+          } catch (err) {
+            console.error('Could not clean wishlist duplicates in Supabase:', err.message)
+          }
+        })
+      }
+    }
+  }, [ownedGames, wishlist, session])
+
   useEffect(() => {
     if (!session || !supabase) return undefined
 
@@ -339,7 +390,15 @@ export default function App() {
 
         if (isFirstSync) {
           const mergedLibrary = mergeSavedGames(localLibrary, databaseRows, 'library', true)
-          const mergedWishlist = mergeSavedGames(localWishlist, databaseRows, 'wishlist', true)
+          const rawMergedWishlist = mergeSavedGames(localWishlist, databaseRows, 'wishlist', true)
+
+          // Deduplicate: remove any games from wishlist that exist in library
+          const libKeys = new Set(mergedLibrary.map((g) => titleKey(g?.title || g?.name)).filter(Boolean))
+          const mergedWishlist = rawMergedWishlist.filter((g) => !libKeys.has(titleKey(g?.title || g?.name)))
+          const dupsRemoved = rawMergedWishlist.length - mergedWishlist.length
+          if (dupsRemoved > 0) {
+            console.log(`[WishRadar] Cleaned ${dupsRemoved} duplicate game(s) during initial cloud sync (owned wins).`)
+          }
 
           if (!cancelled) {
             setOwnedGames(mergedLibrary)
@@ -357,12 +416,51 @@ export default function App() {
             if (upsertError) throw upsertError
           }
 
+          // If any duplicates were in database as wishlist, delete them from Supabase
+          if (dupsRemoved > 0) {
+            const dups = rawMergedWishlist.filter((g) => libKeys.has(titleKey(g?.title || g?.name)))
+            for (const d of dups) {
+              const k = titleKey(d?.title || d?.name)
+              if (k) {
+                await supabase
+                  .from('saved_games')
+                  .delete()
+                  .eq('user_id', session.user.id)
+                  .eq('list_type', 'wishlist')
+                  .eq('title_key', k)
+              }
+            }
+          }
+
           try {
             window.localStorage.setItem(syncMarkerKey, 'true')
           } catch {}
         } else {
           const cloudLibrary = mergeSavedGames(localLibrary, databaseRows, 'library', false)
-          const cloudWishlist = mergeSavedGames(localWishlist, databaseRows, 'wishlist', false)
+          const rawCloudWishlist = mergeSavedGames(localWishlist, databaseRows, 'wishlist', false)
+
+          // Deduplicate: remove any games from wishlist that exist in library
+          const libKeys = new Set(cloudLibrary.map((g) => titleKey(g?.title || g?.name)).filter(Boolean))
+          const cloudWishlist = rawCloudWishlist.filter((g) => !libKeys.has(titleKey(g?.title || g?.name)))
+          const dupsRemoved = rawCloudWishlist.length - cloudWishlist.length
+          if (dupsRemoved > 0) {
+            console.log(`[WishRadar] Cleaned ${dupsRemoved} duplicate game(s) during cloud sync (owned wins).`)
+            // Clean Supabase wishlist duplicate rows in background
+            queueMicrotask(async () => {
+              const dups = rawCloudWishlist.filter((g) => libKeys.has(titleKey(g?.title || g?.name)))
+              for (const d of dups) {
+                const k = titleKey(d?.title || d?.name)
+                if (k) {
+                  await supabase
+                    .from('saved_games')
+                    .delete()
+                    .eq('user_id', session.user.id)
+                    .eq('list_type', 'wishlist')
+                    .eq('title_key', k)
+                }
+              }
+            })
+          }
 
           if (!cancelled) {
             setOwnedGames(cloudLibrary)
@@ -406,6 +504,17 @@ export default function App() {
         setTab(route)
         document.title = route === 'signup' ? 'Sign Up | WishRadar' : route === 'forgot' ? 'Reset Password | WishRadar' : 'Sign In | WishRadar'
         return
+      }
+
+      // If user navigates to wishlist?tab=owned or /wishlist#owned, redirect to /library
+      if (route === 'wishlist') {
+        const urlParams = new URLSearchParams(window.location.search)
+        if (urlParams.get('tab') === 'owned' || rawHash === 'owned') {
+          setTab('library')
+          document.title = 'Library | WishRadar'
+          window.history.replaceState({}, '', '/library')
+          return
+        }
       }
 
       if (route === 'privacy') {
@@ -554,19 +663,30 @@ export default function App() {
 
   const saveActions = useCallback((game) => {
     const rawTitle = game?.title || game?.name || ''
+    const isOwned = gameIsSaved(ownedGames, rawTitle)
+    const isWishlisted = gameIsSaved(wishlist, rawTitle)
     return {
-      owned: gameIsSaved(ownedGames, rawTitle),
-      wishlisted: gameIsSaved(wishlist, rawTitle),
-      onToggleOwned: () => toggleSavedGame('library', ownedGames, setOwnedGames, game),
-      onToggleWishlist: () => toggleSavedGame('wishlist', wishlist, setWishlist, game),
+      owned: isOwned,
+      wishlisted: isWishlisted,
+      onToggleOwned: () => toggleSavedGame('library', game),
+      onToggleWishlist: () => {
+        if (isOwned) return // Block adding owned game to wishlist
+        toggleSavedGame('wishlist', game)
+      },
     }
   }, [ownedGames, wishlist, session])
 
   function syncedSetter(listType, setLocalGames) {
     return (updater) => {
       setLocalGames((currentGames) => {
-        const nextGames =
+        let nextGames =
           typeof updater === 'function' ? updater(currentGames) : updater
+
+        // If setting wishlist, filter out any games already in ownedGames
+        if (listType === 'wishlist') {
+          const ownedKeys = new Set(ownedGames.map((g) => titleKey(g?.title || g?.name)))
+          nextGames = nextGames.filter((g) => !ownedKeys.has(titleKey(g?.title || g?.name)))
+        }
 
         if (session && supabase) {
           queueMicrotask(async () => {
@@ -610,38 +730,163 @@ export default function App() {
     }
   }
 
-  async function toggleSavedGame(listType, currentGames, setGames, game) {
-    const alreadySaved = currentGames.some(
-      (saved) => titleKey(saved.title) === titleKey(game.title)
-    )
-    const nextGames = alreadySaved
-      ? currentGames.filter((saved) => titleKey(saved.title) !== titleKey(game.title))
-      : [...currentGames, { ...game, addedAt: game.addedAt || Date.now() }]
+  async function toggleSavedGame(listType, game) {
+    if (!game) return
+    const targetTitle = game.title || game.name || ''
+    const targetKey = titleKey(targetTitle)
+    if (!targetKey) return
 
-    setGames(nextGames)
-
-    if (!session || !supabase) return
-
-    try {
-      if (alreadySaved) {
-        const { error } = await supabase
-          .from('saved_games')
-          .delete()
-          .eq('user_id', session.user.id)
-          .eq('list_type', listType)
-          .eq('title_key', titleKey(game.title))
-        if (error) throw error
-      } else {
-        const { error } = await supabase
-          .from('saved_games')
-          .upsert([toDatabaseRow(game, listType, session.user.id)], {
-            onConflict: 'user_id,list_type,title_key',
-          })
-        if (error) throw error
+    if (listType === 'wishlist') {
+      // 1. If game is already owned, block adding to wishlist
+      const isAlreadyOwned = ownedGames.some(
+        (saved) => titleKey(saved.title || saved.name) === targetKey
+      )
+      if (isAlreadyOwned) {
+        showToast(`"${targetTitle}" is already in your Library.`)
+        return
       }
-    } catch (error) {
-      console.error('Could not update saved game:', error.message)
-      setSyncError(true)
+
+      const alreadyWishlisted = wishlist.some(
+        (saved) => titleKey(saved.title || saved.name) === targetKey
+      )
+      const nextWishlist = alreadyWishlisted
+        ? wishlist.filter((saved) => titleKey(saved.title || saved.name) !== targetKey)
+        : [...wishlist, { ...game, title: targetTitle, addedAt: game.addedAt || Date.now() }]
+
+      setWishlist(nextWishlist)
+
+      if (session && supabase) {
+        try {
+          if (alreadyWishlisted) {
+            const { error } = await supabase
+              .from('saved_games')
+              .delete()
+              .eq('user_id', session.user.id)
+              .eq('list_type', 'wishlist')
+              .eq('title_key', targetKey)
+            if (error) throw error
+          } else {
+            const { error } = await supabase
+              .from('saved_games')
+              .upsert([toDatabaseRow({ ...game, title: targetTitle }, 'wishlist', session.user.id)], {
+                onConflict: 'user_id,list_type,title_key',
+              })
+            if (error) throw error
+          }
+        } catch (error) {
+          console.error('Could not update wishlist in Supabase:', error.message)
+          setSyncError(true)
+        }
+      }
+      return
+    }
+
+    if (listType === 'library') {
+      const alreadyOwned = ownedGames.some(
+        (saved) => titleKey(saved.title || saved.name) === targetKey
+      )
+
+      if (alreadyOwned) {
+        // Toggle OFF: remove from library. Does NOT re-add to wishlist.
+        const nextLibrary = ownedGames.filter(
+          (saved) => titleKey(saved.title || saved.name) !== targetKey
+        )
+        setOwnedGames(nextLibrary)
+
+        if (session && supabase) {
+          try {
+            const { error } = await supabase
+              .from('saved_games')
+              .delete()
+              .eq('user_id', session.user.id)
+              .eq('list_type', 'library')
+              .eq('title_key', targetKey)
+            if (error) throw error
+          } catch (error) {
+            console.error('Could not remove library game in Supabase:', error.message)
+            setSyncError(true)
+          }
+        }
+        return
+      }
+
+      // Toggle ON: add to library. MUST remove from wishlist if present!
+      const matchingWishlistGame = wishlist.find(
+        (saved) => titleKey(saved.title || saved.name) === targetKey
+      )
+      const wasInWishlist = Boolean(matchingWishlistGame)
+
+      const nextLibrary = [
+        ...ownedGames,
+        { ...game, title: targetTitle, addedAt: game.addedAt || Date.now() },
+      ]
+      const nextWishlist = wasInWishlist
+        ? wishlist.filter((saved) => titleKey(saved.title || saved.name) !== targetKey)
+        : wishlist
+
+      setOwnedGames(nextLibrary)
+      if (wasInWishlist) {
+        setWishlist(nextWishlist)
+      }
+
+      // Show toast if moved from wishlist
+      if (wasInWishlist) {
+        showToast(`Moved "${targetTitle}" to Library`, () => {
+          // UNDO ACTION: restore wishlist, remove from library
+          setOwnedGames((current) =>
+            current.filter((g) => titleKey(g.title || g.name) !== targetKey)
+          )
+          setWishlist((current) => [...current, matchingWishlistGame])
+
+          if (session && supabase) {
+            queueMicrotask(async () => {
+              try {
+                await supabase
+                  .from('saved_games')
+                  .delete()
+                  .eq('user_id', session.user.id)
+                  .eq('list_type', 'library')
+                  .eq('title_key', targetKey)
+
+                await supabase
+                  .from('saved_games')
+                  .upsert([toDatabaseRow(matchingWishlistGame, 'wishlist', session.user.id)], {
+                    onConflict: 'user_id,list_type,title_key',
+                  })
+              } catch (err) {
+                console.error('Could not undo wishlist move in Supabase:', err.message)
+                setSyncError(true)
+              }
+            })
+          }
+        })
+      }
+
+      if (session && supabase) {
+        try {
+          // Upsert to library
+          const { error: libErr } = await supabase
+            .from('saved_games')
+            .upsert([toDatabaseRow({ ...game, title: targetTitle }, 'library', session.user.id)], {
+              onConflict: 'user_id,list_type,title_key',
+            })
+          if (libErr) throw libErr
+
+          // If was in wishlist, delete from wishlist in Supabase
+          if (wasInWishlist) {
+            const { error: wishErr } = await supabase
+              .from('saved_games')
+              .delete()
+              .eq('user_id', session.user.id)
+              .eq('list_type', 'wishlist')
+              .eq('title_key', targetKey)
+            if (wishErr) throw wishErr
+          }
+        } catch (error) {
+          console.error('Could not update library in Supabase:', error.message)
+          setSyncError(true)
+        }
+      }
     }
   }
 
@@ -671,6 +916,11 @@ export default function App() {
                 onSelectGame={handleOpenGameDetail}
               />
               <div className="shell-actions">
+                <LibraryHeaderButton
+                  isActive={tab === 'library'}
+                  count={ownedGames.length}
+                  onClick={() => navigateTab('library')}
+                />
                 <SaleHeaderButton isActive={tab === 'sales'} onClick={() => navigateTab('sales')} />
                 {session ? (
                   <div className="shell-account-menu">
@@ -705,7 +955,6 @@ export default function App() {
                         </div>
                         <span className="shell-account-dropdown__divider" role="separator" />
                         <button type="button" role="menuitem" onClick={() => navigateTab('account')}>Profile &amp; Account</button>
-                        <button type="button" role="menuitem" onClick={() => navigateTab('library')}>My Library ({ownedGames.length})</button>
                         <span className="shell-account-dropdown__divider" role="separator" />
                         <button type="button" role="menuitem" className="shell-account-dropdown__signout" onClick={handleShellSignOut}>Sign out</button>
                       </div>
@@ -787,8 +1036,8 @@ export default function App() {
               <Library
                 games={ownedGames}
                 syncing={syncingLists}
-                onAdd={(game) => toggleSavedGame('library', ownedGames, setOwnedGames, game)}
-                onRemove={(title) => toggleSavedGame('library', ownedGames, setOwnedGames, { title })}
+                onAdd={(game) => toggleSavedGame('library', game)}
+                onRemove={(title) => toggleSavedGame('library', { title })}
                 onNavigate={navigateTab}
               />
             )}
@@ -880,6 +1129,33 @@ export default function App() {
             sources={modalSources}
           />
         </Suspense>
+      )}
+
+      {/* Floating Undo / Information Toast */}
+      {appToast && (
+        <div className="app-toast" role="status" aria-live="polite">
+          <span>{appToast.message}</span>
+          {typeof appToast.onUndo === 'function' && (
+            <button
+              type="button"
+              className="app-toast__undo-btn"
+              onClick={() => {
+                appToast.onUndo()
+                closeToast()
+              }}
+            >
+              Undo
+            </button>
+          )}
+          <button
+            type="button"
+            className="app-toast__close-btn"
+            onClick={closeToast}
+            aria-label="Close notification"
+          >
+            &times;
+          </button>
+        </div>
       )}
     </div>
   )

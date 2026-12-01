@@ -98,12 +98,14 @@ const DealCard = memo(function DealCard({
           onClick={(e) => {
             e.preventDefault()
             e.stopPropagation()
-            actions.onToggleWishlist()
+            if (!actions.owned) actions.onToggleWishlist()
           }}
-          className={`wr-icon-btn wr-icon-btn--round wr-icon-btn--sm ${actions.wishlisted ? 'is-on' : ''}`}
+          disabled={actions.owned}
+          className={`wr-icon-btn wr-icon-btn--round wr-icon-btn--sm ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
           aria-pressed={Boolean(actions.wishlisted)}
-          aria-label={actions.wishlisted ? `Remove ${deal.title} from wishlist` : `Add ${deal.title} to wishlist`}
-          title={actions.wishlisted ? 'In Wishlist' : 'Add to Wishlist'}
+          aria-disabled={actions.owned}
+          aria-label={actions.owned ? `${deal.title} is in your library` : actions.wishlisted ? `Remove ${deal.title} from wishlist` : `Add ${deal.title} to wishlist`}
+          title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'In Wishlist' : 'Add to Wishlist'}
         >
           <HeartIcon />
         </button>

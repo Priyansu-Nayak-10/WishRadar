@@ -670,6 +670,9 @@ export default function Wishlist({
   function addGame(gameToAdd) {
     if (!gameToAdd || !gameToAdd.title) return
     const key = titleKey(gameToAdd.title)
+    if (Array.isArray(ownedGames) && ownedGames.some((g) => titleKey(g?.title || g?.name) === key)) {
+      return
+    }
     setGames((current) => {
       const list = Array.isArray(current) ? current : []
       if (list.some((g) => titleKey(g.title) === key)) return list
@@ -699,30 +702,6 @@ export default function Wishlist({
           <h1>
             <em>Wishlist</em>
           </h1>
-        </div>
-
-        <div className="wishlist-tabs" role="tablist" aria-label="Collections tabs">
-          <button
-            type="button"
-            id="wishlist-tab"
-            role="tab"
-            aria-selected="true"
-            aria-controls="wishlist-tabpanel"
-            className="wishlist-tab is-active"
-          >
-            Wishlist <span className="wishlist-tab__count">{games.length}</span>
-          </button>
-          <button
-            type="button"
-            id="library-tab"
-            role="tab"
-            aria-selected="false"
-            aria-controls="wishlist-tabpanel"
-            className="wishlist-tab"
-            onClick={() => onNavigate('library')}
-          >
-            Owned <span className="wishlist-tab__count">{ownedGames.length}</span>
-          </button>
         </div>
       </header>
 
@@ -823,6 +802,7 @@ export default function Wishlist({
               <div className="empty-suggestions-grid">
                 {POPULAR_STARTER_GAMES.map((item) => {
                   const isSaved = games.some((g) => titleKey(g.title) === titleKey(item.title))
+                  const isOwned = Array.isArray(ownedGames) && ownedGames.some((g) => titleKey(g.title || g.name) === titleKey(item.title))
                   return (
                     <article key={item.title} className="empty-suggestion-card">
                       <div className="empty-suggestion-card__media">
@@ -835,12 +815,18 @@ export default function Wishlist({
                         <span className="empty-suggestion-card__meta">{item.genre}</span>
                         <button
                           type="button"
-                          className={`empty-suggestion-card__btn ${isSaved ? 'is-added' : ''}`}
-                          onClick={() => !isSaved && addGame(item)}
-                          disabled={isSaved}
-                          aria-label={`Add ${item.title} to wishlist`}
+                          className={`empty-suggestion-card__btn ${isSaved ? 'is-added' : ''} ${isOwned ? 'is-owned' : ''}`}
+                          onClick={() => !isSaved && !isOwned && addGame(item)}
+                          disabled={isSaved || isOwned}
+                          aria-label={isOwned ? `${item.title} is in your library` : `Add ${item.title} to wishlist`}
+                          title={isOwned ? 'In Library (Owned)' : isSaved ? 'In Wishlist' : 'Add to Wishlist'}
                         >
-                          {isSaved ? (
+                          {isOwned ? (
+                            <>
+                              <CheckIcon size={13} aria-hidden="true" />
+                              <span>Owned</span>
+                            </>
+                          ) : isSaved ? (
                             <>
                               <CheckIcon size={13} aria-hidden="true" />
                               <span>Added</span>
