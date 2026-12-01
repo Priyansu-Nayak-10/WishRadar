@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { SearchIcon, ChevronDownIcon, CloseIcon } from './icons'
+import { SearchIcon, CloseIcon } from './icons'
 
 export default function HeaderSearch({
   submittedQuery = '',
@@ -7,20 +7,15 @@ export default function HeaderSearch({
   onSearchSubmit,
 }) {
   const [query, setQuery] = useState(submittedQuery)
-  const [category, setCategory] = useState(submittedCategory)
   const searchInputRef = useRef(null)
 
   useEffect(() => {
     setQuery(submittedQuery)
   }, [submittedQuery])
 
-  useEffect(() => {
-    setCategory(submittedCategory)
-  }, [submittedCategory])
-
   function submitShellSearch(event) {
     if (event?.preventDefault) event.preventDefault()
-    onSearchSubmit?.(query, category)
+    onSearchSubmit?.(query, submittedCategory || 'All')
   }
 
   return (
@@ -29,20 +24,6 @@ export default function HeaderSearch({
       onSubmit={submitShellSearch}
       role="search"
     >
-      <label className="shell-category">
-        <span className="sr-only">Search category</span>
-        <select
-          value={category}
-          onChange={(event) => {
-            setCategory(event.target.value)
-          }}
-        >
-          {['All', 'PC', 'PlayStation', 'Xbox'].map((cat) => (
-            <option key={cat} value={cat}>{cat}</option>
-          ))}
-        </select>
-        <ChevronDownIcon size={14} className="shell-category__chevron" />
-      </label>
       <div className="shell-search-combo">
         <input
           ref={searchInputRef}

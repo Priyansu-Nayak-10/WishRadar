@@ -4,8 +4,8 @@ import {
   CheckIcon,
   StarIcon,
   CloseIcon,
-  ChevronDownIcon,
 } from '../components/icons'
+import CustomSelect from '../components/CustomSelect'
 import {
   getNextSlideIndex,
   getPrevSlideTarget,
@@ -70,6 +70,12 @@ function formatDate(value) {
 
 const SUGGESTED_SEARCHES = ['Spider-Man', 'Grand Theft Auto V', 'Elden Ring']
 const SEARCH_PLATFORMS = ['All', 'PC', 'PlayStation', 'Xbox']
+const SEARCH_SORT_OPTIONS = [
+  { label: 'On sale first', value: 'sale_first' },
+  { label: 'Relevance', value: 'relevant' },
+  { label: 'Lowest price', value: 'price' },
+  { label: 'Biggest discount', value: 'discount' },
+]
 
 function SearchResultsView({
   searchTerm,
@@ -204,23 +210,17 @@ function SearchResultsView({
                 </button>
               ))}
             </div>
-            <label className="search-sort-wrap">
-              <select
-                className="wr-chip search-sort-select"
-                value={sortBy}
-                onChange={(e) => {
-                  setSortBy(e.target.value)
-                  setVisibleCount(SEARCH_INITIAL_COUNT)
-                }}
-                aria-label="Sort search results"
-              >
-                <option value="sale_first">On sale first</option>
-                <option value="relevant">Relevance</option>
-                <option value="price">Lowest price</option>
-                <option value="discount">Biggest discount</option>
-              </select>
-              <ChevronDownIcon size={16} className="search-sort-chevron" aria-hidden="true" />
-            </label>
+            <CustomSelect
+              options={SEARCH_SORT_OPTIONS}
+              value={sortBy}
+              ariaLabel="Sort search results"
+              prefixLabel="Sort:"
+              className="search-sort-dropdown"
+              onChange={(nextSort) => {
+                setSortBy(nextSort)
+                setVisibleCount(SEARCH_INITIAL_COUNT)
+              }}
+            />
           </div>
         </div>
       </div>

@@ -2163,181 +2163,24 @@ textarea:focus-visible {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
+  padding: 8px 6px 14px;
+  margin: -8px -6px -14px;
 }
 
-/* ─── DealCard Redesign (2-Zone Solid Layout) ─── */
-.deal-card-redesign,
-.deal-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  aspect-ratio: auto;
-  min-height: 0;
-  height: 368px;
-  min-width: 0;
-  container-type: inline-size;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--card-radius);
-  overflow: hidden;
-  text-decoration: none;
-  color: inherit;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.deal-card-redesign:hover,
-.deal-card-redesign:focus-within,
-.deal-card:hover,
-.deal-card:focus-within {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-  box-shadow: var(--card-hover-shadow);
-}
-
-.deal-card-redesign--skeleton {
-  pointer-events: none;
-}
-
-.deal-card-redesign--skeleton:hover {
-  transform: none;
-  border-color: var(--border);
-  box-shadow: none;
-}
-
-.deal-card__media {
-  position: relative;
-  width: 100%;
-  height: 176px;
-  flex: none;
-  z-index: 1;
-  background: #0A1224;
-  overflow: hidden;
-}
-
-.deal-card-redesign .deal-card__media::after,
-.deal-card .deal-card__media::after {
-  display: none !important;
-}
-
-.deal-card__image-backdrop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  filter: blur(18px) brightness(0.45);
-  transform: scale(1.16);
-  pointer-events: none;
-}
-
-.deal-card__image {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  object-position: center;
-  display: block;
-}
-
-.deal-card__image--portrait {
-  object-fit: cover;
-}
-
-.deal-card__image--contain {
-  object-fit: contain;
-}
-
-.deal-card__art-fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  color: #E8EEF8;
-  font-family: var(--font-display);
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  user-select: none;
-}
-
+/* ─── DealCard Full-Bleed Layout (extends .wr-fullbleed-card) ─── */
 .deal-card__tags {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  max-width: calc(100% - 112px);
   display: flex;
-  gap: 6px;
   align-items: center;
+  gap: 6px;
   flex-wrap: nowrap;
   overflow: hidden;
-  z-index: 3;
-}
-
-.deal-card__tags .wr-badge {
-  padding: 5px 8px;
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  flex: none;
-}
-
-.deal-card__top-actions {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.deal-card__top-actions .wr-icon-btn {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
-  background: #0E1626;
-  border: 1px solid #26406B;
-  color: #E8EEF8;
-}
-
-.deal-card__top-actions .wr-icon-btn:hover:not(:disabled) {
-  background: #16233B;
-  border-color: var(--accent);
-}
-
-.deal-card__top-actions .wr-icon-btn.is-on {
-  background: #0B6FD6;
-  border-color: #3AA0FF;
-  color: #FFFFFF;
-}
-
-.deal-card__tags .wr-badge svg {
-  color: currentColor !important;
-  fill: currentColor !important;
-}
-
-/* Solid Info Panel */
-.deal-card__body {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  padding: 12px 14px 14px;
-  gap: 8px;
   min-width: 0;
-  flex: 1 1 auto;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  max-width: 100%;
 }
 
-.deal-card__body .wr-title {
+.deal-card-redesign .deal-card__title {
   font-size: 15px;
-  line-height: 1.32;
-  height: 40px;
-  min-height: 40px;
+  line-height: 1.25;
   overflow: hidden;
 }
 
@@ -2345,7 +2188,7 @@ textarea:focus-visible {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: 24px;
   min-height: 24px;
   min-width: 0;
@@ -2370,39 +2213,36 @@ textarea:focus-visible {
 
 .deal-card__time-slot {
   margin-left: auto;
-  flex-shrink: 0;
-  white-space: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
+  display: inline-flex;
+  justify-content: flex-end;
   overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.deal-card__meta-row .wr-time {
-  font-size: 11px;
-  white-space: nowrap;
 }
 
 /* DealCard Skeleton Slots */
 .deal-card__skel-title {
-  height: 40px;
+  height: 22px;
+  width: 82%;
   border-radius: 6px;
 }
 
 .deal-card__skel-meta {
   height: 24px;
-  width: 75%;
+  width: 78%;
   border-radius: 6px;
 }
 
 .deal-card__skel-price {
   height: 28px;
-  width: 55%;
+  width: 52%;
   border-radius: 6px;
 }
 
 .deal-card__skel-cta {
-  height: 42px;
+  height: 40px;
+  width: 100%;
   border-radius: 12px;
-  margin-top: auto;
 }
 
 .deals-updated-label {
@@ -2416,40 +2256,20 @@ textarea:focus-visible {
   color: var(--muted);
 }
 
-.deal-card__rating-box {
-  display: inline-flex;
-  align-items: center;
-}
-
-.deal-card__rating {
-  font-size: 12px;
-  font-weight: 800;
-  padding: 2px 5px;
-  border-radius: 4px;
-}
-
-.deal-card__rating--steam {
-  color: var(--text-muted);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-}
-
-.deal-card__rating--meta {
-  color: var(--warning);
-  background: var(--c-alert-soft);
-}
-
 .deal-card__prices-row {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
+  height: 28px;
+  min-height: 28px;
 }
 
-.deal-card__body .wr-price-sale {
+.deal-card-redesign .wr-price-sale {
   font-size: 22px;
+  line-height: 1;
 }
 
-.deal-card__body .wr-price-old {
+.deal-card-redesign .wr-price-old {
   font-size: 13px;
 }
 
@@ -2457,28 +2277,36 @@ textarea:focus-visible {
 .deal-card__actions-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  height: 40px;
+  min-height: 40px;
 }
 
-.deal-card__body .wr-cta {
-  height: 42px;
+.deal-card-redesign .wr-cta {
+  height: 40px;
   font-size: 14px;
   min-width: 0;
 }
 
 .deal-card__actions-row .wr-icon-btn {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
   flex: none;
 }
 
-@container (max-width: 230px) {
-  .deal-card__flag-text {
-    display: none;
+@container (max-width: 210px) {
+  .deal-card-redesign .wr-fullbleed-card__bottom {
+    padding: 10px 10px 12px;
+    gap: 6px;
   }
 
-  .deal-card__body .wr-title {
-    font-size: 15px;
+  .deal-card-redesign .deal-card__title {
+    font-size: 14px;
+  }
+
+  .deal-card-redesign .wr-price-sale {
+    font-size: 19px;
   }
 }
 
@@ -2777,6 +2605,48 @@ textarea:focus-visible {
   font-weight: 700;
 }
 
+.deals-pager__goto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+}
+
+.deals-pager__goto-input {
+  width: 68px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+}
+
+.deals-pager__goto-input:focus {
+  border-color: var(--accent);
+}
+
+.deals-pager__goto-btn {
+  height: 38px;
+  padding: 0 12px;
+}
+
+@media (max-width: 640px) {
+  .deals-pager {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .deals-pager__goto {
+    margin-left: 0;
+    margin-top: 4px;
+  }
+}
+
 /* ─── Empty & Error States ─── */
 .deals-empty-state {
   display: flex;
@@ -2906,12 +2776,11 @@ textarea:focus-visible {
     gap: 10px;
   }
 
-  .deals-grid-redesign .deal-card-redesign,
   .deals-grid-redesign .deal-card-skeleton {
     height: 320px;
   }
 
-  .deal-card__body .wr-cta {
+  .deal-card-redesign .wr-cta {
     padding: 0 10px;
   }
 }
@@ -3229,503 +3098,369 @@ textarea:focus-visible {
   padding: 0;
 }
 
-/* ─── Free Cards Grid ─── */
+/* ─── Custom Accessible Solid Dropdown (Always Free) ─── */
+.wr-dropdown {
+  position: relative;
+  min-width: 190px;
+  flex: none;
+}
+
+.wr-dropdown__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.wr-dropdown__trigger:hover,
+.wr-dropdown.is-open .wr-dropdown__trigger {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.wr-dropdown__trigger:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+}
+
+.wr-dropdown__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-dropdown__prefix {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.wr-dropdown__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-dropdown__chevron {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+
+.wr-dropdown.is-open .wr-dropdown__chevron {
+  transform: rotate(180deg);
+}
+
+.wr-dropdown__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 280px;
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.wr-dropdown__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wr-dropdown__option.is-highlighted {
+  background: var(--surface-2);
+}
+
+.wr-dropdown__option.is-selected {
+  background: #102847;
+  color: var(--accent-hover);
+}
+
+.wr-dropdown__opt-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wr-dropdown__opt-count {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ─── Always Free Upgraded Controls ─── */
+.free-toolbar--always-upgraded {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.free-always-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.free-always-search {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.free-always-dropdown--sm {
+  min-width: 155px;
+}
+
+.free-always-result-count {
+  flex: none;
+}
+
+.free-active-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.free-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.free-filter-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+
+.free-section-anchor {
+  scroll-margin-top: 84px;
+}
+
+/* ─── Free Cards Grid (5x2 on desktop, hover-safe padding) ─── */
 .free-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
+  padding: 8px 6px 14px;
+  margin: -8px -6px -14px;
 }
 
-/* ─── FreeCard ─── */
-.free-card {
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  cursor: pointer;
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-}
-
-.free-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(22, 140, 255, 0.4);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 16px rgba(22, 140, 255, 0.12);
-}
-
-/* ─── FreeCard (Claim Now & Always Free) Redesign ─── */
-.free-card--claim,
-.free-card--always {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  aspect-ratio: auto;
-  min-height: 0;
-  height: 340px;
-  min-width: 0;
-  border-radius: var(--card-radius);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  overflow: hidden;
-  container-type: inline-size;
-  cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.free-card--claim:hover,
-.free-card--claim:focus-within,
-.free-card--always:hover,
-.free-card--always:focus-within {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-  box-shadow: var(--card-hover-shadow);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-
-  .free-card--claim .free-card__img,
-  .free-card--always .free-card__img {
-    transition: transform 0.2s ease;
-  }
-
-  .free-card--claim:hover .free-card__img,
-  .free-card--always:hover .free-card__img {
-    transform: scale(1.03);
+@media (min-width: 1200px) {
+  .free-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
-.free-card--claim .free-card__media,
-.free-card--always .free-card__media {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  background: #060B16;
-  overflow: hidden;
-}
-
-.free-card--claim .free-card__media::after,
-.free-card--always .free-card__media::after {
-  display: none;
-}
-
-.free-card--claim .free-card__img,
-.free-card--always .free-card__img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  display: block;
-}
-
-.free-card__fade {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: var(--card-scrim);
-}
-
+/* ─── FreeCard Full-Bleed Layout (extends .wr-fullbleed-card) ─── */
 .free-card__tags {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  z-index: 3;
   display: flex;
+  align-items: center;
   gap: 6px;
-  align-items: center;
-  min-width: 0;
-}
-
-.free-card__tags .wr-icon-btn--round {
-  margin-left: auto;
-}
-
-.free-card__time-badge {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.free-card--claim .free-card__body,
-.free-card--always .free-card__body {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  padding: 14px;
-  gap: 8px;
-  margin-top: auto;
-  min-width: 0;
-  flex: initial;
-}
-
-.free-card--claim .wr-title,
-.free-card--always .wr-title {
-  font-size: 16px;
-  min-height: 2.5em;
-}
-
-.free-card--claim .free-card__meta-row,
-.free-card--always .free-card__meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-  min-height: 26px;
-}
-
-.free-card--claim .free-card__meta-row .wr-store-chip,
-.free-card--always .free-card__meta-row .wr-store-chip {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.free-card--claim .free-card__worth {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-muted);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.free-card--claim .free-card__worth strong {
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.free-card--claim .free-card__worth-empty {
-  display: inline-block;
-  min-height: 1px;
-}
-
-.free-card--claim .free-card__actions,
-.free-card--always .free-card__actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 0;
-  padding-top: 0;
-}
-
-.free-card--claim .wr-cta,
-.free-card--always .wr-cta {
-  height: 42px;
-  font-size: 14px;
-  min-width: 0;
-}
-
-.free-card--claim .free-card__actions .wr-icon-btn {
-  width: 42px;
-  height: 42px;
-  flex: none;
-}
-
-@container (max-width: 230px) {
-  .free-card__worth {
-    display: none;
-  }
-
-  .free-card--claim .wr-title,
-  .free-card--always .wr-title {
-    font-size: 15px;
-  }
-}
-
-/* ─── ComingSoonCard (Free Now tab) ─── */
-.free-card--coming {
-  border-radius: var(--card-radius);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  flex-wrap: nowrap;
   overflow: hidden;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  max-width: 100%;
+}
+
+.free-card__title-btn {
+  font-size: 15px;
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+.free-card__title-trigger {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  display: inline;
 }
 
-.free-card--coming:hover,
-.free-card--coming:focus-within {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-  box-shadow: var(--card-hover-shadow);
-}
-
-.free-card--coming .free-card__media {
-  position: relative;
-  width: 100%;
-  height: 170px;
-  aspect-ratio: auto;
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.free-card--coming .free-card__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.3s ease;
-}
-
-.free-card--coming:hover .free-card__img {
-  transform: scale(1.04);
-}
-
-.free-card--coming .free-card__body {
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-
-.free-card--coming .wr-title {
-  font-size: 16px;
-}
-
-.free-card--coming .free-card__meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.free-card--coming .free-card__date-range {
-  font-size: 13px;
-  font-weight: 600;
-  color: #C9D6EE;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.free-card--coming .free-card__date-sub {
-  color: var(--text-muted);
-  font-weight: 400;
-}
-
-.free-card--coming .free-card__desc {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--text-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.free-card--coming .free-card__actions {
-  display: flex;
-  align-items: center;
-  margin-top: auto;
-  padding-top: 4px;
-}
-
-.free-card--coming .wr-cta {
-  height: 42px;
-  width: 100%;
-  font-size: 14px;
-}
-
-.free-card__media {
-  position: relative;
-  width: 100%;
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.free-card__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.3s ease;
-}
-
-.free-card:hover .free-card__img {
-  transform: scale(1.04);
-}
-
-/* ─── Card Body ─── */
-.free-card__body {
-  padding: 12px 14px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-}
-
-.free-card__title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 750;
-  color: var(--bright);
-  line-height: 1.3;
-  height: 36px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.free-card__title-trigger:hover {
+  color: var(--accent-hover);
 }
 
 .free-card__meta-row {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
+  height: 24px;
+  min-height: 24px;
+  min-width: 0;
+  overflow: hidden;
 }
 
-.free-card__store-chip {
+.free-card__meta-row .wr-store-chip {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 7px;
+  font-size: 11px;
+  flex-shrink: 1;
+}
+
+.free-card__time-slot {
+  margin-left: auto;
+  flex-shrink: 1;
+  min-width: 0;
   display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-muted);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  padding: 2px 8px;
-  border-radius: 6px;
+  justify-content: flex-end;
+  overflow: hidden;
 }
 
 .free-card__genre-chip {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
+  margin-left: auto;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: #C9D6EE;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 52%;
+}
+
+.free-card__worth-row {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  min-height: 20px;
+  min-width: 0;
 }
 
 .free-card__worth {
   font-size: 12px;
+  font-weight: 600;
   color: var(--text-muted);
-  text-decoration: line-through;
   white-space: nowrap;
 }
 
-.free-card__date-range {
-  font-size: 12px;
-  color: var(--lime);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.free-card__worth del {
+  color: #C9D6EE;
+  margin-left: 4px;
 }
 
-.free-card__date-sub {
-  color: var(--muted);
+.free-card__worth-empty {
+  display: inline-block;
+  height: 1px;
 }
 
-.free-card__desc {
+.free-card__desc-line {
   margin: 0;
   font-size: 12px;
-  line-height: 1.4;
-  color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  line-height: 1.3;
+  color: var(--text-muted);
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
 }
 
-/* ─── Card Actions ─── */
 .free-card__actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 4px;
+  height: 40px;
+  min-height: 40px;
 }
 
 .free-card__claim-btn {
-  flex: 1;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 8px;
-  background: var(--accent-fill);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 800;
-  border: 1px solid var(--accent-fill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.18s ease-out, border-color 0.18s ease-out, background-color 0.18s ease-out, color 0.18s ease-out, box-shadow 0.18s ease-out;
-  min-height: unset;
+  height: 40px;
+  font-size: 14px;
+  min-width: 0;
 }
 
-.free-card__claim-btn:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 0 16px rgba(22, 140, 255, 0.4);
+.free-card__actions .wr-icon-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  flex: none;
 }
 
-/* ─── Skeletons ─── */
-.free-card-skeleton {
-  position: relative;
-  aspect-ratio: auto;
-  min-height: 0;
-  height: 340px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--card-radius);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 14px;
-  gap: 8px;
-}
-
-.free-card-skeleton::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--surface);
-  animation: lrPulse 1.5s ease-in-out infinite;
-}
-
-.free-card-skeleton__body {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-}
-
-.free-card-skeleton__title {
-  height: 38px;
+/* FreeCard Skeleton Slots */
+.free-card__skel-title {
+  height: 22px;
+  width: 84%;
   border-radius: 6px;
-  background: var(--surface-2);
-  animation: lrPulse 1.5s ease-in-out infinite;
 }
 
-.free-card-skeleton__meta {
-  height: 18px;
-  width: 60%;
-  border-radius: 4px;
-  background: var(--surface-2);
-  animation: lrPulse 1.5s ease-in-out infinite;
+.free-card__skel-meta {
+  height: 24px;
+  width: 78%;
+  border-radius: 6px;
 }
 
-.free-card-skeleton__btn {
-  height: 38px;
-  border-radius: 8px;
-  background: var(--surface-2);
-  margin-top: 4px;
-  animation: lrPulse 1.5s ease-in-out infinite;
+.free-card__skel-worth {
+  height: 20px;
+  width: 54%;
+  border-radius: 6px;
+}
+
+.free-card__skel-cta {
+  height: 40px;
+  width: 100%;
+  border-radius: 12px;
+}
+
+@container (max-width: 210px) {
+  .free-card .wr-fullbleed-card__bottom {
+    padding: 10px 10px 12px;
+    gap: 6px;
+  }
+
+  .free-card__title-btn {
+    font-size: 14px;
+  }
 }
 
 /* ─── Empty & Error States ─── */
@@ -3736,9 +3471,9 @@ textarea:focus-visible {
   justify-content: center;
   text-align: center;
   padding: 60px 20px;
-  border: 1px dashed var(--line);
+  border: 1px dashed var(--border-strong);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.015);
+  background: var(--surface);
 }
 
 .free-empty-title {
@@ -3778,8 +3513,8 @@ textarea:focus-visible {
   gap: 14px;
   padding: 14px 18px;
   border-radius: 12px;
-  background: rgba(248, 113, 113, 0.1);
-  border: 1px solid rgba(248, 113, 113, 0.3);
+  background: #2A1216;
+  border: 1px solid #7F1D1D;
   color: var(--danger);
   font-size: 13px;
 }
@@ -3789,9 +3524,9 @@ textarea:focus-visible {
 }
 
 .free-retry-btn {
-  background: transparent;
-  border: 1px solid rgba(248, 113, 113, 0.4);
-  color: var(--danger);
+  background: #38161C;
+  border: 1px solid #991B1B;
+  color: #FCA5A5;
   padding: 6px 14px;
   border-radius: 8px;
   font-size: 12px;
@@ -3800,7 +3535,7 @@ textarea:focus-visible {
 }
 
 .free-retry-btn:hover {
-  background: rgba(248, 113, 113, 0.2);
+  background: #4C1D24;
 }
 
 .free-pagination {
@@ -3830,6 +3565,23 @@ textarea:focus-visible {
   .free-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .free-always-controls-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .free-always-search,
+  .wr-dropdown,
+  .free-always-dropdown--sm {
+    width: 100%;
+    min-width: 0;
+    flex: none;
+  }
+
+  .free-always-result-count {
+    align-self: flex-start;
   }
 
   .free-grid {
@@ -3862,25 +3614,8 @@ textarea:focus-visible {
     gap: 10px;
   }
 
-  .free-grid .free-card--claim,
-  .free-grid .free-card--always,
-  .free-grid .free-card-skeleton {
-    height: 320px;
-  }
-
-  .free-card--claim .wr-cta,
-  .free-card--always .wr-cta {
+  .free-card .wr-cta {
     padding: 0 10px;
-  }
-
-  .free-card--coming .free-card__body {
-    padding: 10px 10px 12px;
-    gap: 5px;
-  }
-
-  .free-card--coming .free-card__title {
-    font-size: 12px;
-    height: 30px;
   }
 }
 
@@ -4616,7 +4351,8 @@ textarea:focus-visible {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 16px;
-  padding: 6px 2px 10px;
+  padding: 8px 6px 14px;
+  margin: -8px -6px -14px;
 }
 
 @media (max-width: 1199px) {
@@ -4647,7 +4383,8 @@ textarea:focus-visible {
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     gap: 12px;
-    padding-bottom: 6px;
+    padding: 8px 6px 12px;
+    margin: -8px -6px -12px;
     scrollbar-width: none;
   }
 
@@ -4655,11 +4392,9 @@ textarea:focus-visible {
     display: none;
   }
 
-  .deal-card-redesign,
-  .deal-card,
+  .top-deals__row .deal-card-redesign,
   .top-deals__skeleton {
     scroll-snap-align: start;
-    height: 340px;
   }
 }
 
@@ -6309,7 +6044,7 @@ textarea:focus-visible {
 }
 
 .home-hero-cta.is-on {
-  background: var(--accent-soft);
+  background: #102847;
   border: 1px solid var(--accent);
   color: var(--accent-hover);
 }
@@ -6806,188 +6541,17 @@ textarea:focus-visible {
   display: none;
 }
 
-/* ─── Cards ─── */
-.popular-game-card {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: 300px;
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--card-radius);
-  background: var(--surface);
-  overflow: hidden;
-  scroll-snap-align: start;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.popular-game-card:hover,
-.popular-game-card:focus-within {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-  box-shadow: var(--card-hover-shadow);
-}
-
-.popular-game-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: var(--card-scrim);
-}
-
+/* ─── Cards (extends .wr-fullbleed-card) ─── */
+.popular-game-card,
 .coming-game-card {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: 300px;
-  min-width: 0;
-  border-radius: var(--card-radius);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  overflow: hidden;
   scroll-snap-align: start;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.coming-game-card:hover,
-.coming-game-card:focus-within {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-  box-shadow: var(--card-hover-shadow);
-}
-
-.coming-game-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: var(--card-scrim);
-}
-
-.popular-game-card__art {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+.popular-game-card__title,
+.coming-game-card__title {
+  font-size: 15px;
+  line-height: 1.25;
   overflow: hidden;
-  background: var(--surface);
-}
-
-.coming-game-card__art {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--surface);
-}
-
-.popular-game-card__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  display: block;
-  transition: transform 0.3s ease;
-}
-
-.coming-game-card__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  display: block;
-  transition: transform 0.3s ease;
-}
-
-.popular-game-card:hover .popular-game-card__img {
-  transform: scale(1.03);
-}
-
-.coming-game-card:hover .coming-game-card__img {
-  transform: scale(1.04);
-}
-
-.popular-game-card__tags {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  z-index: 4;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  min-width: 0;
-}
-
-.popular-game-card__tags .wr-icon-btn--round {
-  margin-left: auto;
-}
-
-.popular-game-card__price-badge {
-  padding: 5px 8px;
-  font-size: 11px;
-}
-
-.coming-game-card__tags {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  z-index: 3;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  min-width: 0;
-}
-
-.coming-game-card__tags .wr-icon-btn--round {
-  margin-left: auto;
-}
-
-/* ─── Card Body ─── */
-.popular-game-card__body {
-  position: relative;
-  z-index: 3;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  flex: none;
-  pointer-events: none;
-}
-
-.popular-game-card__body button,
-.popular-game-card__body a {
-  pointer-events: auto;
-}
-
-.popular-game-card__body .wr-title {
-  font-size: 16px;
-  min-height: 2.5em;
-}
-
-.coming-game-card__body {
-  position: relative;
-  z-index: 3;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.coming-game-card__body .wr-title {
-  font-size: 16px;
-  min-height: 2.5em;
 }
 
 .popular-game-card__link {
@@ -6997,8 +6561,9 @@ textarea:focus-visible {
 }
 
 .coming-game-card__link {
-  color: inherit;
+  color: #ffffff;
   text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 button.popular-game-card__link-btn {
@@ -7021,7 +6586,12 @@ button.popular-game-card__link-btn {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  height: 20px;
+  min-height: 20px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .popular-game-card__rating {
@@ -7030,6 +6600,7 @@ button.popular-game-card__link-btn {
   align-items: center;
   gap: 4px;
   font-weight: 700;
+  flex: none;
 }
 
 .popular-game-card__rating svg {
@@ -7038,27 +6609,82 @@ button.popular-game-card__link-btn {
 
 .popular-game-card__dot {
   color: var(--text-muted);
+  flex: none;
 }
 
 .popular-game-card__genre {
   color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.coming-game-card__date-row {
+.popular-game-card__footer,
+.coming-game-card__footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-width: 0;
+  height: 20px;
+  min-height: 20px;
 }
 
-.coming-game-card__date {
-  font-size: 14px;
-  color: var(--accent-hover);
-  font-weight: 600;
-  white-space: nowrap;
+.popular-game-card__platform-icons,
+.coming-game-card__platform-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #C9D6EE;
+}
+
+.popular-game-card__deal-row {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  min-height: 36px;
+}
+
+.popular-game-card__deal-trigger {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.popular-game-card__cut-pill {
+  padding: 4px 7px;
+  font-size: 11px;
+  flex: none;
+}
+
+.popular-game-card__sale-price {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.popular-game-card__old-price {
+  font-size: 12px;
+}
+
+.popular-game-card__check-btn {
+  height: 36px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.coming-game-card__meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  min-height: 24px;
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .coming-game-card__price-badge {
@@ -7066,40 +6692,32 @@ button.popular-game-card__link-btn {
   font-size: 11px;
 }
 
-.popular-game-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.coming-game-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.popular-game-card__platform-icons {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #C9D6EE;
-}
-
-.coming-game-card__platform-icons {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-}
-
 /* ─── Skeletons ─── */
-.popular-game-card-skeleton {
-  min-width: 210px;
-  height: 300px;
-  border-radius: var(--card-radius);
-  background: var(--surface-2);
-  animation: lrPulse 1.5s ease-in-out infinite;
+.popular-game-card__skel-title,
+.coming-game-card__skel-title {
+  height: 20px;
+  width: 82%;
+  border-radius: 6px;
+}
+
+.popular-game-card__skel-meta,
+.coming-game-card__skel-meta {
+  height: 20px;
+  width: 68%;
+  border-radius: 6px;
+}
+
+.popular-game-card__skel-platforms,
+.coming-game-card__skel-platforms {
+  height: 20px;
+  width: 48%;
+  border-radius: 6px;
+}
+
+.popular-game-card__skel-price {
+  height: 36px;
+  width: 100%;
+  border-radius: 10px;
 }
 
 .popular-games-section__message {
@@ -7154,13 +6772,7 @@ button.popular-game-card__link-btn {
   .coming-soon-section__row {
     grid-auto-columns: minmax(160px, 44%);
     gap: 10px;
-    min-height: 292px;
-  }
-
-  .popular-game-card,
-  .popular-game-card-skeleton,
-  .coming-game-card {
-    height: 280px;
+    min-height: 240px;
   }
 }
 
@@ -8553,16 +8165,14 @@ body:has(.auth-redesign) .bottom-nav {
 .search-results-grid,
 .search-grid-loading {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 20px;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 16px;
-  padding: 6px 2px 12px;
+  padding: 8px 6px 14px;
+  margin: -8px -6px -14px;
   overflow: visible;
 }
 
 @media (max-width: 1199px) {
-
   .search-results-grid,
   .search-grid-loading {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -8570,7 +8180,6 @@ body:has(.auth-redesign) .bottom-nav {
 }
 
 @media (max-width: 899px) {
-
   .search-results-grid,
   .search-grid-loading {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -8578,7 +8187,6 @@ body:has(.auth-redesign) .bottom-nav {
 }
 
 @media (max-width: 599px) {
-
   .search-results-grid,
   .search-grid-loading {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -8586,113 +8194,37 @@ body:has(.auth-redesign) .bottom-nav {
   }
 }
 
-.wr-game-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  overflow: hidden;
-  cursor: pointer;
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+.search-sort-dropdown {
+  min-width: 178px;
 }
 
-.wr-game-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+.wr-game-card {
+  cursor: pointer;
 }
 
 .wr-game-card:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-hover);
   outline-offset: 2px;
 }
 
-.wr-game-card--skeleton {
-  cursor: default;
-  pointer-events: none;
-}
-
-.wr-game-card--skeleton:hover {
-  transform: none;
-  border-color: var(--border);
-  box-shadow: none;
-}
-
-/* Zone 1: Artwork (16:9 fixed aspect ratio, solid dark background) */
-.wr-game-card__art {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #0A1224;
-  overflow: hidden;
-  flex: none;
-}
-
-.wr-game-card__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.wr-game-card__art-fallback {
+.wr-game-card__tags {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  color: #E8EEF8;
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  user-select: none;
-}
-
-.wr-game-card__actions {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.wr-game-card__actions .wr-icon-btn {
-  background: #0E1626;
-  border: 1px solid #26406B;
-  color: #E8EEF8;
-}
-
-.wr-game-card__actions .wr-icon-btn:hover:not(:disabled) {
-  background: #16233B;
-  border-color: var(--accent);
-}
-
-.wr-game-card__actions .wr-icon-btn.is-on {
-  background: #0B6FD6;
-  border-color: #3AA0FF;
-  color: #FFFFFF;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .wr-game-card__badge {
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
-  z-index: 2;
-  max-width: calc(100% - 16px);
-  padding: 3px 8px;
-  border-radius: 6px;
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 7px;
   font-size: 11px;
-  font-weight: 700;
-  line-height: 1.25;
+  font-weight: 800;
+  line-height: 1.2;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .wr-game-card__badge--edition {
@@ -8713,31 +8245,9 @@ body:has(.auth-redesign) .bottom-nav {
   border: 1px solid #B5C6DF;
 }
 
-/* Zone 2: Solid Info Panel with 4 fixed-height rows */
-.wr-game-card__body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  flex: 1 1 auto;
-}
-
-.wr-game-card__title-slot {
-  height: 40px;
-  overflow: hidden;
-}
-
 .wr-game-card__title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.4;
-  color: #FFFFFF;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  font-size: 15px;
+  line-height: 1.25;
   overflow: hidden;
 }
 
@@ -8746,6 +8256,7 @@ body:has(.auth-redesign) .bottom-nav {
   align-items: center;
   gap: 6px;
   height: 20px;
+  min-height: 20px;
   font-size: 12px;
   color: var(--text-muted);
   white-space: nowrap;
@@ -8766,35 +8277,13 @@ body:has(.auth-redesign) .bottom-nav {
   gap: 4px;
 }
 
-.wr-game-card__genres-slot {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  overflow: hidden;
-  flex-wrap: nowrap;
-}
-
-.wr-game-card__genre-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  flex: none;
-}
-
 .wr-game-card__price-slot {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 3px;
   height: 46px;
+  min-height: 46px;
   padding-top: 6px;
   border-top: 1px solid var(--border);
 }
@@ -8812,8 +8301,8 @@ body:has(.auth-redesign) .bottom-nav {
   align-items: center;
   padding: 2px 6px;
   border-radius: 6px;
-  background: #9BF56E;
-  color: #083318;
+  background: var(--badge-discount-bg);
+  color: var(--badge-discount-text);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.2;
@@ -8821,7 +8310,7 @@ body:has(.auth-redesign) .bottom-nav {
 }
 
 .wr-game-card__price-now {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   color: #FFFFFF;
 }
@@ -8852,40 +8341,39 @@ body:has(.auth-redesign) .bottom-nav {
 }
 
 /* Skeleton lines inside GameCard */
+.wr-game-card__skel-price-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  height: 46px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
 .wr-game-card__skel-line {
   border-radius: 6px;
   height: 14px;
 }
 
 .wr-game-card__skel-line--title {
-  width: 90%;
-  margin-bottom: 6px;
-}
-
-.wr-game-card__skel-line--title-sm {
-  width: 60%;
+  width: 86%;
+  height: 20px;
 }
 
 .wr-game-card__skel-line--meta {
-  width: 55%;
-  height: 12px;
-}
-
-.wr-game-card__skel-chip {
-  width: 56px;
+  width: 58%;
   height: 20px;
-  border-radius: 6px;
 }
 
 .wr-game-card__skel-line--price {
   width: 65%;
   height: 16px;
-  margin-bottom: 4px;
 }
 
 .wr-game-card__skel-line--sub {
-  width: 50%;
-  height: 11px;
+  width: 48%;
+  height: 12px;
 }
 
 .search-game-card {

@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import SafeImage from './SafeImage.jsx'
+import FullBleedCard from './cards/FullBleedCard.jsx'
+import { buildCardImageCandidates } from '../lib/cardImages.js'
 import { rawgImage } from '../lib/rawgImage.js'
 import { useNow } from '../lib/nowStore.js'
 import TimeLeft from './TimeLeft.jsx'
@@ -13,6 +14,30 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
 } from './icons'
+
+export function formatReleaseChip(item = {}, currentYear = new Date().getFullYear()) {
+  if (item.type === 'giveaway') {
+    return { kind: 'free', label: 'Free soon', title: 'Free giveaway starting soon' }
+  }
+  if (item.tba || !item.released) {
+    return { kind: 'tba', label: 'TBA', title: 'Release date TBA' }
+  }
+  const d = new Date(`${item.released}T00:00:00`)
+  if (Number.isNaN(d.getTime())) {
+    return { kind: 'tba', label: 'TBA', title: 'Release date TBA' }
+  }
+  const sameYear = d.getFullYear() === currentYear
+  const formatted = new Intl.DateTimeFormat('en-IN', {
+    month: 'short',
+    day: 'numeric',
+    year: sameYear ? undefined : 'numeric',
+  }).format(d)
+  return {
+    kind: 'release',
+    label: `Releases ${formatted}`,
+    title: `Releases ${formatted}`,
+  }
+}
 
 // ─── Platform Icons Component ────────────────────────────────────────────────
 function ComingSoonPlatformIcons({ item }) {
@@ -29,19 +54,57 @@ function ComingSoonPlatformIcons({ item }) {
   )
 }
 
+const COMING_SKELETON_BOTTOM = (
+  <>
+    <div className="coming-game-card__skel-title lr-skeleton" />
+    <div className="coming-game-card__skel-meta lr-skeleton" />
+    <div className="coming-game-card__skel-platforms lr-skeleton" />
+  </>
+)
+
 // ─── Coming Soon Card ────────────────────────────────────────────────────────
 const ComingSoonCardItem = memo(function ComingSoonCardItem({
   item,
   deals = [],
   now,
   getGameActions,
+  loading = false,
 }) {
-  const isGiveaway = item.type === 'giveaway'
-  const title = cleanTitle(item.title || item.name)
+  const isGiveaway = item?.type === 'giveaway'
+  const title = item ? cleanTitle(item.title || item.name) : ''
+
   const dealMatch = useMemo(() => {
-    if (isGiveaway) return null
+    if (!item || isGiveaway) return null
     return matchDealForGame({ title }, deals)
-  }, [isGiveaway, title, deals])
+  }, [item, isGiveaway, title, deals])
+
+  const candidates = useMemo(() => {
+    if (!item) return []
+    const rawImg = item.image || item.background_image
+    return buildCardImageCandidates({
+      steamAppId: dealMatch?.steamAppId,
+      image: rawgImage(rawImg, 600) || rawImg,
+    })
+  }, [item, dealMatch?.steamAppId])
+
+  // Giveaway Countdown (no duplicate release date line)
+  const countdownText = useMemo(() => {
+    if (!item || !isGiveaway || !item.startDate) return null
+    const text = formatStartsIn(item.startDate, now)
+    return text.replace(/^Starts\s+/i, '')
+  }, [item, isGiveaway, now])
+
+  if (loading) {
+    return (
+      <FullBleedCard
+        loading
+        className="coming-game-card"
+        skeletonBottom={COMING_SKELETON_BOTTOM}
+      />
+    )
+  }
+
+  if (!item) return null
 
   const actions = getGameActions({
     title,
@@ -51,47 +114,7 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
     sourceId: item.id,
   })
 
-  // Format date display
-  const dateText = useMemo(() => {
-    if (isGiveaway && item.startDate) {
-      try {
-        const d = new Date(item.startDate)
-        const formatted = new Intl.DateTimeFormat(undefined, {
-          month: 'short',
-          day: 'numeric',
-          hour: 'numeric',
-          minute: '2-digit',
-          timeZoneName: 'short',
-        }).format(d)
-        return `Starts ${formatted}`
-      } catch {
-        return 'Starting soon'
-      }
-    }
-
-    if (item.released) {
-      try {
-        const d = new Date(`${item.released}T00:00:00`)
-        const isCurrentYear = d.getFullYear() === new Date().getFullYear()
-        return new Intl.DateTimeFormat(undefined, {
-          month: 'short',
-          day: 'numeric',
-          year: isCurrentYear ? undefined : 'numeric',
-        }).format(d)
-      } catch {
-        return item.released
-      }
-    }
-
-    return 'Coming soon'
-  }, [isGiveaway, item.startDate, item.released])
-
-  // Giveaway Countdown
-  const countdownText = useMemo(() => {
-    if (!isGiveaway || !item.startDate) return null
-    const text = formatStartsIn(item.startDate, now)
-    return text.replace(/^Starts\s+/i, '')
-  }, [isGiveaway, item.startDate, now])
+  const releaseChip = formatReleaseChip(item)
 
   const openUrl = isGiveaway
     ? item.slug && !/^[0-9a-f-]{30,}$/i.test(item.slug)
@@ -102,26 +125,21 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
       : `https://rawg.io/games/${item.id}`
 
   return (
-    <article className="coming-game-card" data-testid="coming-soon-card">
-      <div className="coming-game-card__art">
-        <SafeImage
-          src={rawgImage(item.image || item.background_image, 420)}
-          alt={title}
-          className="coming-game-card__img"
-          fallbackText={title.slice(0, 1)}
-        />
-      </div>
-
-      {/* Top row: badge + wishlist heart */}
-      <div className="coming-game-card__tags">
-        {isGiveaway ? (
-          <span className="wr-badge wr-badge--free">Free soon</span>
-        ) : (
-          <span className="wr-badge wr-badge--release" title={dateText}>
-            {dateText && dateText !== 'Coming soon' ? `Releases ${dateText}` : 'Coming soon'}
-          </span>
-        )}
-
+    <FullBleedCard
+      title={title}
+      imageCandidates={candidates}
+      imageResetKey={`${item.id || item.slug || title}|${dealMatch?.steamAppId || ''}`}
+      className="coming-game-card"
+      testId="coming-soon-card"
+      topLeft={
+        <span
+          className={`wr-badge ${releaseChip.kind === 'free' ? 'wr-badge--free' : 'wr-badge--release'}`}
+          title={releaseChip.title}
+        >
+          {releaseChip.label}
+        </span>
+      }
+      topRight={
         <button
           type="button"
           className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
@@ -135,41 +153,31 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
           aria-label={actions.owned ? `${title} is in your library` : actions.wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`}
           title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
         >
-          <HeartIcon />
+          <HeartIcon size={15} />
         </button>
-      </div>
+      }
+    >
+      <h3 className="wr-title coming-game-card__title" title={title}>
+        <a
+          href={openUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="coming-game-card__link"
+        >
+          {title}
+        </a>
+      </h3>
 
-      <div className="coming-game-card__body">
-        <h3 className="wr-title" title={title}>
-          <a
-            href={openUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="coming-game-card__link"
-          >
-            {title}
-          </a>
-        </h3>
-
-        {(isGiveaway || (dealMatch && Number(dealMatch.cut) > 0)) && (
-          <div className="coming-game-card__date-row">
-            {isGiveaway && (
-              <div className="coming-game-card__date" title={dateText}>
-                {dateText}
-              </div>
-            )}
-            {dealMatch && Number(dealMatch.cut) > 0 && (
-              <span className="wr-badge wr-badge--discount coming-game-card__price-badge">
-                -{Math.round(Number(dealMatch.cut))}% {formatDealPrice(dealMatch.price)}
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="coming-game-card__footer">
-          <ComingSoonPlatformIcons item={item} />
+      {(countdownText || (dealMatch && Number(dealMatch.cut) > 0)) && (
+        <div className="coming-game-card__meta-row">
+          {dealMatch && Number(dealMatch.cut) > 0 && (
+            <span className="wr-badge wr-badge--discount coming-game-card__price-badge">
+              -{Math.round(Number(dealMatch.cut))}% {formatDealPrice(dealMatch.price)}
+            </span>
+          )}
           {countdownText && (
             <TimeLeft
+              variant="chip"
               tone="calm"
               endDate={item.startDate}
               label={countdownText}
@@ -177,8 +185,12 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
             />
           )}
         </div>
+      )}
+
+      <div className="coming-game-card__footer">
+        <ComingSoonPlatformIcons item={item} />
       </div>
-    </article>
+    </FullBleedCard>
   )
 })
 
@@ -248,21 +260,27 @@ export default function ComingSoonSection({
       ])
 
       if (epicRes.status === 'fulfilled' && Array.isArray(epicRes.value?.upcoming)) {
-        epicUpcoming = epicRes.value.upcoming.map((item) => ({
-          ...item,
-          type: 'giveaway',
-          sortTime: item.startDate ? new Date(item.startDate).getTime() : Infinity,
-        }))
+        epicUpcoming = epicRes.value.upcoming.map((item) => {
+          const ts = item.startDate ? new Date(item.startDate).getTime() : Infinity
+          return {
+            ...item,
+            type: 'giveaway',
+            sortTime: Number.isFinite(ts) ? ts : Infinity,
+          }
+        })
       }
 
       if (rawgRes.status === 'fulfilled' && Array.isArray(rawgRes.value?.results)) {
-        rawgUpcoming = rawgRes.value.results.map((item) => ({
-          ...item,
-          type: 'release',
-          title: item.name,
-          image: item.background_image,
-          sortTime: item.released ? new Date(`${item.released}T00:00:00`).getTime() : Infinity,
-        }))
+        rawgUpcoming = rawgRes.value.results.map((item) => {
+          const ts = item.released && !item.tba ? new Date(`${item.released}T00:00:00`).getTime() : Infinity
+          return {
+            ...item,
+            type: 'release',
+            title: item.name,
+            image: item.background_image,
+            sortTime: Number.isFinite(ts) ? ts : Infinity,
+          }
+        })
       }
 
       // 3. Merge, dedupe by titleKey, drop items without image, sort ascending by date
@@ -321,11 +339,11 @@ export default function ComingSoonSection({
     >
       <header className="coming-soon-section__header">
         <div className="coming-soon-section__header-left">
-          <span className="coming-soon-section__kicker">Upcoming</span>
+          <span className="coming-soon-section__kicker">On the radar</span>
           <h2 id="coming-soon-heading" className="coming-soon-section__title">
-            Coming <em>Soon</em>
+            Upcoming <em>Releases</em>
           </h2>
-          <p className="coming-soon-section__sub">Upcoming giveaways &amp; releases</p>
+          <p className="coming-soon-section__sub">Launches &amp; giveaways ahead</p>
         </div>
 
         <div className="coming-soon-section__controls">
@@ -361,8 +379,8 @@ export default function ComingSoonSection({
       {/* Skeletons on mount and while loading */}
       {(loading || !isVisible) && items.length === 0 && (
         <div className="coming-soon-section__row" aria-busy="true">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="popular-game-card-skeleton lr-skeleton" />
+          {Array.from({ length: 10 }).map((_, i) => (
+            <ComingSoonCardItem key={`coming-skel-${i}`} loading />
           ))}
         </div>
       )}

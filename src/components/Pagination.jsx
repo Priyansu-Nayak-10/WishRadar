@@ -1,10 +1,18 @@
+import { useState } from 'react'
+
 export default function Pagination({
   currentPage,
   totalPages,
   onPageChange,
   ariaLabel = 'Pagination',
+  showFirstLast = false,
+  showGoTo = false,
 }) {
+  const [goInput, setGoInput] = useState('')
+
   if (totalPages <= 1) return null
+
+  const showExtended = showFirstLast || (showGoTo && totalPages > 7)
 
   const getPageNumbers = () => {
     const pages = []
@@ -33,8 +41,29 @@ export default function Pagination({
 
   const pageNumbers = getPageNumbers()
 
+  const handleGoSubmit = (e) => {
+    e.preventDefault()
+    const num = Number.parseInt(goInput, 10)
+    if (!Number.isFinite(num)) return
+    const clamped = Math.min(totalPages, Math.max(1, num))
+    onPageChange(clamped)
+    setGoInput('')
+  }
+
   return (
     <nav className="deals-pager" aria-label={ariaLabel}>
+      {showExtended && (
+        <button
+          type="button"
+          className="deals-pager__btn deals-pager__btn--first"
+          onClick={() => onPageChange(1)}
+          disabled={currentPage <= 1}
+          aria-label="First page"
+        >
+          « First
+        </button>
+      )}
+
       <button
         type="button"
         className="deals-pager__btn deals-pager__btn--prev"
@@ -75,6 +104,41 @@ export default function Pagination({
       >
         Next ›
       </button>
+
+      {showExtended && (
+        <button
+          type="button"
+          className="deals-pager__btn deals-pager__btn--last"
+          onClick={() => onPageChange(totalPages)}
+          disabled={currentPage >= totalPages}
+          aria-label="Last page"
+        >
+          Last »
+        </button>
+      )}
+
+      {showGoTo && totalPages > 7 && (
+        <form className="deals-pager__goto" onSubmit={handleGoSubmit}>
+          <label className="sr-only" htmlFor={`${ariaLabel.replace(/\s+/g, '-').toLowerCase()}-goto`}>
+            Go to page
+          </label>
+          <input
+            id={`${ariaLabel.replace(/\s+/g, '-').toLowerCase()}-goto`}
+            type="number"
+            min={1}
+            max={totalPages}
+            inputMode="numeric"
+            placeholder={`1-${totalPages}`}
+            value={goInput}
+            onChange={(e) => setGoInput(e.target.value)}
+            className="deals-pager__goto-input"
+            aria-label="Go to page number"
+          />
+          <button type="submit" className="deals-pager__btn deals-pager__goto-btn">
+            Go
+          </button>
+        </form>
+      )}
     </nav>
   )
 }
