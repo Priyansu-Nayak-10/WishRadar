@@ -455,12 +455,11 @@ export default function Account({
         )}
 
         {loadError && (
-          <div className="form-message" role="alert" style={{ marginBottom: 20 }}>
+          <div className="form-message account-load-error" role="alert">
             <span>{loadError}</span>
             <button
               type="button"
-              className="lr-button lr-button--ghost"
-              style={{ minHeight: '28px', padding: '0 10px', fontSize: '12px', marginLeft: 12 }}
+              className="lr-button lr-button--ghost account-load-error__btn"
               onClick={retryLoadData}
             >
               Retry
@@ -515,15 +514,15 @@ export default function Account({
             />
 
             {/* 4. Danger Zone: Self-Serve Account Deletion Card */}
-            <div className="account-card" style={{ borderColor: 'rgba(239, 68, 68, 0.25)', background: 'rgba(239, 68, 68, 0.02)' }}>
+            <div className="account-card account-card--danger">
               <div className="account-card__header">
                 <div>
-                  <h3 style={{ color: '#F87171' }}>Delete Account</h3>
+                  <h3>Delete Account</h3>
                   <p className="account-card__subhead">Permanently erase your account, game library, wishlist, and alert settings</p>
                 </div>
               </div>
-              <div style={{ padding: '0 0 16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <p style={{ margin: 0, fontSize: '0.875rem', color: '#94a3b8', lineHeight: 1.5 }}>
+              <div className="account-danger-body">
+                <p className="account-danger-text">
                   Once deleted, your profile data, saved games, Telegram alerts, and custom thresholds cannot be recovered.
                 </p>
                 <div>
@@ -531,28 +530,7 @@ export default function Account({
                     type="button"
                     onClick={() => setShowDeleteDialog(true)}
                     disabled={deletingAccount}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      background: 'transparent',
-                      border: '1px solid #ef4444',
-                      color: '#ef4444',
-                      padding: '8px 16px',
-                      borderRadius: '8px',
-                      fontSize: '0.85rem',
-                      fontWeight: 600,
-                      cursor: deletingAccount ? 'not-allowed' : 'pointer',
-                      transition: 'all 0.15s ease',
-                    }}
-                    onMouseOver={(e) => {
-                      if (!deletingAccount) {
-                        e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)'
-                      }
-                    }}
-                    onMouseOut={(e) => {
-                      e.currentTarget.style.background = 'transparent'
-                    }}
+                    className="account-danger-btn"
                   >
                     Delete my account
                   </button>

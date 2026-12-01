@@ -31,9 +31,9 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
     if (/[0-9]/.test(password)) score += 1
     if (/[^A-Za-z0-9]/.test(password)) score += 1
 
-    if (score <= 1) return { score: 1, label: 'Weak', color: '#F87171' }
-    if (score <= 3) return { score: 2, label: 'Moderate', color: '#FBBF24' }
-    return { score: 3, label: 'Strong', color: '#86EF4A' }
+    if (score <= 1) return { score: 1, label: 'Weak', color: 'var(--danger)' }
+    if (score <= 3) return { score: 2, label: 'Moderate', color: 'var(--warning)' }
+    return { score: 3, label: 'Strong', color: 'var(--success)' }
   }, [password])
 
   const validateForm = () => {
@@ -192,16 +192,16 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
 
               {mode === 'forgot' ? (
                 <>
-                  <h2 className="wr-auth-card-title">Reset your password</h2>
+                  <h1 className="wr-auth-card-title">Reset your password</h1>
                   <p className="wr-auth-card-subtitle">
                     Enter your email and we'll send a password recovery link.
                   </p>
                 </>
               ) : (
                 <>
-                  <h2 className="wr-auth-card-title">
+                  <h1 className="wr-auth-card-title">
                     {mode === 'signup' ? 'Create your account' : 'Welcome back'}
-                  </h2>
+                  </h1>
                   <p className="wr-auth-card-subtitle">
                     {mode === 'signup'
                       ? 'Track deals, free giveaways, and get instant alerts.'
@@ -285,26 +285,26 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                   <span>Continue with Facebook</span>
                 </button>
 
-                <p className="wr-auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '4px 0 0' }}>
+                <p className="wr-auth-terms-note">
                   By continuing you confirm you are 18 or older and agree to the{' '}
                   <a
                     href="/terms"
+                    className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
                       onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
                     }}
-                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
                   >
                     Terms
                   </a>{' '}
                   and{' '}
                   <a
                     href="/privacy"
+                    className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
                       onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
                     }}
-                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
                   >
                     Privacy Policy
                   </a>.
@@ -465,26 +465,26 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
               </button>
 
               {mode === 'signup' && (
-                <p className="wr-auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '8px 0 0' }}>
+                <p className="wr-auth-terms-note">
                   By continuing you confirm you are 18 or older and agree to the{' '}
                   <a
                     href="/terms"
+                    className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
                       onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
                     }}
-                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
                   >
                     Terms
                   </a>{' '}
                   and{' '}
                   <a
                     href="/privacy"
+                    className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
                       onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
                     }}
-                    style={{ color: '#38bdf8', textDecoration: 'underline' }}
                   >
                     Privacy Policy
                   </a>.

@@ -1,22 +1,25 @@
 import React, { useMemo } from 'react'
 import { SALES_CALENDAR } from '../data/sales'
-import { useNow } from '../lib/nowStore'
+import { useSecondNow } from '../lib/nowStore'
 import {
-  formatBannerCountdown,
+  computeSaleCountdown,
   getFeaturedHomeSale,
 } from '../lib/saleCalendar'
 import { getSaleTheme } from '../lib/saleThemes'
 import { SaleThemeSvg } from './SaleThemeArt'
 
-export default function SaleBanner({ onOpenSales }) {
-  const now = useNow()
-  const sale = useMemo(() => getFeaturedHomeSale(SALES_CALENDAR, now), [now])
+function pad2(val) {
+  return String(Math.max(0, Math.floor(val))).padStart(2, '0')
+}
 
-  if (!sale) return null
+export default function SaleBanner({ onOpenSales }) {
+  const now = useSecondNow()
+  const sale = useMemo(() => getFeaturedHomeSale(SALES_CALENDAR, now), [now])
+  const countdown = useMemo(() => computeSaleCountdown(sale, now), [sale, now])
+
+  if (!sale || !countdown) return null
 
   const theme = getSaleTheme(sale.theme)
-  const hasImage = Boolean(sale.image && sale.image.trim())
-  const countdownText = formatBannerCountdown(sale)
 
   return (
     <section
@@ -29,62 +32,94 @@ export default function SaleBanner({ onOpenSales }) {
           e.preventDefault()
           onOpenSales?.()
         }}
-        className="group relative flex min-h-[150px] w-full flex-row items-center justify-between gap-6 overflow-hidden rounded-[22px] border bg-[var(--surface)] px-6 py-5 text-left transition-colors motion-reduce:transition-none hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] max-[700px]:flex-col max-[700px]:items-stretch max-[700px]:gap-4 max-[700px]:px-5"
-        style={{
-          borderColor: theme.borderColor,
-          backgroundImage: hasImage ? `url(${sale.image})` : theme.gradient,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+        className="sale-banner-card group"
+        style={{ borderColor: theme.borderColor }}
       >
-        {!hasImage && (
-          <div
-            className="pointer-events-none absolute inset-y-0 right-0 h-full w-1/2"
-            aria-hidden="true"
-          >
-            <SaleThemeSvg theme={sale.theme} />
-          </div>
-        )}
+        {/* Flat sale-themed SVG motif on the right */}
+        <div className="sale-banner-card__art" aria-hidden="true">
+          <SaleThemeSvg theme={sale.theme} />
+        </div>
 
-        {/* Dark gradient fade on the left to keep text readable */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(6, 11, 22, 0.95) 0%, rgba(6, 11, 22, 0.85) 55%, rgba(6, 11, 22, 0.3) 100%)',
-          }}
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 min-w-0 flex-1 space-y-1.5">
+        {/* Left: Solid Copy Block */}
+        <div className="sale-banner-card__copy">
           {sale.isLive ? (
-            <span className="inline-flex items-center rounded-md bg-[var(--badge-discount-bg)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--badge-discount-text)]">
+            <span className="sale-banner-pill sale-banner-pill--live">
               Live now
             </span>
           ) : (
-            <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#7CC2FF]">
+            <span className="sale-banner-pill sale-banner-pill--upcoming">
               Next big sale
             </span>
           )}
 
-          <h2 className="text-xl font-bold tracking-tight text-[var(--text)] sm:text-2xl">
+          <h2 className="sale-banner-card__title">
             {sale.name}
           </h2>
 
-          <p className="max-w-[52ch] text-sm leading-relaxed text-[var(--text-muted)]">
+          <p className="sale-banner-card__tip">
             {sale.tip}
           </p>
         </div>
 
-        <div className="relative z-10 flex shrink-0 items-center justify-end gap-3 max-[700px]:justify-between max-[420px]:flex-col max-[420px]:items-stretch">
-          <span className="inline-flex items-center justify-center rounded-xl border border-[var(--c-timer-border)] bg-[var(--c-timer-soft)] px-3.5 py-2 text-sm font-bold text-[var(--urgent-text-on-dark)] whitespace-nowrap">
-            {countdownText}
-          </span>
+        {/* Right: Live Countdown Clock + CTA */}
+        <div className="sale-banner-card__right">
+          {countdown.isEnded ? (
+            <span className="sale-countdown-ended" role="status">
+              Sale ended
+            </span>
+          ) : (
+            <div
+              className={`sale-countdown ${countdown.isUrgent ? 'sale-countdown--urgent' : ''}`}
+              role="timer"
+              aria-live="off"
+              aria-label={countdown.srLabel}
+            >
+              <span className="sale-countdown__label">{countdown.label}</span>
+              <div className="sale-countdown__boxes">
+                {countdown.showDays && (
+                  <>
+                    <div className="sale-countdown__box">
+                      <span className="sale-countdown__num">{pad2(countdown.days)}</span>
+                      <span className="sale-countdown__unit">D</span>
+                    </div>
+                    <span className="sale-countdown__sep" aria-hidden="true">:</span>
+                  </>
+                )}
+                <div className="sale-countdown__box">
+                  <span className="sale-countdown__num">{pad2(countdown.hours)}</span>
+                  <span className="sale-countdown__unit">H</span>
+                </div>
+                <span className="sale-countdown__sep" aria-hidden="true">:</span>
+                <div className="sale-countdown__box">
+                  <span className="sale-countdown__num">{pad2(countdown.minutes)}</span>
+                  <span className="sale-countdown__unit">M</span>
+                </div>
+                <span className="sale-countdown__sep" aria-hidden="true">:</span>
+                <div className="sale-countdown__box">
+                  <span className="sale-countdown__num">{pad2(countdown.seconds)}</span>
+                  <span className="sale-countdown__unit">S</span>
+                </div>
+              </div>
+            </div>
+          )}
 
-          <span className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-fill)] px-4 py-2.5 text-sm font-semibold text-white transition-colors motion-reduce:transition-none group-hover:bg-[var(--accent-fill-hover)] whitespace-nowrap max-[420px]:w-full">
+          <span className="sale-banner-card__cta">
             See sale calendar <span aria-hidden="true">→</span>
           </span>
         </div>
+
+        {/* Thin elapsed progress bar for live sales */}
+        {countdown.isLive && (
+          <div
+            className="sale-banner-card__progress-track"
+            aria-hidden="true"
+          >
+            <div
+              className={`sale-banner-card__progress-fill ${countdown.isUrgent ? 'is-urgent' : ''}`}
+              style={{ width: `${countdown.progressPercent}%` }}
+            />
+          </div>
+        )}
       </a>
     </section>
   )

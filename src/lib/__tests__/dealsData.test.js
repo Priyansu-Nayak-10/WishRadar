@@ -11,6 +11,8 @@ import {
   filterAndSortDeals,
   getDealsErrorMessage,
   fetchDealsData,
+  selectDealBadges,
+  formatShortDealTime,
   MAX_PRICE_CAP,
 } from '../dealsData.js'
 
@@ -324,6 +326,46 @@ describe('dealsData helpers and logic (ITAD INR)', () => {
       } finally {
         globalThis.fetch = origFetch
       }
+    })
+  })
+
+  describe('selectDealBadges & formatShortDealTime', () => {
+    it('caps badges at 2 with discount first and priority Lowest -> Top pick -> Tier', () => {
+      const allFour = selectDealBadges({
+        cut: 80,
+        isLowestEver: true,
+        topPick: true,
+        tier: 'AAA',
+      })
+      assert.equal(allFour.badges.length, 2)
+      assert.equal(allFour.badges[0].label, '-80%')
+      assert.equal(allFour.badges[1].label, 'Lowest')
+      assert.ok(allFour.tooltip.includes('Top pick'))
+      assert.ok(allFour.tooltip.includes('Tier: AAA'))
+
+      const pickAndTier = selectDealBadges({
+        cut: 50,
+        isLowestEver: false,
+        topPick: true,
+        tier: 'AA',
+      })
+      assert.equal(pickAndTier.badges[1].label, '★ Pick')
+
+      const tierOnly = selectDealBadges({
+        cut: 30,
+        isLowestEver: false,
+        topPick: false,
+        tier: 'Indie',
+      })
+      assert.equal(tierOnly.badges[1].label, 'Indie')
+    })
+
+    it('formats short deal time chips cleanly', () => {
+      const base = Date.parse('2026-12-01T10:00:00Z')
+      assert.equal(formatShortDealTime('2026-12-03T20:00:00Z', base), '2d 10h left')
+      assert.equal(formatShortDealTime('2026-12-01T18:00:00Z', base), '8h left')
+      assert.equal(formatShortDealTime('2026-12-01T10:25:00Z', base), '25m left')
+      assert.equal(formatShortDealTime('2026-12-10T10:00:00Z', base), '10 Dec'.includes('10') ? 'Ends 10 Dec' : 'Ends 10 Dec')
     })
   })
 })

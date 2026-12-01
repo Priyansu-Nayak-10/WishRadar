@@ -595,3 +595,133 @@ export function serializeFreeParams({ tab = 'claim', store = 'all', sort = 'endi
   const qs = params.toString()
   return qs ? `?${qs}` : ''
 }
+
+export const FREE_PAGE_SIZE = 10
+
+function parsePositivePage(val) {
+  const n = Number.parseInt(String(val || '1'), 10)
+  return Number.isFinite(n) && n >= 1 ? n : 1
+}
+
+export function paginateFreeItems(items = [], page = 1, pageSize = FREE_PAGE_SIZE) {
+  const safeList = Array.isArray(items) ? items : []
+  const totalItems = safeList.length
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize))
+  const safePage = Math.min(totalPages, Math.max(1, parsePositivePage(page)))
+  const start = (safePage - 1) * pageSize
+  return {
+    items: safeList.slice(start, start + pageSize),
+    currentPage: safePage,
+    totalPages,
+    totalItems,
+    pageSize,
+  }
+}
+
+export function computeAlwaysFreeGenres(games = []) {
+  const counts = new Map()
+  for (const g of Array.isArray(games) ? games : []) {
+    const genre = String(g?.genre || '').trim()
+    if (!genre) continue
+    counts.set(genre, (counts.get(genre) || 0) + 1)
+  }
+  const options = Array.from(counts.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([genre, count]) => ({
+      value: genre,
+      label: genre,
+      count,
+    }))
+  return [{ value: 'all', label: 'All genres', count: Array.isArray(games) ? games.length : 0 }, ...options]
+}
+
+export function filterAndSortAlwaysFree(
+  games = [],
+  { search = '', genre = 'all', platform = 'all', sort = 'newest' } = {}
+) {
+  let list = Array.isArray(games) ? [...games] : []
+
+  if (platform && platform !== 'all') {
+    list = list.filter((g) => {
+      const p = String(g?.platform || '').toLowerCase()
+      return platform === 'browser' ? p.includes('web browser') : p.includes('pc')
+    })
+  }
+
+  const q = String(search || '').trim().toLowerCase()
+  if (q) {
+    list = list.filter((g) => String(g?.title || '').toLowerCase().includes(q))
+  }
+
+  if (genre && genre !== 'all') {
+    const target = genre.toLowerCase()
+    list = list.filter((g) => String(g?.genre || '').toLowerCase() === target)
+  }
+
+  if (sort === 'az') {
+    list.sort((a, b) => String(a?.title || '').localeCompare(String(b?.title || '')))
+  } else if (sort === 'za') {
+    list.sort((a, b) => String(b?.title || '').localeCompare(String(a?.title || '')))
+  } else {
+    list.sort((a, b) => (Number(b?.id) || 0) - (Number(a?.id) || 0))
+  }
+
+  return list
+}
+
+export function parseFreePageParams(search = '') {
+  const query = search.startsWith('?') ? search.slice(1) : search
+  const params = new URLSearchParams(query)
+
+  const rawTab = (params.get('tab') || 'claim').toLowerCase()
+  const tab = ['claim', 'coming', 'always'].includes(rawTab) ? rawTab : 'claim'
+
+  const rawType = (params.get('type') || 'games').toLowerCase()
+  const claimType = ['games', 'dlc', 'early'].includes(rawType) ? rawType : 'games'
+
+  const store = (params.get('store') || 'all').toLowerCase() || 'all'
+  const rawSort = (params.get('sort') || 'ending').toLowerCase()
+  const sort = ['ending', 'value', 'recent'].includes(rawSort) ? rawSort : 'ending'
+
+  const rawAlwaysSort = (params.get('alwaysSort') || 'newest').toLowerCase()
+  const alwaysSort = ['newest', 'az', 'za'].includes(rawAlwaysSort) ? rawAlwaysSort : 'newest'
+
+  const rawPlatform = (params.get('platform') || 'all').toLowerCase()
+  const alwaysPlatform = ['all', 'pc', 'browser'].includes(rawPlatform) ? rawPlatform : 'all'
+
+  return {
+    tab,
+    claimType,
+    store,
+    sort,
+    gamesPage: parsePositivePage(params.get('gamesPage')),
+    dlcPage: parsePositivePage(params.get('dlcPage')),
+    earlyPage: parsePositivePage(params.get('earlyPage')),
+    comingPage: parsePositivePage(params.get('comingPage')),
+    alwaysPage: parsePositivePage(params.get('alwaysPage')),
+    alwaysSearch: params.get('q') || '',
+    alwaysGenre: params.get('genre') || 'all',
+    alwaysPlatform,
+    alwaysSort,
+  }
+}
+
+export function serializeFreePageParams(state = {}) {
+  const params = new URLSearchParams()
+  if (state.tab && state.tab !== 'claim') params.set('tab', state.tab)
+  if (state.claimType && state.claimType !== 'games') params.set('type', state.claimType)
+  if (state.store && state.store !== 'all') params.set('store', state.store)
+  if (state.sort && state.sort !== 'ending') params.set('sort', state.sort)
+  if (state.gamesPage > 1) params.set('gamesPage', String(state.gamesPage))
+  if (state.dlcPage > 1) params.set('dlcPage', String(state.dlcPage))
+  if (state.earlyPage > 1) params.set('earlyPage', String(state.earlyPage))
+  if (state.comingPage > 1) params.set('comingPage', String(state.comingPage))
+  if (state.alwaysPage > 1) params.set('alwaysPage', String(state.alwaysPage))
+  if (state.alwaysSearch && state.alwaysSearch.trim()) params.set('q', state.alwaysSearch.trim())
+  if (state.alwaysGenre && state.alwaysGenre !== 'all') params.set('genre', state.alwaysGenre)
+  if (state.alwaysPlatform && state.alwaysPlatform !== 'all') params.set('platform', state.alwaysPlatform)
+  if (state.alwaysSort && state.alwaysSort !== 'newest') params.set('alwaysSort', state.alwaysSort)
+
+  const qs = params.toString()
+  return qs ? `?${qs}` : ''
+}

@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import SafeImage from './SafeImage.jsx'
+import FullBleedCard from './cards/FullBleedCard.jsx'
+import { buildCardImageCandidates } from '../lib/cardImages.js'
 import { rawgImage } from '../lib/rawgImage.js'
 import PlatformIcons from './PlatformIcons.jsx'
 import { fetchRawgGames, hasRawgKey } from '../lib/discoverApi.js'
@@ -54,6 +55,15 @@ function GamePlatformIcons({ game }) {
   )
 }
 
+const POPULAR_SKELETON_BOTTOM = (
+  <>
+    <div className="popular-game-card__skel-title lr-skeleton" />
+    <div className="popular-game-card__skel-meta lr-skeleton" />
+    <div className="popular-game-card__skel-platforms lr-skeleton" />
+    <div className="popular-game-card__skel-price lr-skeleton" />
+  </>
+)
+
 // ─── Popular Game Card ────────────────────────────────────────────────────────
 const PopularGameCard = memo(function PopularGameCard({
   game,
@@ -61,7 +71,33 @@ const PopularGameCard = memo(function PopularGameCard({
   deals,
   getGameActions,
   onOpenGameDetail,
+  loading = false,
 }) {
+  const dealMatch = useMemo(() => {
+    if (!game) return null
+    return matchDealForGame(game, deals)
+  }, [deals, game])
+
+  const candidates = useMemo(() => {
+    if (!game) return []
+    return buildCardImageCandidates({
+      steamAppId: dealMatch?.steamAppId,
+      image: rawgImage(game.background_image, 600) || game.background_image,
+    })
+  }, [dealMatch?.steamAppId, game])
+
+  if (loading) {
+    return (
+      <FullBleedCard
+        loading
+        className="popular-game-card"
+        skeletonBottom={POPULAR_SKELETON_BOTTOM}
+      />
+    )
+  }
+
+  if (!game) return null
+
   const actions = getGameActions({
     title: game.name,
     platform: 'Multiplatform',
@@ -70,96 +106,106 @@ const PopularGameCard = memo(function PopularGameCard({
     sourceId: game.id,
   })
 
-  // Match ITAD deal by normalized title (edition-safe) or steamAppId
-  const dealMatch = useMemo(() => {
-    return matchDealForGame(game, deals)
-  }, [deals, game])
-
   const genreName = game.genres?.[0]?.name || 'Action'
   const ratingVal = game.rating ? game.rating.toFixed(1) : null
+  const cut = Number(dealMatch?.cut || 0)
+  const salePrice = Number(dealMatch?.price || 0)
+  const regularPrice = Number(dealMatch?.regular || 0)
 
   return (
-    <article className="popular-game-card" data-testid="popular-game-card">
-      {/* Full-bleed Media with SafeImage */}
-      <div
-        className="popular-game-card__art"
-        role="button"
-        tabIndex={0}
-        onClick={(e) => onOpenGameDetail?.(game, e.currentTarget)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            onOpenGameDetail?.(game, e.currentTarget)
-          }
-        }}
-        style={{ cursor: 'pointer' }}
-        aria-label={`View details for ${game.name}`}
-      >
-        <SafeImage
-          src={rawgImage(game.background_image, 420)}
-          alt={game.name}
-          className="popular-game-card__img"
-          fallbackText={game.name?.slice(0, 1)}
-        />
-      </div>
-
-      {/* Top Row: Rank, Price Badge, Wishlist Heart */}
-      <div className="popular-game-card__tags">
-        <span className="wr-badge wr-badge--rank">#{rank}</span>
-
-        {dealMatch && Number(dealMatch.cut) > 0 && (
-          <span className="wr-badge wr-badge--discount popular-game-card__price-badge">
-            -{Math.round(Number(dealMatch.cut))}% {formatDealPrice(dealMatch.price)}
-          </span>
-        )}
-
+    <FullBleedCard
+      title={game.name}
+      imageCandidates={candidates}
+      imageResetKey={`${game.id || game.name}|${dealMatch?.steamAppId || ''}`}
+      className="popular-game-card"
+      testId="popular-game-card"
+      topLeft={<span className="wr-badge wr-badge--rank">#{rank}</span>}
+      topRight={
         <button
           type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''}`}
+          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
           onClick={(e) => {
             e.stopPropagation()
-            actions.onToggleWishlist()
+            if (!actions.owned) actions.onToggleWishlist()
           }}
+          disabled={actions.owned}
           aria-pressed={Boolean(actions.wishlisted)}
-          aria-label={actions.wishlisted ? `Remove ${game.name} from wishlist` : `Add ${game.name} to wishlist`}
-          title={actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
+          aria-disabled={actions.owned}
+          aria-label={actions.owned ? `${game.name} is in your library` : actions.wishlisted ? `Remove ${game.name} from wishlist` : `Add ${game.name} to wishlist`}
+          title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
         >
-          <HeartIcon />
+          <HeartIcon size={15} />
         </button>
+      }
+    >
+      {/* Title: max 2 lines, grows upward */}
+      <h3 className="wr-title popular-game-card__title" title={game.name}>
+        <button
+          type="button"
+          className="popular-game-card__link popular-game-card__link-btn"
+          onClick={(e) => {
+            e.stopPropagation()
+            onOpenGameDetail?.(game, e.currentTarget)
+          }}
+        >
+          {game.name}
+        </button>
+      </h3>
+
+      {/* Rating + genre line */}
+      <div className="popular-game-card__meta">
+        {ratingVal && (
+          <span className="popular-game-card__rating">
+            <StarIcon size={14} /> {ratingVal}
+          </span>
+        )}
+        {ratingVal && <span className="popular-game-card__dot">·</span>}
+        <span className="popular-game-card__genre">{genreName}</span>
       </div>
 
-      {/* Body */}
-      <div className="popular-game-card__body">
-        <h3 className="wr-title" title={game.name}>
+      {/* Platform icons */}
+      <div className="popular-game-card__footer">
+        <GamePlatformIcons game={game} />
+      </div>
+
+      {/* Bottom row: Deal pill + price OR Check price */}
+      <div className="popular-game-card__deal-row">
+        {dealMatch && cut > 0 ? (
           <button
             type="button"
-            className="popular-game-card__link popular-game-card__link-btn"
+            className="popular-game-card__deal-trigger"
+            onClick={(e) => {
+              e.stopPropagation()
+              onOpenGameDetail?.(game, e.currentTarget)
+            }}
+            aria-label={`View deal for ${game.name}: ${formatDealPrice(salePrice)}`}
+          >
+            <span className="wr-badge wr-badge--discount popular-game-card__cut-pill">
+              -{Math.round(cut)}%
+            </span>
+            <strong className="wr-price-sale popular-game-card__sale-price">
+              {formatDealPrice(salePrice)}
+            </strong>
+            {regularPrice > salePrice && (
+              <del className="wr-price-old popular-game-card__old-price">
+                {formatDealPrice(regularPrice)}
+              </del>
+            )}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="wr-cta popular-game-card__check-btn"
             onClick={(e) => {
               e.stopPropagation()
               onOpenGameDetail?.(game, e.currentTarget)
             }}
           >
-            {game.name}
+            Check price
           </button>
-        </h3>
-
-        {/* Meta Line: Star Rating + Genre */}
-        <div className="popular-game-card__meta">
-          {ratingVal && (
-            <span className="popular-game-card__rating">
-              <StarIcon size={16} /> {ratingVal}
-            </span>
-          )}
-          {ratingVal && <span className="popular-game-card__dot">·</span>}
-          <span className="popular-game-card__genre">{genreName}</span>
-        </div>
-
-        {/* Footer: Platform Icons */}
-        <div className="popular-game-card__footer">
-          <GamePlatformIcons game={game} />
-        </div>
+        )}
       </div>
-    </article>
+    </FullBleedCard>
   )
 })
 
@@ -172,6 +218,7 @@ export default function PopularGamesSection({
 }) {
   const [platform, setPlatform] = useState('All')
   const [gamesByPlatform, setGamesByPlatform] = useState({})
+  const [liveDeals, setLiveDeals] = useState({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [isVisible, setIsVisible] = useState(false)
@@ -271,6 +318,97 @@ export default function PopularGamesSection({
 
   const currentList = gamesByPlatform[platform] || []
 
+  // Check which popular games are missing deal information from snapshot,
+  // and fetch fallback prices from /api/itad-prices with session caching
+  useEffect(() => {
+    if (!currentList || currentList.length === 0) return
+
+    const missingTitles = []
+    for (const g of currentList) {
+      const match = matchDealForGame(g, deals)
+      if (!match) {
+        const key = titleKey(g.name)
+        if (!liveDeals[key]) {
+          // Check sessionStorage cache first
+          try {
+            const cached = sessionStorage.getItem(`wr_pop_deal_${key}`)
+            if (cached) {
+              const parsed = JSON.parse(cached)
+              if (parsed && Date.now() - parsed.timestamp < 30 * 60 * 1000) {
+                setLiveDeals((prev) => ({ ...prev, [key]: parsed.deal }))
+                continue
+              }
+            }
+          } catch {
+            // ignore session storage error
+          }
+          missingTitles.push(g.name)
+        }
+      }
+    }
+
+    if (missingTitles.length === 0) return
+
+    let cancelled = false
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 3500)
+
+    fetch('/api/itad-prices', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ titles: missingTitles.slice(0, 10) }),
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        clearTimeout(timer)
+        if (cancelled || !data?.prices) return
+        const updates = {}
+        for (const [title, info] of Object.entries(data.prices)) {
+          if (info && info.bestDeal) {
+            const tk = titleKey(title)
+            const dealObj = {
+              price: info.bestDeal.price,
+              regular: info.bestDeal.regular,
+              cut: info.bestDeal.cut,
+              shop: { name: info.bestDeal.store },
+              url: info.bestDeal.url,
+            }
+            updates[tk] = dealObj
+            try {
+              sessionStorage.setItem(
+                `wr_pop_deal_${tk}`,
+                JSON.stringify({ timestamp: Date.now(), deal: dealObj })
+              )
+            } catch {
+              // ignore
+            }
+          }
+        }
+        if (Object.keys(updates).length > 0) {
+          setLiveDeals((prev) => ({ ...prev, ...updates }))
+        }
+      })
+      .catch(() => {
+        clearTimeout(timer)
+      })
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [currentList, deals, liveDeals])
+
+  // Combined deals list including live fallbacks for PopularGameCard
+  const mergedDeals = useMemo(() => {
+    const liveItems = Object.entries(liveDeals).map(([key, d]) => ({
+      ...d,
+      title: key,
+    }))
+    return [...deals, ...liveItems]
+  }, [deals, liveDeals])
+
   const handleRetry = () => {
     setGamesByPlatform((prev) => ({ ...prev, [platform]: undefined }))
   }
@@ -343,8 +481,8 @@ export default function PopularGamesSection({
       {/* Skeletons while loading */}
       {hasRawgKey && loading && currentList.length === 0 && (
         <div className="popular-games-section__row" aria-busy="true">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="popular-game-card-skeleton lr-skeleton" />
+          {Array.from({ length: 12 }).map((_, i) => (
+            <PopularGameCard key={`pop-skel-${i}`} loading />
           ))}
         </div>
       )}
@@ -371,7 +509,7 @@ export default function PopularGamesSection({
               key={game.id}
               game={game}
               rank={idx + 1}
-              deals={deals}
+              deals={mergedDeals}
               getGameActions={getGameActions}
               onOpenGameDetail={onOpenGameDetail}
             />

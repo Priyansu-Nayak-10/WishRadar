@@ -103,7 +103,7 @@ const FIXTURE_DEALS = [
       cut: 100,
       historyLow: { amount: 0, currency: 'INR' },
       flag: 'N',
-      expiry: '2026-11-30T16:00:00Z',
+      expiry: '2099-11-30T16:00:00Z',
       url: 'https://isthereanydeal.com/deals/free-game',
     },
   },
@@ -144,7 +144,7 @@ test('processItadDeals filters type=game, cut>=20, dedupes by itadId keeping bes
   assert.equal(free.length, 1)
   assert.equal(free[0].itadId, 'itad-free')
   assert.equal(free[0].price, 0)
-  assert.equal(free[0].expiry, '2026-11-30T16:00:00.000Z')
+  assert.equal(free[0].expiry, '2099-11-30T16:00:00.000Z')
 })
 
 test('createItadClient retries on 429 using Retry-After, enforces budget cap, and never leaks API key', async () => {
@@ -304,6 +304,9 @@ test('collectItadSnapshot merges across shops, maps Steam appIds, and returns em
     if (url.includes('shops=52')) {
       return { ok: true, status: 200, json: async () => ({ list: [] }) }
     }
+    if (url.includes('shops=48')) {
+      return { ok: true, status: 200, json: async () => ({ list: [] }) }
+    }
     if (url.includes('/lookup/shop/61/id/v1')) {
       return { ok: true, status: 200, json: async () => ({ 'itad-1': ['app/1245620'] }) }
     }
@@ -319,7 +322,7 @@ test('collectItadSnapshot merges across shops, maps Steam appIds, and returns em
   assert.equal(snapshot.deals.length, 1)
   assert.equal(snapshot.deals[0].steamAppId, '1245620')
   assert.equal(snapshot.free.length, 1)
-  assert.deepEqual(snapshot.stats.emptyShops, ['EA Store'])
+  assert.deepEqual(snapshot.stats.emptyShops, ['EA Store', 'Microsoft Store'])
 
   const failedSnapshot = await collectItadSnapshot({
     apiKey: 'test-key',

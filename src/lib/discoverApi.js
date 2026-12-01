@@ -1,9 +1,11 @@
 import { fetchWithTimeout, loadSnapshot } from './snapshots.js'
+import { titleKey } from './wishlistAlerts.js'
 
 const RAWG_BASE = 'https://api.rawg.io/api/games'
 const RAWG_CACHE_MS = 12 * 60 * 60 * 1000
+const ITAD_SEARCH_CACHE_MS = 15 * 60 * 1000
 
-const rawgKey = import.meta.env.VITE_RAWG_API_KEY?.trim()
+const rawgKey = import.meta.env?.VITE_RAWG_API_KEY?.trim()
 
 export const hasRawgKey = Boolean(rawgKey)
 
@@ -62,55 +64,106 @@ import {
   expandAlias,
   dedupeGames,
   rankAndFilter,
-} from './searchRank'
-import { normalizeRawgStore } from './rawgStores'
+} from './searchRank.js'
+import { normalizeRawgStore } from './rawgStores.js'
 
-const suggestionMemoryCache = new Map()
+const itadSearchMemoryCache = new Map()
 const gameStoresMemoryCache = new Map()
 
 /**
- * Lightweight typeahead search for suggestions:
- * Exactly 1 request per query, page_size: 6, session memory cache.
+ * Searches the ITAD-backed /api/itad-search endpoint with sessionStorage & memory caching.
  */
-export async function fetchRawgSuggestions(rawQuery, category = 'All', signal) {
+export async function fetchItadSearch(rawQuery, { limit = 20, signal } = {}) {
   const norm = normalizeQuery(rawQuery)
   if (!norm || norm.length < 2) return []
 
-  if (!rawgKey) {
-    const err = new Error('RAWG_KEY_MISSING')
-    err.code = 'RAWG_KEY_MISSING'
-    throw err
+  const cacheKey = `wishradar_itad_search_${norm.toLowerCase()}__${limit}`
+  if (itadSearchMemoryCache.has(cacheKey)) {
+    const entry = itadSearchMemoryCache.get(cacheKey)
+    if (Date.now() - entry.time < ITAD_SEARCH_CACHE_MS) {
+      return entry.data
+    }
   }
 
-  const cacheKey = `${norm.toLowerCase()}__${category || 'All'}`
-  if (suggestionMemoryCache.has(cacheKey)) {
-    return suggestionMemoryCache.get(cacheKey)
+  try {
+    const cached = sessionStorage.getItem(cacheKey)
+    if (cached) {
+      const parsed = JSON.parse(cached)
+      if (parsed && Date.now() - parsed.time < ITAD_SEARCH_CACHE_MS && Array.isArray(parsed.data)) {
+        itadSearchMemoryCache.set(cacheKey, parsed)
+        return parsed.data
+      }
+    }
+  } catch {
+    // Ignore sessionStorage errors
   }
 
-  const params = new URLSearchParams({
-    search: norm,
-    page_size: '6',
-    exclude_additions: 'true',
-    key: rawgKey,
-  })
-
-  const platformIds = PLATFORM_IDS[category] || ''
-  if (platformIds) params.set('platforms', platformIds)
-
-  const response = await fetchWithTimeout(`${RAWG_BASE}?${params}`, { signal })
+  const response = await fetchWithTimeout(
+    `/api/itad-search?q=${encodeURIComponent(norm)}&limit=${limit}`,
+    { signal }
+  )
   if (!response.ok) {
-    const err = new Error(`RAWG_ERROR_${response.status}`)
+    const err = new Error(`ITAD_SEARCH_ERROR_${response.status}`)
     err.status = response.status
     throw err
   }
 
   const data = await response.json()
-  const rawList = Array.isArray(data.results) ? data.results : []
-  const ranked = rankAndFilter(dedupeGames(rawList), norm).slice(0, 6)
+  const results = Array.isArray(data?.results) ? data.results : []
+  const payload = { time: Date.now(), data: results }
+  itadSearchMemoryCache.set(cacheKey, payload)
 
-  suggestionMemoryCache.set(cacheKey, ranked)
-  return ranked
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify(payload))
+  } catch {
+    // Ignore quota errors
+  }
+
+  return results
 }
+
+/**
+ * Best-effort RAWG enrichment for ITAD search results.
+ * Matches by normalized title and attaches rating, released, genres, platforms, and fallback image.
+ * Never throws: returns ITAD results untouched if RAWG is unavailable or has no match.
+ */
+export async function enrichItadResultsWithRawg(itadResults = [], rawQuery = '', category = 'All', signal) {
+  if (!Array.isArray(itadResults) || itadResults.length === 0 || !rawgKey) {
+    return itadResults
+  }
+
+  try {
+    const rawgList = await rawgSearch(normalizeQuery(rawQuery), category, signal).catch(() => [])
+    if (!Array.isArray(rawgList) || rawgList.length === 0) return itadResults
+
+    const byKey = new Map()
+    for (const r of rawgList) {
+      if (!r?.name) continue
+      const k = titleKey(r.name)
+      if (k && !byKey.has(k)) byKey.set(k, r)
+    }
+
+    return itadResults.map((item) => {
+      const k = titleKey(item.title || item.name)
+      const match = byKey.get(k)
+      if (!match) return item
+      return {
+        ...item,
+        rawgId: match.id,
+        rating: item.rating ?? match.rating ?? null,
+        released: item.released ?? match.released ?? null,
+        genres: item.genres?.length ? item.genres : (match.genres || []),
+        platforms: item.platforms?.length ? item.platforms : (match.platforms || []),
+        short_screenshots: match.short_screenshots || item.short_screenshots || [],
+        image: item.image || match.background_image || null,
+        background_image: item.background_image || item.image || match.background_image || null,
+      }
+    })
+  } catch {
+    return itadResults
+  }
+}
+
 
 /**
  * Fetch available stores for a specific game, normalized with store names & URLs.
@@ -192,6 +245,15 @@ async function rawgSearch(query, category, signal, isVariant = false) {
 export async function searchGamesMulti(rawQuery, category = 'All', signal) {
   const norm = normalizeQuery(rawQuery)
   if (!norm || norm.length < 2) return []
+
+  // Primary: ITAD-backed search (returns every edition, bundle, DLC, and per-store prices)
+  try {
+    const itadResults = await fetchItadSearch(norm, { limit: 20, signal })
+    return await enrichItadResultsWithRawg(itadResults, norm, category, signal)
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err
+    if (!rawgKey) throw err
+  }
 
   let allResults = []
   let requestCount = 0

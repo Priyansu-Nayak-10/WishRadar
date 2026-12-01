@@ -80,6 +80,7 @@ export async function runItadSnapshot({ outDir = DATA_DIR } = {}) {
         shops: snapshot.shops,
         deals: snapshot.deals,
         free: snapshot.free,
+        summary: snapshot.summary,
       },
       outDir
     )

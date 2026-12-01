@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  computeSaleCountdown,
   evaluateSale,
   filterSalesByStore,
   formatBannerCountdown,
@@ -219,5 +220,50 @@ describe('saleCalendar helpers', () => {
       assert.ok(Array.isArray(sale.stores) && sale.stores.length > 0)
       assert.ok(sale.tip && sale.tip.length > 10)
     }
+  })
+
+  it('computes live countdown with zero-days hidden, urgency < 24h, progress %, and rollover', () => {
+    const sale = {
+      id: 'cyber-monday',
+      name: 'Cyber Monday',
+      startDate: '2026-11-30',
+      endDate: '2026-12-01',
+    }
+    const nextSale = {
+      id: 'winter-sale',
+      name: 'Winter Sale',
+      startDate: '2026-12-17',
+      endDate: '2027-01-04',
+    }
+
+    // At 2026-12-01 18:47:00 IST -> ~5h 12m 59s left (0 days, urgent!)
+    const nowUrgent = Date.parse('2026-12-01T18:47:00+05:30')
+    const cdUrgent = computeSaleCountdown(sale, nowUrgent)
+    assert.equal(cdUrgent.isLive, true)
+    assert.equal(cdUrgent.label, 'Ends in')
+    assert.equal(cdUrgent.showDays, false)
+    assert.equal(cdUrgent.days, 0)
+    assert.equal(cdUrgent.hours, 5)
+    assert.equal(cdUrgent.minutes, 12)
+    assert.equal(cdUrgent.isUrgent, true)
+    assert.ok(cdUrgent.progressPercent > 80 && cdUrgent.progressPercent < 100)
+    assert.equal(cdUrgent.srLabel, 'Ends in 5 hours 12 minutes')
+
+    // Multi-day upcoming sale -> showDays true, not urgent
+    const nowBefore = Date.parse('2026-11-28T12:00:00+05:30')
+    const cdUpcoming = computeSaleCountdown(sale, nowBefore)
+    assert.equal(cdUpcoming.isUpcoming, true)
+    assert.equal(cdUpcoming.label, 'Starts in')
+    assert.equal(cdUpcoming.showDays, true)
+    assert.equal(cdUpcoming.days, 1)
+    assert.equal(cdUpcoming.isUrgent, false)
+    assert.equal(cdUpcoming.progressPercent, 0)
+
+    // Rollover after end of 2026-12-01 IST -> getFeaturedHomeSale picks nextSale
+    const afterMidnightIst = Date.parse('2026-12-02T00:00:01+05:30')
+    const cdEnded = computeSaleCountdown(sale, afterMidnightIst)
+    assert.equal(cdEnded.isEnded, true)
+    const rolled = getFeaturedHomeSale([sale, nextSale], afterMidnightIst)
+    assert.equal(rolled.id, 'winter-sale')
   })
 })

@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useState, useRef } from 'react'
+import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import DealCard from '../components/DealCard'
 import DealsSaleLink from '../components/DealsSaleLink'
+import Pagination from '../components/Pagination'
 import {
   FlameIcon,
   SearchIcon,
   ChevronDownIcon,
   RotateCcwIcon,
+  CloseIcon,
+  StarIcon,
 } from '../components/icons'
 import {
   MAX_PRICE_CAP,
@@ -17,17 +20,27 @@ import {
   useDeals,
 } from '../lib/dealsData'
 
+const PAGE_SIZE = 10
+
+const PRICE_CAP_OPTIONS = [
+  { label: 'Any price', value: MAX_PRICE_CAP },
+  { label: 'Under ₹500', value: 500 },
+  { label: 'Under ₹1,000', value: 1000 },
+  { label: 'Under ₹2,000', value: 2000 },
+]
+
 function SkeletonCard() {
+  return <DealCard loading />
+}
+
+function DealsPagination({ currentPage, totalPages, onPageChange }) {
   return (
-    <div className="deal-card-skeleton" aria-hidden="true">
-      <div className="deal-card-skeleton__media" />
-      <div className="deal-card-skeleton__body">
-        <div className="deal-card-skeleton__title" />
-        <div className="deal-card-skeleton__meta" />
-        <div className="deal-card-skeleton__price" />
-        <div className="deal-card-skeleton__btn" />
-      </div>
-    </div>
+    <Pagination
+      currentPage={currentPage}
+      totalPages={totalPages}
+      onPageChange={onPageChange}
+      ariaLabel="Deals pagination"
+    />
   )
 }
 
@@ -38,14 +51,16 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
   }, [])
 
   const [store, setStore] = useState(initialParams.store)
+  const [tier, setTier] = useState(initialParams.tier)
   const [minDiscount, setMinDiscount] = useState(initialParams.minDiscount)
   const [sort, setSort] = useState(initialParams.sort)
   const [searchQuery, setSearchQuery] = useState(initialParams.q)
   const [debouncedQuery, setDebouncedQuery] = useState(initialParams.q)
   const [lowestOnly, setLowestOnly] = useState(initialParams.lowestOnly)
+  const [wellReviewed, setWellReviewed] = useState(initialParams.wellReviewed)
   const [maxPrice, setMaxPrice] = useState(initialParams.maxPrice)
+  const [page, setPage] = useState(initialParams.page)
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false)
-  const [visibleCount, setVisibleCount] = useState(24)
 
   const {
     deals: allDeals,
@@ -67,19 +82,24 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current)
     searchTimerRef.current = setTimeout(() => {
       setDebouncedQuery(val)
+      setPage(1)
     }, 200)
   }
 
+  // URL Sync
   useEffect(() => {
     if (typeof window === 'undefined') return
     const currentParams = parseDealsParams(window.location.search)
     const nextState = {
       store,
+      tier,
       minDiscount,
       sort,
       q: debouncedQuery,
       lowestOnly,
+      wellReviewed,
       maxPrice,
+      page,
     }
     const nextQuery = serializeDealsParams(nextState)
     const currentQuery = serializeDealsParams(currentParams)
@@ -87,18 +107,21 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
     if (nextQuery !== currentQuery) {
       window.history.replaceState({}, '', `/deals${nextQuery}`)
     }
-  }, [store, minDiscount, sort, debouncedQuery, lowestOnly, maxPrice])
+  }, [store, tier, minDiscount, sort, debouncedQuery, lowestOnly, wellReviewed, maxPrice, page])
 
   useEffect(() => {
     function onPopState() {
       const p = parseDealsParams(window.location.search)
       setStore(p.store)
+      setTier(p.tier)
       setMinDiscount(p.minDiscount)
       setSort(p.sort)
       setSearchQuery(p.q)
       setDebouncedQuery(p.q)
       setLowestOnly(p.lowestOnly)
+      setWellReviewed(p.wellReviewed)
       setMaxPrice(p.maxPrice)
+      setPage(p.page)
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
@@ -115,6 +138,7 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
       { id: '61', label: 'Steam' },
       { id: '16', label: 'Epic' },
       { id: '52', label: 'EA Store' },
+      { id: '48', label: 'Microsoft Store' },
     ]
   }, [stores])
 
@@ -122,16 +146,41 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
     return filterAndSortDeals(allDeals, {
       q: debouncedQuery,
       store,
+      tier,
       minDiscount,
       maxPrice,
       lowestOnly,
+      wellReviewed,
       sort,
     })
-  }, [allDeals, debouncedQuery, store, minDiscount, maxPrice, lowestOnly, sort])
+  }, [allDeals, debouncedQuery, store, tier, minDiscount, maxPrice, lowestOnly, wellReviewed, sort])
 
-  useEffect(() => {
-    setVisibleCount(24)
-  }, [store, minDiscount, sort, debouncedQuery, lowestOnly, maxPrice])
+  // Top Picks: Top picks from snapshot
+  const topPickDeals = useMemo(() => {
+    if (!Array.isArray(allDeals)) return []
+    const picks = allDeals.filter((d) => d && d.topPick)
+    return picks.slice(0, 8)
+  }, [allDeals])
+
+  const totalPages = Math.max(1, Math.ceil(filteredDeals.length / PAGE_SIZE))
+
+  // Ensure current page is in valid bounds
+  const safePage = Math.min(Math.max(1, page), totalPages)
+
+  const pagedDeals = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE
+    return filteredDeals.slice(start, start + PAGE_SIZE)
+  }, [filteredDeals, safePage])
+
+  const handlePageChange = useCallback((newPage) => {
+    setPage(newPage)
+    const catalogEl = document.getElementById('deals-catalog')
+    if (catalogEl) {
+      catalogEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }, [])
 
   useEffect(() => {
     if (typeof onAvailabilityChange === 'function') {
@@ -139,29 +188,28 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
     }
   }, [onAvailabilityChange, filteredDeals])
 
-  const visibleDeals = useMemo(() => {
-    return filteredDeals.slice(0, visibleCount)
-  }, [filteredDeals, visibleCount])
-
-  const hasMore = visibleCount < filteredDeals.length
-
   const isFiltered = Boolean(
     store !== '' ||
+      tier !== 'all' ||
       minDiscount !== '0' ||
       sort !== 'deals' ||
       debouncedQuery !== '' ||
       lowestOnly ||
+      wellReviewed ||
       maxPrice < MAX_PRICE_CAP
   )
 
   function handleResetFilters() {
     setStore('')
+    setTier('all')
     setMinDiscount('0')
     setSort('deals')
     setSearchQuery('')
     setDebouncedQuery('')
     setLowestOnly(false)
+    setWellReviewed(false)
     setMaxPrice(MAX_PRICE_CAP)
+    setPage(1)
   }
 
   const headerSubtitle = [
@@ -208,92 +256,234 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
               onClick={() => {
                 setSearchQuery('')
                 setDebouncedQuery('')
+                setPage(1)
               }}
               aria-label="Clear search"
             >
-              ×
+              <CloseIcon size={14} />
             </button>
           )}
         </div>
       </header>
 
+      {/* Top Picks Strip (Phase 6) */}
+      {!loading && !searchQuery && topPickDeals.length > 0 && safePage === 1 && (
+        <section className="deals-top-picks" aria-label="Top Picks">
+          <div className="deals-top-picks__header">
+            <span className="deals-top-picks__title">
+              <StarIcon size={16} /> <strong>TOP PICKS</strong> & EDITORS&apos; CHOICE
+            </span>
+            <span className="deals-top-picks__subtitle">Highest reviewed deals across Steam, Epic, EA and Microsoft Store</span>
+          </div>
+          <div className="deals-top-picks__strip">
+            {topPickDeals.map((deal) => (
+              <DealCard
+                key={`toppick-${deal.itadId}`}
+                deal={deal}
+                getGameActions={getGameActions}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
       <div className="deals-filters-container">
+        {/* Row 1: Stores and Tiers */}
         <div className="deals-filter-row" role="toolbar" aria-label="Deal filters">
-          <button
-            type="button"
-            className={`wr-chip ${!store ? 'is-active' : ''}`}
-            onClick={() => setStore('')}
-            aria-pressed={!store}
-          >
-            All
-          </button>
-          {storeChips.map((chip) => (
+          {/* Store Filter */}
+          <div className="deals-chip-group" role="group" aria-label="Filter by store">
             <button
-              key={chip.id}
               type="button"
-              className={`wr-chip ${store === chip.id ? 'is-active' : ''}`}
-              onClick={() => setStore(store === chip.id ? '' : chip.id)}
-              aria-pressed={store === chip.id}
+              className={`wr-chip ${!store ? 'is-active' : ''}`}
+              onClick={() => {
+                setStore('')
+                setPage(1)
+              }}
+              aria-pressed={!store}
             >
-              {chip.label}
+              All Stores
             </button>
-          ))}
+            {storeChips.map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                className={`wr-chip ${store === chip.id ? 'is-active' : ''}`}
+                onClick={() => {
+                  setStore(store === chip.id ? '' : chip.id)
+                  setPage(1)
+                }}
+                aria-pressed={store === chip.id}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
 
           <span className="deals-filter-spacer" aria-hidden="true" />
 
-          <button
-            type="button"
-            className={`wr-chip ${minDiscount === '0' ? 'is-active' : ''}`}
-            onClick={() => setMinDiscount('0')}
-            aria-pressed={minDiscount === '0'}
-          >
-            Any
-          </button>
-          <button
-            type="button"
-            className={`wr-chip ${minDiscount === '25' ? 'is-active' : ''}`}
-            onClick={() => setMinDiscount(minDiscount === '25' ? '0' : '25')}
-            aria-pressed={minDiscount === '25'}
-          >
-            25%+
-          </button>
-          <button
-            type="button"
-            className={`wr-chip ${minDiscount === '50' ? 'is-active' : ''}`}
-            onClick={() => setMinDiscount(minDiscount === '50' ? '0' : '50')}
-            aria-pressed={minDiscount === '50'}
-          >
-            50%+
-          </button>
-          <button
-            type="button"
-            className={`wr-chip ${minDiscount === '75' ? 'is-active' : ''}`}
-            onClick={() => setMinDiscount(minDiscount === '75' ? '0' : '75')}
-            aria-pressed={minDiscount === '75'}
-          >
-            75%+
-          </button>
+          {/* Tier Chips (Phase 6) */}
+          <div className="deals-chip-group" role="group" aria-label="Filter by tier">
+            <button
+              type="button"
+              className={`wr-chip ${tier === 'all' ? 'is-active' : ''}`}
+              onClick={() => {
+                setTier('all')
+                setPage(1)
+              }}
+              aria-pressed={tier === 'all'}
+            >
+              All Tiers
+            </button>
+            <button
+              type="button"
+              className={`wr-chip deals-chip--tier-aaa ${tier === 'aaa' ? 'is-active' : ''}`}
+              onClick={() => {
+                setTier(tier === 'aaa' ? 'all' : 'aaa')
+                setPage(1)
+              }}
+              aria-pressed={tier === 'aaa'}
+            >
+              AAA
+            </button>
+            <button
+              type="button"
+              className={`wr-chip deals-chip--tier-aa ${tier === 'aa' ? 'is-active' : ''}`}
+              onClick={() => {
+                setTier(tier === 'aa' ? 'all' : 'aa')
+                setPage(1)
+              }}
+              aria-pressed={tier === 'aa'}
+            >
+              AA
+            </button>
+            <button
+              type="button"
+              className={`wr-chip deals-chip--tier-indie ${tier === 'indie' ? 'is-active' : ''}`}
+              onClick={() => {
+                setTier(tier === 'indie' ? 'all' : 'indie')
+                setPage(1)
+              }}
+              aria-pressed={tier === 'indie'}
+            >
+              Indie
+            </button>
+          </div>
+        </div>
 
+        {/* Row 2: Discount, Toggles, Sort */}
+        <div className="deals-filter-row deals-filter-row--secondary" role="toolbar" aria-label="Secondary filters">
+          {/* Discount Buckets */}
+          <div className="deals-chip-group" role="group" aria-label="Filter by discount">
+            <button
+              type="button"
+              className={`wr-chip ${minDiscount === '0' ? 'is-active' : ''}`}
+              onClick={() => {
+                setMinDiscount('0')
+                setPage(1)
+              }}
+              aria-pressed={minDiscount === '0'}
+            >
+              Any Cut
+            </button>
+            <button
+              type="button"
+              className={`wr-chip ${minDiscount === '25' ? 'is-active' : ''}`}
+              onClick={() => {
+                setMinDiscount(minDiscount === '25' ? '0' : '25')
+                setPage(1)
+              }}
+              aria-pressed={minDiscount === '25'}
+            >
+              25%+
+            </button>
+            <button
+              type="button"
+              className={`wr-chip ${minDiscount === '50' ? 'is-active' : ''}`}
+              onClick={() => {
+                setMinDiscount(minDiscount === '50' ? '0' : '50')
+                setPage(1)
+              }}
+              aria-pressed={minDiscount === '50'}
+            >
+              50%+
+            </button>
+            <button
+              type="button"
+              className={`wr-chip ${minDiscount === '75' ? 'is-active' : ''}`}
+              onClick={() => {
+                setMinDiscount(minDiscount === '75' ? '0' : '75')
+                setPage(1)
+              }}
+              aria-pressed={minDiscount === '75'}
+            >
+              75%+
+            </button>
+          </div>
+
+          {/* Price Cap Filter Chips */}
+          <div className="deals-chip-group" role="group" aria-label="Filter by maximum price">
+            {PRICE_CAP_OPTIONS.map((opt) => {
+              const isActive = opt.value >= MAX_PRICE_CAP ? maxPrice >= MAX_PRICE_CAP : maxPrice === opt.value
+              return (
+                <button
+                  key={opt.label}
+                  type="button"
+                  className={`wr-chip deals-chip--price ${isActive ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setMaxPrice(opt.value)
+                    setPage(1)
+                  }}
+                  aria-pressed={isActive}
+                >
+                  {opt.label}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Lowest Ever Toggle */}
           <button
             type="button"
             className={`wr-chip deals-chip--lowest ${lowestOnly ? 'is-active' : ''}`}
-            onClick={() => setLowestOnly(!lowestOnly)}
+            onClick={() => {
+              setLowestOnly(!lowestOnly)
+              setPage(1)
+            }}
             aria-pressed={lowestOnly}
             title="Filter by games at their lowest recorded price"
           >
             <FlameIcon size={14} /> Lowest ever
           </button>
 
+          {/* Well Reviewed Toggle (Phase 6) */}
+          <button
+            type="button"
+            className={`wr-chip deals-chip--reviewed ${wellReviewed ? 'is-active' : ''}`}
+            onClick={() => {
+              setWellReviewed(!wellReviewed)
+              setPage(1)
+            }}
+            aria-pressed={wellReviewed}
+            title="Show only games with 75%+ positive reviews"
+          >
+            ★ Well reviewed
+          </button>
+
+          {/* Sort Select (Phase 6) */}
           <div className="deals-sort-wrapper">
             <select
               className="wr-chip deals-sort-select"
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
+              onChange={(e) => {
+                setSort(e.target.value)
+                setPage(1)
+              }}
               aria-label="Sort deals"
             >
               <option value="deals">Best deals</option>
               <option value="savings">Biggest discount</option>
               <option value="price">Lowest price</option>
+              <option value="newest">Newest release</option>
               <option value="expiry">Ending soon</option>
             </select>
             <ChevronDownIcon size={16} className="deals-sort-chevron" />
@@ -343,9 +533,54 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
                 max={MAX_PRICE_CAP}
                 step="250"
                 value={maxPrice}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
+                onChange={(e) => {
+                  setMaxPrice(Number(e.target.value))
+                  setPage(1)
+                }}
                 className="deals-range-slider"
               />
+              <div className="deals-quick-prices">
+                <button
+                  type="button"
+                  className={`wr-chip wr-chip--sm ${maxPrice === 500 ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setMaxPrice(500)
+                    setPage(1)
+                  }}
+                >
+                  Under ₹500
+                </button>
+                <button
+                  type="button"
+                  className={`wr-chip wr-chip--sm ${maxPrice === 1000 ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setMaxPrice(1000)
+                    setPage(1)
+                  }}
+                >
+                  Under ₹1,000
+                </button>
+                <button
+                  type="button"
+                  className={`wr-chip wr-chip--sm ${maxPrice === 2000 ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setMaxPrice(2000)
+                    setPage(1)
+                  }}
+                >
+                  Under ₹2,000
+                </button>
+                <button
+                  type="button"
+                  className={`wr-chip wr-chip--sm ${maxPrice >= MAX_PRICE_CAP ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setMaxPrice(MAX_PRICE_CAP)
+                    setPage(1)
+                  }}
+                >
+                  Any price
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -367,10 +602,11 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
         </div>
       )}
 
-      <div className="deals-grid-redesign" role="feed" aria-busy={loading}>
+      {/* Grid: Exactly 10 cards per page (5 columns x 2 rows on desktop) */}
+      <div className="deals-grid-redesign" role="region" aria-label="Deals list" aria-busy={loading}>
         {loading
-          ? Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)
-          : visibleDeals.map((deal) => (
+          ? Array.from({ length: 10 }).map((_, i) => <SkeletonCard key={`skel-${i}`} />)
+          : pagedDeals.map((deal) => (
               <DealCard
                 key={deal.itadId}
                 deal={deal}
@@ -395,16 +631,13 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
         </div>
       )}
 
-      {!loading && !error && hasMore && (
-        <div className="deals-pagination">
-          <button
-            type="button"
-            className="wr-cta wr-cta--secondary deals-load-more-btn"
-            onClick={() => setVisibleCount((prev) => prev + 24)}
-          >
-            Load more deals ({Math.max(0, filteredDeals.length - visibleCount)} remaining)
-          </button>
-        </div>
+      {/* Numbered Pagination (10 per page, compact pager with ellipsis) */}
+      {!loading && !error && filteredDeals.length > PAGE_SIZE && (
+        <DealsPagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+        />
       )}
     </section>
   )

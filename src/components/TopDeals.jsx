@@ -30,11 +30,7 @@ export default function TopDeals({ getGameActions, onNavigate }) {
       <div className="top-deals__row" aria-busy={loading}>
         {loading &&
           Array.from({ length: 10 }, (_, index) => (
-            <div
-              className="top-deals__skeleton lr-skeleton"
-              key={index}
-              aria-hidden="true"
-            />
+            <DealCard key={`topdeal-skel-${index}`} loading />
           ))}
 
         {!loading &&

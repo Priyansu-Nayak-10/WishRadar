@@ -4,8 +4,8 @@ import {
   CheckIcon,
   StarIcon,
   CloseIcon,
-  ChevronDownIcon,
 } from '../components/icons'
+import CustomSelect from '../components/CustomSelect'
 import {
   getNextSlideIndex,
   getPrevSlideTarget,
@@ -24,6 +24,18 @@ import ComingSoonSection from '../components/ComingSoonSection'
 import SaleBanner from '../components/SaleBanner'
 import SafeImage from '../components/SafeImage'
 import TimeLeft from '../components/TimeLeft'
+import GameCard from '../components/GameCard'
+import {
+  SEARCH_INITIAL_COUNT,
+  SEARCH_LOAD_BATCH,
+  SEARCH_INITIAL_SKELETONS,
+  SEARCH_FILTER_CHIPS,
+  mapSearchResultToCardProps,
+  computeSearchFilterCounts,
+  filterSearchResults,
+  sortSearchResults,
+  sliceSearchResults,
+} from '../lib/gameCardMapper'
 import {
   formatStoreName,
   formatDealPrice,
@@ -42,7 +54,8 @@ import {
 } from '../lib/freeGames'
 import { wishRadarArt } from '../assets/art'
 
-const SKELETON_ITEMS = Array.from({ length: 12 }, (_, i) => i)
+const SKELETON_ITEMS = Array.from({ length: SEARCH_INITIAL_SKELETONS }, (_, i) => i)
+const LOAD_MORE_SKELETONS = Array.from({ length: 5 }, (_, i) => i)
 
 function formatDate(value) {
   if (!value || value === 'TBA') return 'Release date TBA'
@@ -55,110 +68,14 @@ function formatDate(value) {
   }).format(date)
 }
 
-const GameTile = memo(function GameTile({ game, badge, getGameActions, onOpenGameDetail }) {
-  const platformNames = (game.platforms || [])
-    .map((item) => item.platform?.name)
-    .filter(Boolean)
-    .slice(0, 3)
-    .join(', ')
-
-  const actions = getGameActions ? getGameActions({
-    title: game.name,
-    platform: platformNames || 'Multiple platforms',
-    image: game.background_image,
-    source: 'catalog',
-    sourceId: game.id,
-  }) : { owned: false, wishlisted: false, onToggleOwned: () => {}, onToggleWishlist: () => {} }
-
-  const releaseYear = game.released ? game.released.slice(0, 4) : ''
-
-  return (
-    <article className="search-game-card">
-      <div
-        className="search-tile__main-link"
-        role="button"
-        tabIndex={0}
-        onClick={(e) => onOpenGameDetail?.(game, e.currentTarget)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            onOpenGameDetail?.(game, e.currentTarget)
-          }
-        }}
-        aria-label={`View details for ${game.name}`}
-      >
-        <div className="search-tile__media">
-          <SafeImage
-            src={rawgImage(game.background_image, 420)}
-            alt={game.name}
-            loading="lazy"
-            className="search-tile__image"
-          />
-          {badge && <span className="discovery-image-badge">{badge}</span>}
-        </div>
-        <div className="search-tile__content">
-          <div className="search-tile__meta">
-            {releaseYear && <span className="search-tile__year">{releaseYear}</span>}
-            {releaseYear && Number(game.rating) > 0 && <span className="search-tile__sep">&middot;</span>}
-            {Number(game.rating) > 0 && (
-              <span className="search-tile__rating">
-                <StarIcon size={14} /> {Number(game.rating).toFixed(1)}
-              </span>
-            )}
-          </div>
-          <h3 className="wr-title" title={game.name}>
-            {game.name}
-          </h3>
-          {(game.genres || []).length > 0 && (
-            <div className="search-tile__genres">
-              {(game.genres || []).slice(0, 2).map((genre) => (
-                <span key={genre.id || genre.name} className="wr-store-chip">
-                  {genre.name}
-                </span>
-              ))}
-            </div>
-          )}
-          <div className="search-tile__platforms" aria-label="Platforms">
-            <PlatformIcons platforms={game.platforms} size={16} maxIcons={3} />
-          </div>
-        </div>
-      </div>
-      <div className="search-tile__actions">
-        <button
-          type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''}`}
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            actions.onToggleWishlist()
-          }}
-          aria-pressed={actions.wishlisted}
-          aria-label={actions.wishlisted ? `Remove ${game.name} from wishlist` : `Add ${game.name} to wishlist`}
-          title={actions.wishlisted ? 'In wishlist' : 'Add to wishlist'}
-        >
-          <HeartIcon size={16} />
-        </button>
-        <button
-          type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.owned ? 'is-on' : ''}`}
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            actions.onToggleOwned()
-          }}
-          aria-pressed={actions.owned}
-          aria-label={actions.owned ? `Remove ${game.name} from library` : `Mark ${game.name} as owned`}
-          title={actions.owned ? 'In library' : 'Mark as owned'}
-        >
-          <CheckIcon size={16} strokeWidth={2.4} />
-        </button>
-      </div>
-    </article>
-  )
-})
-
 const SUGGESTED_SEARCHES = ['Spider-Man', 'Grand Theft Auto V', 'Elden Ring']
 const SEARCH_PLATFORMS = ['All', 'PC', 'PlayStation', 'Xbox']
+const SEARCH_SORT_OPTIONS = [
+  { label: 'On sale first', value: 'sale_first' },
+  { label: 'Relevance', value: 'relevant' },
+  { label: 'Lowest price', value: 'price' },
+  { label: 'Biggest discount', value: 'discount' },
+]
 
 function SearchResultsView({
   searchTerm,
@@ -171,30 +88,66 @@ function SearchResultsView({
   onSelectSuggestion,
   onRetry,
   getGameActions,
-  hasKey,
   onOpenGameDetail,
 }) {
-  const [sortBy, setSortBy] = useState('relevant')
+  const [activeFilter, setActiveFilter] = useState('all')
+  const [sortBy, setSortBy] = useState('sale_first')
+  const [visibleCount, setVisibleCount] = useState(SEARCH_INITIAL_COUNT)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const loadMoreSentinelRef = useRef(null)
 
-  const sortedResults = useMemo(() => {
-    if (sortBy === 'relevant') return searchResults
-    const copy = [...searchResults]
-    if (sortBy === 'rating') {
-      copy.sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0))
-    } else if (sortBy === 'newest') {
-      copy.sort((a, b) => {
-        const ta = a.released ? Date.parse(a.released) || 0 : 0
-        const tb = b.released ? Date.parse(b.released) || 0 : 0
-        return tb - ta
-      })
+  // Reset filter & visible count when the search query changes
+  useEffect(() => {
+    setActiveFilter('all')
+    setVisibleCount(SEARCH_INITIAL_COUNT)
+    setLoadingMore(false)
+  }, [searchTerm])
+
+  const filterCounts = useMemo(() => computeSearchFilterCounts(searchResults), [searchResults])
+
+  const filteredResults = useMemo(
+    () => filterSearchResults(searchResults, activeFilter, activePlatform),
+    [searchResults, activeFilter, activePlatform]
+  )
+
+  const sortedResults = useMemo(
+    () => sortSearchResults(filteredResults, sortBy),
+    [filteredResults, sortBy]
+  )
+
+  const { visibleItems, hasMore } = useMemo(
+    () => sliceSearchResults(sortedResults, visibleCount),
+    [sortedResults, visibleCount]
+  )
+
+  // Progressive batch loading (+10) on scroll via IntersectionObserver
+  useEffect(() => {
+    if (!hasMore || searchLoading) return undefined
+    const node = loadMoreSentinelRef.current
+    if (!node || typeof IntersectionObserver === 'undefined') return undefined
+
+    let timerId = null
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !loadingMore) {
+          setLoadingMore(true)
+          timerId = window.setTimeout(() => {
+            setVisibleCount((prev) => prev + SEARCH_LOAD_BATCH)
+            setLoadingMore(false)
+          }, 120)
+        }
+      },
+      { rootMargin: '220px' }
+    )
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      if (timerId !== null) window.clearTimeout(timerId)
     }
-    return copy
-  }, [searchResults, sortBy])
+  }, [hasMore, searchLoading, loadingMore])
 
   return (
     <div className="search-results-page">
-      {!hasKey && <SetupHint />}
-
       <div className="search-results-header">
         <div className="search-results-heading">
           <p className="wr-eyebrow">Search results</p>
@@ -212,53 +165,77 @@ function SearchResultsView({
           </div>
           {!searchLoading && !searchError && (
             <p className="search-results-meta">
-              {searchResults.length} {searchResults.length === 1 ? 'game' : 'games'} found
+              {filteredResults.length} {filteredResults.length === 1 ? 'result' : 'results'}
               {activePlatform !== 'All' ? ` for ${activePlatform}` : ''}
             </p>
           )}
         </div>
 
         <div className="search-results-controls">
-          <div className="search-platform-filters" role="group" aria-label="Platform filters">
-            {SEARCH_PLATFORMS.map((platform) => (
-              <button
-                key={platform}
-                type="button"
-                aria-pressed={activePlatform === platform}
-                className={`wr-chip ${activePlatform === platform ? 'is-active' : ''}`}
-                onClick={() => onSelectPlatform(platform)}
-              >
-                {platform}
-              </button>
-            ))}
+          <div className="search-type-filters" role="group" aria-label="Filter results by type">
+            {SEARCH_FILTER_CHIPS.map((chip) => {
+              const count = filterCounts[chip.id] ?? 0
+              const isActive = activeFilter === chip.id
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  className={`wr-chip ${isActive ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setActiveFilter(chip.id)
+                    setVisibleCount(SEARCH_INITIAL_COUNT)
+                  }}
+                >
+                  {chip.label} <span className="search-chip-count">{count}</span>
+                </button>
+              )
+            })}
           </div>
-          <label className="search-sort-wrap">
-            <select
-              className="wr-chip search-sort-select"
+
+          <div className="search-results-controls__right">
+            <div className="search-platform-filters" role="group" aria-label="Platform filters">
+              {SEARCH_PLATFORMS.map((platform) => (
+                <button
+                  key={platform}
+                  type="button"
+                  aria-pressed={activePlatform === platform}
+                  className={`wr-chip ${activePlatform === platform ? 'is-active' : ''}`}
+                  onClick={() => {
+                    onSelectPlatform(platform)
+                    setVisibleCount(SEARCH_INITIAL_COUNT)
+                  }}
+                >
+                  {platform}
+                </button>
+              ))}
+            </div>
+            <CustomSelect
+              options={SEARCH_SORT_OPTIONS}
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort search results"
-            >
-              <option value="relevant">Most relevant</option>
-              <option value="rating">Top rated</option>
-              <option value="newest">Newest</option>
-            </select>
-            <ChevronDownIcon size={16} className="search-sort-chevron" aria-hidden="true" />
-          </label>
+              ariaLabel="Sort search results"
+              prefixLabel="Sort:"
+              className="search-sort-dropdown"
+              onChange={(nextSort) => {
+                setSortBy(nextSort)
+                setVisibleCount(SEARCH_INITIAL_COUNT)
+              }}
+            />
+          </div>
         </div>
       </div>
 
       {searchLoading && (
-        <div className="search-grid-loading" aria-label="Loading search results">
+        <div className="search-results-grid" aria-busy="true" aria-label="Loading search results">
           {SKELETON_ITEMS.map((i) => (
-            <div key={i} className="search-tile-skeleton lr-skeleton" />
+            <GameCard key={`skel-${i}`} loading />
           ))}
         </div>
       )}
 
       {searchError && (
         <div className="search-error-state" role="alert">
-          <p>{searchError}</p>
+          <p>Search unavailable right now. {searchError}</p>
           <button type="button" className="lr-button" onClick={onRetry}>
             Retry search
           </button>
@@ -268,7 +245,7 @@ function SearchResultsView({
       {!searchLoading && !searchError && searchResults.length === 0 && (
         <div className="search-empty-state">
           <div className="lr-art-fallback" aria-hidden="true">?</div>
-          <h2>No games matched.</h2>
+          <h2>No results for &ldquo;{searchTerm}&rdquo;.</h2>
           <p>Try the full title or check the spelling.</p>
           <div className="search-popular-searches">
             <span>Popular searches:</span>
@@ -286,17 +263,73 @@ function SearchResultsView({
         </div>
       )}
 
-      {!searchLoading && !searchError && searchResults.length > 0 && (
-        <div className="search-results-grid">
-          {sortedResults.map((game) => (
-            <GameTile
-              key={game.id}
-              game={game}
-              getGameActions={getGameActions}
-              onOpenGameDetail={onOpenGameDetail}
-            />
-          ))}
+      {!searchLoading && !searchError && searchResults.length > 0 && filteredResults.length === 0 && (
+        <div className="search-empty-state">
+          <h2>No results in this filter.</h2>
+          <p>Try switching back to All to see all {searchResults.length} results for &ldquo;{searchTerm}&rdquo;.</p>
+          <button
+            type="button"
+            className="lr-button"
+            onClick={() => {
+              setActiveFilter('all')
+              onSelectPlatform('All')
+              setVisibleCount(SEARCH_INITIAL_COUNT)
+            }}
+          >
+            Show all results
+          </button>
         </div>
+      )}
+
+      {!searchLoading && !searchError && visibleItems.length > 0 && (
+        <>
+          <div className="search-results-grid">
+            {visibleItems.map((game) => {
+              const cardProps = mapSearchResultToCardProps(game)
+              if (!cardProps) return null
+              const platformNames = (cardProps.platforms || [])
+                .map((item) => item.platform?.name)
+                .filter(Boolean)
+                .slice(0, 3)
+                .join(', ')
+
+              const actions = getGameActions
+                ? getGameActions({
+                    title: cardProps.title,
+                    platform: platformNames || 'PC',
+                    image: cardProps.image,
+                    source: game.source || 'catalog',
+                    sourceId: cardProps.id,
+                    steamAppId: cardProps.steamAppId,
+                  })
+                : { owned: false, wishlisted: false, onToggleOwned: () => {}, onToggleWishlist: () => {} }
+
+              return (
+                <GameCard
+                  key={cardProps.id}
+                  {...cardProps}
+                  wishlisted={actions.wishlisted}
+                  owned={actions.owned}
+                  onToggleWishlist={actions.onToggleWishlist}
+                  onToggleOwned={actions.onToggleOwned}
+                  onOpen={(el) => onOpenGameDetail?.(game, el)}
+                />
+              )
+            })}
+          </div>
+
+          {hasMore && (
+            <div ref={loadMoreSentinelRef} className="search-load-more-sentinel" aria-hidden="true">
+              {loadingMore && (
+                <div className="search-results-grid">
+                  {LOAD_MORE_SKELETONS.map((i) => (
+                    <GameCard key={`more-skel-${i}`} loading />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </>
       )}
     </div>
   )
@@ -933,11 +966,15 @@ export function HomeRedesign({
                             upcomingActions ? (
                               <button
                                 type="button"
-                                className={`wr-cta home-hero-cta ${upcomingActions.wishlisted ? 'is-on' : ''}`}
+                                className={`wr-cta home-hero-cta ${upcomingActions.wishlisted ? 'is-on' : ''} ${upcomingActions.owned ? 'is-disabled' : ''}`}
                                 tabIndex={isActive && !isClone ? 0 : -1}
-                                onClick={() => upcomingActions.onToggleWishlist()}
+                                onClick={() => {
+                                  if (!upcomingActions.owned) upcomingActions.onToggleWishlist()
+                                }}
+                                disabled={upcomingActions.owned}
+                                aria-disabled={upcomingActions.owned}
                               >
-                                {upcomingActions.wishlisted ? 'In Wishlist' : 'Add to wishlist'}
+                                {upcomingActions.owned ? 'In Library' : upcomingActions.wishlisted ? 'In Wishlist' : 'Add to wishlist'}
                               </button>
                             ) : (
                               <a
@@ -993,7 +1030,7 @@ export function HomeRedesign({
             <div className="home-side-card__header">
               <div>
                 <p className="wr-eyebrow">Limited time</p>
-                <h2 className="wr-heading" style={{ fontSize: '22px' }}>
+                <h2 className="wr-heading">
                   Free <em>Games</em>
                 </h2>
               </div>
@@ -1217,25 +1254,35 @@ export default function Discover({
     loadNews()
   }, [])
 
+  const searchAbortRef = useRef(null)
   const searchGames = useCallback(async (event, queryParam, platformParam) => {
     if (event?.preventDefault) event.preventDefault()
     const query = (queryParam !== undefined ? queryParam : searchTerm).trim()
     const platform = platformParam !== undefined ? platformParam : activePlatform
     if (!query) return
 
+    if (searchAbortRef.current) searchAbortRef.current.abort()
+    const controller = new AbortController()
+    searchAbortRef.current = controller
+
     setSearchSubmitted(true)
     setSearchLoading(true)
     setSearchError('')
     try {
-      const results = await searchGamesMulti(query, platform)
-      setSearchResults(results)
+      const results = await searchGamesMulti(query, platform, controller.signal)
+      if (!controller.signal.aborted) {
+        setSearchResults(results)
+      }
     } catch (error) {
+      if (error?.name === 'AbortError' || controller.signal.aborted) return
       setSearchError(error.message?.startsWith('Add your free RAWG')
         ? error.message
         : 'Search could not load. Check your connection and try again.')
       setSearchResults([])
     } finally {
-      setSearchLoading(false)
+      if (!controller.signal.aborted) {
+        setSearchLoading(false)
+      }
     }
   }, [searchTerm, activePlatform])
 

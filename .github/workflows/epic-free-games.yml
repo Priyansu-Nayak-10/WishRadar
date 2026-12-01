@@ -33,13 +33,14 @@ jobs:
         continue-on-error: true
         env:
           ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }}
+          RAWG_API_KEY: ${{ secrets.RAWG_API_KEY || secrets.VITE_RAWG_API_KEY }}
         run: npm run fetch:snapshots -- --skip-news
 
       - name: Commit snapshot when changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/epic-free-games.json public/data/gamerpower-free-games.json public/data/itad-deals.json public/data/always-free-games.json public/data/fx-rates.json
+          git add public/data/epic-free-games.json public/data/gamerpower-free-games.json public/data/itad-deals.json public/data/always-free-games.json public/data/fx-rates.json public/data/game-meta.json public/data/itad-popularity.json
           git diff --cached --quiet && exit 0
           git commit -m "Update WishRadar data snapshots"
           git pull --rebase origin main

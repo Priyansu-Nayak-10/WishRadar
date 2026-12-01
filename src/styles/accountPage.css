@@ -22,24 +22,23 @@
   font-size: 14px;
   font-weight: 500;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(12px);
   animation: toastFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .account-toast--info {
-  background: rgba(13, 24, 41, 0.95);
+  background: #0D1829;
   border: 1px solid var(--accent, #168cff);
   color: #fff;
 }
 
 .account-toast--success {
-  background: rgba(10, 36, 22, 0.95);
+  background: #0A2416;
   border: 1px solid #10b981;
   color: #34d399;
 }
 
 .account-toast--error {
-  background: rgba(38, 12, 12, 0.95);
+  background: #260C0C;
   border: 1px solid #ef4444;
   color: #f87171;
 }
@@ -712,6 +711,10 @@
   margin: 0 0 10px;
 }
 
+.confirm-dialog-title--danger {
+  color: var(--danger, #F87171);
+}
+
 .confirm-dialog-desc {
   font-size: 14px;
   color: #8c9bb0;
@@ -726,10 +729,88 @@
 }
 
 .confirm-btn--destructive {
-  background: #ef4444;
+  background: var(--danger, #ef4444);
   color: #fff;
 }
 
 .confirm-btn--destructive:hover {
   background: #dc2626;
+}
+
+.account-card--danger {
+  border-color: rgba(248, 113, 113, 0.25);
+  background: rgba(248, 113, 113, 0.02);
+}
+
+.account-card--danger h3 {
+  color: var(--danger, #F87171);
+}
+
+.account-danger-body {
+  padding: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.account-danger-text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted, #94a3b8);
+  line-height: 1.5;
+}
+
+.account-danger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid var(--danger, #ef4444);
+  color: var(--danger, #ef4444);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.account-danger-btn:hover:not(:disabled),
+.account-danger-btn:focus-visible:not(:disabled) {
+  background: rgba(248, 113, 113, 0.12);
+}
+
+.account-danger-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.account-load-error {
+  margin-bottom: 20px;
+}
+
+.account-load-error__btn {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  margin-left: 12px;
+}
+
+.delete-dialog-input-wrap {
+  margin: 16px 0;
+}
+
+.delete-dialog-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-muted, #cbd5e1);
+  margin-bottom: 8px;
+}
+
+.delete-dialog-input {
+  width: 100%;
+}
+
+.delete-dialog-input.is-confirmed {
+  border-color: var(--danger, #ef4444);
 }

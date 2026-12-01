@@ -29,7 +29,11 @@ export default function TimeLeft({
   if (!label) return null
   const tone = explicitTone ?? getTimeTone(endDate, now)
   const baseClass =
-    variant === 'badge' ? `wr-badge wr-badge--time-${tone}` : `wr-time wr-time--${tone}`
+    variant === 'badge'
+      ? `wr-badge wr-badge--time-${tone}`
+      : variant === 'chip'
+        ? `wr-time-chip wr-time-chip--${tone}`
+        : `wr-time wr-time--${tone}`
   const title = formatExactTooltip(endDate)
 
   return (

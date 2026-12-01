@@ -1,31 +1,62 @@
-import { memo } from 'react'
-import SafeImage from './SafeImage'
+import { memo, useMemo } from 'react'
+import FullBleedCard from './cards/FullBleedCard'
 import TimeLeft from './TimeLeft'
+import { buildCardImageCandidates } from '../lib/cardImages'
 import {
   formatStoreName,
+  formatShortStoreName,
   formatDealPrice,
-  formatDealExpiry,
+  formatShortDealTime,
   formatDealTitle,
+  selectDealBadges,
 } from '../lib/dealsData'
 import {
   FlameIcon,
   HeartIcon,
   CheckIcon,
   StoreIcon,
+  SteamIcon,
 } from './icons'
+
+const DEAL_SKELETON_BOTTOM = (
+  <>
+    <div className="deal-card__skel-title lr-skeleton" />
+    <div className="deal-card__skel-meta lr-skeleton" />
+    <div className="deal-card__skel-price lr-skeleton" />
+    <div className="deal-card__skel-cta lr-skeleton" />
+  </>
+)
 
 const DealCard = memo(function DealCard({
   deal,
   getGameActions,
+  loading = false,
 }) {
+  const candidates = useMemo(
+    () => (deal ? buildCardImageCandidates({ steamAppId: deal.steamAppId, image: deal.image }) : []),
+    [deal]
+  )
+
+  if (loading) {
+    return (
+      <FullBleedCard
+        loading
+        className="deal-card-redesign deal-card-redesign--skeleton"
+        skeletonBottom={DEAL_SKELETON_BOTTOM}
+      />
+    )
+  }
+
   if (!deal || !deal.itadId) return null
 
   const resolvedStore = formatStoreName(deal.shop?.name || 'PC Store')
-  const discount = Math.round(Number(deal.cut || 0))
+  const shortStore = formatShortStoreName(deal.shop?.name || 'PC Store')
   const salePrice = Number(deal.price || 0)
   const regularPrice = Number(deal.regular || 0)
-  const expiryLabel = formatDealExpiry(deal.expiry)
+  const expiryLabel = formatShortDealTime(deal.expiry)
   const displayTitle = formatDealTitle(deal.title) || deal.title || 'Game'
+  const finalDealUrl = deal.directUrl || deal.url || '#'
+  const { badges, tooltip: badgesTooltip } = selectDealBadges(deal)
 
   const actions =
     typeof getGameActions === 'function'
@@ -35,121 +66,185 @@ const DealCard = memo(function DealCard({
           image: deal.image,
           source: 'deal',
           sourceId: deal.itadId,
-          url: deal.url,
+          url: finalDealUrl,
         })
       : { owned: false, wishlisted: false, onToggleOwned: () => {}, onToggleWishlist: () => {} }
 
-  return (
-    <article className="deal-card-redesign" data-testid="deal-card">
-      {/* Background Image covering entire card */}
-      <div className="deal-card__media">
-        <SafeImage
-          steamAppID={deal.steamAppId}
-          src={deal.image}
-          alt={displayTitle}
-          className="deal-card__image"
-          fallbackText={displayTitle.slice(0, 1)}
-        />
-      </div>
-
-      {/* Dark gradient fade over bottom of image */}
-      <div className="deal-card__fade" aria-hidden="true" />
-
-      {/* Top row: discount badge, record/new-low badge, wishlist heart */}
-      <div className="deal-card__tags">
-        {discount > 0 && (
-          <span className="wr-badge wr-badge--discount">-{discount}%</span>
-        )}
-        {deal.isLowestEver ? (
+  const topLeftSlot = (
+    <div className="deal-card__tags" title={badgesTooltip || undefined}>
+      {badges.map((b) => {
+        if (b.type === 'discount') {
+          return (
+            <span key="discount" className="wr-badge wr-badge--discount">
+              {b.label}
+            </span>
+          )
+        }
+        if (b.type === 'record') {
+          return (
+            <span
+              key="record"
+              className="wr-badge wr-badge--record"
+              title={badgesTooltip || 'Lowest ever'}
+              aria-label="Lowest ever"
+            >
+              <FlameIcon gradient={false} size={12} />
+              <span>{b.label}</span>
+            </span>
+          )
+        }
+        if (b.type === 'top-pick') {
+          return (
+            <span
+              key="top-pick"
+              className="wr-badge wr-badge--top-pick"
+              title={badgesTooltip || 'Top Pick'}
+            >
+              {b.label}
+            </span>
+          )
+        }
+        if (b.type === 'tier') {
+          return (
+            <span
+              key="tier"
+              className={`wr-badge wr-badge--tier-${String(b.tier).toLowerCase()}`}
+              title={badgesTooltip || `Tier: ${b.tier}`}
+            >
+              {b.label}
+            </span>
+          )
+        }
+        return (
           <span
-            className="wr-badge wr-badge--record"
-            title="Lowest ever"
-            aria-label="Lowest ever"
-          >
-            <FlameIcon gradient={false} size={12} />
-            <span className="deal-card__flag-text">Lowest ever</span>
-          </span>
-        ) : deal.isNewLow ? (
-          <span
+            key="accent"
             className="wr-badge wr-badge--accent"
-            title="New low"
-            aria-label="New low"
+            title={badgesTooltip || b.label}
           >
-            <span className="deal-card__flag-text">New low</span>
+            {b.label}
+          </span>
+        )
+      })}
+    </div>
+  )
+
+  const topRightSlot = (
+    <>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          if (!actions.owned) actions.onToggleWishlist()
+        }}
+        disabled={actions.owned}
+        className={`wr-icon-btn wr-icon-btn--round wr-icon-btn--sm ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
+        aria-pressed={Boolean(actions.wishlisted)}
+        aria-disabled={Boolean(actions.owned)}
+        aria-label={actions.owned ? `${deal.title} is in your library` : actions.wishlisted ? `Remove ${deal.title} from wishlist` : `Add ${deal.title} to wishlist`}
+        title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'In Wishlist' : 'Add to Wishlist'}
+      >
+        <HeartIcon size={15} />
+      </button>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          actions.onToggleOwned()
+        }}
+        className={`wr-icon-btn wr-icon-btn--round wr-icon-btn--sm ${actions.owned ? 'is-on' : ''}`}
+        aria-pressed={Boolean(actions.owned)}
+        aria-label={actions.owned ? `Remove ${deal.title} from owned` : `Mark ${deal.title} as owned`}
+        title={actions.owned ? 'Owned in Library' : 'I own this'}
+      >
+        <CheckIcon size={15} strokeWidth={2.4} />
+      </button>
+    </>
+  )
+
+  return (
+    <FullBleedCard
+      title={displayTitle}
+      imageCandidates={candidates}
+      imageResetKey={`${deal.itadId}|${deal.steamAppId || ''}|${deal.image || ''}`}
+      topLeft={topLeftSlot}
+      topRight={topRightSlot}
+      className="deal-card-redesign"
+      testId="deal-card"
+    >
+      {/* Row D: Title, max 2 lines, grows upward */}
+      <h3 className="wr-title deal-card__title" title={deal.title} aria-label={deal.title}>
+        {displayTitle}
+      </h3>
+
+      {/* Row C: Single non-wrapping meta line, fixed height */}
+      <div className="deal-card__meta-row">
+        <span className="wr-store-chip" title={resolvedStore}>
+          <StoreIcon store={resolvedStore} size={13} />
+          <span>{shortStore}</span>
+        </span>
+        {deal.reviewPercent != null ? (
+          <span
+            className="wr-review-chip"
+            title={deal.reviewCount ? `${deal.reviewCount.toLocaleString()} Steam reviews (${deal.reviewPercent}% positive)` : `${deal.reviewPercent}% positive`}
+          >
+            ★ {deal.reviewPercent}%
+          </span>
+        ) : deal.metacritic != null ? (
+          <span className="wr-review-chip" title={`Metascore: ${deal.metacritic}/100`}>
+            MC {deal.metacritic}
           </span>
         ) : null}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            actions.onToggleWishlist()
-          }}
-          className={`wr-icon-btn wr-icon-btn--round wr-icon-btn--sm ${actions.wishlisted ? 'is-on' : ''}`}
-          aria-pressed={Boolean(actions.wishlisted)}
-          aria-label={actions.wishlisted ? `Remove ${deal.title} from wishlist` : `Add ${deal.title} to wishlist`}
-          title={actions.wishlisted ? 'In Wishlist' : 'Add to Wishlist'}
-        >
-          <HeartIcon />
-        </button>
+        {expiryLabel && (
+          <span className="deal-card__time-slot">
+            <TimeLeft endDate={deal.expiry} label={expiryLabel} variant="chip" />
+          </span>
+        )}
       </div>
 
-      {/* Overlay content over the bottom fade */}
-      <div className="deal-card__body">
-        <h3 className="wr-title" title={deal.title}>
-          {displayTitle}
-        </h3>
+      {/* Row B: Price row, fixed height */}
+      <div className="deal-card__prices-row">
+        <strong className="wr-price-sale">
+          {formatDealPrice(salePrice)}
+        </strong>
+        {regularPrice > salePrice && (
+          <del className="wr-price-old">
+            {formatDealPrice(regularPrice)}
+          </del>
+        )}
+      </div>
 
-        <div className="deal-card__meta-row">
-          <span className="wr-store-chip">
-            <StoreIcon store={resolvedStore} size={14} />
-            {resolvedStore}
-          </span>
-          {expiryLabel ? (
-            <TimeLeft endDate={deal.expiry} label={expiryLabel} />
-          ) : null}
-        </div>
+      {/* Row A: CTA + optional Steam icon, fixed height */}
+      <div className="deal-card__actions-row">
+        <a
+          href={finalDealUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="wr-cta"
+          aria-label={`Get deal for ${deal.title} (opens in new tab)`}
+          onClick={(e) => {
+            if (!finalDealUrl || finalDealUrl === '#') e.preventDefault()
+          }}
+        >
+          Get deal
+          <span className="sr-only"> (opens in new tab)</span>
+        </a>
 
-        <div className="deal-card__prices-row">
-          <strong className="wr-price-sale">
-            {formatDealPrice(salePrice)}
-          </strong>
-          {regularPrice > salePrice && (
-            <del className="wr-price-old">
-              {formatDealPrice(regularPrice)}
-            </del>
-          )}
-        </div>
-
-        <div className="deal-card__actions-row">
+        {deal.steamUrl && resolvedStore !== 'Steam' && (
           <a
-            href={deal.url || '#'}
+            href={deal.steamUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="wr-cta"
-            onClick={(e) => {
-              if (!deal.url || deal.url === '#') e.preventDefault()
-            }}
+            className="wr-icon-btn deal-card__steam-link"
+            title="View on Steam"
+            aria-label={`View ${deal.title} on Steam`}
           >
-            Get deal
+            <SteamIcon size={14} />
           </a>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              actions.onToggleOwned()
-            }}
-            className={`wr-icon-btn ${actions.owned ? 'is-on' : ''}`}
-            aria-pressed={Boolean(actions.owned)}
-            aria-label={actions.owned ? `Remove ${deal.title} from owned` : `Mark ${deal.title} as owned`}
-            title={actions.owned ? 'Owned in Library' : 'I own this'}
-          >
-            <CheckIcon />
-          </button>
-        </div>
+        )}
       </div>
-    </article>
+    </FullBleedCard>
   )
 })
 

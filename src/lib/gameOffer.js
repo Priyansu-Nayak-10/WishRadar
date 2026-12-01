@@ -3,7 +3,7 @@ import { matchDealForGame, formatDealPrice, formatStoreName } from './dealsData.
 import { normalizeRawgStore, sortStoresByPriority } from './rawgStores.js'
 import { fetchWithTimeout } from './snapshots.js'
 
-const ITAD_PRICE_CACHE_KEY = 'wishradar_itad_price_'
+const ITAD_PRICE_CACHE_KEY = 'wishradar_itad_price_v2_'
 const ITAD_CACHE_TTL_MS = 30 * 60 * 1000 // 30 minutes
 
 function pickRawgFallback(rawgStores = [], preferredStoreName = null) {
@@ -125,7 +125,40 @@ export function resolveGameOffer(game, sources = {}) {
     }
   }
 
-  // 3. Existing deals snapshot (itad-deals.json)
+  // 3. ITAD stores already attached on the game (e.g. from ITAD search) or livePrice.stores
+  const preloadedStores = Array.isArray(game.stores) && game.stores[0]?.store
+    ? game.stores
+    : []
+  const liveStores = Array.isArray(livePrice?.stores) ? livePrice.stores : []
+  const itadStores = liveStores.length > 0 ? liveStores : preloadedStores
+
+  if (itadStores.length > 0) {
+    const best = itadStores[0]
+    const discount = Math.round(Number(best.cut || 0))
+    const storeName = formatStoreName(best.store || 'Store')
+    const historyLow = livePrice?.historyLow ?? game.historyLow ?? null
+    const isLowestEver = historyLow !== null && best.price <= historyLow
+    return {
+      type: discount > 0 ? 'deal' : 'price',
+      badge: discount > 0 ? `-${discount}%` : null,
+      badgeType: discount > 0 ? 'sale' : null,
+      price: best.price,
+      formattedPrice: formatDealPrice(best.price),
+      regular: best.regular,
+      formattedRegular: best.regular > best.price ? formatDealPrice(best.regular) : null,
+      discount,
+      store: storeName,
+      isLowestEver,
+      historyLow,
+      formattedHistoryLow: historyLow != null ? formatDealPrice(historyLow) : null,
+      expiry: best.expiry || null,
+      ctaText: discount > 0 ? `Get deal on ${storeName}` : `View on ${storeName}`,
+      ctaUrl: best.url || null,
+      stores: itadStores,
+    }
+  }
+
+  // 4. Existing deals snapshot (itad-deals.json)
   if (Array.isArray(deals) && deals.length > 0) {
     const matchedDeal = matchDealForGame(game, deals)
     if (matchedDeal && typeof matchedDeal.price === 'number') {
@@ -146,19 +179,24 @@ export function resolveGameOffer(game, sources = {}) {
         discount,
         store: storeName,
         isLowestEver: Boolean(matchedDeal.isLowestEver),
+        historyLow: matchedDeal.historyLow ?? null,
+        formattedHistoryLow: matchedDeal.historyLow != null ? formatDealPrice(matchedDeal.historyLow) : null,
         expiry: matchedDeal.expiry || null,
-        ctaText: matchedDeal.url ? 'Get deal' : (fallback ? `View on ${fallback.name}` : 'Get deal'),
+        ctaText: matchedDeal.url
+          ? (discount > 0 ? `Get deal on ${storeName}` : `View on ${storeName}`)
+          : (fallback ? `View on ${fallback.name}` : 'Get deal'),
         ctaUrl,
+        stores: [],
       }
     }
   }
 
-  // 4. Live ITAD price result
+  // 5. Live ITAD price result (single-deal fallback shape)
   if (livePrice) {
     const deal = livePrice.deal || (typeof livePrice.price === 'number' ? livePrice : null)
     if (deal && typeof deal.price === 'number') {
       const discount = Math.round(Number(deal.cut || 0))
-      const storeName = formatStoreName(deal.shop?.name || deal.shop || 'Store')
+      const storeName = formatStoreName(deal.shop?.name || deal.shop || deal.store || 'Store')
       const fallback = pickRawgFallback(rawgStores, storeName)
       const ctaUrl = deal.url || fallback?.url || null
       return {
@@ -172,20 +210,30 @@ export function resolveGameOffer(game, sources = {}) {
         discount,
         store: storeName,
         isLowestEver: Boolean(deal.isLowestEver),
+        historyLow: livePrice.historyLow ?? deal.historyLow ?? null,
+        formattedHistoryLow: (livePrice.historyLow ?? deal.historyLow) != null
+          ? formatDealPrice(livePrice.historyLow ?? deal.historyLow)
+          : null,
         expiry: deal.expiry || null,
-        ctaText: deal.url ? 'Get deal' : (fallback ? `View on ${fallback.name}` : 'Get deal'),
+        ctaText: deal.url
+          ? (discount > 0 ? `Get deal on ${storeName}` : `View on ${storeName}`)
+          : (fallback ? `View on ${fallback.name}` : 'Get deal'),
         ctaUrl,
+        stores: liveStores,
       }
     }
 
     if (livePrice.status === 'no_deal') {
-      const fallback = pickRawgFallback(rawgStores)
+      const historyLow = livePrice.historyLow ?? game.historyLow ?? null
       return {
         type: 'no_deal',
-        message: 'No current price from tracked stores',
+        message: 'No active deals right now',
+        historyLow,
+        formattedHistoryLow: historyLow != null ? formatDealPrice(historyLow) : null,
         canFetchLive: false,
-        ctaUrl: fallback?.url || null,
-        ctaText: fallback ? `View on ${fallback.name}` : null,
+        ctaUrl: null,
+        ctaText: null,
+        stores: [],
       }
     }
   }
@@ -218,12 +266,17 @@ export function resolveGameOffer(game, sources = {}) {
  * Fetch a single game price from /api/itad-prices, cached in sessionStorage for 30 minutes.
  * Returns { status: 'found' | 'no_deal', deal: Object|null, itadId: string|null }.
  */
-export async function fetchLiveItadPrice(rawTitle, signal) {
-  if (!rawTitle || typeof rawTitle !== 'string') return { status: 'no_deal', deal: null, itadId: null }
-  const tKey = titleKey(rawTitle)
-  if (!tKey) return { status: 'no_deal', deal: null, itadId: null }
+export async function fetchLiveItadPrice(gameOrTitle, signal) {
+  const isObj = typeof gameOrTitle === 'object' && gameOrTitle !== null
+  const rawTitle = isObj ? (gameOrTitle.title || gameOrTitle.name || '') : String(gameOrTitle || '')
+  const itadId = isObj ? (gameOrTitle.itadId || null) : null
+  const steamAppId = isObj ? (gameOrTitle.steamAppId || null) : null
 
-  const cacheKey = `${ITAD_PRICE_CACHE_KEY}${tKey}`
+  if (!rawTitle && !itadId) return { status: 'no_deal', deal: null, stores: [], historyLow: null, itadId: null }
+  const tKey = titleKey(rawTitle)
+  if (!tKey && !itadId) return { status: 'no_deal', deal: null, stores: [], historyLow: null, itadId: null }
+
+  const cacheKey = `${ITAD_PRICE_CACHE_KEY}${itadId ? `id_${itadId}` : tKey}`
 
   // 1. Check sessionStorage cache
   try {
@@ -241,10 +294,21 @@ export async function fetchLiveItadPrice(rawTitle, signal) {
   // 2. Query /api/itad-prices
   let response
   try {
-    response = await fetchWithTimeout(
-      `/api/itad-prices?titles=${encodeURIComponent(rawTitle.trim())}`,
-      { signal }
-    )
+    if (itadId || steamAppId) {
+      response = await fetchWithTimeout('/api/itad-prices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          titles: [{ itadId, title: rawTitle.trim(), steamAppId }],
+        }),
+        signal,
+      })
+    } else {
+      response = await fetchWithTimeout(
+        `/api/itad-prices?titles=${encodeURIComponent(rawTitle.trim())}`,
+        { signal }
+      )
+    }
   } catch (err) {
     if (err?.name === 'AbortError') throw err
     const netErr = new Error(
@@ -276,13 +340,21 @@ export async function fetchLiveItadPrice(rawTitle, signal) {
   }
 
   const result = await response.json()
-  const priceEntry = result?.prices?.[rawTitle.trim()] || Object.values(result?.prices || {})[0] || null
+  const priceEntry =
+    (itadId && result?.prices?.[itadId]) ||
+    result?.prices?.[rawTitle.trim()] ||
+    Object.values(result?.prices || {})[0] ||
+    null
   const dealData = priceEntry?.deal || null
+  const stores = Array.isArray(priceEntry?.stores) ? priceEntry.stores : []
 
   const payload = {
-    status: dealData ? 'found' : 'no_deal',
+    status: (dealData || stores.length > 0) ? 'found' : 'no_deal',
     deal: dealData,
-    itadId: priceEntry?.itadId || null,
+    stores,
+    historyLow: priceEntry?.historyLow ?? null,
+    itadId: priceEntry?.itadId || itadId || null,
+    steamAppId: priceEntry?.steamAppId || steamAppId || null,
   }
 
   // 3. Cache valid response
