@@ -680,6 +680,21 @@
 }
 
 @media (max-width: 480px) {
+  .free-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .free-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .free-tab {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
   .free-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
