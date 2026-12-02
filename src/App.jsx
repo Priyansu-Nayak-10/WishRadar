@@ -23,6 +23,7 @@ import {
   AccountIcon,
 } from './components/icons'
 import './App.css'
+import './styles/appShell.css'
 import './styles/cardSystem.css'
 
 // Route-level code-splitting: lazy load pages and heavy overlays
