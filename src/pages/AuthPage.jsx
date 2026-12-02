@@ -11,6 +11,14 @@ import { ArrowLeftIcon } from '../components/icons'
  * - Right panel: Tidy form card with plain inline "Back to home" link, neutral social buttons,
  *   tighter spacing to avoid vertical scrolling on laptops, and inline validation.
  */
+function formatAuthError(err, fallback) {
+  const msg = String(err?.message || '').trim()
+  if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+    return 'Unable to reach the sign-in server. Please check your connection or try again.'
+  }
+  return msg || fallback
+}
+
 export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBackToLanding, onNavigate }) {
   const [mode, setMode] = useState(initialMode) // 'signin' | 'signup' | 'forgot'
   const [name, setName] = useState('')
@@ -124,7 +132,7 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
       }
     } catch (err) {
       setMessage({
-        text: err.message || 'An error occurred during authentication. Please try again.',
+        text: formatAuthError(err, 'An error occurred during authentication. Please try again.'),
         type: 'error',
       })
     } finally {
@@ -149,7 +157,10 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
       })
       if (error) throw error
     } catch (err) {
-      setMessage({ text: err.message || 'Google sign-in failed.', type: 'error' })
+      setMessage({
+        text: formatAuthError(err, 'Google sign-in failed.'),
+        type: 'error',
+      })
       setLoading(false)
     }
   }
