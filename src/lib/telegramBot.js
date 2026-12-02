@@ -33,6 +33,3 @@ export function botUrl(startParam = '', customEnvValue) {
   }
   return `https://t.me/${username}?start=${encodeURIComponent(startParam.trim())}`
 }
-
-export const TELEGRAM_BOT_USERNAME = getTelegramBotUsername()
-export const TELEGRAM_BOT_URL = botUrl()

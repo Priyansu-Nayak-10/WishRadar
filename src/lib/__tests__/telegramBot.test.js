@@ -34,6 +34,10 @@ describe('telegramBot helper', () => {
 
   it('builds the deep-link bot URL with encoded start param', () => {
     assert.equal(
+      botUrl('link1234'),
+      'https://t.me/WishRadar_bot?start=link1234'
+    )
+    assert.equal(
       botUrl('link1234', 'WishRadar_bot'),
       'https://t.me/WishRadar_bot?start=link1234'
     )
