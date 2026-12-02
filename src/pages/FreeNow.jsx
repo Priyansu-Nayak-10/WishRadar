@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import '../styles/freeNowPage.css'
 import FullBleedCard from '../components/cards/FullBleedCard.jsx'
 import CustomSelect from '../components/CustomSelect.jsx'
 import Pagination from '../components/Pagination.jsx'
@@ -35,7 +36,6 @@ import {
   StoreIcon,
   CalendarIcon,
   RotateCcwIcon,
-  ChevronDownIcon,
 } from '../components/icons'
 
 const GAMERPOWER_API = 'https://www.gamerpower.com/api/giveaways'
@@ -46,8 +46,8 @@ const SEARCH_DEBOUNCE_MS = 250
 
 const CLAIM_TYPE_TABS = [
   { label: 'Games', value: 'games' },
-  { label: 'DLC & Loot', value: 'dlc' },
-  { label: 'Early Access', value: 'early' },
+  { label: 'DLC & loot', value: 'dlc' },
+  { label: 'Early access', value: 'early' },
 ]
 
 function getClaimTypeBucket(game) {
@@ -192,7 +192,7 @@ const FreeCard = memo(function FreeCard({
           aria-disabled={actions.owned}
           disabled={actions.owned}
           aria-label={actions.owned ? `${title} is in your library` : actions.wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`}
-          title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'In Wishlist' : 'Add to Wishlist'}
+          title={actions.owned ? 'In library (owned)' : actions.wishlisted ? 'In wishlist' : 'Add to wishlist'}
           onClick={(e) => {
             e.stopPropagation()
             if (!actions.owned) actions.onToggleWishlist()
@@ -350,7 +350,7 @@ const ComingSoonCard = memo(function ComingSoonCard({
           aria-pressed={Boolean(actions.wishlisted)}
           aria-disabled={actions.owned}
           aria-label={actions.owned ? `${title} is in your library` : actions.wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`}
-          title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
+          title={actions.owned ? 'In library (owned)' : actions.wishlisted ? 'Saved to wishlist' : 'Add to wishlist'}
         >
           <HeartIcon size={15} />
         </button>
@@ -1073,7 +1073,7 @@ export default function FreeNow({
             className={`free-tab ${tab === 'claim' ? 'is-active' : ''}`}
             onClick={() => handleTabSelect('claim')}
           >
-            Claim Now
+            Claim now
           </button>
           <button
             type="button"
@@ -1091,7 +1091,7 @@ export default function FreeNow({
             className={`free-tab ${tab === 'always' ? 'is-active' : ''}`}
             onClick={() => handleTabSelect('always')}
           >
-            Always Free
+            Always free
           </button>
         </div>
       </header>
@@ -1167,21 +1167,14 @@ export default function FreeNow({
                 </button>
               ))}
 
-              <div className="free-sort-wrapper">
-                <select
-                  className="wr-chip free-sort-select"
-                  value={sort}
-                  onChange={(e) => handleSortSelect(e.target.value)}
-                  aria-label="Sort free games"
-                >
-                  {SORT_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDownIcon size={16} className="free-sort-chevron" />
-              </div>
+              <CustomSelect
+                options={SORT_OPTIONS}
+                value={sort}
+                ariaLabel="Sort free games"
+                prefixLabel="Sort:"
+                className="free-sort-dropdown"
+                onChange={(nextSort) => handleSortSelect(nextSort)}
+              />
             </div>
 
             {(hiddenOwnedCount > 0 || store !== 'all' || sort !== 'ending' || showOwned) && (

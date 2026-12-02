@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react'
+import '../styles/dealsPage.css'
 import DealCard from '../components/DealCard'
 import DealsSaleLink from '../components/DealsSaleLink'
+import CustomSelect from '../components/CustomSelect'
 import Pagination from '../components/Pagination'
 import {
   FlameIcon,
@@ -27,6 +29,14 @@ const PRICE_CAP_OPTIONS = [
   { label: 'Under ₹500', value: 500 },
   { label: 'Under ₹1,000', value: 1000 },
   { label: 'Under ₹2,000', value: 2000 },
+]
+
+const DEALS_SORT_OPTIONS = [
+  { value: 'deals', label: 'Best deals' },
+  { value: 'savings', label: 'Biggest discount' },
+  { value: 'price', label: 'Lowest price' },
+  { value: 'newest', label: 'Newest release' },
+  { value: 'expiry', label: 'Ending soon' },
 ]
 
 function SkeletonCard() {
@@ -466,28 +476,21 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
             aria-pressed={wellReviewed}
             title="Show only games with 75%+ positive reviews"
           >
-            ★ Well reviewed
+            <StarIcon size={14} aria-hidden="true" /> Well reviewed
           </button>
 
-          {/* Sort Select (Phase 6) */}
-          <div className="deals-sort-wrapper">
-            <select
-              className="wr-chip deals-sort-select"
-              value={sort}
-              onChange={(e) => {
-                setSort(e.target.value)
-                setPage(1)
-              }}
-              aria-label="Sort deals"
-            >
-              <option value="deals">Best deals</option>
-              <option value="savings">Biggest discount</option>
-              <option value="price">Lowest price</option>
-              <option value="newest">Newest release</option>
-              <option value="expiry">Ending soon</option>
-            </select>
-            <ChevronDownIcon size={16} className="deals-sort-chevron" />
-          </div>
+          {/* Sort Select */}
+          <CustomSelect
+            options={DEALS_SORT_OPTIONS}
+            value={sort}
+            ariaLabel="Sort deals"
+            prefixLabel="Sort:"
+            className="deals-sort-dropdown"
+            onChange={(nextSort) => {
+              setSort(nextSort)
+              setPage(1)
+            }}
+          />
 
           <button
             type="button"

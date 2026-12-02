@@ -65,7 +65,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link"
                   onClick={(e) => handleInternalClick(e, 'free')}
                 >
-                  Free Now
+                  Free now
                 </a>
               </li>
               <li>
@@ -92,7 +92,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link"
                   onClick={(e) => handleInternalClick(e, 'upcoming')}
                 >
-                  Upcoming
+                  Coming Next
                 </a>
               </li>
               <li>
@@ -143,7 +143,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
 
           {/* Column 4: Data credits */}
           <div className="footer-col">
-            <h4 className="footer-heading">Data Credits</h4>
+            <h4 className="footer-heading">Data credits</h4>
             <ul className="footer-links footer-credits">
               <li>
                 <a
@@ -230,7 +230,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
               className="footer-link"
               onClick={(e) => handleInternalClick(e, 'privacy')}
             >
-              Privacy Policy
+              Privacy policy
             </a>
             <span className="footer-sep" aria-hidden="true">{'\u00b7'}</span>
             <a
@@ -238,7 +238,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
               className="footer-link"
               onClick={(e) => handleInternalClick(e, 'terms')}
             >
-              Terms of Service
+              Terms of service
             </a>
             <span className="footer-sep" aria-hidden="true">{'\u00b7'}</span>
             <a
@@ -246,7 +246,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
               className="footer-link"
               onClick={(e) => handleInternalClick(e, 'data-deletion')}
             >
-              Data Deletion
+              Data deletion
             </a>
           </div>
           <span className="footer-copyright">

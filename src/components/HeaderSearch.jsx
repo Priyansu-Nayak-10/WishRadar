@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { SearchIcon, CloseIcon } from './icons'
 
 export default function HeaderSearch({
@@ -6,12 +6,10 @@ export default function HeaderSearch({
   submittedCategory = 'All',
   onSearchSubmit,
 }) {
-  const [query, setQuery] = useState(submittedQuery)
+  const [draft, setDraft] = useState({ submitted: submittedQuery, value: submittedQuery })
   const searchInputRef = useRef(null)
 
-  useEffect(() => {
-    setQuery(submittedQuery)
-  }, [submittedQuery])
+  const query = draft.submitted === submittedQuery ? draft.value : submittedQuery
 
   function submitShellSearch(event) {
     if (event?.preventDefault) event.preventDefault()
@@ -29,7 +27,7 @@ export default function HeaderSearch({
           ref={searchInputRef}
           value={query}
           onChange={(event) => {
-            setQuery(event.target.value)
+            setDraft({ submitted: submittedQuery, value: event.target.value })
           }}
           placeholder="Search games"
           aria-label="Search all games across PC and consoles"
@@ -41,7 +39,7 @@ export default function HeaderSearch({
             className="shell-search-clear"
             aria-label="Clear search"
             onClick={() => {
-              setQuery('')
+              setDraft({ submitted: submittedQuery, value: '' })
               searchInputRef.current?.focus()
             }}
           >

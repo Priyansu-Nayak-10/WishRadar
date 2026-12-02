@@ -151,7 +151,7 @@ describe('FullBleedCard & DealCard full-bleed redesign', () => {
       assert.ok(realHtml.includes('library_600x900.jpg'))
       assert.ok(realHtml.includes('-67%'))
       assert.ok(realHtml.includes('Lowest'))
-      assert.ok(!realHtml.includes('★ Pick'))
+      assert.ok(!realHtml.includes('wr-badge--top-pick'))
       assert.ok(realHtml.includes('wr-time-chip'))
       assert.ok(realHtml.includes('aria-pressed="true"'))
       assert.ok(realHtml.includes('Mark Red Dead Redemption 2 as owned'))

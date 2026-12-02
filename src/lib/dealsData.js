@@ -179,7 +179,7 @@ export function selectDealBadges(deal = {}) {
     if (deal?.isLowestEver) {
       badges.push({ type: 'record', label: 'Lowest' })
     } else if (deal?.topPick) {
-      badges.push({ type: 'top-pick', label: '★ Pick' })
+      badges.push({ type: 'top-pick', label: 'Pick' })
     } else if (deal?.tier) {
       badges.push({ type: 'tier', tier: deal.tier, label: deal.tier })
     } else if (deal?.isNewLow) {

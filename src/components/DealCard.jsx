@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react'
+import '../styles/dealsPage.css'
 import FullBleedCard from './cards/FullBleedCard'
 import TimeLeft from './TimeLeft'
 import { buildCardImageCandidates } from '../lib/cardImages'
@@ -14,6 +15,7 @@ import {
   FlameIcon,
   HeartIcon,
   CheckIcon,
+  StarIcon,
   StoreIcon,
   SteamIcon,
 } from './icons'
@@ -100,7 +102,8 @@ const DealCard = memo(function DealCard({
               className="wr-badge wr-badge--top-pick"
               title={badgesTooltip || 'Top Pick'}
             >
-              {b.label}
+              <StarIcon size={12} aria-hidden="true" />
+              <span>{b.label}</span>
             </span>
           )
         }
@@ -189,7 +192,8 @@ const DealCard = memo(function DealCard({
             className="wr-review-chip"
             title={deal.reviewCount ? `${deal.reviewCount.toLocaleString()} Steam reviews (${deal.reviewPercent}% positive)` : `${deal.reviewPercent}% positive`}
           >
-            ★ {deal.reviewPercent}%
+            <StarIcon size={12} aria-hidden="true" />
+            <span>{deal.reviewPercent}%</span>
           </span>
         ) : deal.metacritic != null ? (
           <span className="wr-review-chip" title={`Metascore: ${deal.metacritic}/100`}>

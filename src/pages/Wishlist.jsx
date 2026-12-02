@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import SafeImage from '../components/SafeImage'
+import FullBleedCard from '../components/cards/FullBleedCard'
 import TimeLeft from '../components/TimeLeft'
+import { buildCardImageCandidates } from '../lib/cardImages'
 import {
   BellIcon,
   TrashIcon,
@@ -9,6 +11,7 @@ import {
   CheckIcon,
   CircleCheckIcon as CheckCircleIcon,
   FlameIcon,
+  StarIcon,
   ChevronDownIcon,
 } from '../components/icons'
 import {
@@ -175,194 +178,195 @@ function WishlistCard({
   const dealUrl = deal?.url || null
   const expiryLabel = deal?.expiry ? formatDealExpiry(deal.expiry, now) : null
   const freeWorthInr = freeGame?.worthInr > 0 ? formatWorthInr(freeGame.worthInr) : ''
+  const primaryImage = game.image || deal?.image || freeGame?.image || freeGame?.thumbnail || null
+  const resolvedSteamAppId = game.steamAppId || deal?.steamAppId || null
 
-  return (
-    <article className="wishlist-card-redesign">
-      <div className="wishlist-card-media">
-        <SafeImage
-          src={game.image || deal?.image || freeGame?.image || freeGame?.thumbnail}
-          steamAppID={game.steamAppId || deal?.steamAppId}
-          alt={game.title || 'Game cover'}
-          className="wishlist-card-img"
-          fallback={
-            <div className="wishlist-card-fallback" aria-hidden="true">
-              {(game.title || game.name || '?').slice(0, 1).toUpperCase()}
-            </div>
-          }
-        />
-        <div className="wishlist-card-vignette" aria-hidden="true" />
-      </div>
+  const candidates = useMemo(
+    () => buildCardImageCandidates({ steamAppId: resolvedSteamAppId, image: primaryImage }),
+    [resolvedSteamAppId, primaryImage]
+  )
 
-      <div className="wishlist-card-top">
-        <div className="wishlist-card-tags">
-          {cardState === 'free' && (
-            <span className="wr-badge wr-badge--free">Free now</span>
-          )}
-          {cardState === 'sale' && (
-            <>
-              <span className="wr-badge wr-badge--discount">
-                -{Math.round(Number(deal.cut))}%
+  const topLeftSlot = (
+    <>
+      {cardState === 'free' && (
+        <span className="wr-badge wr-badge--free">Free now</span>
+      )}
+      {cardState === 'sale' && (
+        <>
+          <span className="wr-badge wr-badge--discount">
+            -{Math.round(Number(deal.cut))}%
+          </span>
+          {(goodEval.fires || (userEval.fires && userEval.isNearLow)) && (
+            <span
+              className="wr-badge wr-badge--record"
+              title={deal.isLowestEver ? 'All-time low' : 'Near low'}
+              aria-label={deal.isLowestEver ? 'All-time low' : 'Near low'}
+            >
+              <FlameIcon gradient={false} size={12} />{' '}
+              <span className="badge-text">
+                {deal.isLowestEver ? 'All-time low' : 'Near low'}
               </span>
-              {(goodEval.fires || (userEval.fires && userEval.isNearLow)) && (
-                <span
-                  className="wr-badge wr-badge--record"
-                  title={deal.isLowestEver ? 'All-time low' : 'Near low'}
-                  aria-label={deal.isLowestEver ? 'All-time low' : 'Near low'}
-                >
-                  <FlameIcon gradient={false} size={12} />{' '}
-                  <span className="badge-text">
-                    {deal.isLowestEver ? 'All-time low' : 'Near low'}
-                  </span>
-                </span>
-              )}
-            </>
-          )}
-          {cardState === 'console' && (
-            <span className="wr-badge wr-badge--neutral">CONSOLE</span>
-          )}
-          {cardState === 'not_on_sale' && (
-            <span className="wr-badge wr-badge--neutral">
-              {priceLoading ? 'CHECKING PRICE' : 'NO CURRENT DEAL'}
             </span>
           )}
-        </div>
+        </>
+      )}
+      {cardState === 'console' && (
+        <span className="wr-badge wr-badge--neutral">CONSOLE</span>
+      )}
+      {cardState === 'not_on_sale' && (
+        <span className="wr-badge wr-badge--neutral">
+          {priceLoading ? 'CHECKING PRICE' : 'NO CURRENT DEAL'}
+        </span>
+      )}
+    </>
+  )
 
-        <div className="wishlist-card-actions">
-          <button
-            type="button"
-            className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--alert ${isAlertsOn ? 'is-on' : ''}`}
-            onClick={() => onUpdate(game.title, { notify: !isAlertsOn })}
-            aria-label={isAlertsOn ? 'Turn off price alerts' : 'Turn on price alerts'}
-            aria-pressed={isAlertsOn}
-            title={isAlertsOn ? 'Price alerts ON' : 'Price alerts OFF'}
-          >
-            <BellIcon active={isAlertsOn} size={18} />
-          </button>
-          <button
-            type="button"
-            className="wr-icon-btn wr-icon-btn--sm wr-icon-btn--danger"
-            onClick={() => onRemove(game.title)}
-            aria-label={`Remove ${game.title} from wishlist`}
-            title="Remove from wishlist"
-          >
-            <TrashIcon size={18} />
-          </button>
-        </div>
-      </div>
+  const topRightSlot = (
+    <>
+      <button
+        type="button"
+        className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round wr-icon-btn--alert ${isAlertsOn ? 'is-on' : ''}`}
+        onClick={() => onUpdate(game.title, { notify: !isAlertsOn })}
+        aria-label={isAlertsOn ? 'Turn off price alerts' : 'Turn on price alerts'}
+        aria-pressed={isAlertsOn}
+        title={isAlertsOn ? 'Price alerts ON' : 'Price alerts OFF'}
+      >
+        <BellIcon active={isAlertsOn} size={16} />
+      </button>
+      <button
+        type="button"
+        className="wr-icon-btn wr-icon-btn--sm wr-icon-btn--round wr-icon-btn--danger"
+        onClick={() => onRemove(game.title)}
+        aria-label={`Remove ${game.title} from wishlist`}
+        title="Remove from wishlist"
+      >
+        <TrashIcon size={16} />
+      </button>
+    </>
+  )
 
-      <div className="wishlist-card-bottom-overlay">
-        <h2 className="wr-title" title={game.title}>
-          {game.title}
-        </h2>
+  return (
+    <FullBleedCard
+      title={game.title || 'Game'}
+      imageCandidates={candidates}
+      imageResetKey={`${game.title}|${resolvedSteamAppId || ''}|${primaryImage || ''}`}
+      topLeft={topLeftSlot}
+      topRight={topRightSlot}
+      topRightCount={2}
+      className="wishlist-card-redesign"
+    >
+      <h2 className="wr-title wishlist-card__title" title={game.title}>
+        {game.title}
+      </h2>
 
-        <div className="wishlist-card-meta">
-          {cardState === 'console' ? (
-            <div className="wishlist-card-platforms">
-              {String(storeLabel)
-                .split(/\s*[,/|]+\s*/)
-                .filter(Boolean)
-                .map((plat) => (
-                  <span key={plat} className="wr-store-chip">
-                    {plat}
-                  </span>
-                ))}
-            </div>
-          ) : (
-            <span className="wr-store-chip">{storeLabel}</span>
-          )}
-          {expiryLabel && cardState === 'sale' && (
-            <TimeLeft endDate={deal.expiry} label={expiryLabel} now={now} />
-          )}
-        </div>
-
-        {cardState === 'free' && (
-          <div className="wishlist-details-group">
-            <div className="wishlist-price-row">
-              <span className="wishlist-price-free">Free</span>
-              {freeWorthInr && <del className="wr-price-old">{freeWorthInr}</del>}
-              {(freeGame?.end_date || freeGame?.endDate) && (
-                <TimeLeft
-                  endDate={freeGame.end_date || freeGame.endDate}
-                  label={formatCountdown(freeGame.end_date || freeGame.endDate, now)}
-                  now={now}
-                  className="wishlist-free-countdown"
-                />
-              )}
-            </div>
-            {claimUrl && (
-              <a
-                href={claimUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="wr-cta wr-cta--block wishlist-cta-btn"
-                aria-label={`Claim ${game.title} for free (opens in new tab)`}
-              >
-                Claim now <ExternalLinkIcon size={14} />
-                <span className="sr-only"> (opens in new tab)</span>
-              </a>
-            )}
-          </div>
-        )}
-
-        {cardState === 'sale' && (
-          <div className="wishlist-details-group">
-            <div className="wishlist-price-row">
-              <strong className="wr-price-sale">{formatDealPrice(deal.price)}</strong>
-              {Number(deal.regular) > Number(deal.price) && (
-                <del className="wr-price-old">{formatDealPrice(deal.regular)}</del>
-              )}
-            </div>
-            {dealUrl && (
-              <a
-                href={dealUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="wr-cta wr-cta--block wishlist-cta-btn"
-                aria-label={`View deal for ${game.title} (opens in new tab)`}
-              >
-                View deal <ExternalLinkIcon size={14} />
-                <span className="sr-only"> (opens in new tab)</span>
-              </a>
-            )}
-          </div>
-        )}
-
-        {cardState === 'not_on_sale' && (
-          <div className="wishlist-details-group">
-            {priceLoading ? (
-              <div className="lr-skeleton" style={{ height: '18px', width: '75%' }} />
-            ) : (
-              <div className="wishlist-price-row">
-                <span className="wishlist-price-regular">
-                  No current deal in Steam, Epic or EA Store
+      <div className="wishlist-card-meta">
+        {cardState === 'console' ? (
+          <div className="wishlist-card-platforms">
+            {String(storeLabel)
+              .split(/\s*[,/|]+\s*/)
+              .filter(Boolean)
+              .map((plat) => (
+                <span key={plat} className="wr-store-chip">
+                  {plat}
                 </span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {cardState === 'console' && (
-          <div className="wishlist-details-group">
-            <div className="wishlist-price-row">
-              <span className="wishlist-console-badge">Price tracking unavailable</span>
-            </div>
-            <div className="wishlist-console-links">
-              {getConsoleLinks(game.title, game.platform).map((lnk) => (
-                <a
-                  key={lnk.label}
-                  href={lnk.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="wishlist-console-link"
-                >
-                  {lnk.label} <ExternalLinkIcon size={16} />
-                </a>
               ))}
-            </div>
           </div>
+        ) : (
+          <span className="wr-store-chip">{storeLabel}</span>
+        )}
+        {expiryLabel && cardState === 'sale' && (
+          <TimeLeft endDate={deal.expiry} label={expiryLabel} now={now} variant="chip" />
         )}
       </div>
-    </article>
+
+      {cardState === 'free' && (
+        <div className="wishlist-details-group">
+          <div className="wishlist-price-row">
+            <span className="wishlist-price-free">Free</span>
+            {freeWorthInr && <del className="wr-price-old">{freeWorthInr}</del>}
+            {(freeGame?.end_date || freeGame?.endDate) && (
+              <TimeLeft
+                endDate={freeGame.end_date || freeGame.endDate}
+                label={formatCountdown(freeGame.end_date || freeGame.endDate, now)}
+                now={now}
+                variant="chip"
+                className="wishlist-free-countdown"
+              />
+            )}
+          </div>
+          {claimUrl && (
+            <a
+              href={claimUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="wr-cta wr-cta--block wishlist-cta-btn"
+              aria-label={`Claim ${game.title} for free (opens in new tab)`}
+            >
+              Claim now <ExternalLinkIcon size={14} />
+              <span className="sr-only"> (opens in new tab)</span>
+            </a>
+          )}
+        </div>
+      )}
+
+      {cardState === 'sale' && (
+        <div className="wishlist-details-group">
+          <div className="wishlist-price-row">
+            <strong className="wr-price-sale">{formatDealPrice(deal.price)}</strong>
+            {Number(deal.regular) > Number(deal.price) && (
+              <del className="wr-price-old">{formatDealPrice(deal.regular)}</del>
+            )}
+          </div>
+          {dealUrl && (
+            <a
+              href={dealUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="wr-cta wr-cta--block wishlist-cta-btn"
+              aria-label={`View deal for ${game.title} (opens in new tab)`}
+            >
+              View deal <ExternalLinkIcon size={14} />
+              <span className="sr-only"> (opens in new tab)</span>
+            </a>
+          )}
+        </div>
+      )}
+
+      {cardState === 'not_on_sale' && (
+        <div className="wishlist-details-group">
+          {priceLoading ? (
+            <div className="lr-skeleton" style={{ height: '18px', width: '75%' }} />
+          ) : (
+            <div className="wishlist-price-row">
+              <span className="wishlist-price-regular">
+                No current deal in Steam, Epic or EA Store
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {cardState === 'console' && (
+        <div className="wishlist-details-group">
+          <div className="wishlist-price-row">
+            <span className="wishlist-console-badge">Price tracking unavailable</span>
+          </div>
+          <div className="wishlist-console-links">
+            {getConsoleLinks(game.title, game.platform).map((lnk) => (
+              <a
+                key={lnk.label}
+                href={lnk.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="wishlist-console-link"
+              >
+                {lnk.label} <ExternalLinkIcon size={16} />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </FullBleedCard>
   )
 }
 
@@ -778,7 +782,7 @@ export default function Wishlist({
           </div>
         ) : games.length === 0 ? (
           <div className="wishlist-empty-redesign">
-            <div className="lr-art-fallback" aria-hidden="true">★</div>
+            <div className="lr-art-fallback" aria-hidden="true"><StarIcon size={14} /></div>
             <h2>Your Wishlist is waiting for its next great game.</h2>
             <p>Track price drops, giveaways, and sale alerts across your favorite titles.</p>
             <div className="wishlist-empty-actions">

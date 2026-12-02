@@ -1,4 +1,5 @@
 import { Component, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import '../styles/discoverPage.css'
 import {
   HeartIcon,
   CheckIcon,
@@ -875,9 +876,13 @@ export function HomeRedesign({
                             ? 'Top deal'
                             : slide.type === 'free'
                             ? 'Free now'
-                            : 'Upcoming'}
+                            : 'Coming Next'}
                         </span>
-                        <h1>{slide.title}</h1>
+                        {!isClone && index === normalizeActiveDotIndex(heroIndex, heroSlides.length) ? (
+                          <h1>{slide.title}</h1>
+                        ) : (
+                          <h2>{slide.title}</h2>
+                        )}
 
                         {slide.type === 'deal' && slide.price && (
                           <div className="home-hero-info">

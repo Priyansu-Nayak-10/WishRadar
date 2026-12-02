@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 const FALLBACK_COLORS = [
   '#1A2C47',
@@ -74,15 +74,16 @@ export function buildCardImageCandidates({ steamAppId, image } = {}) {
  * candidates are exhausted (falling back to the solid initials tile).
  */
 export function useCardImage(candidates = [], resetKey = '') {
-  const [candidateIdx, setCandidateIdx] = useState(0)
+  const [state, setState] = useState({ resetKey, idx: 0 })
 
-  useEffect(() => {
-    setCandidateIdx(0)
-  }, [resetKey])
+  const candidateIdx = state.resetKey === resetKey ? state.idx : 0
 
   const handleImageError = useCallback(() => {
-    setCandidateIdx((prev) => prev + 1)
-  }, [])
+    setState((prev) => ({
+      resetKey,
+      idx: (prev.resetKey === resetKey ? prev.idx : 0) + 1,
+    }))
+  }, [resetKey])
 
   const currentCandidate = candidates[candidateIdx] || null
   return { currentCandidate, candidateIdx, handleImageError }

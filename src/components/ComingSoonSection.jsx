@@ -370,7 +370,7 @@ export default function ComingSoonSection({
         <div className="coming-soon-section__header-left">
           <span className="coming-soon-section__kicker">On the radar</span>
           <h2 id="coming-soon-heading" className="coming-soon-section__title">
-            Upcoming <em>Releases</em>
+            Coming <em>Next</em>
           </h2>
           <p className="coming-soon-section__sub">Launches &amp; giveaways ahead</p>
         </div>

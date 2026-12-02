@@ -349,7 +349,7 @@ describe('dealsData helpers and logic (ITAD INR)', () => {
         topPick: true,
         tier: 'AA',
       })
-      assert.equal(pickAndTier.badges[1].label, '★ Pick')
+      assert.equal(pickAndTier.badges[1].label, 'Pick')
 
       const tierOnly = selectDealBadges({
         cut: 30,

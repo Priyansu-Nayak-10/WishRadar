@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react'
 import SafeImage from '../components/SafeImage'
+import FullBleedCard from '../components/cards/FullBleedCard'
+import { buildCardImageCandidates } from '../lib/cardImages'
 import {
   SearchIcon,
   LibraryIcon,
@@ -250,61 +252,62 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
       ) : (
         <div className="library-grid">
           {filteredGames.map((game) => (
-            <article className="library-card" key={game.title}>
-              <div className="library-card__media">
-                <SafeImage
-                  src={game.image}
-                  alt={game.title}
-                  fallbackText={game.title}
-                />
-              </div>
-
-              <div className="library-card__tags">
-                <span className="wr-badge wr-badge--accent">Owned</span>
-                {game.platform && (
-                  <span className="wr-store-chip library-card__platform-chip">
-                    {game.platform}
-                  </span>
-                )}
-              </div>
-
-              <div className="library-card__body">
-                <h2 className="wr-title" title={game.title}>
-                  {game.title}
-                </h2>
-                <div className="library-card__meta">
-                  <CheckIcon size={14} />
-                  <span>{formatLibrarySource(game.source)}</span>
-                </div>
-                <div className="library-card__actions">
-                  {game.sourceId && (
-                    <a
-                      href={
-                        game.source === 'deal'
-                          ? (game.url || '#')
-                          : game.source === 'gamerpower'
-                          ? `https://www.gamerpower.com/open/${game.sourceId}`
-                          : '#'
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="wr-cta wr-cta--secondary library-card__store-btn"
-                    >
-                      Store page <ExternalLinkIcon size={16} />
-                    </a>
+            <FullBleedCard
+              key={game.title}
+              title={game.title}
+              imageCandidates={buildCardImageCandidates({
+                steamAppId: game.steamAppId || null,
+                image: game.image || null,
+              })}
+              imageResetKey={`${game.title}|${game.steamAppId || ''}|${game.image || ''}`}
+              topLeft={
+                <>
+                  <span className="wr-badge wr-badge--accent">Owned</span>
+                  {game.platform && (
+                    <span className="wr-badge wr-badge--neutral" title={game.platform}>
+                      {game.platform}
+                    </span>
                   )}
-                  <button
-                    type="button"
-                    className="wr-icon-btn wr-icon-btn--danger library-card__remove-btn"
-                    onClick={() => onRemove?.(game.title)}
-                    aria-label={`Remove ${game.title} from library`}
-                    title="Remove from library"
-                  >
-                    <TrashIcon />
-                  </button>
-                </div>
+                </>
+              }
+              topRight={
+                <button
+                  type="button"
+                  className="wr-icon-btn wr-icon-btn--sm wr-icon-btn--round wr-icon-btn--danger"
+                  onClick={() => onRemove?.(game.title)}
+                  aria-label={`Remove ${game.title} from library`}
+                  title="Remove from library"
+                >
+                  <TrashIcon size={16} />
+                </button>
+              }
+              topRightCount={1}
+              className="library-card"
+            >
+              <h2 className="wr-title library-card__title" title={game.title}>
+                {game.title}
+              </h2>
+              <div className="library-card__meta">
+                <CheckIcon size={14} />
+                <span>{formatLibrarySource(game.source)}</span>
               </div>
-            </article>
+              {game.sourceId && (
+                <a
+                  href={
+                    game.source === 'deal'
+                      ? (game.url || '#')
+                      : game.source === 'gamerpower'
+                      ? `https://www.gamerpower.com/open/${game.sourceId}`
+                      : '#'
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="wr-cta wr-cta--secondary wr-cta--block library-card__store-btn"
+                >
+                  Store page <ExternalLinkIcon size={16} />
+                </a>
+              )}
+            </FullBleedCard>
           ))}
         </div>
       )}

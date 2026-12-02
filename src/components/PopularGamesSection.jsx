@@ -145,7 +145,7 @@ export const PopularGameCard = memo(function PopularGameCard({
           aria-pressed={Boolean(actions.wishlisted)}
           aria-disabled={actions.owned}
           aria-label={actions.owned ? `${game.name} is in your library` : actions.wishlisted ? `Remove ${game.name} from wishlist` : `Add ${game.name} to wishlist`}
-          title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
+          title={actions.owned ? 'In library (owned)' : actions.wishlisted ? 'Saved to wishlist' : 'Add to wishlist'}
         >
           <HeartIcon size={15} />
         </button>

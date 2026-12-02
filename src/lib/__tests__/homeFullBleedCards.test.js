@@ -58,11 +58,11 @@ describe('Home full-bleed cards (Popular Games & Upcoming Releases)', () => {
     })
   })
 
-  it('renders Upcoming Releases heading without repetitive Coming Soon/Upcoming wording', async () => {
+  it('renders Coming Next heading without repetitive Coming Soon/Upcoming wording', async () => {
     const { default: ComingSoonSection } = await viteServer.ssrLoadModule('/src/components/ComingSoonSection.jsx')
     const html = renderToString(React.createElement(ComingSoonSection, {}))
     assert.ok(html.includes('On the radar'))
-    assert.ok(html.includes('Upcoming <em>Releases</em>'))
+    assert.ok(html.includes('Coming <em>Next</em>'))
     assert.ok(html.includes('Launches &amp; giveaways ahead'))
     assert.ok(!html.includes('Coming <em>Soon</em>'))
     // Skeletons on initial mount use FullBleedCard

@@ -292,7 +292,11 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                     className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
-                      onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
+                      if (onNavigate) {
+                        onNavigate('terms')
+                      } else {
+                        window.location.href = '/terms'
+                      }
                     }}
                   >
                     Terms
@@ -303,7 +307,11 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                     className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
-                      onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
+                      if (onNavigate) {
+                        onNavigate('privacy')
+                      } else {
+                        window.location.href = '/privacy'
+                      }
                     }}
                   >
                     Privacy Policy
@@ -472,7 +480,11 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                     className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
-                      onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
+                      if (onNavigate) {
+                        onNavigate('terms')
+                      } else {
+                        window.location.href = '/terms'
+                      }
                     }}
                   >
                     Terms
@@ -483,7 +495,11 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                     className="wr-auth-terms-link"
                     onClick={(e) => {
                       e.preventDefault()
-                      onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
+                      if (onNavigate) {
+                        onNavigate('privacy')
+                      } else {
+                        window.location.href = '/privacy'
+                      }
                     }}
                   >
                     Privacy Policy

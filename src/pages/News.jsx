@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import '../styles/newsPage.css'
 import SafeImage from '../components/SafeImage'
 import NewsPlatformBadges from '../components/NewsPlatformBadges'
 import NewsTopicTile from '../components/NewsTopicTile'
