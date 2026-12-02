@@ -106,7 +106,7 @@ export default function PrivacyPolicy({ onNavigate }) {
                   <tr>
                     <td><strong>Temporary Telegram Link Codes</strong></td>
                     <td>Short-lived 15-minute verification codes to securely bind your Telegram bot session to your user account.</td>
-                    <td><code>public.telegram_link_codes</code> (expires and cleans up)</td>
+                    <td><code>public.telegram_link_codes</code> (expires after 15 minutes; retained until replaced or account deletion)</td>
                   </tr>
                   <tr>
                     <td><strong>Sent Alert History Logs</strong></td>
@@ -129,8 +129,11 @@ export default function PrivacyPolicy({ onNavigate }) {
               <li><code>wishradar_wishlist</code> (localStorage): Cached copy of your wishlist for instant loading and guest mode.</li>
               <li><code>wishradar_user_profile</code> (localStorage): Cached display name, avatar identifier, and user ID.</li>
               <li><code>wishradar_alert_sensitivity</code> (localStorage): Alert threshold preference (e.g. good, great).</li>
+              <li><code>wishradar_wishlist_itad_v1</code> (localStorage): Price lookup cache derived from wishlist game titles; cleared on sign-out.</li>
+              <li><code>wishradar_saved_games_owner</code> (localStorage): Ownership marker used to prevent saved lists crossing accounts.</li>
               <li><code>wishradar_free_telegram_dismissed</code> (localStorage): UI preference flag recording if you dismissed the notification banner.</li>
-              <li><code>wishradar_news_cache_v2</code> & <code>wishradar_free_now_cache_v2</code> (sessionStorage): Public game catalogs and news caches; cleared automatically when you close your browser tab.</li>
+              <li><code>wishradar_synced_&lt;userId&gt;</code> (localStorage): Per-account saved-list synchronization marker.</li>
+              <li><code>wishradar_free_v5</code>, <code>wishradar_itad_deals_v2</code>, <code>wishradar_rawg_*</code>, <code>wishradar_rawg_search_*</code>, <code>wishradar_itad_search_*</code>, <code>wishradar_itad_price_v2_*</code>, and <code>wishradar_gaming_news</code> (sessionStorage): Cached catalog, search, price, and news data. Session caches are cleared when the tab closes; wishlist-derived price entries are cleared on sign-out.</li>
               <li><code>sb-*-auth-token</code> (localStorage): Secure authentication tokens managed by Supabase Auth client to keep you signed in.</li>
             </ul>
           </section>
@@ -174,7 +177,7 @@ export default function PrivacyPolicy({ onNavigate }) {
             <ul>
               <li>If you disconnect Telegram, your Telegram record is deleted immediately.</li>
               <li>If you delete your account, your profile, saved lists, alert configurations, and authentication credentials are purged permanently.</li>
-              <li>Ephemeral cache entries and temporary link codes automatically expire.</li>
+              <li>Cached responses are treated as stale after their time-to-live; some cached records remain in browser storage until replaced or the tab closes. Telegram link codes expire after 15 minutes, but their database rows remain until a new code replaces them or the account is deleted.</li>
             </ul>
           </section>
 

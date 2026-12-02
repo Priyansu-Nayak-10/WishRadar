@@ -95,6 +95,16 @@ test('parseFeedXml parses RSS 2.0 and Atom fixtures accurately', () => {
   assert.deepEqual(atomItems[0].platforms, ['PC'])
 })
 
+test('parseFeedXml rejects article links outside the configured feed host', () => {
+  const maliciousRss = RSS_FIXTURE.replace(
+    'https://www.ign.com/articles/gta-6-trailer-2?utm_source=rss&amp;fbclid=12345',
+    'http://127.0.0.1/admin'
+  )
+
+  const parsed = parseFeedXml(maliciousRss, 'IGN', 20)
+  assert.equal(parsed.some((article) => article.link.includes('127.0.0.1')), false)
+})
+
 test('normalizeDate converts valid dates to ISO 8601 UTC and rejects invalid dates', () => {
   assert.equal(normalizeDate('Tue, 24 Nov 2026 12:00:00 +0000'), '2026-11-24T12:00:00.000Z')
   assert.equal(normalizeDate('2026-11-24T15:00:00+02:00'), '2026-11-24T13:00:00.000Z')
@@ -280,7 +290,8 @@ test('parseGamebeeperJson normalizes gamebeeper feed items and tolerates missing
     },
   ]
 
-  const articles = parseGamebeeperJson(jsonFixture, 'GameBeeper', 10)
+  const gameBeeperFeed = 'https://gamebeeper.gg/feed.json'
+  const articles = parseGamebeeperJson(jsonFixture, 'GameBeeper', 10, gameBeeperFeed)
   assert.equal(articles.length, 2)
 
   // Item 1: full details
@@ -300,10 +311,10 @@ test('parseGamebeeperJson normalizes gamebeeper feed items and tolerates missing
   assert.deepEqual(articles[1].platforms, [])
 
   // Tolerates string JSON, object wrapper, null, or invalid JSON string
-  const fromString = parseGamebeeperJson(JSON.stringify(jsonFixture))
+  const fromString = parseGamebeeperJson(JSON.stringify(jsonFixture), 'GameBeeper', 20, gameBeeperFeed)
   assert.equal(fromString.length, 2)
 
-  const fromObjectWrapper = parseGamebeeperJson({ articles: jsonFixture })
+  const fromObjectWrapper = parseGamebeeperJson({ articles: jsonFixture }, 'GameBeeper', 20, gameBeeperFeed)
   assert.equal(fromObjectWrapper.length, 2)
 
   assert.deepEqual(parseGamebeeperJson(null), [])
@@ -788,7 +799,7 @@ test('Phase 2c: api/news handler sets Cache-Control, enforces 60s refresh cooldo
   assert.equal(res4.statusCode, 502)
 })
 
-test('Phase 3: BLOCKED_IMAGE_HOSTS blocks Push Square/VGC image hosts and og:image fallback verifies HTTP 200', async () => {
+test('Phase 3: BLOCKED_IMAGE_HOSTS blocks unsafe hosts and OG enrichment never fetches image URLs', async () => {
   assert.ok(BLOCKED_IMAGE_HOSTS.includes('images.pushsquare.com'))
   assert.ok(BLOCKED_IMAGE_HOSTS.includes('videogameschronicle.com/files'))
   assert.equal(isBlockedImageUrl('https://images.pushsquare.com/abc/large.jpg'), true)
@@ -819,25 +830,27 @@ test('Phase 3: BLOCKED_IMAGE_HOSTS blocks Push Square/VGC image hosts and og:ima
   )
 
   const articles = [
-    { link: 'https://example.com/good', image: null },
-    { link: 'https://example.com/403', image: null },
+    { source: 'IGN', link: 'https://www.ign.com/good', image: null },
+    { source: 'IGN', link: 'https://www.ign.com/403', image: null },
+    { source: 'IGN', link: 'http://127.0.0.1/metadata', image: null },
   ]
+  const requestedUrls = []
   await enrichMissingImagesWithOg(articles, {
     fetchImpl: async (url, opts) => {
-      if (url === 'https://example.com/good') {
+      requestedUrls.push(url)
+      if (url === 'https://www.ign.com/good' && opts?.redirect === 'manual') {
         return { ok: true, text: async () => '<meta property="og:image" content="https://cdn.example.com/good.jpg" />' }
       }
-      if (url === 'https://cdn.example.com/good.jpg' && opts?.method === 'HEAD') {
-        return { ok: true, status: 200 }
-      }
-      if (url === 'https://example.com/403') {
+      if (url === 'https://www.ign.com/403') {
         return { ok: true, text: async () => '<meta name="twitter:image" content="https://cdn.example.com/403.jpg" />' }
       }
       return { ok: false, status: 403 }
     },
   })
   assert.equal(articles[0].image, 'https://cdn.example.com/good.jpg')
-  assert.equal(articles[1].image, null)
+  assert.equal(articles[1].image, 'https://cdn.example.com/403.jpg')
+  assert.equal(articles[2].image, null)
+  assert.deepEqual(requestedUrls, ['https://www.ign.com/good', 'https://www.ign.com/403'])
 })
 
 test('Phase 3d: clusterAndRankNews promotes image-backed stories to hero (0) and first trending (1)', () => {

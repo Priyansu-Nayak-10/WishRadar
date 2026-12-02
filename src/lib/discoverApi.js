@@ -1,13 +1,8 @@
 import { fetchWithTimeout, loadSnapshot } from './snapshots.js'
 import { titleKey } from './wishlistAlerts.js'
 
-const RAWG_BASE = 'https://api.rawg.io/api/games'
 const RAWG_CACHE_MS = 12 * 60 * 60 * 1000
 const ITAD_SEARCH_CACHE_MS = 15 * 60 * 1000
-
-const rawgKey = import.meta.env?.VITE_RAWG_API_KEY?.trim()
-
-export const hasRawgKey = Boolean(rawgKey)
 
 // ─── Platform filter mapping ─────────────────────────────────────────────────
 const PLATFORM_IDS = {
@@ -17,7 +12,7 @@ const PLATFORM_IDS = {
   Xbox: '186,1',           // Xbox Series, Xbox One
 }
 
-async function fetchCachedJson(url, cacheKey, cacheMs) {
+async function fetchCachedJson(fetchData, cacheKey, cacheMs) {
   let staleCache
 
   try {
@@ -31,9 +26,7 @@ async function fetchCachedJson(url, cacheKey, cacheMs) {
   }
 
   try {
-    const response = await fetchWithTimeout(url)
-    if (!response.ok) throw new Error(`Request failed (${response.status})`)
-    const data = await response.json()
+    const data = await fetchData()
     try {
       sessionStorage.setItem(cacheKey, JSON.stringify({ time: Date.now(), data }))
     } catch {
@@ -46,15 +39,24 @@ async function fetchCachedJson(url, cacheKey, cacheMs) {
   }
 }
 
-export async function fetchRawgGames(parameters, cacheLabel, cacheMs = RAWG_CACHE_MS) {
-  if (!rawgKey) {
-    throw new Error('Add your free RAWG API key to .env.local to load game discovery data.')
+async function rawgRequest(resource, params, signal) {
+  const response = await fetchWithTimeout('/api/rawg', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ resource, params }),
+    signal,
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(data?.error || 'Game discovery is temporarily unavailable.')
   }
+  return data
+}
 
-  const query = new URLSearchParams(parameters)
-  query.set('key', rawgKey)
+export async function fetchRawgGames(parameters, cacheLabel, cacheMs = RAWG_CACHE_MS) {
   const cacheKey = `wishradar_rawg_${cacheLabel}`
-  return fetchCachedJson(`${RAWG_BASE}?${query}`, cacheKey, cacheMs)
+  const params = Object.fromEntries(new URLSearchParams(parameters))
+  return fetchCachedJson(() => rawgRequest('games', params), cacheKey, cacheMs)
 }
 
 // ─── Multi-variant search with smart ranking ─────────────────────────────────
@@ -128,7 +130,7 @@ export async function fetchItadSearch(rawQuery, { limit = 20, signal } = {}) {
  * Never throws: returns ITAD results untouched if RAWG is unavailable or has no match.
  */
 export async function enrichItadResultsWithRawg(itadResults = [], rawQuery = '', category = 'All', signal) {
-  if (!Array.isArray(itadResults) || itadResults.length === 0 || !rawgKey) {
+  if (!Array.isArray(itadResults) || itadResults.length === 0) {
     return itadResults
   }
 
@@ -169,7 +171,7 @@ export async function enrichItadResultsWithRawg(itadResults = [], rawQuery = '',
  * Fetch available stores for a specific game, normalized with store names & URLs.
  */
 export async function fetchGameStores(gameId, signal) {
-  if (!gameId || !rawgKey) return []
+  if (!gameId) return []
 
   const idStr = String(gameId)
   if (gameStoresMemoryCache.has(idStr)) {
@@ -177,9 +179,7 @@ export async function fetchGameStores(gameId, signal) {
   }
 
   try {
-    const response = await fetchWithTimeout(`${RAWG_BASE}/${idStr}/stores?key=${rawgKey}`, { signal })
-    if (!response.ok) return []
-    const data = await response.json()
+    const data = await rawgRequest('game-stores', { gameId: idStr }, signal)
     const rawStores = Array.isArray(data.results) ? data.results : []
     const normalized = rawStores.map(normalizeRawgStore).filter(Boolean)
     gameStoresMemoryCache.set(idStr, normalized)
@@ -194,10 +194,6 @@ export async function fetchGameStores(gameId, signal) {
  * Uses the shared cache layer.  Respects AbortController signal.
  */
 async function rawgSearch(query, category, signal, isVariant = false) {
-  if (!rawgKey) {
-    throw new Error('Add your free RAWG API key to .env.local to load game discovery data.')
-  }
-
   const params = new URLSearchParams({
     search: query,
     page_size: '25',
@@ -207,8 +203,6 @@ async function rawgSearch(query, category, signal, isVariant = false) {
 
   const platformIds = PLATFORM_IDS[category] || ''
   if (platformIds) params.set('platforms', platformIds)
-
-  params.set('key', rawgKey)
 
   const cacheKey = `wishradar_rawg_search_${query.toLowerCase()}_${category || 'All'}`
 
@@ -221,9 +215,7 @@ async function rawgSearch(query, category, signal, isVariant = false) {
     }
   } catch { /* continue to fetch */ }
 
-  const response = await fetchWithTimeout(`${RAWG_BASE}?${params}`, { signal })
-  if (!response.ok) throw new Error(`Request failed (${response.status})`)
-  const data = await response.json()
+  const data = await rawgRequest('games', Object.fromEntries(params), signal)
   const results = Array.isArray(data.results) ? data.results : []
 
   try {
@@ -252,7 +244,6 @@ export async function searchGamesMulti(rawQuery, category = 'All', signal) {
     return await enrichItadResultsWithRawg(itadResults, norm, category, signal)
   } catch (err) {
     if (err?.name === 'AbortError') throw err
-    if (!rawgKey) throw err
   }
 
   let allResults = []

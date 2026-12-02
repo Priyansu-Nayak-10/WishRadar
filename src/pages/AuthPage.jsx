@@ -16,7 +16,7 @@ function formatAuthError(err, fallback) {
   if (/failed to fetch|networkerror|load failed/i.test(msg)) {
     return 'Unable to reach the sign-in server. Please check your connection or try again.'
   }
-  return msg || fallback
+  return fallback
 }
 
 export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBackToLanding, onNavigate }) {
@@ -126,13 +126,20 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
         if (error) throw error
 
         setMessage({
-          text: 'Password reset link sent! Check your email inbox and spam folder.',
+          text: 'If an account exists for this email, password reset instructions will be sent.',
           type: 'success',
         })
       }
     } catch (err) {
       setMessage({
-        text: formatAuthError(err, 'An error occurred during authentication. Please try again.'),
+        text: formatAuthError(
+          err,
+          mode === 'signin'
+            ? 'Invalid email or password. Please try again.'
+            : mode === 'signup'
+              ? 'Unable to create an account with those details. Please check your information or try signing in.'
+              : 'Password reset could not be requested. Please try again later.'
+        ),
         type: 'error',
       })
     } finally {
@@ -165,11 +172,29 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
     }
   }
 
-  const handleFacebookSignIn = () => {
-    setMessage({
-      text: 'Facebook sign-in is not available yet. Please continue with Google or Email.',
-      type: 'info',
-    })
+  const handleFacebookSignIn = async () => {
+    setMessage({ text: '', type: '' })
+    if (!hasSupabaseConfig || !supabase) {
+      setMessage({ text: 'Supabase is not configured.', type: 'error' })
+      return
+    }
+
+    setLoading(true)
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: getAuthRedirectUrl(),
+        },
+      })
+      if (error) throw error
+    } catch (err) {
+      setMessage({
+        text: formatAuthError(err, 'Facebook sign-in could not be completed. Please try another method.'),
+        type: 'error',
+      })
+      setLoading(false)
+    }
   }
 
   return (
@@ -327,6 +352,25 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                   >
                     Privacy Policy
                   </a>.
+                  {mode === 'signup' && (
+                    <>
+                      {' '}Read our{' '}
+                      <a
+                        href="/data-deletion"
+                        className="wr-auth-terms-link"
+                        onClick={(e) => {
+                          e.preventDefault()
+                          if (onNavigate) {
+                            onNavigate('data-deletion')
+                          } else {
+                            window.location.href = '/data-deletion'
+                          }
+                        }}
+                      >
+                        Data Deletion page
+                      </a>.
+                    </>
+                  )}
                 </p>
               </div>
             )}
@@ -514,6 +558,21 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                     }}
                   >
                     Privacy Policy
+                  </a>.
+                  {' '}Read our{' '}
+                  <a
+                    href="/data-deletion"
+                    className="wr-auth-terms-link"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      if (onNavigate) {
+                        onNavigate('data-deletion')
+                      } else {
+                        window.location.href = '/data-deletion'
+                      }
+                    }}
+                  >
+                    Data Deletion page
                   </a>.
                 </p>
               )}

@@ -304,8 +304,9 @@ export default function App() {
       setSession(data.session)
     })
     const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      // If transition is SIGNED_OUT from an existing signed-in state, clear user data
-      if (event === 'SIGNED_OUT' && prevSession) {
+      const previousUserId = prevSession?.user?.id
+      const nextUserId = nextSession?.user?.id
+      if (previousUserId && previousUserId !== nextUserId) {
         clearUserLocalData()
         setOwnedGames([])
         setWishlist([])
@@ -378,6 +379,35 @@ export default function App() {
           // Keep database rows when local JSON is unavailable or invalid.
         }
 
+        let savedGamesOwner = null
+        try {
+          savedGamesOwner = window.localStorage.getItem('wishradar_saved_games_owner')
+        } catch {
+          // Treat unavailable ownership metadata as an empty local cache.
+        }
+        if (!savedGamesOwner) {
+          try {
+            const cachedProfile = JSON.parse(window.localStorage.getItem('wishradar_user_profile') || 'null')
+            savedGamesOwner = cachedProfile?.userId || null
+          } catch {
+            // Legacy or invalid profile cache has no trustworthy owner.
+          }
+        }
+        if (savedGamesOwner && savedGamesOwner !== 'guest' && savedGamesOwner !== session.user.id) {
+          localLibrary = []
+          localWishlist = []
+          try {
+            window.localStorage.removeItem('wishradar_library')
+            window.localStorage.removeItem('wishradar_wishlist')
+          } catch {
+            // The cloud remains authoritative when browser storage is unavailable.
+          }
+          if (!cancelled) {
+            setOwnedGames([])
+            setWishlist([])
+          }
+        }
+
         const databaseRows = Array.isArray(rows) ? rows : []
         const syncMarkerKey = `wishradar_synced_${session.user.id}`
         let isFirstSync = false
@@ -433,6 +463,7 @@ export default function App() {
 
           try {
             window.localStorage.setItem(syncMarkerKey, 'true')
+            window.localStorage.setItem('wishradar_saved_games_owner', session.user.id)
           } catch {}
         } else {
           const cloudLibrary = mergeSavedGames(localLibrary, databaseRows, 'library', false)
@@ -465,6 +496,9 @@ export default function App() {
             setOwnedGames(cloudLibrary)
             setWishlist(cloudWishlist)
           }
+          try {
+            window.localStorage.setItem('wishradar_saved_games_owner', session.user.id)
+          } catch {}
         }
       } catch (error) {
         console.error('Could not sync saved games:', error.message)
@@ -685,6 +719,15 @@ export default function App() {
         if (listType === 'wishlist') {
           const ownedKeys = new Set(ownedGames.map((g) => titleKey(g?.title || g?.name)))
           nextGames = nextGames.filter((g) => !ownedKeys.has(titleKey(g?.title || g?.name)))
+        }
+
+        try {
+          window.localStorage.setItem(
+            'wishradar_saved_games_owner',
+            session?.user?.id || 'guest'
+          )
+        } catch {
+          // Keep the list usable even when browser storage is unavailable.
         }
 
         if (session && supabase) {

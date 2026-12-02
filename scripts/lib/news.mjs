@@ -23,6 +23,10 @@ export const NEWS_FEEDS = [
   { source: 'GamesIndustry.biz', url: 'https://www.gamesindustry.biz/feed', limit: 20 },
 ]
 
+const NEWS_FEED_HOSTS = new Map(
+  NEWS_FEEDS.map((feed) => [feed.source.toLowerCase(), new URL(feed.url).hostname.toLowerCase().replace(/^www\./, '')])
+)
+
 export const MULTI_VERTICAL_SOURCES = new Set([
   'IGN',
   'Polygon',
@@ -350,24 +354,44 @@ function getText(node) {
   return ''
 }
 
-function extractLink(item) {
+function sanitizeArticleLink(rawUrl, source, feedUrl) {
+  const cleaned = stripTrackingParams(rawUrl)
+  if (!cleaned) return ''
+
+  let allowedHost = ''
+  let parsedUrl
+  try {
+    parsedUrl = new URL(cleaned)
+    allowedHost = feedUrl
+      ? new URL(feedUrl).hostname.toLowerCase().replace(/^www\./, '')
+      : NEWS_FEED_HOSTS.get(String(source || '').toLowerCase()) || ''
+  } catch {
+    return ''
+  }
+  if (!allowedHost || parsedUrl.protocol !== 'https:' || parsedUrl.port) return ''
+
+  const host = parsedUrl.hostname.toLowerCase().replace(/^www\./, '')
+  return host === allowedHost || host.endsWith(`.${allowedHost}`) ? cleaned : ''
+}
+
+function extractLink(item, source, feedUrl) {
   if (!item) return ''
   const links = Array.isArray(item.link) ? item.link : item.link ? [item.link] : []
   for (const entry of links) {
     if (typeof entry === 'string') {
-      const cleaned = stripTrackingParams(entry)
+      const cleaned = sanitizeArticleLink(entry, source, feedUrl)
       if (cleaned) return cleaned
     } else if (entry && typeof entry === 'object') {
       const rel = String(entry['@_rel'] || 'alternate').toLowerCase()
       if (rel === 'alternate' && entry['@_href']) {
-        const cleaned = stripTrackingParams(entry['@_href'])
+        const cleaned = sanitizeArticleLink(entry['@_href'], source, feedUrl)
         if (cleaned) return cleaned
       }
     }
   }
   for (const entry of links) {
     if (entry && typeof entry === 'object' && entry['@_href']) {
-      const cleaned = stripTrackingParams(entry['@_href'])
+      const cleaned = sanitizeArticleLink(entry['@_href'], source, feedUrl)
       if (cleaned) return cleaned
     }
   }
@@ -418,26 +442,27 @@ export async function enrichMissingImagesWithOg(
   articles = [],
   { fetchImpl = fetch, timeoutMs = 4000, maxChecks = 12 } = {}
 ) {
-  const targets = articles.filter((a) => a && !a.image && a.link).slice(0, maxChecks)
+  const targets = articles
+    .filter((article) =>
+      article &&
+      !article.image &&
+      article.source &&
+      sanitizeArticleLink(article.link, article.source)
+    )
+    .slice(0, maxChecks)
   await Promise.all(
     targets.map(async (article) => {
       try {
         const res = await fetchImpl(article.link, {
           headers: { 'User-Agent': USER_AGENT },
           signal: AbortSignal.timeout(timeoutMs),
+          redirect: 'manual',
         })
-        if (!res.ok) return
+        if (!res.ok || (res.status >= 300 && res.status < 400)) return
         const html = await res.text()
         const ogUrl = extractOgImageFromHtml(html)
         if (!ogUrl) return
-        const imgCheck = await fetchImpl(ogUrl, {
-          method: 'HEAD',
-          headers: { 'User-Agent': USER_AGENT },
-          signal: AbortSignal.timeout(timeoutMs),
-        })
-        if (imgCheck.ok) {
-          article.image = ogUrl
-        }
+        article.image = ogUrl
       } catch {
         // Leave image empty so text-free topic tile renders
       }
@@ -576,7 +601,7 @@ export function extractPlatforms(categories = [], title = '') {
   return [...new Set(fromTitle)]
 }
 
-export function parseFeedXml(xml, source = '', limit = 20) {
+export function parseFeedXml(xml, source = '', limit = 20, feedUrl) {
   if (!xml || typeof xml !== 'string') return []
   let parsed
   try {
@@ -593,7 +618,7 @@ export function parseFeedXml(xml, source = '', limit = 20) {
     .slice(0, limit)
     .map((item) => {
       const title = cleanTitle(getText(item.title), source)
-      const link = extractLink(item)
+      const link = extractLink(item, source, feedUrl)
       const rawDate =
         getText(item.pubDate) ||
         getText(item.published) ||
@@ -623,7 +648,7 @@ export function parseFeedXml(xml, source = '', limit = 20) {
     .filter((article) => article.title && article.link && article.publishedAt)
 }
 
-export function parseGamebeeperJson(data, source = 'GameBeeper', limit = 20) {
+export function parseGamebeeperJson(data, source = 'GameBeeper', limit = 20, feedUrl) {
   if (!data) return []
   let items = []
   if (typeof data === 'string') {
@@ -652,7 +677,7 @@ export function parseGamebeeperJson(data, source = 'GameBeeper', limit = 20) {
       const itemSource = item.source || source || 'GameBeeper'
       const title = cleanTitle(String(rawTitle), itemSource)
       const rawLink = item.link || item.url || ''
-      const link = stripTrackingParams(rawLink)
+      const link = sanitizeArticleLink(rawLink, itemSource, feedUrl)
       const rawDate =
         item.publishedAt ||
         item.published ||
@@ -1019,7 +1044,7 @@ export async function collectNewsSnapshot({
       try {
         if (feed.type === 'json' || feed.url?.endsWith('.json')) {
           const raw = await fetchFeedWithRetry(feed.url, { timeoutMs, fetchImpl })
-          const items = parseGamebeeperJson(raw, feed.source || 'GameBeeper', feed.limit || 20)
+          const items = parseGamebeeperJson(raw, feed.source || 'GameBeeper', feed.limit || 20, feed.url)
           if (items.length === 0) {
             failedSources.push({ source: feed.source, reason: '0 valid items parsed' })
             return []
@@ -1028,7 +1053,7 @@ export async function collectNewsSnapshot({
           return items
         }
         const xml = await fetchFeedWithRetry(feed.url, { timeoutMs, fetchImpl })
-        const items = parseFeedXml(xml, feed.source, feed.limit || 20)
+        const items = parseFeedXml(xml, feed.source, feed.limit || 20, feed.url)
         if (items.length === 0) {
           failedSources.push({ source: feed.source, reason: '0 valid items parsed' })
           return []

@@ -127,7 +127,11 @@ export default function Account({
               display_name: defaultProf.displayName,
               avatar_id: defaultProf.avatarId,
             })
-            .then(() => {})
+            .then(({ error: createError }) => {
+              if (!createError || cancelled) return
+              console.error('Profile creation failed:', createError.message)
+              showToast('We could not create your profile. Please retry.', 'error')
+            })
         }
       })
 
@@ -231,12 +235,11 @@ export default function Account({
 
   // Connect Telegram
   function createCode() {
-    const bytes = new Uint8Array(6)
+    const bytes = new Uint8Array(16)
     crypto.getRandomValues(bytes)
     return [...bytes]
-      .map((byte) => byte.toString(36).padStart(2, '0'))
+      .map((byte) => byte.toString(16).padStart(2, '0'))
       .join('')
-      .slice(0, 8)
       .toUpperCase()
   }
 
@@ -400,16 +403,20 @@ export default function Account({
       return
     }
     setLoading(true)
-    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-      redirectTo: getAuthRedirectUrl(),
-    })
-    setLoading(false)
-    showToast(
-      error
-        ? error.message
-        : 'Password reset email sent. Check your inbox and spam folder.',
-      error ? 'error' : 'info'
-    )
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo: getAuthRedirectUrl(),
+      })
+      if (error) {
+        showToast('Password reset could not be requested. Please try again later.', 'error')
+        return
+      }
+      showToast('If an account exists for this email, password reset instructions will be sent.', 'info')
+    } catch {
+      showToast('Password reset could not be requested. Please try again later.', 'error')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function signInWithGoogle() {

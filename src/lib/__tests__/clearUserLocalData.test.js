@@ -5,43 +5,70 @@ import { getCachedProfile, setCachedProfile } from '../profileValidation.js'
 
 describe('clearUserLocalData & user cache separation', () => {
   let mockStore = {}
+  let mockSessionStore = {}
 
   beforeEach(() => {
     mockStore = {}
+    mockSessionStore = {}
     globalThis.window = {
       localStorage: {
+        get length() {
+          return Object.keys(mockStore).length
+        },
         getItem: (k) => (Object.prototype.hasOwnProperty.call(mockStore, k) ? mockStore[k] : null),
         setItem: (k, v) => {
           mockStore[k] = String(v)
         },
+        key: (i) => Object.keys(mockStore)[i] ?? null,
         removeItem: (k) => {
           delete mockStore[k]
+        },
+      },
+      sessionStorage: {
+        get length() {
+          return Object.keys(mockSessionStore).length
+        },
+        getItem: (k) => (Object.prototype.hasOwnProperty.call(mockSessionStore, k) ? mockSessionStore[k] : null),
+        setItem: (k, v) => {
+          mockSessionStore[k] = String(v)
+        },
+        key: (i) => Object.keys(mockSessionStore)[i] ?? null,
+        removeItem: (k) => {
+          delete mockSessionStore[k]
         },
       },
     }
   })
 
-  it('removes the four designated user keys on sign out', () => {
+  it('removes user-specific keys and wishlist-derived caches on sign out', () => {
     mockStore['wishradar_library'] = JSON.stringify([{ id: 1, title: 'Hades' }])
     mockStore['wishradar_wishlist'] = JSON.stringify([{ id: 2, title: 'Celeste' }])
     mockStore['wishradar_user_profile'] = JSON.stringify({ displayName: 'Player1', avatarId: 'cyber' })
     mockStore['wishradar_alert_sensitivity'] = 'great'
+    mockStore['wishradar_wishlist_itad_v1'] = '{}'
+    mockStore['wishradar_saved_games_owner'] = 'user-a'
+    mockSessionStore['wishradar_itad_price_v2_celeste'] = '{}'
+    mockSessionStore['wishradar_free_v5'] = '{}'
 
     clearUserLocalData()
 
     for (const key of USER_LOCAL_STORAGE_KEYS) {
       assert.equal(mockStore[key], undefined, `Expected ${key} to be removed`)
     }
+    assert.equal(mockSessionStore['wishradar_itad_price_v2_celeste'], undefined)
+    assert.equal(mockSessionStore['wishradar_free_v5'], '{}')
   })
 
-  it('leaves excluded UI preferences and session caches alone', () => {
+  it('leaves excluded UI preferences and public session caches alone', () => {
     mockStore['wishradar_free_telegram_dismissed'] = 'true'
     mockStore['other_random_setting'] = 'keep_me'
+    mockSessionStore['wishradar_free_v5'] = '{}'
 
     clearUserLocalData()
 
     assert.equal(mockStore['wishradar_free_telegram_dismissed'], 'true')
     assert.equal(mockStore['other_random_setting'], 'keep_me')
+    assert.equal(mockSessionStore['wishradar_free_v5'], '{}')
   })
 
   it('does not throw when window or localStorage is unavailable or throws', () => {

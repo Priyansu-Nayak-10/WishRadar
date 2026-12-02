@@ -1,9 +1,6 @@
-import { Component, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import '../styles/discoverPage.css'
 import {
-  HeartIcon,
-  CheckIcon,
-  StarIcon,
   CloseIcon,
 } from '../components/icons'
 import CustomSelect from '../components/CustomSelect'
@@ -13,8 +10,7 @@ import {
   normalizeActiveDotIndex,
   isCloneIndex,
 } from '../lib/carouselLoop'
-import PlatformIcons from '../components/PlatformIcons'
-import { searchGamesMulti, hasRawgKey } from '../lib/discoverApi'
+import { searchGamesMulti } from '../lib/discoverApi'
 import { loadSnapshot } from '../lib/snapshots'
 import { rawgImage } from '../lib/rawgImage'
 import { useNow } from '../lib/nowStore'
@@ -336,26 +332,6 @@ function SearchResultsView({
   )
 }
 
-function SetupHint() {
-  return (
-    <div className="api-setup-hint">
-      <strong>Turn on game discovery</strong>
-      <p>
-        RAWG provides search, popularity, release dates, and game genres. Create a free personal API key,
-        then add it to your local environment file.
-      </p>
-      <ol>
-        <li>
-          Get a key at <a href="https://rawg.io/apidocs" target="_blank" rel="noopener noreferrer">rawg.io/apidocs</a>.
-        </li>
-        <li>Create <code>.env.local</code> in the project folder.</li>
-        <li>Add <code>VITE_RAWG_API_KEY=your_key_here</code> and restart <code>npm run dev</code>.</li>
-      </ol>
-      <small>Free plan: up to 20,000 requests per month for personal projects; link back to RAWG where its data is shown.</small>
-    </div>
-  )
-}
-
 class HeroErrorBoundary extends Component {
   constructor(props) {
     super(props)
@@ -410,7 +386,6 @@ export function HomeRedesign({
   searchError: _searchError,
   searchTerm: _searchTerm,
   searchResults: _searchResults,
-  hasKey,
   session: _session,
   wishlist: _wishlist = [],
   onOpenGameDetail,
@@ -796,8 +771,6 @@ export function HomeRedesign({
 
   return (
     <div className="discover-page home-redesign">
-      {!hasKey && <SetupHint />}
-
       <section className="home-feature-grid">
         <HeroErrorBoundary>
         <div
@@ -1411,7 +1384,6 @@ export default function Discover({
         onSelectSuggestion={handleSelectSuggestion}
         onRetry={() => searchGames(null, searchTerm, activePlatform)}
         getGameActions={getGameActions}
-        hasKey={hasRawgKey}
         onOpenGameDetail={onOpenGameDetail}
       />
     )
@@ -1438,7 +1410,6 @@ export default function Discover({
       searchError=""
       searchTerm=""
       searchResults={[]}
-      hasKey={hasRawgKey}
       session={session}
       wishlist={wishlist}
       onOpenGameDetail={onOpenGameDetail}

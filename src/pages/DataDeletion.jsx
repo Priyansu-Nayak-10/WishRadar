@@ -64,7 +64,7 @@ export default function DataDeletion({ onNavigate }) {
               <li>In the confirmation dialog, type <code>DELETE</code> to verify your intent, then click the red confirm button.</li>
               <li>
                 Our secure server-side deletion engine executes immediately. Your account is erased, all linked database rows
-                are purged, local browser storage is wiped, and you are logged out.
+                are purged, user-specific local lists, profile data, and wishlist-derived price caches are cleared, and you are logged out.
               </li>
             </ol>
           </section>
@@ -104,7 +104,7 @@ export default function DataDeletion({ onNavigate }) {
               <li><strong>Alert Settings:</strong> Your customized discount sensitivity and platform filters (<code>public.notification_settings</code>).</li>
               <li><strong>Alert History:</strong> All recorded sent-alert rate-limiting logs (<code>public.sent_alerts</code>).</li>
               <li><strong>Temporary Codes:</strong> Any pending Telegram link verification codes (<code>public.telegram_link_codes</code>).</li>
-              <li><strong>Client Storage:</strong> Local storage cached lists on the device you initiate deletion from are immediately cleared.</li>
+              <li><strong>Client Storage:</strong> User-specific local lists, profile data, and wishlist-derived price caches on the device you initiate deletion from are immediately cleared. Public catalog caches and UI preferences may remain until their normal expiration or tab closure.</li>
             </ul>
           </section>
 

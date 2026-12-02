@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: telegram-alert-delivery
+  cancel-in-progress: false
+
 jobs:
   send-alerts:
     runs-on: ubuntu-latest

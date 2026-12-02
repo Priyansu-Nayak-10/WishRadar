@@ -30,11 +30,12 @@ describe('vercel.json security and caching headers configuration', () => {
     assert.ok(headersMap['Permissions-Policy'])
     assert.ok(headersMap['Permissions-Policy'].includes('camera=()'))
 
-    // 2. CSP in Report-Only mode
-    assert.ok(headersMap['Content-Security-Policy-Report-Only'], 'Missing Content-Security-Policy-Report-Only header')
-    assert.equal(headersMap['Content-Security-Policy'], undefined, 'Must not ship enforcing CSP yet')
+    // 2. Enforced CSP and HSTS
+    assert.ok(headersMap['Content-Security-Policy'], 'Missing enforced Content-Security-Policy header')
+    assert.equal(headersMap['Content-Security-Policy-Report-Only'], undefined)
+    assert.ok(headersMap['Strict-Transport-Security']?.includes('max-age='))
 
-    const csp = headersMap['Content-Security-Policy-Report-Only']
+    const csp = headersMap['Content-Security-Policy']
     assert.ok(csp.includes("object-src 'none'"), 'CSP must include object-src none')
     assert.ok(csp.includes("frame-ancestors 'none'"), 'CSP must include frame-ancestors none')
     assert.ok(!csp.includes("'unsafe-eval'"), 'CSP must not contain unsafe-eval')

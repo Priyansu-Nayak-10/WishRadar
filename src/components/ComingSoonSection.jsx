@@ -5,7 +5,7 @@ import { rawgImage } from '../lib/rawgImage.js'
 import { useNow } from '../lib/nowStore.js'
 import TimeLeft from './TimeLeft.jsx'
 import PlatformIcons from './PlatformIcons.jsx'
-import { fetchRawgGames, hasRawgKey } from '../lib/discoverApi.js'
+import { fetchRawgGames } from '../lib/discoverApi.js'
 import { loadSnapshot } from '../lib/snapshots.js'
 import { cleanTitle, dedupeKey, formatStartsIn } from '../lib/freeGames.js'
 import { formatDealPrice, matchDealForGame } from '../lib/dealsData.js'
@@ -269,19 +269,17 @@ export default function ComingSoonSection({
       const in90Days = new Date(today.getTime() + 90 * 86400000)
       const dateStr = `${today.toISOString().slice(0, 10)},${in90Days.toISOString().slice(0, 10)}`
 
-      const rawgPromise = hasRawgKey
-        ? fetchRawgGames(
-            {
-              dates: dateStr,
-              ordering: '-added',
-              platforms: '4,187,186,1,18',
-              page_size: '12',
-              exclude_additions: 'true',
-            },
-            'upcoming_releases_v2',
-            12 * 3600 * 1000
-          )
-        : Promise.resolve(null)
+      const rawgPromise = fetchRawgGames(
+        {
+          dates: dateStr,
+          ordering: '-added',
+          platforms: '4,187,186,1,18',
+          page_size: '12',
+          exclude_additions: 'true',
+        },
+        'upcoming_releases_v2',
+        12 * 3600 * 1000
+      )
 
       const [epicRes, rawgRes] = await Promise.allSettled([
         loadSnapshot('epic-free-games'),

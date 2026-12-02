@@ -134,6 +134,7 @@ test('normalizeDeal sets isLowestEver, isNewLow, expiry, and image priority', ()
 test('processItadDeals filters type=game, cut>=20, dedupes by itadId keeping best price, and separates free games', () => {
   const { deals, free } = processItadDeals(FIXTURE_DEALS, {
     fetchedAt: '2026-11-25T10:00:00.000Z',
+    nowMs: Date.parse('2026-11-25T10:00:00.000Z'),
   })
 
   assert.equal(deals.length, 1)
@@ -317,6 +318,7 @@ test('collectItadSnapshot merges across shops, maps Steam appIds, and returns em
     apiKey: 'test-key',
     fetchImpl: mockedFetch,
     sleep: async () => {},
+    now: new Date('2026-11-25T10:00:00.000Z'),
   })
 
   assert.equal(snapshot.deals.length, 1)

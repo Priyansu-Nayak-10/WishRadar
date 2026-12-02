@@ -3,7 +3,7 @@ import FullBleedCard from './cards/FullBleedCard.jsx'
 import { buildCardImageCandidates } from '../lib/cardImages.js'
 import { rawgImage } from '../lib/rawgImage.js'
 import PlatformIcons from './PlatformIcons.jsx'
-import { fetchRawgGames, hasRawgKey } from '../lib/discoverApi.js'
+import { fetchRawgGames } from '../lib/discoverApi.js'
 import { titleKey } from '../lib/wishlistAlerts.js'
 import { mapCatalogGameToModalInput } from '../lib/gameCardMapper.js'
 import {
@@ -21,25 +21,6 @@ const PLATFORM_CHIPS = [
   { label: 'Xbox', value: 'Xbox', id: '186,1' },
 ]
 
-function SetupHint() {
-  return (
-    <div className="api-setup-hint">
-      <strong>Turn on game discovery</strong>
-      <p>
-        RAWG provides search, popularity, release dates, and game genres. Create a free personal API key,
-        then add it to your local environment file.
-      </p>
-      <ol>
-        <li>
-          Get a key at <a href="https://rawg.io/apidocs" target="_blank" rel="noopener noreferrer">rawg.io/apidocs</a>.
-        </li>
-        <li>Create <code>.env.local</code> in the project folder.</li>
-        <li>Add <code>VITE_RAWG_API_KEY=your_key_here</code> and restart <code>npm run dev</code>.</li>
-      </ol>
-      <small>Free plan: up to 20,000 requests per month for personal projects; link back to RAWG where its data is shown.</small>
-    </div>
-  )
-}
 
 // ─── Platform Icons Component ────────────────────────────────────────────────
 function GamePlatformIcons({ game }) {
@@ -233,7 +214,7 @@ export default function PopularGamesSection({
 
   // Fetch games when visible and platform changes
   useEffect(() => {
-    if (!isVisible || !hasRawgKey) return
+    if (!isVisible) return
 
     // If already loaded in state, don't refetch
     if (gamesByPlatform[platform]?.length > 0) return
@@ -373,11 +354,8 @@ export default function PopularGamesSection({
         </div>
       </header>
 
-      {/* Setup Hint if RAWG API key is not configured */}
-      {!hasRawgKey && <SetupHint />}
-
       {/* Skeletons while loading */}
-      {hasRawgKey && loading && currentList.length === 0 && (
+      {loading && currentList.length === 0 && (
         <div className="popular-games-section__row" aria-busy="true">
           {Array.from({ length: 12 }).map((_, i) => (
             <PopularGameCard key={`pop-skel-${i}`} loading />
@@ -386,7 +364,7 @@ export default function PopularGamesSection({
       )}
 
       {/* Error State */}
-      {hasRawgKey && error && currentList.length === 0 && (
+      {error && currentList.length === 0 && (
         <div className="popular-games-section__message">
           <p>{error}</p>
           <button
@@ -400,7 +378,7 @@ export default function PopularGamesSection({
       )}
 
       {/* Scrollable Game Cards */}
-      {hasRawgKey && currentList.length > 0 && (
+      {currentList.length > 0 && (
         <div className="popular-games-section__row" ref={scrollRowRef}>
           {currentList.map((game, idx) => (
             <PopularGameCard

@@ -1,0 +1,130 @@
+const RAWG_API_BASE = 'https://api.rawg.io/api'
+const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000
+const RATE_LIMIT_MAX = 60
+const MAX_REQUEST_BODY_BYTES = 4096
+const MAX_QUERY_VALUE_LENGTH = 120
+const ALLOWED_GAME_PARAMS = new Set([
+  'dates',
+  'exclude_additions',
+  'ordering',
+  'page',
+  'page_size',
+  'platforms',
+  'search',
+  'search_precise',
+])
+
+function getClientIp(req) {
+  const forwarded = req.headers?.['x-forwarded-for']
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0].trim()
+  }
+  return req.socket?.remoteAddress || 'unknown'
+}
+
+function parseGameParams(rawParams) {
+  if (!rawParams || typeof rawParams !== 'object' || Array.isArray(rawParams)) return null
+
+  const params = new URLSearchParams()
+  for (const [key, rawValue] of Object.entries(rawParams)) {
+    if (!ALLOWED_GAME_PARAMS.has(key)) return null
+    const value = String(rawValue).trim()
+    if (!value || value.length > MAX_QUERY_VALUE_LENGTH) return null
+
+    if (key === 'page_size' && (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 25)) {
+      return null
+    }
+    if (key === 'page' && (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 100)) {
+      return null
+    }
+    if (key === 'platforms' && !/^\d+(,\d+)*$/.test(value)) return null
+    if (key === 'dates' && !/^\d{4}-\d{2}-\d{2},\d{4}-\d{2}-\d{2}$/.test(value)) return null
+    if (['exclude_additions', 'search_precise'].includes(key) && !['true', 'false'].includes(value)) {
+      return null
+    }
+    if (key === 'ordering' && !/^-?[a-z_]+$/.test(value)) return null
+
+    params.set(key, value)
+  }
+
+  return params
+}
+
+export function createRawgHandler({
+  fetchImpl = fetch,
+  getApiKey = () => process.env.RAWG_API_KEY || process.env.VITE_RAWG_API_KEY,
+  nowFn = () => Date.now(),
+} = {}) {
+  const ipRateLimits = new Map()
+
+  return async function rawgHandler(req, res) {
+    if (req.method !== 'POST') {
+      return res.status(405).json({ error: 'Method not allowed' })
+    }
+
+    const apiKey = String(getApiKey() || '').trim()
+    if (!apiKey) {
+      return res.status(503).json({ error: 'Game discovery is temporarily unavailable.' })
+    }
+
+    const now = nowFn()
+    const ip = getClientIp(req)
+    const limit = ipRateLimits.get(ip)
+    if (!limit || now - limit.windowStartedAt >= RATE_LIMIT_WINDOW_MS) {
+      ipRateLimits.set(ip, { windowStartedAt: now, count: 1 })
+    } else {
+      limit.count += 1
+      if (limit.count > RATE_LIMIT_MAX) {
+        return res.status(429).json({ error: 'Too many game lookup requests. Please try again later.' })
+      }
+    }
+
+    let body = req.body
+    const rawBody = typeof body === 'string' ? body : JSON.stringify(body ?? null)
+    if (Buffer.byteLength(rawBody || '', 'utf8') > MAX_REQUEST_BODY_BYTES) {
+      return res.status(413).json({ error: 'Request is too large.' })
+    }
+
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body)
+      } catch {
+        return res.status(400).json({ error: 'Invalid request body.' })
+      }
+    }
+
+    let endpoint
+    if (body?.resource === 'games') {
+      const params = parseGameParams(body.params)
+      if (!params) return res.status(400).json({ error: 'Invalid game lookup parameters.' })
+      endpoint = `${RAWG_API_BASE}/games?${params.toString()}`
+    } else if (
+      body?.resource === 'game-stores' &&
+      typeof (body.gameId || body.params?.gameId) === 'string' &&
+      /^\d{1,12}$/.test(body.gameId || body.params.gameId)
+    ) {
+      endpoint = `${RAWG_API_BASE}/games/${body.gameId || body.params.gameId}/stores`
+    } else {
+      return res.status(400).json({ error: 'Invalid game lookup request.' })
+    }
+
+    const url = new URL(endpoint)
+    url.searchParams.set('key', apiKey)
+
+    try {
+      const upstream = await fetchImpl(url, { signal: AbortSignal.timeout(8000) })
+      if (!upstream.ok) {
+        return res.status(upstream.status === 429 ? 429 : 502).json({
+          error: 'Game discovery is temporarily unavailable.',
+        })
+      }
+
+      const data = await upstream.json()
+      return res.status(200).json(data)
+    } catch {
+      return res.status(502).json({ error: 'Game discovery is temporarily unavailable.' })
+    }
+  }
+}
+
+export default createRawgHandler()
