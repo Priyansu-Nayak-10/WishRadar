@@ -174,7 +174,7 @@ export const PopularGameCard = memo(function PopularGameCard({
             openModalSafely(e.currentTarget)
           }}
         >
-          {opening ? 'Checking…' : 'Check price'}
+          Check price
         </button>
       </div>
     </FullBleedCard>
@@ -367,6 +367,19 @@ export default function PopularGamesSection({
       {error && currentList.length === 0 && (
         <div className="popular-games-section__message">
           <p>{error}</p>
+          <button
+            type="button"
+            className="lr-button lr-button--secondary"
+            onClick={handleRetry}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && currentList.length === 0 && (
+        <div className="popular-games-section__message" role="status">
+          <p>No popular games are available right now.</p>
           <button
             type="button"
             className="lr-button lr-button--secondary"

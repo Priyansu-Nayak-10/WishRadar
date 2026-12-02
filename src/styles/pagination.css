@@ -1,0 +1,117 @@
+.deals-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 36px;
+  padding: 16px 0;
+}
+
+.deals-pager__btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.15s ease-out;
+}
+
+.deals-pager__btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+  background: var(--surface-2);
+}
+
+.deals-pager__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.deals-pager__numbers {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.deals-pager__page {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: #C9D6EE;
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  transition: all 0.15s ease-out;
+}
+
+.deals-pager__page:hover {
+  border-color: var(--accent);
+  color: #fff;
+  background: var(--surface-2);
+}
+
+.deals-pager__page.is-active {
+  border-color: var(--accent-fill);
+  color: #fff;
+  background: var(--accent-fill);
+}
+
+.deals-pager__ellipsis {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.deals-pager__goto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+}
+
+.deals-pager__goto-input {
+  width: 68px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+}
+
+.deals-pager__goto-input:focus {
+  border-color: var(--accent);
+}
+
+.deals-pager__goto-btn {
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+@media (max-width: 640px) {
+  .deals-pager {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .deals-pager__goto {
+    margin-top: 4px;
+    margin-left: 0;
+  }
+}

@@ -9,7 +9,7 @@ import {
   NEWS_TOTAL_COUNT,
 } from '../newsHelpers.js'
 
-describe('News page redesign (16 stories, no Load more, FullBleedCard)', () => {
+describe('News page redesign (12 stories, no Load more, FullBleedCard)', () => {
   let viteServer
 
   before(async () => {
@@ -25,7 +25,7 @@ describe('News page redesign (16 stories, no Load more, FullBleedCard)', () => {
   })
 
   describe('selectNewsBuckets', () => {
-    it('selects exactly 1 featured + 3 trending + 12 latest (16 total) from 50 stories without duplicates', () => {
+    it('selects exactly 1 featured + 3 trending + 8 latest (12 total) from 50 stories without duplicates', () => {
       const fifty = Array.from({ length: 50 }, (_, i) => ({
         id: `story-${i}`,
         title: `Headline ${i}`,
@@ -40,7 +40,7 @@ describe('News page redesign (16 stories, no Load more, FullBleedCard)', () => {
 
       assert.equal(result.featured.id, 'story-0')
       assert.equal(result.trending.length, 3)
-      assert.equal(result.latest.length, 12)
+      assert.equal(result.latest.length, 8)
       assert.equal(result.total, NEWS_TOTAL_COUNT)
 
       const allIds = [
@@ -48,11 +48,11 @@ describe('News page redesign (16 stories, no Load more, FullBleedCard)', () => {
         ...result.trending.map((a) => a.id),
         ...result.latest.map((a) => a.id),
       ]
-      assert.equal(new Set(allIds).size, 16)
+      assert.equal(new Set(allIds).size, 12)
       assert.ok(!result.latest.some((a) => a.id === 'story-0'))
     })
 
-    it('handles fewer than 16 stories gracefully', () => {
+    it('handles fewer than 12 stories gracefully', () => {
       const two = [
         { id: 'a', title: 'A', link: 'https://a' },
         { id: 'b', title: 'B', link: 'https://b' },

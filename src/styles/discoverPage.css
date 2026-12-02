@@ -1415,8 +1415,10 @@ button.popular-game-card__link-btn {
 
 .shell-search button[type="submit"] {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   flex: none;
   place-items: center;
   border: 0;
@@ -1541,7 +1543,7 @@ button.popular-game-card__link-btn {
 }
 
 .shell-account-dropdown button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 10px;
   border: 0;
   border-radius: 9px;
@@ -1617,6 +1619,7 @@ button.popular-game-card__link-btn {
 
 .footer-brand {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 10px;
   text-decoration: none;
@@ -1664,6 +1667,7 @@ button.popular-game-card__link-btn {
 
 .footer-link {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   font-size: 13px;
   color: var(--text-muted);
@@ -1748,7 +1752,7 @@ button.popular-game-card__link-btn {
 }
 
 .sync-error-banner__btn {
-  min-height: 28px;
+  min-height: 44px;
   padding: 0 10px;
   font-size: 12px;
   flex-shrink: 0;
@@ -1828,17 +1832,50 @@ button.popular-game-card__link-btn {
 
 @media (max-width: 768px) {
   .app-header {
-    padding: 0 24px;
+    padding-inline: 24px;
   }
 
   .shell-search {
-    height: 44px;
+    height: 46px;
   }
 }
 
 @media (max-width: 600px) {
+  .app-header {
+    height: auto;
+    min-height: 0;
+    padding: 8px 12px;
+  }
+
+  .header-inner {
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+
   .header-top {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    height: auto;
+    grid-template:
+      'brand actions' auto
+      'search search' auto / minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+
+  .header-top > .brand {
+    grid-area: brand;
+  }
+
+  .header-top > .shell-search {
+    grid-area: search;
+    width: 100%;
+    max-width: none;
+    justify-self: stretch;
+  }
+
+  .header-top > .shell-actions {
+    grid-area: actions;
+    width: auto;
+    gap: 6px;
   }
 
   .brand-lockup--horizontal {
@@ -1859,7 +1896,7 @@ button.popular-game-card__link-btn {
   }
 
   .filter-chip {
-    min-height: 34px;
+    min-height: 44px;
     padding-inline: 10px;
     font-size: 12px;
   }

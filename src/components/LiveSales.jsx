@@ -46,7 +46,7 @@ export default function LiveSales({ sales, onBrowseDeals }) {
               <button
                 type="button"
                 onClick={() => onBrowseDeals?.(sale)}
-                className="inline-flex items-center rounded-lg bg-[var(--accent-fill)] px-3 py-1.5 text-xs font-semibold text-white transition-colors motion-reduce:transition-none hover:bg-[var(--accent-fill-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
+                className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-fill)] px-3 py-1.5 text-xs font-semibold text-white transition-colors motion-reduce:transition-none hover:bg-[var(--accent-fill-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]"
               >
                 Browse deals
               </button>

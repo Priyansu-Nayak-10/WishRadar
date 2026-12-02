@@ -159,6 +159,9 @@ textarea:focus-visible {
 .app-toast__undo-btn {
   background: var(--surface-2);
   border: 1px solid var(--border);
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   color: var(--accent-hover);
   font-size: 13px;
   font-weight: 700;
@@ -177,6 +180,9 @@ textarea:focus-visible {
 .app-toast__close-btn {
   background: transparent;
   border: none;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   color: var(--text-muted);
   cursor: pointer;
   padding: 2px;
@@ -246,6 +252,7 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 12px;
+  min-height: 44px;
   color: #ffffff;
   text-decoration: none;
   min-width: 0;
@@ -368,6 +375,7 @@ textarea:focus-visible {
 .nav-item {
   position: relative;
   display: flex;
+  min-height: 44px;
   min-width: 0;
   flex: 1;
   align-items: center;
@@ -410,6 +418,28 @@ textarea:focus-visible {
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .nav-item {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 3px;
+  }
+
+  .nav-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .nav-label {
+    font-size: 12px;
+  }
+
+  .bottom-nav {
+    bottom: 10px;
+    border-radius: 17px;
+  }
 }
 
 .game-grid {
@@ -618,7 +648,7 @@ textarea:focus-visible {
 
 .filter-chip,
 .filter-select {
-  min-height: 38px;
+  min-height: 44px;
   border: 1px solid var(--border);
   border-radius: 11px;
   color: var(--text-muted);
@@ -1427,6 +1457,16 @@ textarea:focus-visible {
   color: var(--bright);
   background: rgba(255, 255, 255, .025);
   outline: 0;
+}
+
+.password-toggle,
+.forgot-password-btn,
+.google-auth-btn {
+  min-height: 44px;
+}
+
+.password-toggle {
+  min-width: 44px;
 }
 
 .auth-form input:focus {
@@ -2394,7 +2434,7 @@ textarea:focus-visible {
 
 .wishlist-banner__telegram .wr-cta,
 .wishlist-telegram-btn {
-  height: 40px;
+  min-height: 44px;
   width: auto;
   padding: 0 18px;
   flex: none;
@@ -3418,7 +3458,7 @@ body:has(.auth-redesign) .bottom-nav {
 
 .shell-search-combo input {
   width: 100%;
-  padding-right: 36px;
+  padding-right: 56px;
 }
 
 .shell-search-clear {
@@ -3426,8 +3466,8 @@ body:has(.auth-redesign) .bottom-nav {
   right: 6px;
   top: 50%;
   transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 0;
@@ -4027,7 +4067,7 @@ body:has(.auth-redesign) .bottom-nav {
 
 .empty-suggestion-card__btn {
   margin-top: auto;
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 10px;
   font-size: 12px;
   font-weight: 700;
@@ -5059,6 +5099,7 @@ body:has(.auth-redesign) .bottom-nav {
 
 .wr-landing__brand {
   display: flex;
+  min-height: 44px;
   align-items: center;
   text-decoration: none;
 }
@@ -5091,6 +5132,7 @@ body:has(.auth-redesign) .bottom-nav {
 }
 
 .wr-landing__btn-ghost {
+  min-height: 44px;
   background: none;
   border: 1px solid transparent;
   color: var(--text);
@@ -5108,6 +5150,7 @@ body:has(.auth-redesign) .bottom-nav {
 }
 
 .wr-landing__btn-primary {
+  min-height: 44px;
   background: var(--accent);
   border: 1px solid var(--accent);
   color: #FFFFFF;
@@ -6032,6 +6075,7 @@ body:has(.auth-redesign) .bottom-nav {
 
 .wr-auth-back-link {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 6px;
   background: none;
@@ -6076,6 +6120,7 @@ body:has(.auth-redesign) .bottom-nav {
 
 .wr-auth-tab {
   flex: 1;
+  min-height: 44px;
   background: none;
   border: none;
   color: var(--text-muted);
@@ -6104,6 +6149,7 @@ body:has(.auth-redesign) .bottom-nav {
 
 .wr-auth-social-btn {
   display: flex;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 10px;
@@ -6122,6 +6168,14 @@ body:has(.auth-redesign) .bottom-nav {
 .wr-auth-social-btn:hover {
   background: var(--surface-2);
   border-color: var(--border-strong);
+}
+
+.wr-auth-social-btn:disabled {
+  color: var(--text-muted);
+  background: var(--surface);
+  border-color: var(--border);
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .wr-social-icon {
@@ -6203,6 +6257,7 @@ body:has(.auth-redesign) .bottom-nav {
 }
 
 .wr-auth-forgot-link {
+  min-height: 44px;
   background: none;
   border: none;
   color: var(--accent);
@@ -6219,6 +6274,7 @@ body:has(.auth-redesign) .bottom-nav {
 
 .wr-auth-input {
   width: 100%;
+  min-height: 44px;
   background: var(--bg);
   border: 1px solid var(--border);
   color: var(--text);
@@ -6258,13 +6314,19 @@ body:has(.auth-redesign) .bottom-nav {
 .wr-auth-password-toggle {
   position: absolute;
   right: 8px;
+  top: 50%;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  transform: translateY(-50%);
   background: none;
   border: none;
   color: var(--text-muted);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  padding: 4px 6px;
+  padding: 0;
 }
 
 .wr-auth-password-toggle:hover {
@@ -6300,6 +6362,7 @@ body:has(.auth-redesign) .bottom-nav {
 /* Submit Button */
 .wr-auth-submit-btn {
   width: 100%;
+  min-height: 44px;
   background: var(--accent);
   color: #FFFFFF;
   border: 1px solid var(--accent);
@@ -6331,6 +6394,7 @@ body:has(.auth-redesign) .bottom-nav {
 }
 
 .wr-auth-link {
+  min-height: 44px;
   background: none;
   border: none;
   color: var(--accent);

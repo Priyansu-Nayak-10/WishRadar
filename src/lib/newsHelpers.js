@@ -215,11 +215,11 @@ export function getNewsFreshnessState({ generatedAt, fallbackUsed = false, now =
 
 export const NEWS_FEATURED_COUNT = 1
 export const NEWS_TRENDING_COUNT = 3
-export const NEWS_LATEST_COUNT = 12
+export const NEWS_LATEST_COUNT = 8
 export const NEWS_TOTAL_COUNT = NEWS_FEATURED_COUNT + NEWS_TRENDING_COUNT + NEWS_LATEST_COUNT
 
 /**
- * Selects up to 16 unique newest stories (1 featured + 3 trending + 12 latest)
+ * Selects up to 12 unique newest stories (1 featured + 3 trending + 8 latest)
  * without duplicating any story across buckets.
  */
 export function selectNewsBuckets(articles = []) {

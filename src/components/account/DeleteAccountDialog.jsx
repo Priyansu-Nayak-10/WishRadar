@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState } from 'react'
+import useModalAccessibility from '../../hooks/useModalAccessibility.js'
 
 export default function DeleteAccountDialog({
   isOpen,
@@ -7,21 +8,22 @@ export default function DeleteAccountDialog({
   onCancel,
 }) {
   const [typedConfirmation, setTypedConfirmation] = useState('')
+  const dialogRef = useRef(null)
   const cancelBtnRef = useRef(null)
+
+  useModalAccessibility({
+    isOpen,
+    dialogRef,
+    initialFocusRef: cancelBtnRef,
+    onEscape: onCancel,
+    canCloseOnEscape: !loading,
+  })
 
   useEffect(() => {
     if (isOpen) {
       setTypedConfirmation('')
-      cancelBtnRef.current?.focus()
-      const handleKeyDown = (e) => {
-        if (e.key === 'Escape' && !loading) {
-          onCancel()
-        }
-      }
-      window.addEventListener('keydown', handleKeyDown)
-      return () => window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [isOpen, loading, onCancel])
+  }, [isOpen])
 
   if (!isOpen) return null
 
@@ -41,6 +43,8 @@ export default function DeleteAccountDialog({
         aria-modal="true"
         aria-labelledby="delete-dialog-title"
         aria-describedby="delete-dialog-desc"
+        tabIndex="-1"
+        ref={dialogRef}
       >
         <h4 id="delete-dialog-title" className="confirm-dialog-title confirm-dialog-title--danger">
           Delete Account Permanently?

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import '../styles/pagination.css'
 
 export default function Pagination({
   currentPage,

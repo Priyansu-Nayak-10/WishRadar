@@ -160,7 +160,7 @@ describe('Pages first-render SSR smoke tests (Discover, Wishlist, FreeNow, Deals
     )
     assert.ok(authSignInHtml.includes('Welcome back'))
     assert.ok(authSignInHtml.includes('Continue with Google'))
-    assert.ok(authSignInHtml.includes('Continue with Facebook'))
+    assert.ok(authSignInHtml.includes('Facebook sign-in (coming soon)'))
     assert.ok(authSignInHtml.includes('Forgot password?'))
 
     const authSignUpHtml = renderToString(

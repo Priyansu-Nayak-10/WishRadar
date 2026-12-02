@@ -1,3 +1,13 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .header-top {
   display: grid;
   grid-template-columns: auto minmax(220px, 560px) auto;
@@ -64,6 +74,7 @@
 .shell-search input {
   flex: 1;
   min-width: 0;
+  min-height: 44px;
   height: 100%;
   border: 0;
   outline: 0;
@@ -131,6 +142,25 @@
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.shell-avatar {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.shell-avatar:hover {
+  border-color: var(--accent);
 }
 
 .shell-account-dropdown__header {
@@ -260,6 +290,7 @@
 .footer-brand {
   display: inline-flex;
   width: fit-content;
+  min-height: 44px;
   align-items: center;
   gap: 10px;
   color: inherit;
@@ -446,7 +477,7 @@
   }
 
   .shell-search {
-    height: 44px;
+    height: 46px;
   }
 }
 

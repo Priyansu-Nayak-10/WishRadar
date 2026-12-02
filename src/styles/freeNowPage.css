@@ -78,6 +78,7 @@
 }
 
 .free-tab {
+  min-height: 44px;
   padding: 10px 16px;
   border-radius: 9px;
   border: none;
@@ -133,7 +134,7 @@
 }
 
 .free-telegram-strip__btn {
-  height: 40px;
+  min-height: 44px;
   padding: 0 18px;
   flex: none;
 }
@@ -178,6 +179,9 @@
 }
 
 .free-attribution a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   color: var(--accent-hover);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -191,7 +195,7 @@
 }
 
 .free-filter-row .wr-chip {
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -263,7 +267,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0 14px;
-  height: 38px;
+  min-height: 44px;
   color: var(--muted);
 }
 
@@ -273,6 +277,7 @@
 }
 
 .free-search-input {
+  min-height: 44px;
   border: none;
   background: transparent;
   color: var(--bright);
@@ -287,6 +292,8 @@
 }
 
 .free-search-clear {
+  min-width: 44px;
+  min-height: 44px;
   background: transparent;
   border: none;
   color: var(--muted);
@@ -315,6 +322,11 @@
 .free-always-search {
   flex: 1 1 260px;
   min-width: 0;
+}
+
+.free-always-search input {
+  min-height: 44px;
+  height: 100%;
 }
 
 .free-always-dropdown--sm {
@@ -388,6 +400,10 @@
 }
 
 .free-card__title-trigger {
+  display: flex;
+  min-height: 44px;
+  width: 100%;
+  align-items: center;
   background: none;
   border: 0;
   padding: 0;
@@ -395,7 +411,6 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
-  display: inline;
 }
 
 .free-card__title-trigger:hover {
@@ -487,26 +502,28 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
-  min-height: 40px;
+  height: 44px;
+  min-height: 44px;
 }
 
 .free-card__claim-btn {
-  height: 40px;
+  height: 44px;
+  min-height: 44px;
   font-size: 14px;
   min-width: 0;
 }
 
 .free-card__actions .wr-icon-btn {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   flex: none;
 }
 
 /* FreeCard Skeleton Slots */
 .free-card__skel-title {
-  height: 22px;
+  height: 44px;
   width: 84%;
   border-radius: 6px;
 }
@@ -524,7 +541,7 @@
 }
 
 .free-card__skel-cta {
-  height: 40px;
+  height: 44px;
   width: 100%;
   border-radius: 12px;
 }

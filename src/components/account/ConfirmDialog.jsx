@@ -1,4 +1,5 @@
-import { useRef, useEffect } from 'react'
+import { useRef } from 'react'
+import useModalAccessibility from '../../hooks/useModalAccessibility.js'
 
 export default function ConfirmDialog({
   isOpen,
@@ -13,18 +14,12 @@ export default function ConfirmDialog({
   const dialogRef = useRef(null)
   const cancelBtnRef = useRef(null)
 
-  useEffect(() => {
-    if (isOpen) {
-      cancelBtnRef.current?.focus()
-      const handleKeyDown = (e) => {
-        if (e.key === 'Escape') {
-          onCancel()
-        }
-      }
-      window.addEventListener('keydown', handleKeyDown)
-      return () => window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [isOpen, onCancel])
+  useModalAccessibility({
+    isOpen,
+    dialogRef,
+    initialFocusRef: cancelBtnRef,
+    onEscape: onCancel,
+  })
 
   if (!isOpen) return null
 
@@ -42,6 +37,7 @@ export default function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-desc"
+        tabIndex="-1"
         ref={dialogRef}
       >
         <h4 id="confirm-dialog-title" className="confirm-dialog-title">
