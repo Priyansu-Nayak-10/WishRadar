@@ -12,15 +12,20 @@ import {
 } from './lib/itad.mjs'
 import {
   buildSentAlertKeySet,
+  buildAlertMessage,
+  buildFreeGameAlertCandidates,
   buildWindowsFromSnapshots,
   createRateLimiter,
-  formatFreeGameMessage,
-  formatWishlistDealMessage,
   hasAlreadySentAlert,
-  maskUserId,
+  isExpiredDeal,
+  isOwnedTitle,
+  normalizeOwnedTitle,
   normalizeTitle,
   resolveWindowStart,
+  sendPhotoOrText,
   sendWithRetries,
+  shouldSendFreeGameForUser,
+  shouldSendWishlistDealForUser,
   shouldSkipMidWindowForRecentLateDayBefore,
 } from './lib/telegramAlertHelpers.mjs'
 
@@ -102,77 +107,68 @@ async function loadJson(path) {
 const rateLimiter = createRateLimiter({ perChatMs: 1100, minGlobalGapMs: 50 })
 
 async function rawTelegramPost(chatId, payload) {
-  await rateLimiter.wait(chatId)
-  const body = {
-    chat_id: chatId,
-    text: payload.text,
-    disable_web_page_preview: true,
-    ...(payload.replyMarkup ? { reply_markup: payload.replyMarkup } : {}),
-  }
-  const response = await fetch(
-    `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    }
-  )
-
-  if (response.status === 429) {
+  const post = async (method, body) => {
+    await rateLimiter.wait(chatId)
+    const response = await fetch(
+      `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }
+    )
     let data = null
     try {
       data = await response.json()
     } catch {
-      data = null
+      data = {}
     }
-    const headerRetry = response.headers?.get?.('Retry-After')
-    const retryAfter = Number(data?.parameters?.retry_after ?? headerRetry ?? 2)
+    if (response.status === 429) {
+      const headerRetry = response.headers?.get?.('Retry-After')
+      const retryAfter = Number(data?.parameters?.retry_after ?? headerRetry ?? 2)
+      return {
+        status: 429,
+        ok: false,
+        retryAfter: Number.isFinite(retryAfter) && retryAfter >= 0 ? retryAfter : 2,
+      }
+    }
     return {
-      status: 429,
-      ok: false,
-      retryAfter: Number.isFinite(retryAfter) && retryAfter >= 0 ? retryAfter : 2,
+      status: response.status,
+      ok: response.ok && data?.ok !== false,
     }
   }
 
-  if (response.status === 403) {
-    return { status: 403, ok: false }
-  }
-
-  if (!response.ok) {
-    return { status: response.status, ok: false }
-  }
-
-  let data = null
-  try {
-    data = await response.json()
-  } catch {
-    data = { ok: true }
-  }
-  return { status: 200, ok: data?.ok !== false }
+  return sendPhotoOrText({
+    sendFn: (targetChatId, method, body) =>
+      post(method, {
+        chat_id: targetChatId,
+        disable_web_page_preview: true,
+        ...body,
+      }),
+    chatId,
+    payload,
+  })
 }
 
-async function markConnectionInactive(chatId) {
+async function markConnectionInactive(chatId, status) {
   if (DRY_RUN) return
   await supabase(
     'PATCH',
     `telegram_connections?chat_id=eq.${encodeURIComponent(chatId)}`,
-    { active: false, inactive_reason: 'Telegram 403: user blocked or deactivated bot' },
+    { active: false, inactive_reason: `Telegram ${status}: connection rejected` },
     'return=minimal'
   )
 }
 
-async function deliverTelegramMessage({ chatId, userId, kind, payload, dryRunLog, stats }) {
+async function deliverTelegramMessage({ chatId, kind, payload, dryRunLog, stats }) {
   if (DRY_RUN) {
-    const maskedUser = maskUserId(userId)
     console.log(
-      `[DRY_RUN] user=${maskedUser} kind=${kind} button=${payload.buttonLabel || 'none'} host=${payload.urlHost || 'none'}\n${payload.text}\n---`
+      `[DRY_RUN] kind=${kind} photo=${Boolean(payload.photo)} buttons=${payload.replyMarkup?.inline_keyboard?.[0]?.length || 0}`
     )
     dryRunLog.push({
-      user: maskedUser,
       kind,
-      button: payload.buttonLabel || '-',
-      host: payload.urlHost || '-',
-      preview: payload.text.split('\n')[0],
+      photo: Boolean(payload.photo),
+      buttons: payload.replyMarkup?.inline_keyboard?.[0]?.length || 0,
     })
     return { ok: true }
   }
@@ -181,13 +177,14 @@ async function deliverTelegramMessage({ chatId, userId, kind, payload, dryRunLog
     sendFn: rawTelegramPost,
     chatId,
     payload,
-    on403: markConnectionInactive,
+    on403: (blockedChatId) => markConnectionInactive(blockedChatId, 403),
+    on400: (blockedChatId) => markConnectionInactive(blockedChatId, 400),
   })
   if (res.retried) stats.retried++
   if (res.givenUp) {
     stats.givenUp++
     console.warn(
-      `[WARN] Gave up sending alert kind=${kind} user=${maskUserId(userId)}: ${res.reason || `status=${res.status}`}`
+      `[WARN] Gave up sending alert kind=${kind}: ${res.reason || `status=${res.status}`}`
     )
   }
   return res
@@ -313,24 +310,19 @@ async function main() {
     const windows = buildWindowsFromSnapshots({ epic, gamerPower, now })
     const dryRunLog = []
     const stats = { sent: 0, retried: 0, givenUp: 0 }
-    const mockUserId = 'dry-run-user-0001'
     for (const window of windows) {
-      const start = window.start_at ? new Date(window.start_at) : null
       const end = window.end_at ? new Date(window.end_at) : null
-      const candidates = []
-      if (start) {
-        candidates.push({ kind: 'day_before', target: new Date(start.getTime() - 24 * 60 * 60 * 1000) })
-        if (end) candidates.push({ kind: 'mid_window', target: new Date(start.getTime() + (end.getTime() - start.getTime()) / 2) })
-      }
-      if (end) {
-        candidates.push({ kind: 'ending_soon', target: new Date(end.getTime() - 6 * 60 * 60 * 1000) })
-      }
+      const candidates = buildFreeGameAlertCandidates(window, 6)
       for (const candidate of candidates) {
         if (!isAlertDue({ kind: candidate.kind, target: candidate.target, end, candidates, now })) continue
-        const payload = formatFreeGameMessage({ kind: candidate.kind, window, now })
+        const payload = buildAlertMessage({
+          kind: candidate.kind,
+          window,
+          now,
+          endingHours: 6,
+        })
         await deliverTelegramMessage({
           chatId: 'dry-run-chat',
-          userId: mockUserId,
           kind: candidate.kind,
           payload,
           dryRunLog,
@@ -384,7 +376,7 @@ async function main() {
     supabase('GET', 'notification_settings?select=*'),
     supabase('GET', 'telegram_connections?select=*&active=eq.true'),
     supabase('GET', 'saved_games?select=user_id,title,normalized_title,platform,list_type&list_type=eq.library'),
-    supabase('GET', 'saved_games?select=id,user_id,title,normalized_title,platform,notify,last_alerted_at,last_alerted_discount,last_alerted_price,alert_count_this_week,alert_week_start&list_type=eq.wishlist'),
+    supabase('GET', 'saved_games?select=id,user_id,title,normalized_title,platform,image,notify,last_alerted_at,last_alerted_discount,last_alerted_price,alert_count_this_week,alert_week_start&list_type=eq.wishlist'),
     supabase('GET', 'sent_alerts?select=*'),
     loadPriceIdCache(),
   ])
@@ -397,7 +389,7 @@ async function main() {
     }
     ownedTitlesByUser
       .get(game.user_id)
-      .add(normalizeTitle(game.normalized_title || game.title))
+      .add(normalizeOwnedTitle(game.title || game.normalized_title))
   }
 
   const wishlistTitlesByUser = new Map()
@@ -409,7 +401,7 @@ async function main() {
     }
     wishlistTitlesByUser
       .get(game.user_id)
-      .add(normalizeTitle(game.normalized_title || game.title))
+      .add(normalizeOwnedTitle(game.title || game.normalized_title))
     wishlistGamesByUser.get(game.user_id).push(game)
   }
   const sentKeys = buildSentAlertKeySet(sentAlerts)
@@ -423,46 +415,11 @@ async function main() {
     const ownedTitles = ownedTitlesByUser.get(setting.user_id) || new Set()
 
     for (const window of windows) {
-      if (ownedTitles.has(window.normalized_title)) continue
+      const wishedTitles = wishlistTitlesByUser.get(setting.user_id) || new Set()
+      if (!shouldSendFreeGameForUser({ setting, window, ownedTitles, wishlistTitles: wishedTitles })) continue
 
-      if (setting.mode === 'wishlist') {
-        const wishedTitles = wishlistTitlesByUser.get(setting.user_id) || new Set()
-        if (!wishedTitles.has(window.normalized_title)) continue
-      }
-
-      if (setting.mode === 'platform') {
-        const selected = Array.isArray(setting.platforms) ? setting.platforms : []
-        const windowPlatform = String(window.platform || '').toLowerCase()
-        const matchesPlatform = selected.some((platform) =>
-          windowPlatform.includes(String(platform || '').toLowerCase().replace('.io', ''))
-        )
-        if (!matchesPlatform) continue
-      }
-
-      const start = window.start_at ? new Date(window.start_at) : null
       const end = window.end_at ? new Date(window.end_at) : null
-      const candidateAlerts = []
-
-      if (start) {
-        candidateAlerts.push({
-          kind: 'day_before',
-          target: new Date(start.getTime() - 24 * 60 * 60 * 1000),
-        })
-        if (end) {
-          candidateAlerts.push({
-            kind: 'mid_window',
-            target: new Date(start.getTime() + (end.getTime() - start.getTime()) / 2),
-          })
-        }
-      }
-      if (end) {
-        candidateAlerts.push({
-          kind: 'ending_soon',
-          target: new Date(
-            end.getTime() - Number(setting.ending_hours || 6) * 60 * 60 * 1000
-          ),
-        })
-      }
+      const candidateAlerts = buildFreeGameAlertCandidates(window, setting.ending_hours)
 
       for (const candidate of candidateAlerts) {
         if (!isAlertDue({
@@ -498,10 +455,14 @@ async function main() {
           continue
         }
 
-        const payload = formatFreeGameMessage({ kind: candidate.kind, window, now })
+        const payload = buildAlertMessage({
+          kind: candidate.kind,
+          window,
+          now,
+          endingHours: setting.ending_hours,
+        })
         const result = await deliverTelegramMessage({
           chatId: connection.chat_id,
-          userId: setting.user_id,
           kind: candidate.kind,
           payload,
           dryRunLog,
@@ -528,7 +489,7 @@ async function main() {
           } catch (err) {
             if (String(err?.message || '').includes('23505')) {
               console.warn(
-                `[WARN] Duplicate sent_alerts row skipped (23505) user=${maskUserId(setting.user_id)} kind=${candidate.kind}`
+                `[WARN] Duplicate sent_alerts row skipped (23505) kind=${candidate.kind}`
               )
             } else {
               throw err
@@ -561,11 +522,12 @@ async function main() {
   const uniqueTitlesByNorm = new Map()
   for (const game of wishlistRows) {
     if (!activeUserIds.has(game.user_id)) continue
-    if (game.notify === false) continue
+    const userOwned = ownedTitlesByUser.get(game.user_id) || new Set()
+    const setting = settings.find((item) => item.user_id === game.user_id)
+    if (!shouldSendWishlistDealForUser({ setting, game, ownedTitles: userOwned })) continue
     if (isConsoleGame(game.platform)) continue
     const norm = normalizeTitle(game.normalized_title || game.title)
-    const userOwned = ownedTitlesByUser.get(game.user_id) || new Set()
-    if (!userOwned.has(norm) && !uniqueTitlesByNorm.has(norm)) {
+    if (!uniqueTitlesByNorm.has(norm)) {
       uniqueTitlesByNorm.set(norm, game.title)
     }
   }
@@ -577,9 +539,7 @@ async function main() {
   )
   await savePriceIdCache(resolvedRows)
 
-  if (DRY_RUN && summary.length > 0) {
-    console.table(summary)
-  }
+  if (DRY_RUN) console.log(`DRY_RUN_LOOKUP_SUMMARY titles=${summary.length}`)
 
   let wishlistAlertsSent = 0
   for (const setting of settings) {
@@ -590,15 +550,19 @@ async function main() {
     const userWishlist = wishlistGamesByUser.get(setting.user_id) || []
     const ownedTitles = ownedTitlesByUser.get(setting.user_id) || new Set()
     const sensitivity = setting.alert_sensitivity || 'good'
+    const sentWishlistTitles = new Set()
 
     for (const game of userWishlist) {
-      if (game.notify === false) continue
+      if (!shouldSendWishlistDealForUser({ setting, game, ownedTitles })) continue
       if (isConsoleGame(game.platform)) continue
+      const ownedTitleKey = normalizeOwnedTitle(game.title || game.normalized_title)
+      if (sentWishlistTitles.has(ownedTitleKey)) continue
       const normTitle = normalizeTitle(game.normalized_title || game.title)
-      if (ownedTitles.has(normTitle)) continue
+      if (isOwnedTitle(ownedTitles, game.title || game.normalized_title)) continue
 
       const deal = dealByNormTitle.get(normTitle)
-      if (deal && (deal.price === 0 || Number(deal.cut) >= 15)) {
+      const expiredDeal = isExpiredDeal(deal, now)
+      if (deal && !expiredDeal && (deal.price === 0 || Number(deal.cut) >= 15)) {
         const adaptedDeal = {
           isFree: deal.price === 0 || Number(deal.cut) >= 100,
           salePrice: deal.price,
@@ -616,17 +580,20 @@ async function main() {
         })
 
         if (decision.shouldAlert) {
+          sentWishlistTitles.add(ownedTitleKey)
           const discountPercent = Math.round(Number(deal.cut))
-          const payload = formatWishlistDealMessage({
+          const payload = buildAlertMessage({
+            kind: 'wishlist_deal',
             title: game.title,
+            image: game.image,
+            platform: game.platform,
             deal,
             discountPercent,
-            formatInr,
+            now,
           })
 
           const result = await deliverTelegramMessage({
             chatId: connection.chat_id,
-            userId: setting.user_id,
             kind: 'wishlist_deal',
             payload,
             dryRunLog,
@@ -636,22 +603,31 @@ async function main() {
             deliveryStats.sent++
             wishlistAlertsSent++
             if (!DRY_RUN) {
-              await supabase(
-                'PATCH',
-                `saved_games?id=eq.${game.id}`,
-                {
-                  last_alerted_at: now.toISOString(),
-                  last_alerted_discount: discountPercent,
-                  last_alerted_price: Number(deal.price),
-                  alert_count_this_week: decision.currentWeekCount,
-                  alert_week_start: decision.isNewWeek ? now.toISOString() : game.alert_week_start,
-                },
-                'return=minimal'
-              ).catch((err) => console.error('Error updating saved game alert state:', err.message))
+              const rowsForGame = userWishlist.filter(
+                (item) => normalizeOwnedTitle(item.title || item.normalized_title) === ownedTitleKey
+              )
+              for (const row of rowsForGame) {
+                await supabase(
+                  'PATCH',
+                  `saved_games?id=eq.${row.id}`,
+                  {
+                    last_alerted_at: now.toISOString(),
+                    last_alerted_discount: discountPercent,
+                    last_alerted_price: Number(deal.price),
+                    alert_count_this_week: decision.currentWeekCount,
+                    alert_week_start: decision.isNewWeek ? now.toISOString() : row.alert_week_start,
+                  },
+                  'return=minimal'
+                ).catch((err) => console.error('Error updating saved game alert state:', err.message))
+              }
             }
           }
         }
-      } else if (!DRY_RUN && game.last_alerted_at && (!deal || Number(deal.cut) < 15)) {
+      } else if (
+        !DRY_RUN &&
+        game.last_alerted_at &&
+        (expiredDeal || !deal || Number(deal.cut) < 15)
+      ) {
         await supabase(
           'PATCH',
           `saved_games?id=eq.${game.id}`,

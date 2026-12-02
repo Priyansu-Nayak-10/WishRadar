@@ -15,6 +15,93 @@ export function normalizeTitle(value = '') {
     .trim()
 }
 
+export function normalizeOwnedTitle(value = '') {
+  const title = String(value)
+    .replace(/\b(part|episode|chapter)\s+(i{1,3}|iv|v)\b/gi, (_, kind, numeral) => {
+      const number = { i: '1', ii: '2', iii: '3', iv: '4', v: '5' }[numeral.toLowerCase()]
+      return `${kind} ${number}`
+    })
+    .replace(
+      /(?:[\s:–—-]+)(?:the\s+)?(?:game of the year|goty|definitive|deluxe|ultimate|complete|collector'?s|enhanced|remastered|remaster|special|gold|legendary|standard)(?:\s+edition)?$/i,
+      ''
+    )
+    .replace(
+      /(?:[:–—-]\s*)[^:–—-]*(?:\b(?:dlc|expansion(?:\s+pack)?|add[- ]?on|season pass)\b).*$/i,
+      ''
+    )
+    .replace(
+      /(?:[\s:–—-]+)(?:dlc|expansion(?:\s+pack)?|add[- ]?on|season pass)\b.*$/i,
+      ''
+    )
+  return normalizeTitle(title)
+}
+
+export function isOwnedTitle(ownedTitles, title) {
+  return Boolean(ownedTitles?.has(normalizeOwnedTitle(title)))
+}
+
+function matchesSelectedPlatform(setting, platform) {
+  if (setting?.mode !== 'platform') return true
+  const selected = Array.isArray(setting.platforms) ? setting.platforms : []
+  const normalizedPlatform = String(platform || '').toLowerCase()
+  return selected.some((item) =>
+    normalizedPlatform.includes(String(item || '').toLowerCase().replace('.io', ''))
+  )
+}
+
+export function shouldSendFreeGameForUser({ setting, window, ownedTitles, wishlistTitles }) {
+  if (!setting?.enabled || isOwnedTitle(ownedTitles, window?.title || window?.normalized_title)) {
+    return false
+  }
+  if (
+    setting.mode === 'wishlist' &&
+    !isOwnedTitle(wishlistTitles, window?.title || window?.normalized_title)
+  ) {
+    return false
+  }
+  return matchesSelectedPlatform(setting, window?.platform)
+}
+
+export function shouldSendWishlistDealForUser({ setting, game, ownedTitles }) {
+  if (!setting?.enabled || game?.notify === false || isOwnedTitle(ownedTitles, game?.title)) {
+    return false
+  }
+  return matchesSelectedPlatform(setting, game?.platform || 'PC')
+}
+
+export function buildFreeGameAlertCandidates(window, endingHours = 6) {
+  const candidates = []
+  const start = window?.start_at ? new Date(window.start_at) : null
+  const end = window?.end_at ? new Date(window.end_at) : null
+
+  if (start && Number.isFinite(start.getTime())) {
+    candidates.push({
+      kind: 'day_before',
+      target: new Date(start.getTime() - 24 * 60 * 60 * 1000),
+    })
+    if (end && Number.isFinite(end.getTime())) {
+      candidates.push({
+        kind: 'mid_window',
+        target: new Date(start.getTime() + (end.getTime() - start.getTime()) / 2),
+      })
+    }
+  }
+  if (end && Number.isFinite(end.getTime())) {
+    candidates.push({
+      kind: 'ending_soon',
+      target: new Date(end.getTime() - Number(endingHours || 6) * 60 * 60 * 1000),
+    })
+  }
+  return candidates
+}
+
+export function isExpiredDeal(deal, now = new Date()) {
+  if (!deal?.expiry) return false
+  const expiryMs = new Date(deal.expiry).getTime()
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime()
+  return Number.isFinite(expiryMs) && Number.isFinite(nowMs) && expiryMs <= nowMs
+}
+
 export function istLabel(value) {
   if (!value) return 'time TBA'
   return new Intl.DateTimeFormat('en-IN', {
@@ -39,12 +126,6 @@ export function getUrlHost(url) {
   } catch {
     return ''
   }
-}
-
-export function maskUserId(userId = '') {
-  const s = String(userId || '')
-  if (s.length <= 8) return s ? `${s.slice(0, 2)}***` : '***'
-  return `${s.slice(0, 4)}***${s.slice(-4)}`
 }
 
 export function buildWindowsFromSnapshots({ epic = {}, gamerPower = {}, now = new Date() } = {}) {
@@ -76,6 +157,8 @@ export function buildWindowsFromSnapshots({ epic = {}, gamerPower = {}, now = ne
         link: incoming.link || existing.link,
         platform: incoming.platform || existing.platform,
         image: incoming.image || existing.image,
+        store: incoming.store || existing.store,
+        worth: incoming.worth || existing.worth,
         legacy_keys: [...legacyKeys],
       })
     } else {
@@ -84,6 +167,8 @@ export function buildWindowsFromSnapshots({ epic = {}, gamerPower = {}, now = ne
         link: existing.link || incoming.link,
         platform: existing.platform || incoming.platform,
         image: existing.image || incoming.image,
+        store: existing.store || incoming.store,
+        worth: existing.worth || incoming.worth,
         legacy_keys: [...legacyKeys],
       })
     }
@@ -101,10 +186,12 @@ export function buildWindowsFromSnapshots({ epic = {}, gamerPower = {}, now = ne
       normalized_title: normalizeTitle(title),
       platform: 'Epic',
       source: 'Epic Games Store',
+      store: 'Epic Games Store',
       start_at: game.startDate || null,
       end_at: game.endDate || null,
       link: game.slug ? `https://store.epicgames.com/en-US/p/${game.slug}` : '',
       image: game.image || '',
+      worth: game.worth || null,
       updated_at: nowIso,
     })
   }
@@ -127,10 +214,12 @@ export function buildWindowsFromSnapshots({ epic = {}, gamerPower = {}, now = ne
       normalized_title: normalizeTitle(title),
       platform: game.platforms || 'PC',
       source: 'GamerPower',
+      store: game.store || 'GamerPower',
       start_at: null,
       end_at: end,
       link: game.open_giveaway_url || game.gamerpower_url || 'https://www.gamerpower.com',
       image: game.thumbnail || '',
+      worth: game.worth || null,
       updated_at: nowIso,
     })
   }
@@ -205,77 +294,246 @@ export function shouldSkipMidWindowForRecentLateDayBefore({
   return false
 }
 
-export function formatFreeGameMessage({ kind, window, now = new Date() }) {
-  const store = window.platform || 'PC'
-  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime()
-  const startMs = window.start_at ? new Date(window.start_at).getTime() : NaN
-  const isLateDayBefore = kind === 'day_before' && !Number.isNaN(startMs) && !Number.isNaN(nowMs) && nowMs >= startMs
+const escapeTelegramHtml = (value) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 
-  let text
-  let buttonLabel
-
-  if (kind === 'day_before' && !isLateDayBefore) {
-    text = [
-      `🎁 Free tomorrow: ${window.title}`,
-      `Starts: ${istLabel(window.start_at)}`,
-      `Store: ${store}`,
-    ].join('\n')
-    buttonLabel = 'Open store page'
-  } else if (kind === 'mid_window' || isLateDayBefore) {
-    text = [
-      `🎮 Free right now: ${window.title}`,
-      `Ends: ${istLabel(window.end_at)}`,
-      `Store: ${store}`,
-    ].join('\n')
-    buttonLabel = 'Claim now'
-  } else {
-    const hoursLeft = computeHoursLeft(window.end_at, now)
-    text = [
-      `⏰ Ends in about ${hoursLeft} hours: ${window.title}`,
-      `Ends: ${istLabel(window.end_at)}`,
-      `Store: ${store}`,
-    ].join('\n')
-    buttonLabel = 'Claim now'
-  }
-
-  const link = window.link && String(window.link).trim() ? String(window.link).trim() : null
-  const replyMarkup = link
-    ? { inline_keyboard: [[{ text: buttonLabel, url: link }]] }
-    : undefined
-
-  return {
-    text,
-    replyMarkup,
-    buttonLabel: link ? buttonLabel : null,
-    urlHost: getUrlHost(link),
+function validHttpsUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return null
+  try {
+    const url = new URL(value.trim())
+    if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) return null
+    return url.href
+  } catch {
+    return null
   }
 }
 
-export function formatWishlistDealMessage({ title, deal, discountPercent, formatInr }) {
-  const lines = [
-    `🎯 Wishlist Deal Alert: ${title}`,
-    `Store: ${deal.store || 'PC Store'}`,
-    `Price: ${formatInr(deal.price)} (was ${formatInr(deal.regular)}, -${discountPercent}%)`,
-  ]
-  if (deal.historyLow != null) {
-    lines.push(`Lowest ever: ${formatInr(deal.historyLow)}`)
+function formatIstDateTime(value) {
+  const date = new Date(value)
+  if (!Number.isFinite(date.getTime())) return ''
+  const parts = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h12',
+  }).formatToParts(date)
+  const part = (type) => parts.find((item) => item.type === type)?.value || ''
+  return `${part('day')} ${part('month')} ${part('year')}, ${part('hour')}:${part('minute')} ${part('dayPeriod').toUpperCase()} IST`
+}
+
+function formatTimeLeft(endAt, now) {
+  const endMs = new Date(endAt).getTime()
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime()
+  if (!Number.isFinite(endMs) || !Number.isFinite(nowMs) || endMs <= nowMs) return ''
+  if (endMs - nowMs < 3600000) return 'Under 1 hour left'
+  const hours = Math.ceil((endMs - nowMs) / 3600000)
+  if (hours < 24) return `${hours} ${hours === 1 ? 'hour' : 'hours'} left`
+  const days = Math.floor(hours / 24)
+  const remainingHours = hours % 24
+  if (!remainingHours) return `${days} ${days === 1 ? 'day' : 'days'} left`
+  return `${days}d ${remainingHours}h left`
+}
+
+function formatWorth(worth) {
+  if (worth && typeof worth === 'object') {
+    const amount = Number(worth.amount)
+    if (!Number.isFinite(amount) || amount <= 0) return ''
+    const currency = String(worth.currency || '').toUpperCase()
+    if (!/^[A-Z]{3}$/.test(currency)) return ''
+    try {
+      return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+        maximumFractionDigits: 2,
+      }).format(amount)
+    } catch {
+      return ''
+    }
   }
-  if (deal.expiry) {
-    lines.push(`Ends: ${istLabel(deal.expiry)}`)
+  if (typeof worth !== 'string') return ''
+  const text = worth.trim().slice(0, 80)
+  const amount = Number(text.replace(/[^\d.-]/g, ''))
+  if (!text || !Number.isFinite(amount) || amount <= 0) return ''
+  return /[$₹€£]|\b(?:INR|USD|EUR|GBP)\b/i.test(text) ? text : ''
+}
+
+function formatDealPrice(value, currency = 'INR') {
+  if (value === null || value === undefined || value === '') return ''
+  const amount = Number(value)
+  if (!Number.isFinite(amount) || amount < 0) return ''
+  if (amount === 0) return 'FREE'
+  const code = /^[A-Z]{3}$/.test(String(currency).toUpperCase())
+    ? String(currency).toUpperCase()
+    : 'INR'
+  try {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: code,
+      minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+      maximumFractionDigits: 2,
+    }).format(amount)
+  } catch {
+    return ''
+  }
+}
+
+function getPlatformLabel(platform = '') {
+  const value = String(platform).toLowerCase()
+  const labels = []
+  if (/\bpc\b|windows|linux|mac|steam|epic|gog/.test(value)) labels.push('PC')
+  if (/playstation|\bps[345]\b/.test(value)) labels.push('PlayStation')
+  if (/\bxbox\b/.test(value)) labels.push('Xbox')
+  return labels.length ? [...new Set(labels)].join(' / ') : 'PC'
+}
+
+function getAlertLabel({ kind, window, now }) {
+  if (kind === 'wishlist_deal' || kind === 'price_drop') return 'PRICE DROP'
+  const startMs = window?.start_at ? new Date(window.start_at).getTime() : NaN
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime()
+  if (kind === 'day_before' && (!Number.isFinite(startMs) || nowMs < startMs)) {
+    return 'FREE TOMORROW'
+  }
+  if (kind === 'ending_soon') {
+    const hours = computeHoursLeft(window?.end_at, now)
+    return `ENDING IN ${hours} ${hours === 1 ? 'HOUR' : 'HOURS'}`
+  }
+  return 'FREE NOW'
+}
+
+function buildMessageText({ alert, title, store, platform, priceLines, endAt, limit }) {
+  const { kind, window, now } = alert
+  const label = getAlertLabel({
+    kind,
+    window,
+    now,
+  })
+  const lines = [
+    label,
+    `<b>${escapeTelegramHtml(title)}</b>`,
+    `${escapeTelegramHtml(store)} - ${escapeTelegramHtml(platform)}`,
+    ...priceLines.map(escapeTelegramHtml),
+  ]
+  if (endAt && formatTimeLeft(endAt, now)) {
+    lines.push(`🔴 ${formatTimeLeft(endAt, now)} · Ends ${formatIstDateTime(endAt)}`)
+  } else if (endAt && formatIstDateTime(endAt)) {
+    lines.push(`Ends ${formatIstDateTime(endAt)}`)
   }
 
-  const link = deal.url && String(deal.url).trim() ? String(deal.url).trim() : null
-  const buttonLabel = 'View deal'
-  const replyMarkup = link
-    ? { inline_keyboard: [[{ text: buttonLabel, url: link }]] }
-    : undefined
+  const fullText = lines.join('\n')
+  if (fullText.length <= limit) return fullText
+
+  const titleChars = [...String(title)]
+  let low = 0
+  let high = titleChars.length
+  let best = ''
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2)
+    const shortenedTitle = `${titleChars.slice(0, middle).join('')}${middle < titleChars.length ? '…' : ''}`
+    const candidate = lines
+      .map((line, index) => (index === 1 ? `<b>${escapeTelegramHtml(shortenedTitle)}</b>` : line))
+      .join('\n')
+    if (candidate.length <= limit) {
+      best = candidate
+      low = middle + 1
+    } else {
+      high = middle - 1
+    }
+  }
+  return best || lines.slice(0, 3).join('\n').slice(0, limit)
+}
+
+export function buildAlertMessage(alert) {
+  const kind = alert?.kind || alert?.type || ''
+  const isDeal = kind === 'wishlist_deal' || kind === 'price_drop' || alert?.type === 'deal'
+  const window = alert?.window || alert?.game || {}
+  const deal = alert?.deal || {}
+  const title = String(alert?.title || window.title || 'Game')
+  const store = String(
+    (isDeal ? deal.store : window.store || window.source) ||
+      (String(window.platform || '').toLowerCase() === 'epic' ? 'Epic Games Store' : 'Store')
+  ).slice(0, 100)
+  const platform = getPlatformLabel(isDeal ? alert?.platform || 'PC' : window.platform)
+  const now = alert?.now || new Date()
+  const image = validHttpsUrl(isDeal ? alert?.image : window.image)
+  let priceLines = []
+  const endAt = isDeal ? deal.expiry : window.end_at
+
+  if (isDeal) {
+    const oldPrice =
+      Number(deal.regular) > 0 ? formatDealPrice(deal.regular, deal.currency) : ''
+    const newPrice = formatDealPrice(deal.price, deal.currency)
+    const discount = Number(deal.cut ?? alert?.discountPercent)
+    const discountText = Number.isFinite(discount) ? ` (-${Math.round(discount)}%)` : ''
+    if (newPrice) {
+      priceLines.push(oldPrice ? `Was ${oldPrice}, now ${newPrice}${discountText}` : `Now ${newPrice}${discountText}`)
+    }
+    const historyLow = Number(deal.historyLow)
+    const currentPrice = Number(deal.price)
+    if (
+      deal.isLowestEver === true ||
+      (deal.historyLow != null &&
+        Number.isFinite(historyLow) &&
+        Number.isFinite(currentPrice) &&
+        currentPrice <= historyLow)
+    ) {
+      priceLines.push('Lowest ever')
+    }
+  } else {
+    const worth = formatWorth(window.worth)
+    if (worth) priceLines.push(`Normally ${worth}, now FREE`)
+    else priceLines.push('Now FREE')
+  }
+
+  const storeUrl = validHttpsUrl(isDeal ? deal.url : window.link)
+  const buttons = []
+  if (storeUrl) buttons.push({ text: isDeal ? 'View deal' : 'Claim now', url: storeUrl })
+  buttons.push({ text: 'Open WishRadar', url: 'https://wishradar.vercel.app' })
+  const text = buildMessageText({
+    alert: { ...alert, kind, window, now },
+    title,
+    store,
+    platform,
+    priceLines,
+    endAt,
+    limit: image ? 1024 : 4096,
+  })
 
   return {
-    text: lines.join('\n'),
-    replyMarkup,
-    buttonLabel: link ? buttonLabel : null,
-    urlHost: getUrlHost(link),
+    photo: image,
+    text,
+    parseMode: 'HTML',
+    replyMarkup: { inline_keyboard: [buttons] },
+    buttonLabel: buttons[0].text,
+    urlHost: getUrlHost(storeUrl || buttons[0].url),
   }
+}
+
+export async function sendPhotoOrText({ sendFn, chatId, payload }) {
+  const common = {
+    parse_mode: payload.parseMode || 'HTML',
+    ...(payload.replyMarkup ? { reply_markup: payload.replyMarkup } : {}),
+  }
+  if (payload.photo) {
+    const result = await sendFn(chatId, 'sendPhoto', {
+      ...common,
+      photo: payload.photo,
+      caption: payload.text,
+    })
+    if (result.status !== 400) return result
+  }
+  return sendFn(chatId, 'sendMessage', {
+    ...common,
+    text: payload.text,
+  })
 }
 
 const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -314,6 +572,7 @@ export async function sendWithRetries({
   payload,
   sleep = defaultSleep,
   on403,
+  on400,
 }) {
   const TEMP_RETRY_DELAYS_MS = [2000, 5000]
   let tempRetries = 0
@@ -329,8 +588,37 @@ export async function sendWithRetries({
       }
 
       if (res.status === 403) {
-        if (on403) await on403(chatId)
-        return { ok: false, status: 403, retried, givenUp: false }
+        if (on403) {
+          try {
+            await on403(chatId)
+          } catch {
+            return {
+              ok: false,
+              status: 403,
+              retried,
+              givenUp: true,
+              reason: 'HTTP 403; connection deactivation failed',
+            }
+          }
+        }
+        return { ok: false, status: 403, retried, givenUp: true, reason: 'HTTP 403' }
+      }
+
+      if (res.status === 400) {
+        if (on400) {
+          try {
+            await on400(chatId)
+          } catch {
+            return {
+              ok: false,
+              status: 400,
+              retried,
+              givenUp: true,
+              reason: 'HTTP 400; connection deactivation failed',
+            }
+          }
+        }
+        return { ok: false, status: 400, retried, givenUp: true, reason: 'HTTP 400' }
       }
 
       if (res.status === 429) {

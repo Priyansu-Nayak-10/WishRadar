@@ -13,6 +13,7 @@
     "fetch:epic": "node scripts/fetchEpicFreeGames.mjs",
     "fetch:snapshots": "node scripts/fetchDataSnapshots.mjs",
     "send:telegram-alerts": "node scripts/sendTelegramAlerts.mjs",
+    "alerts:dry": "node scripts/telegramAlertsDryRun.mjs",
     "check:launch": "node scripts/checkLaunchReady.mjs"
   },
   "dependencies": {
