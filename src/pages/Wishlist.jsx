@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import SafeImage from '../components/SafeImage'
 import FullBleedCard from '../components/cards/FullBleedCard'
+import CustomSelect from '../components/CustomSelect'
 import TimeLeft from '../components/TimeLeft'
 import { buildCardImageCandidates } from '../lib/cardImages'
 import {
@@ -12,8 +13,19 @@ import {
   CircleCheckIcon as CheckCircleIcon,
   FlameIcon,
   StarIcon,
-  ChevronDownIcon,
 } from '../components/icons'
+
+const WISHLIST_SORT_OPTIONS = [
+  { value: 'best', label: 'Best deals first' },
+  { value: 'recent', label: 'Recently added' },
+  { value: 'alpha', label: 'A-Z' },
+]
+
+const WISHLIST_SENSITIVITY_OPTIONS = [
+  { value: 'any', label: 'Any sale (25%+)' },
+  { value: 'good', label: 'Good deals (default)' },
+  { value: 'great', label: 'Only great deals (50%+ or all-time low)' },
+]
 import {
   titleKey,
   isConsoleGame,
@@ -710,39 +722,25 @@ export default function Wishlist({
       </header>
 
       <div className="wishlist-controls">
-        <label className="wishlist-control-label">
+        <div className="wishlist-control-label">
           <span className="wishlist-control-title">Sort</span>
-          <span className="wishlist-select-wrap">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="wr-chip wishlist-select"
-              aria-label="Sort wishlist"
-            >
-              <option value="best">Best deals first</option>
-              <option value="recent">Recently added</option>
-              <option value="alpha">A-Z</option>
-            </select>
-            <ChevronDownIcon size={16} className="wishlist-select-chevron" />
-          </span>
-        </label>
+          <CustomSelect
+            options={WISHLIST_SORT_OPTIONS}
+            value={sortBy}
+            onChange={(nextSort) => setSortBy(nextSort)}
+            ariaLabel="Sort wishlist"
+          />
+        </div>
 
-        <label className="wishlist-control-label">
+        <div className="wishlist-control-label">
           <span className="wishlist-control-title">Alert sensitivity</span>
-          <span className="wishlist-select-wrap">
-            <select
-              value={alertSensitivity}
-              onChange={(e) => handleSensitivityChange(e.target.value)}
-              className="wr-chip wishlist-select wishlist-select--sensitivity"
-              aria-label="Alert sensitivity"
-            >
-              <option value="any">Any sale (25%+)</option>
-              <option value="good">Good deals (default)</option>
-              <option value="great">Only great deals (50%+ or all-time low)</option>
-            </select>
-            <ChevronDownIcon size={16} className="wishlist-select-chevron" />
-          </span>
-        </label>
+          <CustomSelect
+            options={WISHLIST_SENSITIVITY_OPTIONS}
+            value={alertSensitivity}
+            onChange={(nextVal) => handleSensitivityChange(nextVal)}
+            ariaLabel="Alert sensitivity"
+          />
+        </div>
       </div>
 
       <section className="wishlist-banner" aria-label="Wishlist status summary">

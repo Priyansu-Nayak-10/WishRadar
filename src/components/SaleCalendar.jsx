@@ -17,7 +17,8 @@ const STORE_FILTERS = [
   { id: 'xbox', label: 'Xbox' },
 ]
 
-export default function SaleCalendar({ onBrowseDeals }) {
+export default function SaleCalendar({ onBrowseDeals, headingAs = 'h2' }) {
+  const HeadingTag = headingAs === 'h1' ? 'h1' : 'h2'
   const now = useNow()
   const [storeFilter, setStoreFilter] = useState('all')
 
@@ -44,12 +45,12 @@ export default function SaleCalendar({ onBrowseDeals }) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span className="lr-section-heading__kicker">Storefront tracker</span>
-          <h2
+          <HeadingTag
             id="sale-calendar-heading"
             className="mt-1 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl"
           >
             Sale calendar
-          </h2>
+          </HeadingTag>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
             Track upcoming PC, PlayStation, and Xbox sales before buying at full price.
           </p>

@@ -11,7 +11,7 @@ export default function SalesPage({ onNavigate }) {
 
   return (
     <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 pt-2 sm:pt-4 pb-6">
-      <SaleCalendar onBrowseDeals={handleBrowseDeals} />
+      <SaleCalendar onBrowseDeals={handleBrowseDeals} headingAs="h1" />
     </div>
   )
 }

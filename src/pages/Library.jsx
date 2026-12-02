@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import SafeImage from '../components/SafeImage'
 import FullBleedCard from '../components/cards/FullBleedCard'
+import CustomSelect from '../components/CustomSelect'
 import { buildCardImageCandidates } from '../lib/cardImages'
 import {
   SearchIcon,
@@ -8,8 +9,13 @@ import {
   CheckIcon,
   ExternalLinkIcon,
   TrashIcon,
-  ChevronDownIcon,
 } from '../components/icons'
+
+const LIBRARY_SORT_OPTIONS = [
+  { value: 'recent', label: 'Recently Added' },
+  { value: 'az', label: 'Title A-Z' },
+  { value: 'za', label: 'Title Z-A' },
+]
 
 function formatLibrarySource(source) {
   if (!source) return 'Added manually'
@@ -141,17 +147,13 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
           </div>
 
           <div className="library-sort">
-            <select
+            <CustomSelect
+              options={LIBRARY_SORT_OPTIONS}
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="wr-chip library-sort-select"
-              aria-label="Sort library"
-            >
-              <option value="recent">Recently Added</option>
-              <option value="az">Title A-Z</option>
-              <option value="za">Title Z-A</option>
-            </select>
-            <ChevronDownIcon size={16} className="library-sort-chevron" />
+              onChange={(nextSort) => setSortBy(nextSort)}
+              ariaLabel="Sort library"
+              prefixLabel="Sort:"
+            />
           </div>
         </div>
       )}
