@@ -154,18 +154,3 @@ export async function loadSnapshot(name, { refresh = false, timeoutMs = SNAPSHOT
     throw err
   }
 }
-
-const CORE_PRELOAD_SNAPSHOTS = [
-  'itad-deals',
-  'epic-free-games',
-  'gamerpower-free-games',
-  'always-free-games',
-  'gaming-news',
-]
-
-export function preloadCoreSnapshots() {
-  if (typeof window === 'undefined') return
-  for (const name of CORE_PRELOAD_SNAPSHOTS) {
-    loadSnapshot(name).catch(() => {})
-  }
-}

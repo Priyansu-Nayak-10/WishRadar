@@ -1,5 +1,4 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
-import { SkeletonBlock } from './Skeleton'
 import FullBleedCard from './cards/FullBleedCard.jsx'
 import { buildCardImageCandidates } from '../lib/cardImages.js'
 import { rawgImage } from '../lib/rawgImage.js'
@@ -83,9 +82,9 @@ function ComingSoonPlatformIcons({ item }) {
 
 const COMING_SKELETON_BOTTOM = (
   <>
-    <SkeletonBlock className="coming-game-card__skel-title" />
-    <SkeletonBlock className="coming-game-card__skel-meta" />
-    <SkeletonBlock className="coming-game-card__skel-platforms" />
+    <div className="coming-game-card__skel-title lr-skeleton" />
+    <div className="coming-game-card__skel-meta lr-skeleton" />
+    <div className="coming-game-card__skel-platforms lr-skeleton" />
   </>
 )
 

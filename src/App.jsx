@@ -4,7 +4,7 @@ import useLocalStorage from './hooks/useLocalStorage'
 import { hasSupabaseConfig, supabase } from './lib/supabase'
 import ErrorBoundary from './components/ErrorBoundary'
 import { useDeals } from './lib/dealsData'
-import { loadSnapshot, preloadCoreSnapshots } from './lib/snapshots'
+import { loadSnapshot } from './lib/snapshots'
 import HeaderSearch from './components/HeaderSearch'
 import SaleHeaderButton from './components/SaleHeaderButton'
 import LibraryHeaderButton from './components/LibraryHeaderButton'
@@ -266,6 +266,8 @@ export default function App() {
         const [epicRes, alwaysRes] = await Promise.allSettled([
           loadSnapshot('epic-free-games'),
           loadSnapshot('always-free-games'),
+          loadSnapshot('gamerpower-free-games'),
+          loadSnapshot('gaming-news'),
         ])
         let freeList = []
         let alwaysList = []
@@ -618,10 +620,6 @@ export default function App() {
       window.removeEventListener('hashchange', readRoute)
       window.removeEventListener('popstate', readRoute)
     }
-  }, [])
-
-  useEffect(() => {
-    preloadCoreSnapshots()
   }, [])
 
   useEffect(() => {

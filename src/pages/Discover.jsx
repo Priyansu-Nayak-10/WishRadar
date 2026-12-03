@@ -14,7 +14,8 @@ import { searchGamesMulti } from '../lib/discoverApi'
 import { loadSnapshot } from '../lib/snapshots'
 import { rawgImage } from '../lib/rawgImage'
 import { useNow } from '../lib/nowStore'
-import { cleanNewsText, fetchNewsSnapshot, formatNewsRelativeTime } from '../lib/newsHelpers'
+import { cleanNewsText, fetchNewsSnapshot, formatNewsRelativeTime, readNewsCache, writeNewsCache } from '../lib/newsHelpers'
+import { useDelayedLoading } from '../hooks/useDelayedLoading'
 import TopDeals from '../components/TopDeals'
 import PopularGamesSection from '../components/PopularGamesSection'
 import ComingSoonSection from '../components/ComingSoonSection'
@@ -383,6 +384,8 @@ export function HomeRedesign({
   upcomingGames,
   news,
   newsLoading,
+  newsError = false,
+  onRetryNews,
   newsUpdatedAt: _newsUpdatedAt,
   onNavigate,
   getGameActions,
@@ -404,6 +407,9 @@ export function HomeRedesign({
   const [isTabHidden, setIsTabHidden] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
   const now = useNow()
+
+  const showFreeSkeleton = useDelayedLoading(freeGamesLoading, featuredFreeGames.length > 0, 150)
+  const showNewsSkeleton = useDelayedLoading(newsLoading, (news?.length || 0) > 0, 150)
 
   const newsPanelRef = useRef(null)
   const [newsPanelHeight, setNewsPanelHeight] = useState(null)
@@ -558,6 +564,8 @@ export function HomeRedesign({
       return []
     }
   }, [deals, freeGames, upcomingGames, now])
+
+  const showHeroSkeleton = useDelayedLoading(dealsLoading, heroSlides.length > 0, 150)
 
   // Append a clone of the first slide at the end for seamless forward looping
   const displaySlides = useMemo(() => {
@@ -796,7 +804,7 @@ export function HomeRedesign({
             <div className="home-hero-error">
               <p className="discover-error" role="alert">Could not load featured deals right now.</p>
             </div>
-          ) : dealsLoading && !heroSlides.length ? (
+          ) : showHeroSkeleton ? (
             <HeroSkeleton />
           ) : heroSlides.length > 0 ? (
             <>
@@ -1002,9 +1010,9 @@ export function HomeRedesign({
                 Slide {normalizeActiveDotIndex(heroIndex, heroSlides.length) + 1} of {heroSlides.length}: {heroSlides[normalizeActiveDotIndex(heroIndex, heroSlides.length)]?.title}
               </div>
             </>
-          ) : (
+          ) : showHeroSkeleton ? (
             <HeroSkeleton />
-          )}
+          ) : null}
         </div>
         </HeroErrorBoundary>
 
@@ -1059,7 +1067,7 @@ export function HomeRedesign({
                     )
                   })}
               </div>
-            ) : freeGamesLoading ? (
+            ) : showFreeSkeleton ? (
               <FreeGamesListSkeleton count={5} />
             ) : freeGamesError ? (
               <div className="home-side-card__status" role="alert">
@@ -1104,8 +1112,19 @@ export function HomeRedesign({
           </div>
           <button type="button" className="lr-button lr-button--ghost" onClick={() => onNavigate('news')}>View All</button>
         </div>
-        {newsLoading ? (
+        {showNewsSkeleton ? (
           <HomeNewsSkeleton />
+        ) : newsError && (news?.length || 0) === 0 ? (
+          <div className="home-side-card__status" role="alert">
+            <p>Could not load gaming news right now.</p>
+            <button
+              type="button"
+              className="lr-button lr-button--ghost"
+              onClick={() => onRetryNews?.()}
+            >
+              Retry
+            </button>
+          </div>
         ) : (news?.length || 0) > 0 ? (
           <div className="home-news-layout">
             <article className="home-news-feature">
@@ -1177,9 +1196,16 @@ export default function Discover({
     error: dealsError,
   } = useDeals()
 
-  const [news, setNews] = useState([])
-  const [newsUpdatedAt, setNewsUpdatedAt] = useState('')
-  const [newsLoading, setNewsLoading] = useState(true)
+  const cachedHomeNews = useMemo(() => readNewsCache(), [])
+  const initialHomeNews = useMemo(() => {
+    const articles = Array.isArray(cachedHomeNews?.articles) ? cachedHomeNews.articles : []
+    return articles.filter((article) => !article.sponsored && article.title && article.link).slice(0, 3)
+  }, [cachedHomeNews])
+
+  const [news, setNews] = useState(initialHomeNews)
+  const [newsUpdatedAt, setNewsUpdatedAt] = useState(cachedHomeNews?.generatedAt || '')
+  const [newsLoading, setNewsLoading] = useState(initialHomeNews.length === 0)
+  const [newsError, setNewsError] = useState(false)
 
   // Search state
   const [searchTerm, setSearchTerm] = useState(searchQuery || '')
@@ -1195,10 +1221,23 @@ export default function Discover({
     always: 0,
     coming: 0,
   })
-  const [gamerPowerGames, setGamerPowerGames] = useState([])
-  const [epicCurrentGames, setEpicCurrentGames] = useState([])
-  const [upcomingGames, setUpcomingGames] = useState([])
-  const [freeGamesLoading, setFreeGamesLoading] = useState(true)
+  const initialFreeCache = useMemo(() => {
+    try {
+      if (typeof window === 'undefined' || !window.sessionStorage) return null
+      const raw = window.sessionStorage.getItem('wishradar_home_free_v1')
+      if (!raw) return null
+      const parsed = JSON.parse(raw)
+      if (!parsed || Date.now() - (parsed.time || 0) > 10 * 60 * 1000) return null
+      return parsed
+    } catch {
+      return null
+    }
+  }, [])
+
+  const [gamerPowerGames, setGamerPowerGames] = useState(initialFreeCache?.gpGames || [])
+  const [epicCurrentGames, setEpicCurrentGames] = useState(initialFreeCache?.epicCurrent || [])
+  const [upcomingGames, setUpcomingGames] = useState(initialFreeCache?.epicUpcoming || [])
+  const [freeGamesLoading, setFreeGamesLoading] = useState(!initialFreeCache)
   const [freeGamesError, setFreeGamesError] = useState(false)
 
   const freeGames = useMemo(() => {
@@ -1215,19 +1254,25 @@ export default function Discover({
       .slice(0, 5)
   }, [freeGames])
 
-  async function loadNews() {
-    setNewsLoading(true)
+  async function loadNews({ refresh = false } = {}) {
+    setNewsLoading((prev) => (news.length === 0 ? true : prev))
+    setNewsError(false)
     try {
-      const data = await fetchNewsSnapshot()
+      const data = await fetchNewsSnapshot({ refresh })
       setNewsUpdatedAt(data.generatedAt || '')
       const stories = Array.isArray(data.articles) ? data.articles : []
-      setNews(
-        stories
-          .filter((article) => !article.sponsored && article.title && article.link)
-          .slice(0, 3)
-      )
+      const top3 = stories
+        .filter((article) => !article.sponsored && article.title && article.link)
+        .slice(0, 3)
+      setNews(top3)
+      if (stories.length > 0) {
+        writeNewsCache({ articles: stories, generatedAt: data.generatedAt || '' })
+      }
     } catch {
-      setNews([])
+      if (news.length === 0) {
+        setNews([])
+        setNewsError(true)
+      }
     } finally {
       setNewsLoading(false)
     }
@@ -1304,7 +1349,7 @@ export default function Discover({
   }, [deals.length])
 
   const loadSectionCounts = useCallback(async ({ refresh = false } = {}) => {
-    setFreeGamesLoading(true)
+    setFreeGamesLoading(!initialFreeCache || refresh)
     setFreeGamesError(false)
     const requests = [
       ['free', 'gamerpower-free-games', 'games'],
@@ -1334,12 +1379,24 @@ export default function Discover({
     }))
 
     setSectionCounts((current) => ({ ...current, ...counts }))
-    setGamerPowerGames(gpGames)
-    setEpicCurrentGames(epicCurrent)
-    setUpcomingGames(epicUpcoming)
+    if (gpGames.length > 0 || epicCurrent.length > 0 || epicUpcoming.length > 0) {
+      setGamerPowerGames(gpGames)
+      setEpicCurrentGames(epicCurrent)
+      setUpcomingGames(epicUpcoming)
+      try {
+        if (typeof window !== 'undefined' && window.sessionStorage) {
+          window.sessionStorage.setItem(
+            'wishradar_home_free_v1',
+            JSON.stringify({ time: Date.now(), gpGames, epicCurrent, epicUpcoming })
+          )
+        }
+      } catch {
+        // ignore storage quota/privacy errors
+      }
+    }
     setFreeGamesError(freeFailures === 2 && gpGames.length === 0 && epicCurrent.length === 0)
     setFreeGamesLoading(false)
-  }, [])
+  }, [initialFreeCache])
 
   useEffect(() => {
     loadSectionCounts()
@@ -1407,6 +1464,8 @@ export default function Discover({
       upcomingGames={upcomingGames}
       news={news}
       newsLoading={newsLoading}
+      newsError={newsError}
+      onRetryNews={() => loadNews({ refresh: true })}
       newsUpdatedAt={newsUpdatedAt}
       onNavigate={onNavigate}
       getGameActions={getGameActions}
