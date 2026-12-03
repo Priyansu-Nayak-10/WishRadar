@@ -1,6 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
-import { collectNewsSnapshot, enrichMissingImagesWithOg } from './lib/news.mjs'
 import {
   bestDeal,
   collectItadSnapshot,
@@ -28,6 +27,7 @@ async function saveJson(filename, value, targetDir = DATA_DIR) {
 }
 
 export async function runNewsSnapshot({ outDir = DATA_DIR } = {}) {
+  const { collectNewsSnapshot, enrichMissingImagesWithOg } = await import('./lib/news.mjs')
   await mkdir(outDir, { recursive: true })
   const snapshot = await collectNewsSnapshot()
 
