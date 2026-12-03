@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import ConfirmDialog from './ConfirmDialog.jsx'
-import { TelegramCardSkeleton } from '../Skeleton.jsx'
+import { SkeletonBlock } from '../Skeleton.jsx'
 
 export default function TelegramCard({
   connection,
@@ -24,7 +24,10 @@ export default function TelegramCard({
 
       <div className="telegram-card__body">
         {loading ? (
-          <TelegramCardSkeleton />
+          <div className="account-skeleton-stack" aria-busy="true" aria-label="Loading Telegram status">
+            <SkeletonBlock width="60%" height="16px" radius="6px" />
+            <SkeletonBlock width="160px" height="38px" radius="10px" />
+          </div>
         ) : error ? (
           <div className="telegram-error-row">
             <p>Couldn&apos;t load Telegram status.</p>

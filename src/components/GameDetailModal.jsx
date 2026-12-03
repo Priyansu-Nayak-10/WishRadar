@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react'
 import SafeImage from './SafeImage'
+import { SkeletonBlock } from './Skeleton'
 import { rawgImage } from '../lib/rawgImage'
 import TimeLeft from './TimeLeft'
 import PlatformIcons from './PlatformIcons'
-import { ModalChipsSkeleton, ModalPriceSkeleton } from './Skeleton'
 import {
   CloseIcon,
   HeartIcon,
@@ -389,7 +389,18 @@ export default function GameDetailModal({
                 {storePrices.length > 1 ? `Compare ${storePrices.length} stores` : 'Available on'}
               </span>
               {livePriceLoading && storePrices.length === 0 ? (
-                <ModalChipsSkeleton count={3} />
+                <div className="game-modal-chips-row" aria-busy="true">
+                  {[0, 1, 2].map((i) => (
+                    <SkeletonBlock
+                      key={i}
+                      as="span"
+                      width="112px"
+                      height="32px"
+                      radius="10px"
+                      style={{ display: 'inline-block' }}
+                    />
+                  ))}
+                </div>
               ) : (
                 <div className="game-modal-store-list" role="list">
                   {storePrices.map((s) => (
@@ -430,7 +441,13 @@ export default function GameDetailModal({
           {/* 4. Price Panel */}
           <div className="game-modal-price-block">
             {livePriceLoading ? (
-              <ModalPriceSkeleton />
+              <SkeletonBlock
+                className="game-modal-price-skeleton"
+                height="42px"
+                radius="10px"
+                aria-busy="true"
+                aria-label="Loading price"
+              />
             ) : offer.type === 'console' ? (
               <p className="game-modal-notice-text">
                 <InfoIcon size={16} />
