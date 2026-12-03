@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import SafeImage from '../components/SafeImage'
 import FullBleedCard from '../components/cards/FullBleedCard'
 import CustomSelect from '../components/CustomSelect'
+import { ListSyncSkeleton } from '../components/Skeleton'
 import { buildCardImageCandidates } from '../lib/cardImages'
 import {
   SearchIcon,
@@ -159,10 +160,7 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
       )}
 
       {games.length === 0 && syncing ? (
-        <div className="list-sync-state" role="status" aria-busy="true">
-          <div className="lr-skeleton list-sync-state__bar" />
-          <p className="list-sync-state__label">Syncing your lists…</p>
-        </div>
+        <ListSyncSkeleton label="Syncing your lists…" />
       ) : games.length === 0 ? (
         <div className="library-empty">
           <div className="library-empty__icon" aria-hidden="true">

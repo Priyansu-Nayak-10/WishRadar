@@ -4,6 +4,7 @@ import SafeImage from '../components/SafeImage'
 import FullBleedCard from '../components/cards/FullBleedCard'
 import CustomSelect from '../components/CustomSelect'
 import TimeLeft from '../components/TimeLeft'
+import { ListSyncSkeleton, SkeletonBlock } from '../components/Skeleton'
 import { buildCardImageCandidates } from '../lib/cardImages'
 import {
   BellIcon,
@@ -347,7 +348,7 @@ function WishlistCard({
       {cardState === 'not_on_sale' && (
         <div className="wishlist-details-group">
           {priceLoading ? (
-            <div className="lr-skeleton" style={{ height: '18px', width: '75%' }} />
+            <SkeletonBlock width="75%" height="18px" radius="6px" />
           ) : (
             <div className="wishlist-price-row">
               <span className="wishlist-price-regular">
@@ -774,10 +775,7 @@ export default function Wishlist({
 
       <div id="wishlist-tabpanel" role="tabpanel" aria-labelledby="wishlist-tab">
         {games.length === 0 && syncing ? (
-          <div className="list-sync-state" role="status" aria-busy="true">
-            <div className="lr-skeleton list-sync-state__bar" />
-            <p className="list-sync-state__label">Syncing your lists…</p>
-          </div>
+          <ListSyncSkeleton label="Syncing your lists…" />
         ) : games.length === 0 ? (
           <div className="wishlist-empty-redesign">
             <div className="lr-art-fallback" aria-hidden="true"><StarIcon size={14} /></div>

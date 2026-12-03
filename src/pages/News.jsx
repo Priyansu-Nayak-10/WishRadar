@@ -3,6 +3,7 @@ import '../styles/newsPage.css'
 import SafeImage from '../components/SafeImage'
 import NewsPlatformBadges from '../components/NewsPlatformBadges'
 import NewsTopicTile from '../components/NewsTopicTile'
+import { NewsPageSkeleton } from '../components/Skeleton'
 import { RotateCcwIcon } from '../components/icons'
 import { loadSnapshot } from '../lib/snapshots'
 import {
@@ -48,27 +49,6 @@ function NewsCoverageTags({ article, isHero = false }) {
         <span className="news-coverage-tag">Covered by {coverageCount} outlets</span>
       )}
     </span>
-  )
-}
-
-function NewsSkeleton() {
-  return (
-    <div className="news-skeleton-layout" aria-busy="true" aria-label="Loading gaming news">
-      <div className="news-feature-grid">
-        <div className="lr-skeleton news-feature-skeleton" />
-        <div className="news-trending-side">
-          <div className="lr-skeleton news-trending-heading-skeleton" />
-          {[0, 1, 2].map((idx) => (
-            <div className="lr-skeleton news-trending-item-skeleton" key={idx} />
-          ))}
-        </div>
-      </div>
-      <div className="news-bottom-grid">
-        {[0, 1, 2, 3].map((idx) => (
-          <div className="lr-skeleton news-card-skeleton" key={idx} />
-        ))}
-      </div>
-    </div>
   )
 }
 
@@ -250,7 +230,7 @@ export default function News() {
       </header>
 
       {loading ? (
-        <NewsSkeleton />
+        <NewsPageSkeleton />
       ) : error ? (
         <div className="news-error-box" role="alert">
           <p>{error}</p>

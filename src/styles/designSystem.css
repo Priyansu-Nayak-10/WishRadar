@@ -425,6 +425,246 @@
   animation: lr-shimmer 1.5s ease-in-out infinite;
 }
 
+.wr-skel-block {
+  min-height: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--panel-raised, #13213a);
+}
+
+.wr-skel-inline {
+  display: inline-block;
+}
+
+.wr-skel-shrink-0 {
+  flex-shrink: 0;
+}
+
+.wr-skel-stack {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wr-skel-hero__slide {
+  background: var(--surface);
+}
+
+.wr-skel-hero__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.wr-skel-hero__badge {
+  width: 84px;
+  height: 24px;
+  border-radius: 999px;
+}
+
+.wr-skel-hero__title {
+  width: min(420px, 82%);
+  height: 36px;
+  border-radius: 8px;
+}
+
+.wr-skel-hero__title-sub {
+  width: min(260px, 56%);
+  height: 36px;
+  border-radius: 8px;
+}
+
+.wr-skel-hero__meta {
+  width: min(220px, 64%);
+  height: 22px;
+  border-radius: 6px;
+}
+
+.wr-skel-hero__cta {
+  width: 160px;
+  height: 46px;
+  border-radius: 12px;
+}
+
+.wr-skel-free-row {
+  pointer-events: none;
+}
+
+.wr-skel-free-row__thumb {
+  width: 72px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
+.wr-skel-free-row__copy {
+  gap: 8px;
+}
+
+.wr-skel-free-row__title {
+  width: 80%;
+  height: 14px;
+}
+
+.wr-skel-free-row__meta {
+  width: 52%;
+  height: 12px;
+}
+
+.wr-skel-home-news__feature {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--surface);
+}
+
+.wr-skel-home-news__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: var(--surface);
+}
+
+.wr-skel-home-news__copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+}
+
+.wr-skel-home-news__meta {
+  width: 130px;
+  height: 12px;
+}
+
+.wr-skel-home-news__title {
+  width: 78%;
+  height: 22px;
+}
+
+.wr-skel-home-news__cta {
+  width: 124px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.wr-skel-home-news__small {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  min-height: 129px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--lr-radius-lg);
+  background: var(--surface);
+}
+
+.wr-skel-home-news__small-thumb {
+  width: 100%;
+  height: 100%;
+  min-height: 107px;
+  border-radius: 10px;
+}
+
+.wr-skel-home-news__small-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wr-skel-home-news__small-meta {
+  width: 90px;
+  height: 11px;
+}
+
+.wr-skel-home-news__small-title {
+  width: 90%;
+  height: 15px;
+}
+
+.wr-skel-home-news__small-title-sub {
+  width: 65%;
+  height: 15px;
+}
+
+.wr-skel-news-feature {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--lr-radius-lg);
+  background: var(--surface);
+}
+
+.wr-skel-news-feature__media {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  background: var(--surface);
+}
+
+.wr-skel-news-feature__body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+
+.wr-skel-news-trending-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.wr-skel-news-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--lr-radius-lg);
+  background: var(--surface);
+}
+
+.wr-skel-news-card__media {
+  width: 100%;
+  height: 160px;
+  border-radius: 0;
+}
+
+.wr-skel-news-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+}
+
+@media (max-width: 640px) {
+  .wr-skel-hero__cta {
+    width: 100%;
+  }
+
+  .wr-skel-home-news__small {
+    grid-template-columns: 96px 1fr;
+  }
+}
+
 .lr-empty {
   min-height: 160px;
   display: grid;

@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { SkeletonBlock } from './Skeleton'
 import FullBleedCard from './cards/FullBleedCard.jsx'
 import { buildCardImageCandidates } from '../lib/cardImages.js'
 import { rawgImage } from '../lib/rawgImage.js'
@@ -38,10 +39,10 @@ function GamePlatformIcons({ game }) {
 
 const POPULAR_SKELETON_BOTTOM = (
   <>
-    <div className="popular-game-card__skel-title lr-skeleton" />
-    <div className="popular-game-card__skel-meta lr-skeleton" />
-    <div className="popular-game-card__skel-platforms lr-skeleton" />
-    <div className="popular-game-card__skel-cta lr-skeleton" />
+    <SkeletonBlock className="popular-game-card__skel-title" />
+    <SkeletonBlock className="popular-game-card__skel-meta" />
+    <SkeletonBlock className="popular-game-card__skel-platforms" />
+    <SkeletonBlock className="popular-game-card__skel-cta" />
   </>
 )
 

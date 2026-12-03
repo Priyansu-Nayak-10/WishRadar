@@ -22,6 +22,7 @@ import SaleBanner from '../components/SaleBanner'
 import SafeImage from '../components/SafeImage'
 import TimeLeft from '../components/TimeLeft'
 import GameCard from '../components/GameCard'
+import { HeroSkeleton, FreeListSkeleton, HomeNewsSkeleton } from '../components/Skeleton'
 import {
   SEARCH_INITIAL_COUNT,
   SEARCH_LOAD_BATCH,
@@ -792,7 +793,7 @@ export function HomeRedesign({
               <p className="discover-error" role="alert">Could not load featured deals right now.</p>
             </div>
           ) : dealsLoading && !heroSlides.length ? (
-            <div className="lr-skeleton home-hero-skeleton" />
+            <HeroSkeleton />
           ) : heroSlides.length > 0 ? (
             <>
               <div
@@ -998,7 +999,7 @@ export function HomeRedesign({
               </div>
             </>
           ) : (
-            <div className="lr-skeleton home-hero-skeleton" />
+            <HeroSkeleton />
           )}
         </div>
         </HeroErrorBoundary>
@@ -1055,7 +1056,7 @@ export function HomeRedesign({
                   })}
               </div>
             ) : freeGamesLoading ? (
-              <div className="lr-skeleton" />
+              <FreeListSkeleton count={5} />
             ) : freeGamesError ? (
               <div className="home-side-card__status" role="alert">
                 <p>Could not load free games right now.</p>
@@ -1100,7 +1101,7 @@ export function HomeRedesign({
           <button type="button" className="lr-button lr-button--ghost" onClick={() => onNavigate('news')}>View All</button>
         </div>
         {newsLoading ? (
-          <div className="lr-skeleton" />
+          <HomeNewsSkeleton />
         ) : (news?.length || 0) > 0 ? (
           <div className="home-news-layout">
             <article className="home-news-feature">

@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react'
 import '../styles/dealsPage.css'
 import FullBleedCard from './cards/FullBleedCard'
 import TimeLeft from './TimeLeft'
+import { SkeletonBlock } from './Skeleton'
 import { buildCardImageCandidates } from '../lib/cardImages'
 import {
   formatStoreName,
@@ -22,10 +23,10 @@ import {
 
 const DEAL_SKELETON_BOTTOM = (
   <>
-    <div className="deal-card__skel-title lr-skeleton" />
-    <div className="deal-card__skel-meta lr-skeleton" />
-    <div className="deal-card__skel-price lr-skeleton" />
-    <div className="deal-card__skel-cta lr-skeleton" />
+    <SkeletonBlock className="deal-card__skel-title" />
+    <SkeletonBlock className="deal-card__skel-meta" />
+    <SkeletonBlock className="deal-card__skel-price" />
+    <SkeletonBlock className="deal-card__skel-cta" />
   </>
 )
 

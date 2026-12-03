@@ -717,52 +717,6 @@ textarea:focus-visible {
   text-underline-offset: 3px;
 }
 
-.skeleton-card {
-  min-height: 380px;
-  animation: skeleton-shimmer 1.5s ease-in-out infinite alternate;
-}
-
-.skeleton-image {
-  height: 176px;
-  background: linear-gradient(100deg, var(--surface) 20%, var(--surface) 40%, var(--surface) 60%);
-  background-size: 200% 100%;
-}
-
-.skeleton-lines {
-  display: grid;
-  gap: 12px;
-  padding: 18px;
-}
-
-.skeleton-line {
-  height: 10px;
-  border-radius: 99px;
-  background: var(--surface);
-}
-
-.skeleton-line:nth-child(1) {
-  width: 76%;
-  height: 14px;
-}
-
-.skeleton-line:nth-child(2) {
-  width: 48%;
-}
-
-.skeleton-line:nth-child(3) {
-  width: 92%;
-  height: 38px;
-  margin-top: 24px;
-}
-
-@keyframes skeleton-shimmer {
-  from {
-    opacity: 0.65;
-  }
-
-  to {
-    opacity: 1;
-  }
 }
 
 .collection-section {
