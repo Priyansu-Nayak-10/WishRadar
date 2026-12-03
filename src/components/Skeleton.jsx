@@ -1,3 +1,27 @@
+import { useEffect, useState } from 'react'
+
+/**
+ * Delays showing a loading skeleton by `delayMs` (default 150ms) so fast
+ * cached/local responses never flicker. Turns off immediately when done.
+ * On SSR (no window), returns `loading` directly for SSR skeleton parity.
+ */
+export function useDelayedLoading(loading, delayMs = 150) {
+  const [visible, setVisible] = useState(() => (typeof window === 'undefined' ? Boolean(loading) : false))
+
+  useEffect(() => {
+    if (!loading) {
+      setVisible(false)
+      return undefined
+    }
+    const timer = setTimeout(() => {
+      setVisible(true)
+    }, delayMs)
+    return () => clearTimeout(timer)
+  }, [loading, delayMs])
+
+  return loading ? visible : false
+}
+
 /**
  * Unified Skeleton Primitive Set for WishRadar.
  * Single solid-surface shimmer system (zero translucent glass layers),

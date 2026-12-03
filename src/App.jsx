@@ -4,7 +4,7 @@ import useLocalStorage from './hooks/useLocalStorage'
 import { hasSupabaseConfig, supabase } from './lib/supabase'
 import ErrorBoundary from './components/ErrorBoundary'
 import { useDeals } from './lib/dealsData'
-import { loadSnapshot } from './lib/snapshots'
+import { loadSnapshot, preloadCoreSnapshots } from './lib/snapshots'
 import HeaderSearch from './components/HeaderSearch'
 import SaleHeaderButton from './components/SaleHeaderButton'
 import LibraryHeaderButton from './components/LibraryHeaderButton'
@@ -618,6 +618,10 @@ export default function App() {
       window.removeEventListener('hashchange', readRoute)
       window.removeEventListener('popstate', readRoute)
     }
+  }, [])
+
+  useEffect(() => {
+    preloadCoreSnapshots()
   }, [])
 
   useEffect(() => {

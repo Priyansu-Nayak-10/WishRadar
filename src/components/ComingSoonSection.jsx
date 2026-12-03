@@ -231,8 +231,8 @@ export default function ComingSoonSection({
   onNavigate = () => {},
 }) {
   const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [isVisible, setIsVisible] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [isVisible, setIsVisible] = useState(true)
   const now = useNow()
 
   const sectionRef = useRef(null)

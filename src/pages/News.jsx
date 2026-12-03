@@ -18,7 +18,7 @@ import {
 } from '../lib/newsHelpers'
 
 const AUTO_REFRESH_INTERVAL_MS = 60 * 60 * 1000 // 60 minutes
-const EARLY_SNAPSHOT_TIMEOUT_MS = 2500 // 2.5s early snapshot threshold
+const EARLY_SNAPSHOT_TIMEOUT_MS = 800 // 0.8s early snapshot threshold
 const CLIENT_FETCH_BUDGET_MS = 9000 // 9s client timeout budget
 
 function TopicTag({ topicId = 'news' }) {

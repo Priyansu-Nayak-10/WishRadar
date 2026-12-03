@@ -192,7 +192,7 @@ export default function PopularGamesSection({
   const [gamesByPlatform, setGamesByPlatform] = useState({})
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [isVisible, setIsVisible] = useState(false)
+  const [isVisible, setIsVisible] = useState(true)
 
   const sectionRef = useRef(null)
   const scrollRowRef = useRef(null)

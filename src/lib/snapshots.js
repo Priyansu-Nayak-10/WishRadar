@@ -1,5 +1,5 @@
 export const SNAPSHOT_TTL_MS = 10 * 60 * 1000
-export const SNAPSHOT_TIMEOUT_MS = 12000
+export const SNAPSHOT_TIMEOUT_MS = 10000
 
 const snapshotCache = new Map()
 
@@ -152,5 +152,20 @@ export async function loadSnapshot(name, { refresh = false, timeoutMs = SNAPSHOT
       snapshotCache.delete(key)
     }
     throw err
+  }
+}
+
+const CORE_PRELOAD_SNAPSHOTS = [
+  'itad-deals',
+  'epic-free-games',
+  'gamerpower-free-games',
+  'always-free-games',
+  'gaming-news',
+]
+
+export function preloadCoreSnapshots() {
+  if (typeof window === 'undefined') return
+  for (const name of CORE_PRELOAD_SNAPSHOTS) {
+    loadSnapshot(name).catch(() => {})
   }
 }

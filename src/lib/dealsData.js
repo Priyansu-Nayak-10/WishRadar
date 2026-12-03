@@ -574,7 +574,13 @@ export function useDealsData() {
     let cancelled = false
 
     async function load() {
-      setState((prev) => ({ ...prev, loading: true, error: false, errorType: null, errorMessage: '' }))
+      setState((prev) => ({
+        ...prev,
+        loading: prev.deals.length === 0,
+        error: false,
+        errorType: null,
+        errorMessage: '',
+      }))
       try {
         const result = await fetchDealsData(reloadKey > 0)
         if (cancelled) return
