@@ -133,7 +133,7 @@
   grid-template-rows: auto;
   align-items: stretch;
   gap: 24px;
-  margin-top: 32px;
+  margin-top: 12px;
 }
 
 .home-feature-grid,
@@ -1238,10 +1238,23 @@ button.popular-game-card__link-btn {
 
   .home-feature-grid {
     gap: 12px;
+    margin-top: 8px;
   }
 
-  .home-hero-wrap,
-  .home-hero-carousel,
+  .home-hero-wrap {
+    --home-hero-height: 340px;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: var(--home-hero-height);
+  }
+
+  .home-hero-carousel {
+    height: auto;
+    min-height: 292px;
+    flex: 1;
+  }
+
   .home-hero-skeleton,
   .home-hero-error {
     --home-hero-height: 340px;
@@ -1250,7 +1263,8 @@ button.popular-game-card__link-btn {
   }
 
   .home-hero-slide {
-    padding: 20px;
+    min-height: 292px;
+    padding: 20px 16px 16px;
   }
 
   .home-hero-copy h1,
@@ -1275,8 +1289,27 @@ button.popular-game-card__link-btn {
   }
 
   .home-hero-controls {
-    right: 10px;
-    bottom: 10px;
+    position: static;
+    align-self: center;
+    margin: 0 auto 10px;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+
+  .home-hero-dot {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 2px;
+  }
+
+  .home-hero-dot__inner {
+    width: 5px;
+    height: 5px;
+  }
+
+  .home-hero-dot.is-active .home-hero-dot__inner {
+    width: 14px;
+    height: 5px;
   }
 
   .home-feature-side {
