@@ -1238,11 +1238,11 @@ button.popular-game-card__link-btn {
 
   .home-feature-grid {
     gap: 12px;
-    margin-top: 8px;
+    margin-top: 4px;
   }
 
   .home-hero-wrap {
-    --home-hero-height: 340px;
+    --home-hero-height: 360px;
     display: flex;
     flex-direction: column;
     height: auto;
@@ -1250,21 +1250,20 @@ button.popular-game-card__link-btn {
   }
 
   .home-hero-carousel {
-    height: auto;
-    min-height: 292px;
-    flex: 1;
+    flex: 1 1 auto;
+    height: 312px;
+    min-height: 312px;
   }
 
   .home-hero-skeleton,
   .home-hero-error {
-    --home-hero-height: 340px;
+    --home-hero-height: 360px;
     height: var(--home-hero-height);
     min-height: 0;
   }
 
   .home-hero-slide {
-    min-height: 292px;
-    padding: 20px 16px 16px;
+    padding: 20px;
   }
 
   .home-hero-copy h1,
@@ -1291,9 +1290,9 @@ button.popular-game-card__link-btn {
   .home-hero-controls {
     position: static;
     align-self: center;
-    margin: 0 auto 10px;
-    padding: 4px 8px;
+    margin: 10px auto 12px;
     gap: 4px;
+    padding: 4px 8px;
   }
 
   .home-hero-dot {
