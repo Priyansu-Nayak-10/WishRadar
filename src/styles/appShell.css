@@ -167,17 +167,25 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   padding: 8px 10px 10px;
+}
+
+.shell-account-dropdown__header > :first-child {
+  flex-shrink: 0;
 }
 
 .shell-account-dropdown__info {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
 }
 
 .shell-account-dropdown__info strong,
 .shell-account-dropdown__info span {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -204,8 +212,11 @@
   top: calc(100% + 10px);
   right: 0;
   display: grid;
-  width: 220px;
-  padding: 7px;
+  width: 248px;
+  max-width: calc(100vw - 1rem);
+  box-sizing: border-box;
+  padding: 8px;
+  overflow: hidden;
   border: 1px solid rgba(22, 140, 255, 0.2);
   border-radius: 14px;
   background: var(--surface);

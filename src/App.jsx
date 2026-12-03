@@ -138,6 +138,7 @@ export default function App() {
   const [submittedSearch, setSubmittedSearch] = useState('')
   const [submittedCategory, setSubmittedCategory] = useState('All')
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const accountMenuRef = useRef(null)
   const [syncError, setSyncError] = useState(false)
   const [syncingLists, setSyncingLists] = useState(false)
   const [userProfile, setUserProfile] = useState(() => getCachedProfile())
@@ -619,6 +620,33 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    setAccountMenuOpen(false)
+  }, [tab, freeTab])
+
+  useEffect(() => {
+    if (!accountMenuOpen) return undefined
+
+    function handlePointerDown(event) {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target)) {
+        setAccountMenuOpen(false)
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setAccountMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [accountMenuOpen])
+
   function navigateTab(nextTab, search = '') {
     setAccountMenuOpen(false)
     if (nextTab === 'free') setFreeTab('claim')
@@ -966,11 +994,12 @@ export default function App() {
                 />
                 <SaleHeaderButton isActive={tab === 'sales'} onClick={() => navigateTab('sales')} />
                 {session ? (
-                  <div className="shell-account-menu">
+                  <div className="shell-account-menu" ref={accountMenuRef}>
                     <button
                       type="button"
                       className="shell-avatar-button"
                       aria-label="Open account menu"
+                      aria-haspopup="menu"
                       aria-expanded={accountMenuOpen}
                       aria-controls="account-navigation-menu"
                       onClick={() => setAccountMenuOpen((open) => !open)}
@@ -993,7 +1022,7 @@ export default function App() {
                           />
                           <div className="shell-account-dropdown__info">
                             <strong>{userProfile?.displayName || getDefaultDisplayName(session.user)}</strong>
-                            <span>{session.user.email}</span>
+                            <span title={session.user.email || undefined}>{session.user.email}</span>
                           </div>
                         </div>
                         <span className="shell-account-dropdown__divider" role="separator" />

@@ -1479,12 +1479,19 @@ button.popular-game-card__link-btn {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   padding: 8px 10px 10px;
+}
+
+.shell-account-dropdown__header > :first-child {
+  flex-shrink: 0;
 }
 
 .shell-account-dropdown__info {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -1533,9 +1540,12 @@ button.popular-game-card__link-btn {
   z-index: 50;
   top: calc(100% + 10px);
   right: 0;
-  width: 220px;
+  width: 248px;
+  max-width: calc(100vw - 1rem);
+  box-sizing: border-box;
   display: grid;
-  padding: 7px;
+  padding: 8px;
+  overflow: hidden;
   border: 1px solid rgba(22, 140, 255, 0.2);
   border-radius: 14px;
   background: var(--surface);
