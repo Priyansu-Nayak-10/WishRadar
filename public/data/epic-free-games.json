@@ -1,36 +1,8 @@
 {
-  "generatedAt": "2026-12-03T14:17:13.137Z",
+  "generatedAt": "2026-12-04T08:39:38.447Z",
   "source": "Epic Games Store",
   "sourceUrl": "https://store.epicgames.com/free-games",
   "current": [
-    {
-      "id": "0623017cf9f341efbe07557f46beb4e8",
-      "namespace": "bda8d2133655435982b9118972792328",
-      "title": "Firestone – Idle Clicker Online RPG",
-      "description": "Your heroes never stop fighting. Build an unstoppable team in a fantasy idle RPG with AFK progression and offline rewards. Collect heroes and powerful gear, master formations, defeat epic bosses, and return to bigger rewards and endless incremental growth.",
-      "slug": "1185abfe7c554a1e8c528aba37bf3d0f",
-      "image": "https://cdn1.epicgames.com/spt-assets/69576a28f7154fe9a0dce97508da5163/firestone-online-idle-rpg-1inmf.jpg",
-      "startDate": "2026-11-26T16:00:00.000Z",
-      "endDate": "2026-12-03T16:00:00.000Z",
-      "worth": null
-    },
-    {
-      "id": "f0a333114190492c84a9decd2bb43875",
-      "namespace": "7e95faaa77054b80828dd7d64bbeb4ff",
-      "title": "Bread and Fred",
-      "description": "Grab your best bud for help in this new co-op challenge to help two adorable penguins, Bread and Fred, reach the top of the snowy summit. Time your jumps, cling to walls and swing across gaps to see how far you can make it before you tumble all the way back down the mountain.",
-      "slug": "3435439bd89847608f5299fb297d1466",
-      "image": "https://cdn1.epicgames.com/spt-assets/545b4dd8bb364c12b719268198a93ef3/bread-and-fred-3jnwn.jpg",
-      "startDate": "2026-11-26T16:00:00.000Z",
-      "endDate": "2026-12-03T16:00:00.000Z",
-      "worth": {
-        "amount": 539,
-        "currency": "INR",
-        "source": "Epic Games Store"
-      }
-    }
-  ],
-  "upcoming": [
     {
       "id": "72bd05148adb4e2cacb8b2efaa4c0297",
       "namespace": "ca2e8ee2cacc4b69abd275a50422b010",
@@ -45,6 +17,19 @@
         "currency": "INR",
         "source": "Epic Games Store"
       }
+    }
+  ],
+  "upcoming": [
+    {
+      "id": "641526672f1141f68b0c0d2ae293e523",
+      "namespace": "d5241c76f178492ea1540fce45616757",
+      "title": "Mystery Game 1 - Holiday Sale 2026",
+      "description": "Mystery Game 1 - Holiday Sale 2026",
+      "slug": "holidaysale-mysterygame1-2026",
+      "image": "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-2560x1440_2560x1440-22f2e717cf57489bb6d4ec544532dcf5",
+      "startDate": "2026-12-10T16:00:00.000Z",
+      "endDate": "2026-12-17T16:00:00.000Z",
+      "worth": null
     }
   ]
 }
