@@ -1,5 +1,4 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { SkeletonBlock } from '../components/Skeleton'
 import '../styles/freeNowPage.css'
 import FullBleedCard from '../components/cards/FullBleedCard.jsx'
 import CustomSelect from '../components/CustomSelect.jsx'
@@ -108,10 +107,10 @@ const ALWAYS_SORT_OPTIONS = [
 
 const FREE_SKELETON_BOTTOM = (
   <>
-    <SkeletonBlock className="free-card__skel-title" />
-    <SkeletonBlock className="free-card__skel-meta" />
-    <SkeletonBlock className="free-card__skel-worth" />
-    <SkeletonBlock className="free-card__skel-cta" />
+    <div className="free-card__skel-title lr-skeleton" />
+    <div className="free-card__skel-meta lr-skeleton" />
+    <div className="free-card__skel-worth lr-skeleton" />
+    <div className="free-card__skel-cta lr-skeleton" />
   </>
 )
 

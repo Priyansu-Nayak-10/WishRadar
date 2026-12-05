@@ -1,18 +1,17 @@
 import { memo, useMemo } from 'react'
 import FullBleedCard from './cards/FullBleedCard'
 import PlatformIcons from './PlatformIcons'
-import { SkeletonBlock } from './Skeleton'
 import { buildCardImageCandidates } from '../lib/cardImages'
 import { formatDealPrice } from '../lib/dealsData'
 import { HeartIcon, CheckIcon, StarIcon } from './icons'
 
 const GAME_CARD_SKELETON_BOTTOM = (
   <>
-    <SkeletonBlock className="wr-game-card__skel-line wr-game-card__skel-line--title" />
-    <SkeletonBlock className="wr-game-card__skel-line wr-game-card__skel-line--meta" />
+    <div className="wr-game-card__skel-line wr-game-card__skel-line--title lr-skeleton" />
+    <div className="wr-game-card__skel-line wr-game-card__skel-line--meta lr-skeleton" />
     <div className="wr-game-card__skel-price-block">
-      <SkeletonBlock className="wr-game-card__skel-line wr-game-card__skel-line--price" />
-      <SkeletonBlock className="wr-game-card__skel-line wr-game-card__skel-line--sub" />
+      <div className="wr-game-card__skel-line wr-game-card__skel-line--price lr-skeleton" />
+      <div className="wr-game-card__skel-line wr-game-card__skel-line--sub lr-skeleton" />
     </div>
   </>
 )
