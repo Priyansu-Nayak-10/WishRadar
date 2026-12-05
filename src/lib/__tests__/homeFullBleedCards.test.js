@@ -30,6 +30,16 @@ describe('Home full-bleed cards (Popular Games & Upcoming Releases)', () => {
       showCalendar: false,
     })
 
+    const futureGiveaway = formatReleaseChip(
+      { type: 'giveaway', startDate: '2026-12-10T16:00:00.000Z' },
+      2026,
+      Date.parse('2026-12-05T05:00:00.000Z')
+    )
+    assert.equal(futureGiveaway.kind, 'free')
+    assert.equal(futureGiveaway.showCalendar, false)
+    assert.ok(futureGiveaway.label.startsWith('Starts ') && futureGiveaway.label.includes('10') && futureGiveaway.label.includes('Dec'))
+    assert.ok(futureGiveaway.title.startsWith('Free giveaway starts '))
+
     const dec3 = formatReleaseChip({ type: 'release', released: '2026-12-03' }, 2026)
     assert.equal(dec3.kind, 'release')
     assert.equal(dec3.showCalendar, true)

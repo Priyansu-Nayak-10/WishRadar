@@ -11,6 +11,7 @@ import {
   formatTimeLeft,
   getTimeTone,
   formatStartsIn,
+  filterUpcomingGiveaways,
   parseWorthUsd,
   formatWorthInr,
   dedupe,
@@ -307,6 +308,66 @@ describe('freeGames helpers', () => {
     it('formats hours only when under 24h', () => {
       const future = new Date(now + 5 * 3600000).toISOString()
       assert.equal(formatStartsIn(future, now), 'Starts in 5h')
+    })
+
+    it('returns empty string when start date is in the past', () => {
+      const past = new Date(now - 3600000).toISOString()
+      assert.equal(formatStartsIn(past, now), '')
+    })
+  })
+
+  describe('filterUpcomingGiveaways', () => {
+    const now = Date.parse('2026-12-05T05:00:00.000Z')
+
+    it('(a) drops a giveaway with a past startDate', () => {
+      const items = [
+        { id: '1', type: 'giveaway', title: 'Strange Antiquities', namespace: 'abc', startDate: '2026-12-03T16:00:00.000Z' },
+        { id: '2', type: 'giveaway', title: 'Future Game', namespace: 'def', startDate: '2026-12-10T16:00:00.000Z' },
+      ]
+      const res = filterUpcomingGiveaways(items, { liveFreeGames: [], now })
+      assert.deepEqual(res.map((x) => x.id), ['2'])
+    })
+
+    it('(b) drops a giveaway matching a live Free Now item on the same store', () => {
+      const items = [
+        { id: '1', type: 'giveaway', title: 'Strange Antiquities', namespace: 'abc', startDate: '2026-12-10T16:00:00.000Z' },
+      ]
+      const liveFreeGames = [
+        { title: 'Strange Antiquities (Epic Games) Giveaway', platforms: 'PC, Epic Games Store' },
+      ]
+      const res = filterUpcomingGiveaways(items, { liveFreeGames, now })
+      assert.equal(res.length, 0)
+    })
+
+    it('(c) keeps a giveaway with the same normalized title on a different store', () => {
+      const items = [
+        { id: '1', type: 'giveaway', title: 'Strange Antiquities', namespace: 'abc', startDate: '2026-12-10T16:00:00.000Z' },
+      ]
+      const liveFreeGames = [
+        { title: 'Strange Antiquities', platforms: 'PC, Steam' },
+      ]
+      const res = filterUpcomingGiveaways(items, { liveFreeGames, now })
+      assert.deepEqual(res.map((x) => x.id), ['1'])
+    })
+
+    it('(d) keeps a giveaway with no startDate and keeps real releases', () => {
+      const items = [
+        { id: '1', type: 'giveaway', title: 'TBA Giveaway', namespace: 'abc' },
+        { id: '2', type: 'release', title: 'Past Date Release', released: '2026-12-01' },
+      ]
+      const res = filterUpcomingGiveaways(items, { liveFreeGames: [], now })
+      assert.deepEqual(res.map((x) => x.id), ['1', '2'])
+    })
+
+    it('(f) matches Part II vs Part 2 on the same store via dedupeKey', () => {
+      const items = [
+        { id: '1', type: 'giveaway', title: 'Contractor: The Clean Up Part II', namespace: 'abc', startDate: '2026-12-10T16:00:00.000Z' },
+      ]
+      const liveFreeGames = [
+        { title: 'Contractor: The Clean Up Part 2', namespace: 'xyz' },
+      ]
+      const res = filterUpcomingGiveaways(items, { liveFreeGames, now })
+      assert.equal(res.length, 0)
     })
   })
 
