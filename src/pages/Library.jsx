@@ -294,22 +294,25 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
                 <CheckIcon size={14} />
                 <span>{formatLibrarySource(game.source)}</span>
               </div>
-              {game.sourceId && (
-                <a
-                  href={
-                    game.source === 'deal'
-                      ? (game.url || '#')
-                      : game.source === 'gamerpower'
+              {(() => {
+                const storeUrl =
+                  game.source === 'deal'
+                    ? game.url
+                    : game.source === 'gamerpower' && game.sourceId
                       ? `https://www.gamerpower.com/open/${game.sourceId}`
-                      : '#'
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="wr-cta wr-cta--secondary wr-cta--block library-card__store-btn"
-                >
-                  Store page <ExternalLinkIcon size={16} />
-                </a>
-              )}
+                      : null
+                if (!storeUrl) return null
+                return (
+                  <a
+                    href={storeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="wr-cta wr-cta--secondary wr-cta--block library-card__store-btn"
+                  >
+                    Store page <ExternalLinkIcon size={16} />
+                  </a>
+                )
+              })()}
             </FullBleedCard>
           ))}
         </div>

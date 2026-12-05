@@ -71,9 +71,12 @@ export function resolveGameOffer(game, sources = {}) {
     if (matchedFree) {
       const claimUrl =
         matchedFree.claimUrl ||
+        matchedFree.open_giveaway_url ||
         matchedFree.url ||
         matchedFree.link ||
-        (matchedFree.slug ? `https://store.epicgames.com/p/${matchedFree.slug}` : null) ||
+        (matchedFree.slug && !/^[0-9a-f-]{30,}$/i.test(matchedFree.slug)
+          ? `https://store.epicgames.com/p/${matchedFree.slug}`
+          : null) ||
         'https://store.epicgames.com/free-games'
 
       return {
@@ -106,6 +109,7 @@ export function resolveGameOffer(game, sources = {}) {
 
     if (matchedAlways) {
       const playUrl =
+        matchedAlways.game_url ||
         matchedAlways.gameUrl ||
         matchedAlways.profileUrl ||
         matchedAlways.url ||

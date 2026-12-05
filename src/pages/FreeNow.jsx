@@ -161,7 +161,9 @@ const FreeCard = memo(function FreeCard({
 
   const claimUrl =
     game.open_giveaway_url ||
-    (game.slug ? `https://store.epicgames.com/p/${game.slug}` : '') ||
+    (game.slug && !/^[0-9a-f-]{30,}$/i.test(game.slug)
+      ? `https://store.epicgames.com/p/${game.slug}`
+      : '') ||
     game.gamerpower_url ||
     '#'
 

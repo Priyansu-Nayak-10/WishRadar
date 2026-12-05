@@ -189,7 +189,10 @@ export function buildWindowsFromSnapshots({ epic = {}, gamerPower = {}, now = ne
       store: 'Epic Games Store',
       start_at: game.startDate || null,
       end_at: game.endDate || null,
-      link: game.slug ? `https://store.epicgames.com/en-US/p/${game.slug}` : '',
+      link:
+        game.slug && !/^[0-9a-f-]{30,}$/i.test(game.slug)
+          ? `https://store.epicgames.com/en-US/p/${game.slug}`
+          : '',
       image: game.image || '',
       worth: game.worth || null,
       updated_at: nowIso,

@@ -185,10 +185,11 @@ function WishlistCard({
     freeGame?.open_giveaway_url ||
     freeGame?.url ||
     freeGame?.gamerpower_url ||
+    deal?.directUrl ||
     deal?.url ||
     null
 
-  const dealUrl = deal?.url || null
+  const dealUrl = deal?.directUrl || deal?.url || null
   const expiryLabel = deal?.expiry ? formatDealExpiry(deal.expiry, now) : null
   const freeWorthInr = freeGame?.worthInr > 0 ? formatWorthInr(freeGame.worthInr) : ''
   const primaryImage = game.image || deal?.image || freeGame?.image || freeGame?.thumbnail || null

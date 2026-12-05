@@ -433,8 +433,10 @@ export function buildStoreLinks({ shopId, shopName = '', title = '', rawUrl = ''
   if (sId === 61 || shopName === 'Steam') {
     directUrl = steamUrl || rawUrl || ''
   } else if (sId === 52 || shopName === 'EA Store') {
-    // Verified EA Store PC catalog search URL
-    directUrl = `https://www.ea.com/games/library/pc-games?search=${encodeURIComponent(title)}`
+    const isGenericEaHome = !rawUrl || /^https?:\/\/(?:www\.)?ea\.com\/?$/i.test(rawUrl.trim())
+    directUrl = isGenericEaHome
+      ? `https://www.ea.com/games/library/pc-games?search=${encodeURIComponent(title)}`
+      : rawUrl
   } else if (sId === 48 || shopName === 'Microsoft Store') {
     // ITAD Microsoft Store links redirect directly to product page
     directUrl = rawUrl || `https://www.xbox.com/en-IN/search?q=${encodeURIComponent(title)}`

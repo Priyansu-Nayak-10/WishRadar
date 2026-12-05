@@ -467,7 +467,7 @@ export function HomeRedesign({
             savings: Number.isFinite(savings) ? savings : 0,
           },
           actionLabel: 'View deal',
-          actionUrl: deal.url || '#',
+          actionUrl: deal.directUrl || deal.url || '#',
           isExternal: true,
           store,
           rawItem: deal,
@@ -545,7 +545,10 @@ export function HomeRedesign({
           badgeText: 'COMING SOON',
           subtitle: releaseStr ? `Coming ${releaseStr}` : 'Coming Soon',
           actionLabel: 'Add to wishlist',
-          actionUrl: chosenUpcoming.slug ? `https://store.epicgames.com/p/${chosenUpcoming.slug}` : 'https://store.epicgames.com',
+          actionUrl:
+            chosenUpcoming.slug && !/^[0-9a-f-]{30,}$/i.test(chosenUpcoming.slug)
+              ? `https://store.epicgames.com/p/${chosenUpcoming.slug}`
+              : `https://store.epicgames.com/browse?q=${encodeURIComponent(chosenUpcoming.title || '')}`,
           isExternal: false,
           store: 'Epic Games Store',
           rawItem: chosenUpcoming,
