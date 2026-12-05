@@ -18,6 +18,7 @@ import {
   formatStartsIn,
   formatWorthInr,
   mergeFreeSources,
+  filterUpcomingGiveaways,
   sortFreeGames,
   paginateFreeItems,
   computeAlwaysFreeGenres,
@@ -300,6 +301,11 @@ const ComingSoonCard = memo(function ComingSoonCard({
   }
 
   if (!game) return null
+
+  if (game.startDate) {
+    const startMs = Date.parse(game.startDate)
+    if (Number.isFinite(startMs) && startMs <= now) return null
+  }
 
   const actions = getGameActions({
     title,
@@ -954,14 +960,15 @@ export default function FreeNow({
 
   // ─── Coming Next (Sorted by date, TBA last) & Pagination ────────────────────
   const sortedComingGames = useMemo(() => {
-    return [...comingGames].sort((a, b) => {
+    const filtered = filterUpcomingGiveaways(comingGames, { liveFreeGames: games, now })
+    return [...filtered].sort((a, b) => {
       const tsA = a.startDate ? Date.parse(a.startDate) : Infinity
       const tsB = b.startDate ? Date.parse(b.startDate) : Infinity
       const valA = Number.isFinite(tsA) ? tsA : Infinity
       const valB = Number.isFinite(tsB) ? tsB : Infinity
       return valA - valB
     })
-  }, [comingGames])
+  }, [comingGames, games, now])
 
   const pagedComing = useMemo(
     () => paginateFreeItems(sortedComingGames, comingPage, FREE_PAGE_SIZE),

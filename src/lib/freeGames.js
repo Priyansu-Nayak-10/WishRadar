@@ -134,7 +134,7 @@ export function formatStartsIn(startDate, now = Date.now()) {
   const startMs = parseEndDate(startDate)
   if (!startMs) return 'Coming soon'
   const diff = startMs - now
-  if (diff <= 0) return 'Starting soon'
+  if (diff <= 0) return ''
 
   const days = Math.floor(diff / 86400000)
   const hours = Math.floor((diff % 86400000) / 3600000)
@@ -142,6 +142,49 @@ export function formatStartsIn(startDate, now = Date.now()) {
   if (days > 0) return `Starts in ${days}d ${hours}h`
   if (hours > 0) return `Starts in ${hours}h`
   return 'Starts in <1h'
+}
+
+/**
+ * Filters out upcoming giveaways that have already started (startDate <= now)
+ * or are already live in Free Now on the same store (normalized title + store).
+ * Real releases (type !== 'giveaway') and undated giveaways are kept.
+ */
+export function filterUpcomingGiveaways(
+  upcomingItems = [],
+  { liveFreeGames = [], now = Date.now() } = {}
+) {
+  if (!Array.isArray(upcomingItems) || upcomingItems.length === 0) return []
+
+  const liveKeys = new Set()
+  for (const game of Array.isArray(liveFreeGames) ? liveFreeGames : []) {
+    if (!game || typeof game !== 'object') continue
+    const key = dedupeKey(cleanTitle(game.title || game.name || ''))
+    if (!key) continue
+    const store = normalizeStore(game)
+    liveKeys.add(`${key}|${store}`)
+  }
+
+  return upcomingItems.filter((item) => {
+    if (!item || typeof item !== 'object') return false
+    if (item.type && item.type !== 'giveaway') return true
+
+    if (item.startDate) {
+      const startMs = Date.parse(item.startDate)
+      if (Number.isFinite(startMs) && startMs <= now) {
+        return false
+      }
+    }
+
+    const key = dedupeKey(cleanTitle(item.title || item.name || ''))
+    if (key) {
+      const store = normalizeStore(item)
+      if (liveKeys.has(`${key}|${store}`)) {
+        return false
+      }
+    }
+
+    return true
+  })
 }
 
 export function parseWorthUsd(worth) {

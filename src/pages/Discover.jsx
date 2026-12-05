@@ -1100,6 +1100,7 @@ export function HomeRedesign({
 
       <ComingSoonSection
         deals={deals}
+        freeGames={freeGames}
         getGameActions={getGameActions}
         onNavigate={onNavigate}
       />

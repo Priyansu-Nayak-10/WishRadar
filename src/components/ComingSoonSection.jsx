@@ -7,7 +7,7 @@ import TimeLeft from './TimeLeft.jsx'
 import PlatformIcons from './PlatformIcons.jsx'
 import { fetchRawgGames } from '../lib/discoverApi.js'
 import { loadSnapshot } from '../lib/snapshots.js'
-import { cleanTitle, dedupeKey, formatStartsIn } from '../lib/freeGames.js'
+import { cleanTitle, dedupeKey, filterUpcomingGiveaways, formatStartsIn } from '../lib/freeGames.js'
 import { formatDealPrice, matchDealForGame } from '../lib/dealsData.js'
 import {
   HeartIcon,
@@ -16,8 +16,34 @@ import {
   ChevronRightIcon,
 } from './icons'
 
-export function formatReleaseChip(item = {}, currentYear = new Date().getFullYear()) {
+export function formatReleaseChip(
+  item = {},
+  currentYear = new Date().getFullYear(),
+  now = Date.now()
+) {
   if (item.type === 'giveaway') {
+    const startMs = item.startDate ? Date.parse(item.startDate) : NaN
+    if (Number.isFinite(startMs) && startMs > now) {
+      const d = new Date(startMs)
+      const sameYear = d.getFullYear() === currentYear
+      const shortDate = new Intl.DateTimeFormat('en-IN', {
+        month: 'short',
+        day: 'numeric',
+        year: sameYear ? undefined : 'numeric',
+      }).format(d)
+      const fullDate = new Intl.DateTimeFormat('en-IN', {
+        month: 'long',
+        day: 'numeric',
+        year: sameYear ? undefined : 'numeric',
+      }).format(d)
+      return {
+        kind: 'free',
+        label: `Starts ${shortDate}`,
+        title: `Free giveaway starts ${fullDate}`,
+        ariaLabel: `Free giveaway starts ${fullDate}`,
+        showCalendar: false,
+      }
+    }
     return {
       kind: 'free',
       label: 'Free soon',
@@ -132,6 +158,11 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
 
   if (!item) return null
 
+  if (isGiveaway && item.startDate) {
+    const startMs = Date.parse(item.startDate)
+    if (Number.isFinite(startMs) && startMs <= now) return null
+  }
+
   const actions = getGameActions({
     title,
     platform: isGiveaway ? 'Epic Games' : 'Multiplatform',
@@ -140,7 +171,7 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
     sourceId: item.id,
   })
 
-  const releaseChip = formatReleaseChip(item)
+  const releaseChip = formatReleaseChip(item, new Date(now).getFullYear(), now)
 
   const openUrl = isGiveaway
     ? item.slug && !/^[0-9a-f-]{30,}$/i.test(item.slug)
@@ -226,6 +257,7 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
 // ─── Main Section Component ──────────────────────────────────────────────────
 export default function ComingSoonSection({
   deals = [],
+  freeGames = [],
   getGameActions = () => ({ owned: false, wishlisted: false, onToggleWishlist: () => {}, onToggleOwned: () => {} }),
   onNavigate = () => {},
 }) {
@@ -327,10 +359,9 @@ export default function ComingSoonSection({
 
       // Sort by date ascending
       merged.sort((a, b) => a.sortTime - b.sortTime)
-      const finalItems = merged.slice(0, 10)
 
       if (!cancelled) {
-        setItems(finalItems)
+        setItems(merged)
         setLoading(false)
       }
     }
@@ -353,8 +384,13 @@ export default function ComingSoonSection({
     })
   }
 
+  const visibleItems = useMemo(
+    () => filterUpcomingGiveaways(items, { liveFreeGames: freeGames, now }).slice(0, 10),
+    [items, freeGames, now]
+  )
+
   // Hide the whole section if there is nothing to show after loading
-  if (!loading && items.length === 0 && isVisible) {
+  if (!loading && visibleItems.length === 0 && isVisible) {
     return null
   }
 
@@ -404,7 +440,7 @@ export default function ComingSoonSection({
       </header>
 
       {/* Skeletons on mount and while loading */}
-      {(loading || !isVisible) && items.length === 0 && (
+      {(loading || !isVisible) && visibleItems.length === 0 && (
         <div className="coming-soon-section__row" aria-busy="true">
           {Array.from({ length: 10 }).map((_, i) => (
             <ComingSoonCardItem key={`coming-skel-${i}`} loading />
@@ -413,9 +449,9 @@ export default function ComingSoonSection({
       )}
 
       {/* Scrollable Game Cards */}
-      {items.length > 0 && (
+      {visibleItems.length > 0 && (
         <div className="coming-soon-section__row" ref={scrollRowRef}>
-          {items.map((item) => (
+          {visibleItems.map((item) => (
             <ComingSoonCardItem
               key={item.id || item.slug}
               item={item}
