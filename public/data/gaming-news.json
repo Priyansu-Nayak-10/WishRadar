@@ -1,37 +1,39 @@
 {
-  "generatedAt": "2026-12-08T17:57:33.505Z",
+  "generatedAt": "2026-12-09T03:36:09.013Z",
   "sources": [
-    "PC Gamer",
     "GameSpot",
-    "Eurogamer",
     "Rock Paper Shotgun",
     "VGC",
+    "PC Gamer",
+    "Eurogamer",
     "GamesRadar+",
     "Nintendo Everything",
-    "Push Square",
-    "GamesIndustry.biz",
+    "Pocket Gamer",
     "Insider Gaming",
-    "Gematsu",
-    "Nintendo Life",
     "Polygon",
+    "Nintendo Life",
+    "Gematsu",
     "Kotaku",
+    "Push Square",
     "Pure Xbox",
-    "Pocket Gamer"
+    "GamesIndustry.biz"
   ],
   "articles": [
     {
-      "id": "acc85b93ae7c9fde",
-      "title": "BAFTA Game Awards longlist includes HORSES, Mixtape, Big Walk and Galactic Racer alongside GTA 6 and Ocarina of Time",
-      "link": "https://www.gamesindustry.biz/bafta-game-awards-longlist-includes-horses-mixtape-big-walk-and-galactic-racer-alongside-gta-6-and-ocarina-of-time",
-      "source": "GamesIndustry.biz",
-      "publishedAt": "2026-12-08T17:22:10.000Z",
-      "image": "https://assetsio.gnwcdn.com/2271839119_8lBEeTo.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "A total of 60 individual games have been nominated across 17 categories spanning performance, artistic achievement and game design, with expected heavy…",
-      "platforms": [],
+      "id": "b111683ed2120d5d",
+      "title": "GTA 6 is a horror game now that its spookiest unsolved mystery is beaming through car radios",
+      "link": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-is-a-horror-game-now-that-its-spookiest-unsolved-mystery-is-beaming-through-car-radios/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-09T00:56:57.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/Vzfuw5FNSSuZ4qitibKnSX-1920-80.jpg",
+      "summary": "\"There's a road that shouldn’t be, A town you should not see\"",
+      "platforms": [
+        "PlayStation",
+        "Xbox"
+      ],
       "topicKey": "gta-6",
-      "coverageCount": 11,
+      "coverageCount": 10,
       "outlets": [
-        "PC Gamer",
         "GameSpot",
         "Eurogamer",
         "VGC",
@@ -44,61 +46,29 @@
         "GamesIndustry.biz"
       ],
       "topics": [
-        "events",
-        "industry-developers"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "5e4963e862832fa0",
-      "title": "New Cyberpunk 2077 patch nerfs dual-wielding, which players called \"remarkably awful already\"",
-      "link": "https://www.gamesradar.com/games/cyberpunk/new-cyberpunk-2077-patch-inexplicably-nerfs-dual-wielding-which-players-called-remarkably-awful-already/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-08T16:11:48.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/TkoGsTQHLWzDaToA5fKE66-1920-80.jpg",
-      "summary": "CD Projekt Red has improved mod support on consoles too",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch"
-      ],
-      "topicKey": "cyberpunk-2077",
-      "coverageCount": 6,
-      "outlets": [
-        "GamesRadar+",
-        "Kotaku",
-        "Push Square",
-        "Pure Xbox",
-        "Nintendo Life",
-        "Nintendo Everything"
-      ],
-      "topics": [
-        "updates-patches",
-        "community"
+        "news"
       ],
       "platformGroups": [
-        "pc",
         "console"
       ],
       "stale": false
     },
     {
-      "id": "13095e597a548094",
-      "title": "The Precinct releasing on Nintendo Switch 2 this month",
-      "link": "https://nintendoeverything.com/the-precinct-releasing-on-nintendo-switch-2-this-month/",
+      "id": "94e4138a5a48cbc0",
+      "title": "Cozy adventure game Llamalandia slated for Nintendo Switch 2",
+      "link": "https://nintendoeverything.com/cozy-adventure-game-llamalandia-slated-for-nintendo-switch-2/",
       "source": "Nintendo Everything",
-      "publishedAt": "2026-12-08T16:34:39.000Z",
-      "image": "https://nintendoeverything.com/wp-content/uploads/the_precint-scaled.jpg",
-      "summary": "Publisher Kwalee and independent studio Fallen Tree Games have just announced that The Precinct is coming to Nintendo Switch 2, with a launch scheduled for…",
+      "publishedAt": "2026-12-09T01:21:59.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Llamalandia.jpg",
+      "summary": "Raw Fury, along with Paramo Games, today confirmed that Llamalandia is on the way to Nintendo Switch 2. The two sides did not share a release window…",
       "platforms": [
         "Switch"
       ],
       "topicKey": "nintendo-switch-2",
-      "coverageCount": 4,
+      "coverageCount": 5,
       "outlets": [
         "Eurogamer",
+        "GamesRadar+",
         "Nintendo Life",
         "Nintendo Everything",
         "Gematsu"
@@ -114,146 +84,78 @@
       "stale": false
     },
     {
-      "id": "b61cdfd540e6e949",
-      "title": "How Long Is The New Fable? Dev Clarifies Comments About Length",
-      "link": "https://www.gamespot.com/articles/how-long-is-the-new-fable-dev-clarifies-comments-about-length/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-08T15:34:38.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/fable-Large.jpeg?w=300",
-      "summary": "Forza Horizon developer Playground already stated that the main story in the new Fable should take about 15-20 hours to complete , and now the team has shed a…",
+      "id": "450e49d4f3455564",
+      "title": "Is It Just Me Or Does The Fallout Shelter Reality Show Look Kinda Scripted?",
+      "link": "https://kotaku.com/fallout-shelter-reality-tv-competition-amazon-fallout-bethesda-2001006266",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-08T21:35:20.000Z",
+      "image": "https://kotaku.com/app/uploads/2026/12/falloutshelter-1280x701.jpg",
+      "summary": "Oh by the way, did you know they made a Fallout Shelter reality competition show?",
       "platforms": [],
-      "topicKey": "fable",
-      "coverageCount": 3,
+      "topicKey": "fallout",
+      "coverageCount": 5,
       "outlets": [
-        "GameSpot",
+        "PC Gamer",
+        "Eurogamer",
+        "GamesRadar+",
         "Kotaku",
-        "Pure Xbox"
+        "Push Square"
       ],
       "topics": [
-        "industry-developers"
+        "news"
       ],
       "platformGroups": [],
       "stale": false
     },
     {
-      "id": "cf0a055455c45147",
-      "title": "Overwatch confirms a collaboration with Bethesda's Fallout series, right in time for the shooter's new robot detective hero",
-      "link": "https://www.eurogamer.net/overwatch-bethesda-fallout-collaboration",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-07T20:18:10.000Z",
-      "image": "https://assetsio.gnwcdn.com/Overwatch-Hudson.png?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Overwatch is continuing its hot streak of unexpected collaborations, this time with an upcoming Fallout crossover that should be landing during the shooter's…",
+      "id": "1e3c846aa3511ce1",
+      "title": "Cyberpunk 2077's Latest Update Adds 70+ Mods And Two Specific Xbox Fixes",
+      "link": "https://www.purexbox.com/news/2026/12/cyberpunk-2077s-latest-update-adds-70plus-mods-and-two-specific-xbox-fixes",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-08T15:45:00.000Z",
+      "image": "https://images.purexbox.com/5a7fbd9bb122a/large.jpg",
+      "summary": "Patch 2.51 is now live. The latest update for Cyberpunk 2077 has dropped on Xbox Series X and Xbox Series S today, and amongst a whole bunch of changes and…",
       "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch"
+        "Xbox"
       ],
-      "topicKey": "fallout",
-      "coverageCount": 3,
+      "topicKey": "cyberpunk-2077",
+      "coverageCount": 4,
       "outlets": [
-        "Eurogamer",
+        "Kotaku",
         "Push Square",
-        "Insider Gaming"
+        "Pure Xbox",
+        "Nintendo Life"
       ],
       "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "2fb88286ae75ee9f",
-      "title": "Helldivers 2’s Latest Crisis Calls For Planetary Cannons And A Little Dune Flair",
-      "link": "https://www.gamespot.com/articles/helldivers-2-latest-crisis-calls-for-planetary-cannons-and-a-little-dune-flair/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-08T15:48:20.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/Helldivers-2-Wings-of-annihilation.jpg?w=300",
-      "summary": "Things are looking dire in Helldivers 2 , as this week's Wings of Annihilation major update has brought the Automaton armies within striking distance of Super…",
-      "platforms": [],
-      "topicKey": "helldivers-2",
-      "coverageCount": 2,
-      "outlets": [
-        "GameSpot",
-        "Rock Paper Shotgun"
-      ],
-      "topics": [
-        "esports",
         "updates-patches"
       ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "f925e92a1edb2f8f",
-      "title": "Roblox gets official Riot Games versions of League of Legends and Teamfight Tactics",
-      "link": "https://www.pocketgamer.com/roblox/riot-games-league-of-legends-teamfight-tactics/",
-      "source": "Pocket Gamer",
-      "publishedAt": "2026-12-08T13:44:00.000Z",
-      "image": "https://media.pocketgamer.com/artwork/na-24515-1796732901/roblox-riot-games-league-of-legends-keyart.jpg",
-      "summary": "Roblox, the multiplatform user-generated content platform, has been a hotspot for experiences which recreate hit games. And while developers and publishers…",
-      "platforms": [],
-      "topicKey": "roblox",
-      "coverageCount": 2,
-      "outlets": [
-        "Pocket Gamer",
-        "Insider Gaming"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "e9aedb163b619b55",
-      "title": "Onimusha: Way Of The Sword Slices Past Two Million Sales Worldwide",
-      "link": "https://www.nintendolife.com/news/2026/12/onimusha-way-of-the-sword-slices-past-two-million-sales-worldwide",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-08T02:55:00.000Z",
-      "image": "https://images.nintendolife.com/ce90dfadf574a/large.jpg",
-      "summary": "Capcom is on a roll. Capcom has arguably been the standout publisher and developer of 2026, and if Resident Evil Requiem , Pragmata and Monster Hunter wasn't…",
-      "platforms": [],
-      "topicKey": "onimusha-past-slices-sword-two-way",
-      "coverageCount": 2,
-      "outlets": [
-        "Nintendo Life",
-        "Gematsu"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
       "platformGroups": [
         "console"
       ],
       "stale": false
     },
     {
-      "id": "701daf66fa33cd22",
-      "title": "Onimusha: Way of the Sword surpasses one million sales on launch day [update: now two million]",
-      "link": "https://nintendoeverything.com/onimusha-way-of-the-sword-surpasses-one-million-sales-on-launch-day/",
+      "id": "ca1b9442c5af45ab",
+      "title": "Zelda: Tears of the Kingdom 1.5.0 update out now, patch notes",
+      "link": "https://nintendoeverything.com/zelda-tears-of-the-kingdom-1-5-0-update-out-now-patch-notes/",
       "source": "Nintendo Everything",
-      "publishedAt": "2026-12-08T02:10:12.000Z",
-      "image": "https://nintendoeverything.com/wp-content/uploads/Onimusha-one-million-sales.jpg",
-      "summary": "September 7: Capcom has just announced that Onimusha: Way of the Sword has surpassed one million in sales, and even more impressively, on its launch day. This…",
+      "publishedAt": "2026-12-09T01:12:56.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Zelda-Tears-of-the-Kingdom-update-1.5.0.jpg",
+      "summary": "A small update has been released for The Legend of Zelda: Tears of the Kingdom via version 1.5.0. This patch is live on both Nintendo Switch 2 and Switch…",
       "platforms": [
         "Switch"
       ],
-      "topicKey": "million-onimusha-outstanding-surpasses-sword-way",
-      "coverageCount": 2,
+      "topicKey": "zelda",
+      "coverageCount": 3,
       "outlets": [
-        "Push Square",
+        "GamesRadar+",
+        "Nintendo Life",
         "Nintendo Everything"
       ],
       "topics": [
         "updates-patches",
-        "announcements",
-        "industry-developers"
+        "upcoming-releases",
+        "gaming-tech"
       ],
       "platformGroups": [
         "console"
@@ -277,6 +179,915 @@
       ],
       "topics": [
         "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "27cecbd0d35adac6",
+      "title": "Manifesto turns corporate exploitation into a roguelike office management sim",
+      "link": "https://www.pocketgamer.com/manifesto-capitalism-roguelike/official-launch-android-ios/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-09T03:30:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-38968-1796785097/manifesto-launch-header.jpg",
+      "summary": "Looks like corporate greed is this week's theme. Hot on the heels of Faceminer, Manifesto has you running a company that works its staff into the ground to…",
+      "platforms": [],
+      "topicKey": "corporate-exploitation-manifesto-office-roguelike-turns",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "2a699f1e06351404",
+      "title": "Pokémon Pokopia Updated To Version 3.0.0, Here Are The Full Patch Notes",
+      "link": "https://www.nintendolife.com/news/2026/12/pokemon-pokopia-updated-to-version-3-0-0-here-are-the-full-patch-notes",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-09T02:00:00.000Z",
+      "image": "https://images.nintendolife.com/163b51c8d97de/large.jpg",
+      "summary": "Free update, new graphics settings, DLC & more. Following some news last week about the ' Dazzling Decoration ' DLC and free update for Pokémon Pokopia , the…",
+      "platforms": [],
+      "topicKey": "full-mon-pok-pokopia-updated-version",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Life"
+      ],
+      "topics": [
+        "updates-patches"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "5b365333f41e3293",
+      "title": "The best mobile games of 2026 so far (December 2026)",
+      "link": "https://www.pocketgamer.com/best-games/mobile-games-of-2026/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-09T02:00:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-31158-1767160921/monument-valley-3-best-games.jpg",
+      "summary": "Updated on December 9th, 2026 Here it is: the list of the best mobile games of 2026 so far! We'll be adding more reviews as the games get released, so make…",
+      "platforms": [
+        "Mobile"
+      ],
+      "topicKey": "2026-best-december-far-mobile",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "6f7c27d5c1c7f38b",
+      "title": "Talaka launches January 21, 2027",
+      "link": "https://www.gematsu.com/2026/12/talaka-launches-january-21-2027",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-09T01:29:21.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Talaka_12-05-26.jpeg",
+      "summary": "Afro-Brazilian mythology-based fast-paced, combat-driven roguelite game Talaka will launch for PlayStation 5, Xbox Series, Switch …",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "topicKey": "2027-21-january-launches-talaka",
+      "coverageCount": 1,
+      "outlets": [
+        "Gematsu"
+      ],
+      "topics": [
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "dcb929aecbbba400",
+      "title": "Xplorite heading to Nintendo Switch",
+      "link": "https://nintendoeverything.com/xplorite-heading-to-nintendo-switch/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-09T01:26:23.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Xplorite.jpg",
+      "summary": "Purple Play and Indie Two Games have passed along the news that Xplorite is coming to Nintendo Switch. The release date is set for March 18, 2027. Xplorite is…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "heading-nintendo-switch-xplorite",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Everything"
+      ],
+      "topics": [
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "fa2c1530eaaaf2ee",
+      "title": "Action adventure Metroidvania game Xplorite launches March 18, 2027 for PS5, Xbox Series, Switch, and PC",
+      "link": "https://www.gematsu.com/2026/12/action-adventure-metroidvania-game-xplorite-launches-march-18-2027-for-ps5-xbox-series-switch-and-pc",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-09T01:22:45.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Xplroite-Date_12-08-26.jpg",
+      "summary": "Action adventure Metroidvania game Xplorite will launch for PlayStation 5, Xbox Series, switch, and PC …",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "topicKey": "xbox-series",
+      "coverageCount": 1,
+      "outlets": [
+        "Gematsu"
+      ],
+      "topics": [
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "3283561e6d70f8bb",
+      "title": "Steampunk 2.5D Metroidvania Under the Frozen Fate announced for PC",
+      "link": "https://www.gematsu.com/2026/12/steampunk-2-5d-metroidvania-under-the-frozen-fate-announced-for-pc",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-09T01:05:47.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Under-Frozen-Fate-Ann_12-08-26.jpg",
+      "summary": "Chilean developer Secret Mixture Studios has announced Under the Frozen Fate, a 2.5D Metroidvania set …",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "5d-fate-frozen-metroidvania-steampunk-under",
+      "coverageCount": 1,
+      "outlets": [
+        "Gematsu"
+      ],
+      "topics": [
+        "announcements",
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "3ed1426795f3059d",
+      "title": "Pokemon Pokopia 3.0.0 update out now, patch notes",
+      "link": "https://nintendoeverything.com/pokemon-pokopia-3-0-0-update-out-now-patch-notes/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-09T01:05:10.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Pokemon-Pokopia-3.0.0-update.jpg",
+      "summary": "Pokemon Pokopia has just released its latest update with version 3.0.0. Today’s update is highlighted by support for the second part of the Pokemon Pokopia…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "notes-patch-pokemon-pokopia",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Everything"
+      ],
+      "topics": [
+        "updates-patches",
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "c1c0b8174d0756e6",
+      "title": "Gunny Ascend announced for Nintendo Switch",
+      "link": "https://nintendoeverything.com/gunny-ascend-announced-for-nintendo-switch/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-09T01:03:26.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Gunny-Ascend-1.jpg",
+      "summary": "Sunna Entertainment today announced that its block-stacking adventure game Gunny Ascend is heading to Nintendo Switch. We have a relaese date of February 11…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "ascend-gunny-nintendo-switch",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Everything"
+      ],
+      "topics": [
+        "announcements"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "90372fcf4507d7ba",
+      "title": "HYPERyuki: Snowboard Syndicate PC demo now available",
+      "link": "https://www.gematsu.com/2026/12/hyperyuki-snowboard-syndicate-pc-demo-now-available",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-09T00:55:13.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/HyperYuki-Demo_12-05-26.jpeg",
+      "summary": "A demo for Y2K-style extreme snowboarding game HYPERyuki: Snowboard Syndicate is now available for PC …",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "available-demo-hyperyuki-pc-snowboard-syndicate",
+      "coverageCount": 1,
+      "outlets": [
+        "Gematsu"
+      ],
+      "topics": [
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "eefe2d021b5672b5",
+      "title": "Anime-inspired beat ’em up RPG Unrivaled Under The Sun announced for PC",
+      "link": "https://www.gematsu.com/2026/12/anime-inspired-beat-em-up-rpg-unrivaled-under-the-sun-announced-for-pc",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-09T00:48:26.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Unrivaled-Under-The-Sun_2026_12-08-26_024.jpg",
+      "summary": "Brazilian studio Ragdoll Frog has announced Unrivaled Under The Sun, a beat ’em up RPG …",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "anime-beat-em-inspired-rpg-unrivaled",
+      "coverageCount": 1,
+      "outlets": [
+        "Gematsu"
+      ],
+      "topics": [
+        "announcements",
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "45d5cf6e4d9b01ec",
+      "title": "SOPA: Tale of the Stolen Potato coming to Switch on February 5, 2027",
+      "link": "https://www.gematsu.com/2026/12/sopa-tale-of-the-stolen-potato-coming-to-switch-on-february-5-2027",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-09T00:22:27.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/SOPA-Switch_12-08-26.jpg",
+      "summary": "Publisher PM Studios and developer StudioBando will release emotional narrative adventure game SOPA: Tale of …",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "coming-potato-sopa-stolen-switch-tale",
+      "coverageCount": 1,
+      "outlets": [
+        "Gematsu"
+      ],
+      "topics": [
+        "upcoming-releases",
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "a6efcaf4d8dd3c1e",
+      "title": "Warframe director says the game will run on \"your 2012 hardware\" if it has to amid GPU shortages",
+      "link": "https://www.gamesradar.com/games/third-person-shooter/even-if-nvidia-amd-and-others-abandon-the-gaming-consumer-altogether-warframe-director-says-the-game-will-run-on-your-2012-hardware-if-it-has-to/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-09T00:03:29.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/nxYXfgLqXRTg86fQX7u4Qm-1920-80.jpg",
+      "summary": "And \"it's not an accident\"",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "2012-director-hardware-if-run-warframe",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "d5e1a561150d96fd",
+      "title": "Creative Pebble Pro review - \"Not the perfect set of speakers, but certainly makes for the perfect holiday gift\"",
+      "link": "https://www.pocketgamer.com/hardware-reviews/creative-pebble-pro/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-08T23:00:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-38963-1796739977/creative-pebble-pro-review-cover.jpg",
+      "summary": "I've been playing all my games with the sound on full blast lately, but that's only because I've mostly been adventuring away in the comfort of my home…",
+      "platforms": [],
+      "topicKey": "creative-pebble-perfect-pro-review-set",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "reviews"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "26ea4fe6b8856d52",
+      "title": "Teardown takes a hard right away from being a heist sim with its new Rally mode update that adds in appropriately destructible racing",
+      "link": "https://www.rockpapershotgun.com/teardown-takes-a-hard-right-away-from-being-a-heist-sim-with-its-new-rally-mode-update-that-adds-in-appropriately-destructible-racing",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-08T22:55:00.000Z",
+      "image": "https://assetsio.gnwcdn.com/teardown-rally.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "Is Teardown an everything game now? I think it's an everything game. It's obviously not Fortnite levels of doing whatever the hell it wants, but given the…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "away-hard-heist-right-takes-teardown",
+      "coverageCount": 1,
+      "outlets": [
+        "Rock Paper Shotgun"
+      ],
+      "topics": [
+        "updates-patches"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "df594a8f82421491",
+      "title": "Thief: The Dark Project Remastered Faithfully Restores One Of The Stealth Genre’s Progenitors",
+      "link": "https://www.gamespot.com/reviews/thief-the-dark-project-remastered-faithfully-restores-one-of-the-stealth-genres-progenitors/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-08T22:49:42.000Z",
+      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/0a63fbd2e1be3a11692adda751cbc3606f9ce34256f4c98e.jpg?w=300",
+      "summary": "Stealth games are a rare breed nowadays. Sneaking past enemy patrols might be a facet of many contemporary action games, but the stealthy approach is often…",
+      "platforms": [],
+      "topicKey": "dark-faithfully-project-remastered-restores-thief",
+      "coverageCount": 1,
+      "outlets": [
+        "GameSpot"
+      ],
+      "topics": [
+        "reviews"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "ae6136fd3014d77a",
+      "title": "\"If Metal Gear sells well, they'll let me make a weird game,\" Hideo Kojima hoped",
+      "link": "https://www.gamesradar.com/games/metal-gear/if-metal-gear-sells-well-theyll-let-me-make-a-weird-game-hideo-kojima-hoped-before-konami-sentenced-him-to-17-years-of-metal-gear-solid-sequels/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-08T22:49:26.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/UZ5WWHD35Q77mnsZMgSkCA-1920-80.jpg",
+      "summary": "\"I'm going to seize the opportunity to put 'A Hideo Kojima Game' on something totally bizarre!\"",
+      "platforms": [],
+      "topicKey": "gear-if-metal-sells-theyll-well",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "9a238d25fa175256",
+      "title": "5 months after it was cut loose by Xbox, Compulsion Games gets some good news: 'South of Midnight is coming to TV!'",
+      "link": "https://www.pcgamer.com/movies-tv/5-months-after-it-was-cut-loose-by-xbox-compulsion-games-gets-some-good-news-south-of-midnight-is-coming-to-tv/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-08T22:33:13.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/VFNHr55mwDhSCKLKYEzEg8-1920-80.jpg",
+      "summary": "The studio is partnering with Higher Ground Productions and Gina Prince-Bythewood's Undisputed Cinema on the project.",
+      "platforms": [
+        "Xbox"
+      ],
+      "topicKey": "compulsion-cut-good-loose-months-xbox",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "upcoming-releases",
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "console",
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "09d88c0d477ed2a6",
+      "title": "Bungie's head of product says frustration over Destiny's fate is 'justified'",
+      "link": "https://www.pcgamer.com/games/fps/bungies-head-of-product-says-frustration-over-destinys-fate-is-justified/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-08T22:19:30.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/aKsinAhHaPAXyLZ3PqPb6o-1920-80.jpg",
+      "summary": "The studio's chief strategist says restoring Destiny is a \"life mission.\"",
+      "platforms": [],
+      "topicKey": "bungies-destinys-fate-frustration-head-product",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "75a0621cf4c26164",
+      "title": "Valve is officially going to court: monopoly lawsuit against Steam maker gets trial date",
+      "link": "https://www.gamesradar.com/games/valve-is-officially-going-to-court-monopoly-lawsuit-against-steam-maker-gets-trial-date/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-08T22:06:01.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/e9BjePmSgrZEco3CobRWCU-1920-80.jpg",
+      "summary": "Valve was accused of suppressing competition and exploiting its dominance in 2021",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "court-going-lawsuit-monopoly-officially-valve",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "controversies"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "308aa2597e477243",
+      "title": "Nintendo Misses Out On BAFTA 2027 Best Game Longlist",
+      "link": "https://www.nintendolife.com/news/2026/12/nintendo-misses-out-on-bafta-2027-best-game-longlist",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-08T22:00:00.000Z",
+      "image": "https://images.nintendolife.com/6c2c815629dbc/large.jpg",
+      "summary": "Ocarina of Time, Pokopia, and Nintendo Switch Sports Resort get noms elsewhere. BAFTA has announced the 2027 BAFTA Game Awards longlist , but there's a small…",
+      "platforms": [],
+      "topicKey": "2027-bafta-best-longlist-misses-nintendo",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Life"
+      ],
+      "topics": [
+        "announcements",
+        "events"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "9f3266801b391c3c",
+      "title": "PlayStation Officially Sets Final Deadline for Physical Game Discs",
+      "link": "https://www.polygon.com/sony-ps5-physical-discs-ending-deadline/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-08T21:55:21.000Z",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2025/11/playstation-5.jpg",
+      "summary": "Sony has set a cutoff date for physical game discs production, cementing a digital-only future for 2028 and beyond.",
+      "platforms": [
+        "PlayStation"
+      ],
+      "topicKey": "deadline-final-officially-physical-playstation-sets",
+      "coverageCount": 1,
+      "outlets": [
+        "Polygon"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "ef92bfbe97b94156",
+      "title": "Path of Exile 2's 1.0 patch notes are 36,000 words long: Here's what you need to know before launch",
+      "link": "https://www.pcgamer.com/games/rpg/path-of-exile-2s-1-0-patch-notes-are-36-000-words-long-heres-what-you-need-to-know-before-launch/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-08T21:46:07.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/B5VRFa6jD3SfMuD84K8N2H-1920-80.jpg",
+      "summary": "Grinding Gear Games is preparing the action RPG to finally leave early access later this week.",
+      "platforms": [],
+      "topicKey": "path-of-exile-2",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "updates-patches",
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "4698e9b258f620cc",
+      "title": "Guns of Eschaton, the occultic Western Soulslike FPS from the late art director of Half-Life 2 and Dishonored, is out now",
+      "link": "https://www.rockpapershotgun.com/guns-of-eschaton-the-occultic-western-soulslike-fps-from-the-late-art-director-of-half-life-2-and-dishonored-is-out-now",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-08T21:40:10.000Z",
+      "image": "https://assetsio.gnwcdn.com/guns-of-eschaton-launch.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "As far as Soulslikes go, Guns of Eschaton is certainly one that actually manages to grab my attention. Weird, apocalyptic Western vibes from the late…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "half-life",
+      "coverageCount": 1,
+      "outlets": [
+        "Rock Paper Shotgun"
+      ],
+      "topics": [
+        "upcoming-releases",
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "6b950dba05048228",
+      "title": "South Of Midnight TV Show Announced, Obamas Producing Via Higher Ground",
+      "link": "https://www.gamespot.com/articles/south-of-midnight-tv-show-announced-obamas-producing-via-higher-ground/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-08T21:01:55.000Z",
+      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/South.jpg?w=300",
+      "summary": "Compulsion Games has announced that its well-regarded action-adventure game South of Midnight has secured a transmedia deal for a TV version of the game. The…",
+      "platforms": [],
+      "topicKey": "midnight-obamas-producing-show-south-tv",
+      "coverageCount": 1,
+      "outlets": [
+        "GameSpot"
+      ],
+      "topics": [
+        "announcements"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "97fe652e33b070ae",
+      "title": "Star Wars Is Magic: The Gathering’s Next Universes Beyond Expansion",
+      "link": "https://www.gamespot.com/articles/star-wars-is-magic-the-gatherings-next-universes-beyond-expansion/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-08T19:33:02.000Z",
+      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/mtg-star-wars.jpg?w=300",
+      "summary": "After a year with seven new expansions to Magic: The Gathering's card pool, players are now turning their attention to 2027. Four of the six planned…",
+      "platforms": [],
+      "topicKey": "gatherings-magic-next-star-universes-wars",
+      "coverageCount": 1,
+      "outlets": [
+        "GameSpot"
+      ],
+      "topics": [
+        "updates-patches"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "bce734dedded229e",
+      "title": "Back 4 Blood 2 Leaks on Steam Ahead of The Game Awards",
+      "link": "https://www.polygon.com/back-4-blood-2-steam-leak/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-08T19:32:00.000Z",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/22179902/Back_4_Blood___Stinger.jpeg",
+      "summary": "Back 4 Blood 2 has appeared on Steam with a closed beta listing, hinting at a possible reveal at The Game Awards 2026.",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "ahead-awards-back-blood-leaks-steam",
+      "coverageCount": 1,
+      "outlets": [
+        "Polygon"
+      ],
+      "topics": [
+        "upcoming-releases",
+        "announcements",
+        "events"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "cc856daba22eb8b1",
+      "title": "I’m So Stoked Metro 2039 Is Going Back To The Dirty, Cramped Tunnels Of The Past",
+      "link": "https://kotaku.com/im-so-stoked-metro-2039-is-going-back-to-the-dirty-cramped-tunnels-of-the-past-2001006228",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-08T19:30:02.000Z",
+      "image": "https://kotaku.com/app/uploads/2026/12/metro2039-prev-1280x720.jpg",
+      "summary": "After going open world in Exodus , 4A Games is going back to a more linear and darker Metro experience",
+      "platforms": [],
+      "topicKey": "2039-back-going-im-metro-stoked",
+      "coverageCount": 1,
+      "outlets": [
+        "Kotaku"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "b817bfeaddd1906e",
+      "title": "Review: Kramer Wireless Guitar Controller For Xbox & PC - A Great Starter Option For Stage Tour",
+      "link": "https://www.purexbox.com/reviews/kramer-wireless-guitar-controller-for-xbox-and-pc-a-great-starter-option-for-stage-tour",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-08T19:30:00.000Z",
+      "image": "https://images.purexbox.com/a247e58ca42e5/large.jpg",
+      "summary": "Don't fret the small stuff. It's been a long time since my fingertips stung red from shredding Guitar Hero World Tour for hours on end back in 2008, so what a…",
+      "platforms": [
+        "PC",
+        "Xbox"
+      ],
+      "topicKey": "controller-guitar-kramer-review-wireless-xbox",
+      "coverageCount": 1,
+      "outlets": [
+        "Pure Xbox"
+      ],
+      "topics": [
+        "reviews",
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "6d60b377c1b8c227",
+      "title": "The Humbling History And Exciting Future of Camouflaj",
+      "link": "https://www.gamespot.com/articles/the-humbling-history-and-exciting-future-of-camoflaj/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-08T19:18:00.000Z",
+      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/Untitled.jpg?w=300",
+      "summary": "Bellevue, Washington-based developer Camouflaj has been on quite the journey since its founding in 2011. The studio that started by intending to defy and…",
+      "platforms": [],
+      "topicKey": "camouflaj-exciting-future-history-humbling",
+      "coverageCount": 1,
+      "outlets": [
+        "GameSpot"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "40451bbf01d6b820",
+      "title": "Following Crusader King 3's AI controversy, devs of several other Paradox games like Stellaris, Victoria 3 and Afterworld detail how and why they're using it",
+      "link": "https://www.rockpapershotgun.com/following-crusader-king-3s-ai-controversy-devs-of-several-other-paradox-games-like-stellaris-victoria-3-and-afterworld-detail-how-and-why-theyre-using-it",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-08T19:11:30.000Z",
+      "image": "https://assetsio.gnwcdn.com/afterworld-cult.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "Last week, the director of Crusader Kings 3 admitted to using AI to help write the game's latest DLC . His response was frustrating, mostly because of the…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "3s-ai-controversy-crusader-following-king",
+      "coverageCount": 1,
+      "outlets": [
+        "Rock Paper Shotgun"
+      ],
+      "topics": [
+        "updates-patches",
+        "controversies"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "8cd756680c1b7265",
+      "title": "Back 4 Blood 2 leaked by SteamDB beta test listing",
+      "link": "https://www.pcgamer.com/games/fps/back-4-blood-2-leaked-by-steamdb-beta-test-listing/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-08T18:40:38.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/FwMPPQxsYc9HfXWamPPJZP-1920-80.jpg",
+      "summary": "Just two days before The Game Awards.",
+      "platforms": [],
+      "topicKey": "back-beta-blood-leaked-steamdb-test",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "rumours-leaks",
+        "upcoming-releases",
+        "events"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "5bae89642acc8ab5",
+      "title": "Valve disables Portal 2's 'Find a Friend' matchmaking, and it sure looks like a newly-discovered Source engine exploit is to blame",
+      "link": "https://www.pcgamer.com/games/puzzle/valve-disables-portal-2s-find-a-friend-matchmaking-and-it-sure-looks-like-a-newly-discovered-source-engine-exploit-is-to-blame/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-08T18:37:04.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/4YPvYtD2rZqGcEPSvbZtLh-1920-80.jpg",
+      "summary": "An RCE targeting older Source engine games came to light earlier this week.",
+      "platforms": [],
+      "topicKey": "2s-disables-find-friend-portal-valve",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "99e85d2dbb52179a",
+      "title": "Cyberpunk 2 Studio Aiming To “Conquer The World” And Avoid Getting Acquired",
+      "link": "https://www.gamespot.com/articles/cyberpunk-2-studio-aiming-to-conquer-the-world-and-avoid-getting-acquired/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-08T18:31:17.000Z",
+      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/Cyberpunk_eeab80.jpeg?w=300",
+      "summary": "CD Projekt Red is the biggest developer in Poland and one of the most renowned in the world, so it's only natural that the company might be an acquisition…",
+      "platforms": [],
+      "topicKey": "cyberpunk-2",
+      "coverageCount": 1,
+      "outlets": [
+        "GameSpot"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "d650ad5a99a5ef4a",
+      "title": "PlayStation devs have till December 2027 to make their final physical games, according to new report",
+      "link": "https://www.gamesradar.com/games/playstation-devs-have-until-december-2027-to-make-their-final-physical-games-according-to-new-report/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-08T18:21:43.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/iNipzX2RDFsdYhFLAA7SiY-1920-80.jpg",
+      "summary": "We have a date to put on the gravestone of PlayStation discs",
+      "platforms": [
+        "PlayStation"
+      ],
+      "topicKey": "2027-december-devs-make-playstation-till",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "f879617330a055d6",
+      "title": "Sony Marches Forward With Killing PlayStation Discs, Giving Companies Less Than A Year To Put New Orders In",
+      "link": "https://kotaku.com/sony-marches-forward-with-killing-playstation-discs-giving-companies-less-than-a-year-to-put-new-orders-in-2001006234",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-08T18:14:09.000Z",
+      "image": "https://kotaku.com/app/uploads/2026/12/discs-1280x699.jpg",
+      "summary": "The PS5 maker isn't flinching in the face of ongoing complaints",
+      "platforms": [
+        "PlayStation"
+      ],
+      "topicKey": "discs-forward-killing-marches-playstation-sony",
+      "coverageCount": 1,
+      "outlets": [
+        "Kotaku"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "17197249f29346ee",
+      "title": "\"I don't think Telltale management believed\": How The Wolf Among Us survived false starts, sceptical execs and workplace \"madness\"",
+      "link": "https://www.rockpapershotgun.com/i-dont-think-telltale-management-believed-how-the-wolf-among-us-survived-false-starts-sceptical-execs-and-workplace-madness",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-08T18:00:10.000Z",
+      "image": "https://assetsio.gnwcdn.com/Telltale-History-Wolf-Shot-02.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "It's a summer evening in New York City. The air is thick, the heat is oppressive, and two figures from fairytale are beating the mythical shit out of one…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Mobile"
+      ],
+      "topicKey": "believed-dont-management-telltale-think-wolf",
+      "coverageCount": 1,
+      "outlets": [
+        "Rock Paper Shotgun"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc",
+        "console",
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "96ba02c0deff9d7a",
+      "title": "PS5 Console Exclusive 'Cairn' Is Making Its Xbox Debut In Spring 2027",
+      "link": "https://www.purexbox.com/news/2026/12/ps5-console-exclusive-cairn-is-making-its-xbox-debut-in-spring-2027",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-08T18:00:00.000Z",
+      "image": "https://images.purexbox.com/b303381722da1/large.jpg",
+      "summary": "And it's up for two awards at TGA 2026. We were disappointed when the indie climbing game Cairn was announced for just PC and PS5 instead of Xbox, and even…",
+      "platforms": [
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "cairn-console-exclusive-making-ps5-xbox",
+      "coverageCount": 1,
+      "outlets": [
+        "Pure Xbox"
+      ],
+      "topics": [
+        "announcements",
+        "gaming-tech"
       ],
       "platformGroups": [
         "console"
@@ -356,32 +1167,6 @@
       "stale": false
     },
     {
-      "id": "62f0fd055815dcda",
-      "title": "EA co-founder says \"the game that excites me the most right now is probably ChatGPT\"",
-      "link": "https://www.gamesradar.com/games/ea-co-founder-says-the-game-that-excites-me-the-most-right-now-is-probably-chatgpt/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-08T17:27:36.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/pUtPkbztQyoDFsfpNekR29-1920-80.jpg",
-      "summary": "Bing Gordon says LLMs need to \"figure out how to be more customer-engaging\"",
-      "platforms": [
-        "PC",
-        "Mobile"
-      ],
-      "topicKey": "co-ea-excites-founder-me-right",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
       "id": "ff93e978089cfd37",
       "title": "Sony’s All-Digital PlayStation Future Appears Irreversible Now – Report",
       "link": "https://www.gamespot.com/articles/sonys-all-digital-playstation-future-appears-irreversible-now-report/",
@@ -399,776 +1184,6 @@
       ],
       "topics": [
         "rumours-leaks"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "d28b98e7c1cea549",
-      "title": "Despite BioWare closure and layoffs, EA co-founder says controversial $55b buyout will work",
-      "link": "https://www.gamesradar.com/games/despite-bioware-closure-and-layoffs-ea-co-founder-says-controversial-usd55b-buyout-will-work-because-the-publisher-is-getting-owned-by-someone-who-seems-to-love-games-and-has-deep-pockets/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-08T17:24:32.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/fEdmdSWuCDdYumTt6ikdwi-1920-80.jpg",
-      "summary": "There's certainly plenty of money involved",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "bioware-closure-co-despite-ea-layoffs",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "1f5d2af6d1b935ea",
-      "title": "Indie game where you get drunk with anime girl hits Steam with \"Overwhelmingly Positive\" reviews",
-      "link": "https://www.gamesradar.com/games/roguelike/indie-game-where-you-drink-with-an-anime-girl-and-throw-up-a-lot-is-steams-latest-banger-boasts-overwhelmingly-positive-reviews-and-a-concurrent-peak-of-over-100k-players/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-08T17:19:51.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/KrocDcjmjjSWTDfko2sq5h-1920-80.jpg",
-      "summary": "Drunken Goddess Reflux is exactly what it sounds like",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "anime-drunk-girl-hits-indie-steam",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "bdc8d7c9ad2733b5",
-      "title": "First Godzilla x Kong: Supernova Trailer Teases the Official Arrival of SpaceGodzilla",
-      "link": "https://www.polygon.com/godzilla-x-kong-supernova-trailer-spacegodzilla/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-08T17:17:58.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/kong-godzilla-supernova.jpg",
-      "summary": "Space Godzilla is coming for Earth, and only King Kong and Earth Godzilla can stop it, in the first trailer for Godzilla x Kong: Supernova.",
-      "platforms": [],
-      "topicKey": "first-godzilla-kong-official-supernova-teases",
-      "coverageCount": 1,
-      "outlets": [
-        "Polygon"
-      ],
-      "topics": [
-        "announcements"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "66798ed889760f0d",
-      "title": "Witcher 4 Dev Is Embracing AI For Efficiency, Not Creativity, Studio Claims",
-      "link": "https://www.gamespot.com/articles/witcher-4-dev-is-embracing-ai-for-efficiency-not-creativity-studio-claims/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-08T17:11:38.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/witcher4-Large.jpeg?w=300",
-      "summary": "The Witcher 4 studio CD Projekt Red has confirmed that it's developing new artificial intelligence tools, but not to create assets or art, necessarily. CFO…",
-      "platforms": [],
-      "topicKey": "witcher-4",
-      "coverageCount": 1,
-      "outlets": [
-        "GameSpot"
-      ],
-      "topics": [
-        "announcements",
-        "industry-developers"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "d89075db445281f3",
-      "title": "Interview: How SuperCitycon’s dev created a city-builder that gives true design freedom and never stops growing",
-      "link": "https://www.pocketgamer.com/supercitycon-city-builder/developer-interview/",
-      "source": "Pocket Gamer",
-      "publishedAt": "2026-12-08T17:06:00.000Z",
-      "image": "https://media.pocketgamer.com/artwork/na-38939-1795709057/supercitycon-cover-image.jpg",
-      "summary": "Whether building freely in Sandbox mode or taking on the economic challenges of running your city as a tycoon, SuperCitycon is the retro-inspired building…",
-      "platforms": [],
-      "topicKey": "builder-city-created-dev-interview-supercitycons",
-      "coverageCount": 1,
-      "outlets": [
-        "Pocket Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "5f2c854a455a7988",
-      "title": "Grasshopper Manufacture has filed a new trademark for 90s mecha series Remote Control Dandy, which could be a simple renewal or a new mecha game from Suda51",
-      "link": "https://www.rockpapershotgun.com/grasshopper-manufacture-has-filed-a-new-trademark-for-90s-mecha-series-remote-control-dandy-which-could-be-a-simple-renewal-or-a-new-mecha-game-from-suda51",
-      "source": "Rock Paper Shotgun",
-      "publishedAt": "2026-12-08T17:03:50.000Z",
-      "image": "https://assetsio.gnwcdn.com/Dandy.png?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "In a genuinely unexpected move, a newly independent Grasshopper Manufacture has filed a trademark for Remote Control Dandy (thanks for translating, Gematsu )…",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "90s-filed-grasshopper-manufacture-mecha-trademark",
-      "coverageCount": 1,
-      "outlets": [
-        "Rock Paper Shotgun"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "e8eed9cdaf275303",
-      "title": "Stage Tour Isn’t The Rock Band Replacement I Was Hoping For, But It Has Potential",
-      "link": "https://kotaku.com/stage-tour-isnt-the-rock-band-replacement-i-was-hoping-for-but-it-has-potential-2001005648",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-08T17:00:13.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/12/ss_ce3d5cd451e342448c9e343483595989f42737a8.1920x1080-1280x720.jpg",
-      "summary": "A disappointing soundtrack, some performance issues, and charting problems hold this one back from toppling the king of plastic instrument games",
-      "platforms": [],
-      "topicKey": "band-isnt-replacement-rock-stage-tour",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "e21f59a859512549",
-      "title": "Warframe creative director says it'll be playable even if hardware manufacturers 'abandon the gaming consumer altogether'",
-      "link": "https://www.pcgamer.com/games/third-person-shooter/warframe-creative-director-says-itll-be-playable-even-if-hardware-manufacturers-abandon-the-gaming-consumer-altogether/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-08T17:00:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/Kysh7KvCA9XWHHnQKaTx24-1920-80.jpg",
-      "summary": "It's nice to know the space ninjas will always be there.",
-      "platforms": [],
-      "topicKey": "creative-director-even-itll-playable-warframe",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "gaming-tech"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "5c7dc9500d9c3291",
-      "title": "You can start earning Guild Wars 3 goodies by playing Guild Wars 2 now",
-      "link": "https://www.pcgamer.com/games/mmo/you-can-start-earning-guild-wars-3-goodies-by-playing-guild-wars-2-now/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-08T17:00:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/9iU3Q8cggPVZjhpxu34Nz4-1920-80.jpg",
-      "summary": "Complete achievements to earn rewards in both games.",
-      "platforms": [],
-      "topicKey": "earning-goodies-guild-playing-start-wars",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "931b9d8d0347a9d6",
-      "title": "Win a Turtle Beach Headset & Keyboard Bundle worth $340/£260",
-      "link": "https://www.gamesradar.com/hardware/accessories/win-a-turtle-beach-headset-and-keyboard-bundle-worth-usd340-gbp260/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-08T17:00:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/SVPNe2aapxrbBfxcZdLeS6-1920-80.jpg",
-      "summary": "Two winners will receive a FLIP controller and a newly-released Vulcan XP II Air keyboard",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch"
-      ],
-      "topicKey": "beach-bundle-headset-keyboard-turtle-win",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "gaming-tech"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "c1ba2b1456789465",
-      "title": "Review: Stage Tour (Xbox) - A Game We've Been Waiting Over 10 Years For",
-      "link": "https://www.purexbox.com/reviews/xbox-series-x/stage-tour",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-08T17:00:00.000Z",
-      "image": "https://images.purexbox.com/f7704c1498ea3/large.jpg",
-      "summary": "Headliner, or a strong support act? When Rock Band 4 and Guitar Hero Live released for Xbox One back in 2015, we had no idea we'd be waiting over a decade for…",
-      "platforms": [
-        "Xbox"
-      ],
-      "topicKey": "review-stage-tour-waiting-weve-xbox",
-      "coverageCount": 1,
-      "outlets": [
-        "Pure Xbox"
-      ],
-      "topics": [
-        "reviews"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "b08768b0a1500491",
-      "title": "The Hong Kong Massacre DLC ‘The Reaper’ announced",
-      "link": "https://www.gematsu.com/2026/12/the-hong-kong-massacre-dlc-the-reaper-announced",
-      "source": "Gematsu",
-      "publishedAt": "2026-12-08T16:52:56.000Z",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Hong-Kong-Massacre-DLC_12-08-26.jpg",
-      "summary": "Publisher Untold Tales and developer VRESKI have announced The Hong Kong Massacre downloadable content “The …",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch"
-      ],
-      "topicKey": "dlc-hong-kong-massacre-reaper",
-      "coverageCount": 1,
-      "outlets": [
-        "Gematsu"
-      ],
-      "topics": [
-        "updates-patches",
-        "announcements",
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "7d53b5b7da480214",
-      "title": "Rewinding Cadence is a time-twisting ARPG with Baldur's Gate-style mechanics, coming to mobile",
-      "link": "https://www.pocketgamer.com/rewinding-cadence/pre-registration-closed-beta-now-open/",
-      "source": "Pocket Gamer",
-      "publishedAt": "2026-12-08T16:49:00.000Z",
-      "image": "https://media.pocketgamer.com/artwork/na-38965-1796747881/rewinding-cadence-keyart.jpg",
-      "summary": "With Rewinding Cadence, it took me a moment to figure out what the elevator pitch actually was, as time-twisting ARPG feels just a bit too vague. But with its…",
-      "platforms": [
-        "Mobile"
-      ],
-      "topicKey": "arpg-baldurs-cadence-rewinding-time-twisting",
-      "coverageCount": 1,
-      "outlets": [
-        "Pocket Gamer"
-      ],
-      "topics": [
-        "upcoming-releases"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "42b10bcea54ce660",
-      "title": "Rayman Legends Retold Is Good, But Also Really Unnecessary",
-      "link": "https://kotaku.com/rayman-legends-retold-is-good-but-also-really-unnecessary-2001006179",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-08T16:46:14.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/09/rayman-legends-1280x720.jpg",
-      "summary": "If you've never played a Rayman game, this is a good place to start, but I'm not sure why Ubisoft made this remake",
-      "platforms": [],
-      "topicKey": "also-good-legends-rayman-really-retold",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "3b54832a3d23a32e",
-      "title": "Bugsnax Devs Teases That Its Next Game Is Something 'Entirely New'",
-      "link": "https://www.polygon.com/bugsnax-young-horses-next-game/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-08T16:30:41.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/22024970/Bugsnax_guide___How_to_find_Lizbert.png",
-      "summary": "After it brings Bugsnax Plus to Apple Arcade in January, Young Horses confirmed it’ll work on an ‘entirely new’ indie game",
-      "platforms": [],
-      "topicKey": "bugsnax-devs-entirely-next-something-teases",
-      "coverageCount": 1,
-      "outlets": [
-        "Polygon"
-      ],
-      "topics": [
-        "announcements"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "4945f532c533c968",
-      "title": "Cairn coming to Xbox Series in spring 2027",
-      "link": "https://www.gematsu.com/2026/12/cairn-coming-to-xbox-series-in-spring-2027",
-      "source": "Gematsu",
-      "publishedAt": "2026-12-08T16:27:48.000Z",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Cairn-Xbox_12-08-26.jpg",
-      "summary": "The Game Bakers will release survival climbing adventure game Cairn for Xbox Series and PC …",
-      "platforms": [
-        "Xbox"
-      ],
-      "topicKey": "xbox-series",
-      "coverageCount": 1,
-      "outlets": [
-        "Gematsu"
-      ],
-      "topics": [
-        "upcoming-releases"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "ab6a12e0673474f6",
-      "title": "Onimusha: Way of the Sword has sold 2 million copies within just 3 months, and the devs are astounded that 'so many of you are still playing'",
-      "link": "https://www.pcgamer.com/games/action/onimusha-way-of-the-sword-has-sold-2-million-copies-within-just-3-months-and-the-devs-are-astounded-that-so-many-of-you-are-still-playing/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-08T16:05:05.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/qxoUYt4GHnwx8CxMxugyb4-1920-80.jpg",
-      "summary": "Hopefully, we'll see some more wins this Thursday at The Game Awards.",
-      "platforms": [],
-      "topicKey": "copies-million-onimusha-sold-sword-way",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "events"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "29f2f93ac1560141",
-      "title": "Demon Slayer to receive its first mobile game with livestream announcement this month",
-      "link": "https://www.pocketgamer.com/news/first-demon-slayer-mobile-game/",
-      "source": "Pocket Gamer",
-      "publishedAt": "2026-12-08T15:58:00.000Z",
-      "image": "https://media.pocketgamer.com/artwork/ra-108557-1796744869/demon-slayer-kimetsu-no-yaiba-keyart.jpg",
-      "summary": "If there's anything to be said for the shonen genre, it's that you're never short on something new to watch or read. And that's especially true with the big…",
-      "platforms": [
-        "Mobile"
-      ],
-      "topicKey": "demon-first-livestream-mobile-receive-slayer",
-      "coverageCount": 1,
-      "outlets": [
-        "Pocket Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "c620c92d727b9051",
-      "title": "New details leaked for Metroid Ravenous",
-      "link": "https://nintendoeverything.com/new-details-leaked-for-metroid-ravenous/",
-      "source": "Nintendo Everything",
-      "publishedAt": "2026-12-08T15:57:11.000Z",
-      "image": "https://nintendoeverything.com/wp-content/uploads/Metroid-Ravenous-leaked-details.jpg",
-      "summary": "A new set of details have now leaked for Metroid Ravenous ahead of next month’s launch. It seems that members of the media recently went hands-on with the…",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "details-leaked-metroid-ravenous",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Everything"
-      ],
-      "topics": [
-        "rumours-leaks",
-        "reviews"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "f25f4228b49330a6",
-      "title": "The War Thunder forums are soon to close, which I'm sure will definitely stop classified military documents being posted on the new Discord instead",
-      "link": "https://www.rockpapershotgun.com/the-war-thunder-forums-are-soon-to-close-which-im-sure-will-definitely-stop-classified-military-documents-being-posted-on-the-new-discord-instead",
-      "source": "Rock Paper Shotgun",
-      "publishedAt": "2026-12-08T15:49:50.000Z",
-      "image": "https://assetsio.gnwcdn.com/F35.png?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "All funny things must come to an end, and after years of being the source of many a military document leak, the official War Thunder forums will soon be no…",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "close-forums-im-soon-thunder-war",
-      "coverageCount": 1,
-      "outlets": [
-        "Rock Paper Shotgun"
-      ],
-      "topics": [
-        "rumours-leaks",
-        "community"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "360056119c41ba33",
-      "title": "Psychological Horror Steam Darling Am I Nima Is Too Afraid Of Itself",
-      "link": "https://kotaku.com/psychological-horror-steam-darling-am-i-nima-is-too-afraid-of-itself-2001006188",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-08T15:46:52.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/12/i-am-nima.jpg",
-      "summary": "The visual novel is occasionally clunky and often unwilling to sit with its own ambiguity",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "am-darling-horror-nima-psychological-steam",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "d02274477feec55e",
-      "title": "Now Nickelodeon Is Jumping Into The Cosy Gaming Scene",
-      "link": "https://www.nintendolife.com/news/2026/12/now-nickelodeon-is-jumping-into-the-cosy-gaming-scene",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-08T15:45:00.000Z",
-      "image": "https://images.nintendolife.com/887885f5d2204/large.jpg",
-      "summary": "Pitching up in Spring 2027. Cartoon characters starring in a life sim seems like a no brainer, so it comes as a surprise that Nickelodeon hasn't done this…",
-      "platforms": [],
-      "topicKey": "cosy-jumping-nickelodeon-scene",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Life"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "beb4dbd34fbaa703",
-      "title": "This Left 4 Dead Spiritual Successor Might Be Back For More Blood",
-      "link": "https://www.gamespot.com/articles/unexpected-sequel-inspired-by-left-4-dead-leaks-ahead-of-the-game-awards/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-08T15:32:10.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/back4blood.png?w=300",
-      "summary": "It appears Back 4 Blood --a spiritual successor of sorts to Left 4 Dead--is getting a sequel, as evidence for the unannounced game has arrived just before The…",
-      "platforms": [],
-      "topicKey": "back-blood-dead-left-spiritual-successor",
-      "coverageCount": 1,
-      "outlets": [
-        "GameSpot"
-      ],
-      "topics": [
-        "rumours-leaks"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "3ac744ad5d848a9b",
-      "title": "I'm the PC Gamer Christmas elf, and I've found 12 gift ideas under $50 for the beloved nerd in your life",
-      "link": "https://www.pcgamer.com/hardware/im-the-pc-gamer-christmas-elf-and-ive-found-12-gift-ideas-under-usd50-for-the-beloved-nerd-in-your-life/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-08T15:29:50.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/erfXhGHPAnbvsKLffhX6xQ-1920-80.jpg",
-      "summary": "Or for you. There are no rules against treating yourself, you know.",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "christmas-elf-gamer-im-ive-pc",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "ea197b7cf7ffa239",
-      "title": "IGN Entertainment launches indie showcase event in February, to run across IGN, Eurogamer and Rock Paper Shotgun",
-      "link": "https://www.gamesindustry.biz/ign-entertainment-launches-indie-showcase-event-in-february-to-run-across-ign-eurogamer-and-rock-paper-shotgun",
-      "source": "GamesIndustry.biz",
-      "publishedAt": "2026-12-08T15:00:20.000Z",
-      "image": "https://assetsio.gnwcdn.com/Copy-of-IGN-Fan-Fest-2027---Sponsorship-Opportunities.png?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "IGN Entertainment, the parent company of GamesIndustry.biz , has announced a new February showcase dedicated to highlighting indie games via a showcase stream…",
-      "platforms": [],
-      "topicKey": "entertainment-event-ign-indie-launches-showcase",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesIndustry.biz"
-      ],
-      "topics": [
-        "upcoming-releases",
-        "announcements",
-        "events"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "757119887f8b6a85",
-      "title": "Onimusha: Way Of The Sword Is One Of My Favorite Action Games Ever, And It’s Cheaper Than Ever",
-      "link": "https://www.gamespot.com/articles/onimusha-way-of-the-sword-is-one-of-my-favorite-action-games-ever-and-its-cheaper-than-ever/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-08T15:00:00.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/fanatical-onimusha-way-of-the-sword-lowest-price.jpg?w=300",
-      "summary": "As someone who had no history with the series, I went into Onimusha: Way of the Sword with few expectations. Capcom’s been on a roll recently, so I had high…",
-      "platforms": [],
-      "topicKey": "favorite-my-one-onimusha-sword-way",
-      "coverageCount": 1,
-      "outlets": [
-        "GameSpot"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "a49a0f9c661d74d4",
-      "title": "Sonic The Hedgehog 4 Gets A Trailer Tomorrow, But Its Teaser Debunks A Fan Theory About Big The Cat",
-      "link": "https://kotaku.com/sonic-the-hedgehog-4-trailer-agent-stone-nick-offerman-teaser-2001006168",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-08T14:41:27.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/03/Screen-Shot-2026-03-19-at-11.38.40-AM-1280x720.jpg",
-      "summary": "Agent Stone, my beloved",
-      "platforms": [],
-      "topicKey": "debunks-fan-hedgehog-sonic-teaser-tomorrow",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "announcements"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "50d446ea6a903e47",
-      "title": "Ex-Blizzard CCO's studio shuts down after its first game's early access: 'We're clearly much better at making games than we are at marketing them'",
-      "link": "https://www.pcgamer.com/games/action/ex-blizzard-ccos-studio-shuts-down-after-its-first-games-early-access-were-clearly-much-better-at-making-games-than-we-are-at-marketing-them/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-08T14:35:39.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/oLrVTyJmcbJF6e84fPKViX-1920-80.png",
-      "summary": "\"The Arkheron servers will shut down on December 31.\"",
-      "platforms": [],
-      "topicKey": "blizzard-ccos-ex-first-shuts-studio",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "upcoming-releases",
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "f30ac715e21a8dac",
-      "title": "Square Enix Collective, the company's indie publishing arm that helped launch Powerwash Simulator, is relaunching for \"content originating beyond Japan\"",
-      "link": "https://www.rockpapershotgun.com/square-enix-collective-the-companys-indie-publishing-arm-that-helped-launch-powerwash-simulator-is-relaunching-for-content-originating-beyond-japan",
-      "source": "Rock Paper Shotgun",
-      "publishedAt": "2026-12-08T14:19:40.000Z",
-      "image": "https://assetsio.gnwcdn.com/Collective.png?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "After three years of dormancy, Square Enix are reviving their indie-focused international publishing arm, Square Enix Collective. Between 2013 and 2023…",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch",
-        "Mobile"
-      ],
-      "topicKey": "collective-companys-enix-indie-publishing-square",
-      "coverageCount": 1,
-      "outlets": [
-        "Rock Paper Shotgun"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console",
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "da66e237612c1d5e",
-      "title": "A Brand-New Xbox Game Pass Title Is Suddenly Shutting Down Forever",
-      "link": "https://www.purexbox.com/news/2026/12/a-brand-new-xbox-game-pass-title-is-suddenly-shutting-down-forever",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-08T14:15:00.000Z",
-      "image": "https://images.purexbox.com/589b77b6e85e6/large.jpg",
-      "summary": "The studio is closing as well. It was only back on November 27th that Arkheron launched into early access across a variety of platforms including Xbox Series…",
-      "platforms": [
-        "Xbox"
-      ],
-      "topicKey": "brand-pass-shutting-suddenly-title-xbox",
-      "coverageCount": 1,
-      "outlets": [
-        "Pure Xbox"
-      ],
-      "topics": [
-        "upcoming-releases",
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "de1b1b543426b46a",
-      "title": "Aspyr's KOTOR remake purportedly shown in leaked screens and, yup, looks like KOTOR to me",
-      "link": "https://www.pcgamer.com/games/rpg/aspyrs-kotor-remake-purportedly-shown-in-leaked-screens-and-yup-looks-like-kotor-to-me/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-08T14:08:42.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/Gxgg8w8bAA4nr4auhWsbzU-1920-80.jpg",
-      "summary": "HK-47: check. Bastila: check.",
-      "platforms": [],
-      "topicKey": "aspyrs-kotor-leaked-purportedly-remake-shown",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "rumours-leaks"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "0a9c55919cab7479",
-      "title": "Demeo x Dungeons & Dragons: Battlemarked ‘Campaign Editor’ beta now available on PC",
-      "link": "https://www.gematsu.com/2026/12/demeo-x-dungeons-dragons-battlemarked-campaign-editor-beta-now-available-on-pc",
-      "source": "Gematsu",
-      "publishedAt": "2026-12-08T14:00:27.000Z",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Battlemarked-Campaign-Editor_12-08-26.jpg",
-      "summary": "Resolution Games has released a free Campaign Editor in beta for Demeo x Dungeons & …",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "battlemarked-campaign-demeo-dragons-dungeons-editor",
-      "coverageCount": 1,
-      "outlets": [
-        "Gematsu"
-      ],
-      "topics": [
-        "upcoming-releases"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "02dadc2f69e52633",
-      "title": "Critical Role Teams Up With Iggy Pop (Yes, Really) In This Rocking Narrative RPG",
-      "link": "https://www.nintendolife.com/news/2026/12/critical-role-teams-up-with-iggy-pop-yes-really-in-this-rocking-narrative-rpg",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-08T14:00:00.000Z",
-      "image": "https://images.nintendolife.com/ee1723f55b633/large.jpg",
-      "summary": "Launching on Switch 2 next year. Rockbeasts piqued our interest when we first locked eyes on it at last year's TGA Day of the Devs . A \"rock-and-roll…",
-      "platforms": [],
-      "topicKey": "critical-iggy-pop-role-teams-yes",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Life"
-      ],
-      "topics": [
-        "upcoming-releases",
-        "gaming-tech"
       ],
       "platformGroups": [
         "console"
