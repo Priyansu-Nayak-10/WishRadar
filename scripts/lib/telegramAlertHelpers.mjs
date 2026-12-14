@@ -247,6 +247,7 @@ export function resolveFreeGameWindowsWithFirstSeen({
   const existingByKey = new Map(
     (existingWindows || []).filter((w) => w?.game_key).map((w) => [w.game_key, w])
   )
+  const isFirstDeployment = existingByKey.size === 0
 
   return (windows || []).map((w) => {
     if (w.start_at) {
@@ -266,8 +267,12 @@ export function resolveFreeGameWindowsWithFirstSeen({
         return { ...w, start_at: nowIso, skipFirstAlert: false }
       }
       if (existing.start_at) {
-        // Preserve original first_seen start_at even if end_at changed
-        return { ...w, start_at: existing.start_at, skipFirstAlert: false }
+        // Preserve original first_seen start_at and persisted skip_first_alert even if end_at changed
+        return {
+          ...w,
+          start_at: existing.start_at,
+          skipFirstAlert: Boolean(existing.skip_first_alert),
+        }
       }
       // First deployment backfill: row existed before start_at tracking — do not blast users
       return {
@@ -275,6 +280,11 @@ export function resolveFreeGameWindowsWithFirstSeen({
         start_at: existing.updated_at || nowIso,
         skipFirstAlert: true,
       }
+    }
+
+    // Empty table (first deployment): record live games without blasting users
+    if (isFirstDeployment) {
+      return { ...w, start_at: nowIso, skipFirstAlert: true }
     }
 
     // Brand-new GamerPower giveaway: record first_seen as start_at and alert now
@@ -306,13 +316,19 @@ export function buildSentAlertKeySet(sentAlerts = []) {
 
 export function hasAlreadySentAlert({ sentKeys, userId, window, windowStart, alertKind }) {
   if (!sentKeys || !window) return false
-  const ws = normalizeWindowStart(windowStart)
-  if (sentKeys.has(`${userId}|${window.game_key}|${ws}|${alertKind}`)) {
-    return true
+  const windowStarts = [normalizeWindowStart(windowStart)]
+  if (window.end_at) {
+    const legacyEndStart = normalizeWindowStart(window.end_at)
+    if (!windowStarts.includes(legacyEndStart)) {
+      windowStarts.push(legacyEndStart)
+    }
   }
-  for (const legacyKey of window.legacy_keys || []) {
-    if (sentKeys.has(`${userId}|${legacyKey}|${ws}|${alertKind}`)) {
-      return true
+  const keys = [window.game_key, ...(window.legacy_keys || [])]
+  for (const ws of windowStarts) {
+    for (const key of keys) {
+      if (sentKeys.has(`${userId}|${key}|${ws}|${alertKind}`)) {
+        return true
+      }
     }
   }
   return false
