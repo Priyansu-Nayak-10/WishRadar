@@ -69,24 +69,30 @@ export function shouldSendWishlistDealForUser({ setting, game, ownedTitles }) {
   return matchesSelectedPlatform(setting, game?.platform || 'PC')
 }
 
+const SHORT_OFFER_THRESHOLD_MS = 72 * 60 * 60 * 1000
+
 export function buildFreeGameAlertCandidates(window, endingHours = 6) {
   const candidates = []
   const start = window?.start_at ? new Date(window.start_at) : null
   const end = window?.end_at ? new Date(window.end_at) : null
+  const hasStart = Boolean(start && Number.isFinite(start.getTime()))
+  const hasEnd = Boolean(end && Number.isFinite(end.getTime()))
 
-  if (start && Number.isFinite(start.getTime())) {
+  if (hasStart) {
+    // Note: 'day_before' is kept as the internal alert_kind for DB compatibility,
+    // and now means "free now" (fires at start_at, never before).
     candidates.push({
       kind: 'day_before',
-      target: new Date(start.getTime() - 24 * 60 * 60 * 1000),
+      target: new Date(start.getTime()),
     })
-    if (end && Number.isFinite(end.getTime())) {
+    if (hasEnd && end.getTime() - start.getTime() >= SHORT_OFFER_THRESHOLD_MS) {
       candidates.push({
         kind: 'mid_window',
         target: new Date(start.getTime() + (end.getTime() - start.getTime()) / 2),
       })
     }
   }
-  if (end && Number.isFinite(end.getTime())) {
+  if (hasEnd) {
     candidates.push({
       kind: 'ending_soon',
       target: new Date(end.getTime() - Number(endingHours || 6) * 60 * 60 * 1000),
@@ -228,6 +234,52 @@ export function buildWindowsFromSnapshots({ epic = {}, gamerPower = {}, now = ne
   }
 
   return [...mergedByKey.values()]
+}
+
+export function resolveFreeGameWindowsWithFirstSeen({
+  windows = [],
+  existingWindows = [],
+  now = new Date(),
+} = {}) {
+  const nowDate = now instanceof Date ? now : new Date(now)
+  const nowMs = nowDate.getTime()
+  const nowIso = nowDate.toISOString()
+  const existingByKey = new Map(
+    (existingWindows || []).filter((w) => w?.game_key).map((w) => [w.game_key, w])
+  )
+
+  return (windows || []).map((w) => {
+    if (w.start_at) {
+      return { ...w, skipFirstAlert: false }
+    }
+    // Missing start_at (e.g. GamerPower): require a valid future end_at to alert
+    const endMs = w.end_at ? Date.parse(w.end_at) : NaN
+    if (!Number.isFinite(endMs) || endMs <= nowMs) {
+      return { ...w, skipFirstAlert: true }
+    }
+
+    const existing = existingByKey.get(w.game_key)
+    if (existing) {
+      const prevEndMs = existing.end_at ? Date.parse(existing.end_at) : NaN
+      if (Number.isFinite(prevEndMs) && prevEndMs <= nowMs) {
+        // Previous giveaway ended; treat this as a genuinely new giveaway
+        return { ...w, start_at: nowIso, skipFirstAlert: false }
+      }
+      if (existing.start_at) {
+        // Preserve original first_seen start_at even if end_at changed
+        return { ...w, start_at: existing.start_at, skipFirstAlert: false }
+      }
+      // First deployment backfill: row existed before start_at tracking — do not blast users
+      return {
+        ...w,
+        start_at: existing.updated_at || nowIso,
+        skipFirstAlert: true,
+      }
+    }
+
+    // Brand-new GamerPower giveaway: record first_seen as start_at and alert now
+    return { ...w, start_at: nowIso, skipFirstAlert: false }
+  })
 }
 
 export function normalizeWindowStart(value) {
@@ -400,11 +452,8 @@ function getPlatformLabel(platform = '') {
 
 function getAlertLabel({ kind, window, now }) {
   if (kind === 'wishlist_deal' || kind === 'price_drop') return 'PRICE DROP'
-  const startMs = window?.start_at ? new Date(window.start_at).getTime() : NaN
-  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime()
-  if (kind === 'day_before' && (!Number.isFinite(startMs) || nowMs < startMs)) {
-    return 'FREE TOMORROW'
-  }
+  if (kind === 'day_before') return 'FREE NOW'
+  if (kind === 'mid_window') return 'STILL FREE'
   if (kind === 'ending_soon') {
     const hours = computeHoursLeft(window?.end_at, now)
     return `ENDING IN ${hours} ${hours === 1 ? 'HOUR' : 'HOURS'}`

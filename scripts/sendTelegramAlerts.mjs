@@ -21,12 +21,12 @@ import {
   isOwnedTitle,
   normalizeOwnedTitle,
   normalizeTitle,
+  resolveFreeGameWindowsWithFirstSeen,
   resolveWindowStart,
   sendPhotoOrText,
   sendWithRetries,
   shouldSendFreeGameForUser,
   shouldSendWishlistDealForUser,
-  shouldSkipMidWindowForRecentLateDayBefore,
 } from './lib/telegramAlertHelpers.mjs'
 
 const DRY_RUN = process.env.DRY_RUN === '1' || process.argv.includes('--dry-run')
@@ -307,13 +307,19 @@ async function main() {
     const gamerPower = await loadJson(
       new URL('../public/data/gamerpower-free-games.json', import.meta.url)
     )
-    const windows = buildWindowsFromSnapshots({ epic, gamerPower, now })
+    const rawWindows = buildWindowsFromSnapshots({ epic, gamerPower, now })
+    const windows = resolveFreeGameWindowsWithFirstSeen({
+      windows: rawWindows,
+      existingWindows: [],
+      now,
+    })
     const dryRunLog = []
     const stats = { sent: 0, retried: 0, givenUp: 0 }
     for (const window of windows) {
       const end = window.end_at ? new Date(window.end_at) : null
       const candidates = buildFreeGameAlertCandidates(window, 6)
       for (const candidate of candidates) {
+        if (candidate.kind === 'day_before' && window.skipFirstAlert) continue
         if (!isAlertDue({ kind: candidate.kind, target: candidate.target, end, candidates, now })) continue
         const payload = buildAlertMessage({
           kind: candidate.kind,
@@ -329,6 +335,7 @@ async function main() {
           stats,
         })
         stats.sent++
+        break
       }
     }
     if (dryRunLog.length > 0) console.table(dryRunLog)
@@ -345,7 +352,15 @@ async function main() {
     new URL('../public/data/gamerpower-free-games.json', import.meta.url)
   )
 
-  const windows = buildWindowsFromSnapshots({ epic, gamerPower, now })
+  const rawWindows = buildWindowsFromSnapshots({ epic, gamerPower, now })
+  const existingWindows = DRY_RUN
+    ? []
+    : await supabase('GET', 'free_game_windows?select=game_key,start_at,end_at,updated_at').catch(() => [])
+  const windows = resolveFreeGameWindowsWithFirstSeen({
+    windows: rawWindows,
+    existingWindows,
+    now,
+  })
   const dbWindows = windows.map((w) => ({
     game_key: w.game_key,
     title: w.title,
@@ -422,6 +437,7 @@ async function main() {
       const candidateAlerts = buildFreeGameAlertCandidates(window, setting.ending_hours)
 
       for (const candidate of candidateAlerts) {
+        if (candidate.kind === 'day_before' && window.skipFirstAlert) continue
         if (!isAlertDue({
           kind: candidate.kind,
           target: candidate.target,
@@ -441,19 +457,6 @@ async function main() {
           windowStart,
           alertKind: candidate.kind,
         })) continue
-
-        if (
-          candidate.kind === 'mid_window' &&
-          shouldSkipMidWindowForRecentLateDayBefore({
-            sentAlerts,
-            userId: setting.user_id,
-            window,
-            windowStart,
-            now,
-          })
-        ) {
-          continue
-        }
 
         const payload = buildAlertMessage({
           kind: candidate.kind,
@@ -504,6 +507,8 @@ async function main() {
           alert_kind: candidate.kind,
           sent_at: now.toISOString(),
         })
+        // Never send one user two free-game alerts for the same game in one run
+        break
       }
     }
   }
