@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url'
 import {
   shouldSendWishlistAlert,
   isConsoleGame,
@@ -21,21 +22,25 @@ import {
   isOwnedTitle,
   normalizeOwnedTitle,
   normalizeTitle,
+  resolveFreeGameWindowsWithFirstSeen,
   resolveWindowStart,
   sendPhotoOrText,
   sendWithRetries,
   shouldSendFreeGameForUser,
   shouldSendWishlistDealForUser,
-  shouldSkipMidWindowForRecentLateDayBefore,
 } from './lib/telegramAlertHelpers.mjs'
 
-const DRY_RUN = process.env.DRY_RUN === '1' || process.argv.includes('--dry-run')
-const SUPABASE_URL = process.env.SUPABASE_URL
-const SUPABASE_KEY =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.SUPABASE_SECRET_KEY
-const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
-const ITAD_API_KEY = process.env.ITAD_API_KEY
+function getConfig() {
+  return {
+    DRY_RUN: process.env.DRY_RUN === '1' || process.argv.includes('--dry-run'),
+    SUPABASE_URL: process.env.SUPABASE_URL,
+    SUPABASE_KEY:
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.SUPABASE_SECRET_KEY,
+    TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+    ITAD_API_KEY: process.env.ITAD_API_KEY,
+  }
+}
 
 const RESOLVED_TTL_MS = 30 * 24 * 60 * 60 * 1000
 const UNRESOLVED_TTL_MS = 7 * 24 * 60 * 60 * 1000
@@ -52,12 +57,6 @@ function requireEnv(name, value) {
   if (!value) throw new Error(`Missing required server environment variable: ${name}`)
 }
 
-if (!DRY_RUN) {
-  requireEnv('SUPABASE_URL', SUPABASE_URL)
-  requireEnv('SUPABASE_SERVICE_ROLE_KEY', SUPABASE_KEY)
-  requireEnv('TELEGRAM_BOT_TOKEN', TELEGRAM_BOT_TOKEN)
-}
-
 function formatInr(amount) {
   const val = Number(amount)
   if (!Number.isFinite(val)) return '₹0'
@@ -72,6 +71,7 @@ function formatInr(amount) {
 }
 
 async function supabase(method, path, body, prefer) {
+  const { SUPABASE_URL, SUPABASE_KEY } = getConfig()
   if (!SUPABASE_URL || !SUPABASE_KEY) return null
   const headers = {
     apikey: SUPABASE_KEY,
@@ -104,11 +104,10 @@ async function loadJson(path) {
   return JSON.parse(await fs.readFile(path, 'utf8'))
 }
 
-const rateLimiter = createRateLimiter({ perChatMs: 1100, minGlobalGapMs: 50 })
-
-async function rawTelegramPost(chatId, payload) {
+async function rawTelegramPost(chatId, payload, rateLimiter) {
+  const { TELEGRAM_BOT_TOKEN } = getConfig()
   const post = async (method, body) => {
-    await rateLimiter.wait(chatId)
+    if (rateLimiter) await rateLimiter.wait(chatId)
     const response = await fetch(
       `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`,
       {
@@ -151,6 +150,7 @@ async function rawTelegramPost(chatId, payload) {
 }
 
 async function markConnectionInactive(chatId, status) {
+  const { DRY_RUN } = getConfig()
   if (DRY_RUN) return
   await supabase(
     'PATCH',
@@ -160,7 +160,8 @@ async function markConnectionInactive(chatId, status) {
   )
 }
 
-async function deliverTelegramMessage({ chatId, kind, payload, dryRunLog, stats }) {
+async function deliverTelegramMessage({ chatId, kind, payload, dryRunLog, stats, rateLimiter }) {
+  const { DRY_RUN } = getConfig()
   if (DRY_RUN) {
     console.log(
       `[DRY_RUN] kind=${kind} photo=${Boolean(payload.photo)} buttons=${payload.replyMarkup?.inline_keyboard?.[0]?.length || 0}`
@@ -174,7 +175,7 @@ async function deliverTelegramMessage({ chatId, kind, payload, dryRunLog, stats 
   }
 
   const res = await sendWithRetries({
-    sendFn: rawTelegramPost,
+    sendFn: (targetChatId, targetPayload) => rawTelegramPost(targetChatId, targetPayload, rateLimiter),
     chatId,
     payload,
     on403: (blockedChatId) => markConnectionInactive(blockedChatId, 403),
@@ -191,6 +192,7 @@ async function deliverTelegramMessage({ chatId, kind, payload, dryRunLog, stats 
 }
 
 async function loadPriceIdCache() {
+  const { SUPABASE_URL, SUPABASE_KEY } = getConfig()
   if (!SUPABASE_URL || !SUPABASE_KEY) return new Map()
   try {
     const rows = await supabase('GET', 'game_price_ids?select=*')
@@ -206,6 +208,7 @@ async function loadPriceIdCache() {
 }
 
 async function savePriceIdCache(rows) {
+  const { DRY_RUN, SUPABASE_URL, SUPABASE_KEY } = getConfig()
   if (DRY_RUN || !SUPABASE_URL || !SUPABASE_KEY || rows.length === 0) return
   try {
     await supabase(
@@ -220,6 +223,7 @@ async function savePriceIdCache(rows) {
 }
 
 async function evaluateItadForTitles(titles, idCacheMap, now) {
+  const { ITAD_API_KEY } = getConfig()
   const dealByNormTitle = new Map()
   if (!ITAD_API_KEY || !ITAD_API_KEY.trim()) {
     console.warn('ITAD_API_KEY is missing; skipping live ITAD wishlist price evaluation.')
@@ -297,7 +301,13 @@ async function evaluateItadForTitles(titles, idCacheMap, now) {
   return { dealByNormTitle, resolvedRows: resolvedRowsToSave, summary }
 }
 
-async function main() {
+export async function runTelegramAlerts() {
+  const { DRY_RUN, SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT_TOKEN } = getConfig()
+  if (!DRY_RUN) {
+    requireEnv('SUPABASE_URL', SUPABASE_URL)
+    requireEnv('SUPABASE_SERVICE_ROLE_KEY', SUPABASE_KEY)
+    requireEnv('TELEGRAM_BOT_TOKEN', TELEGRAM_BOT_TOKEN)
+  }
   const now = new Date()
 
   // Standalone DRY_RUN mode when Supabase env vars are not provided
@@ -307,13 +317,19 @@ async function main() {
     const gamerPower = await loadJson(
       new URL('../public/data/gamerpower-free-games.json', import.meta.url)
     )
-    const windows = buildWindowsFromSnapshots({ epic, gamerPower, now })
+    const rawWindows = buildWindowsFromSnapshots({ epic, gamerPower, now })
+    const windows = resolveFreeGameWindowsWithFirstSeen({
+      windows: rawWindows,
+      existingWindows: [],
+      now,
+    })
     const dryRunLog = []
     const stats = { sent: 0, retried: 0, givenUp: 0 }
     for (const window of windows) {
       const end = window.end_at ? new Date(window.end_at) : null
       const candidates = buildFreeGameAlertCandidates(window, 6)
       for (const candidate of candidates) {
+        if (candidate.kind === 'day_before' && window.skipFirstAlert) continue
         if (!isAlertDue({ kind: candidate.kind, target: candidate.target, end, candidates, now })) continue
         const payload = buildAlertMessage({
           kind: candidate.kind,
@@ -329,6 +345,7 @@ async function main() {
           stats,
         })
         stats.sent++
+        break
       }
     }
     if (dryRunLog.length > 0) console.table(dryRunLog)
@@ -345,7 +362,15 @@ async function main() {
     new URL('../public/data/gamerpower-free-games.json', import.meta.url)
   )
 
-  const windows = buildWindowsFromSnapshots({ epic, gamerPower, now })
+  const rawWindows = buildWindowsFromSnapshots({ epic, gamerPower, now })
+  const existingWindows = DRY_RUN
+    ? []
+    : await supabase('GET', 'free_game_windows?select=game_key,start_at,end_at,updated_at,skip_first_alert').catch(() => [])
+  const windows = resolveFreeGameWindowsWithFirstSeen({
+    windows: rawWindows,
+    existingWindows,
+    now,
+  })
   const dbWindows = windows.map((w) => ({
     game_key: w.game_key,
     title: w.title,
@@ -354,6 +379,7 @@ async function main() {
     source: w.source,
     start_at: w.start_at,
     end_at: w.end_at,
+    skip_first_alert: Boolean(w.skipFirstAlert),
     link: w.link,
     image: w.image,
     updated_at: w.updated_at,
@@ -371,6 +397,7 @@ async function main() {
 
   const dryRunLog = []
   const deliveryStats = { sent: 0, retried: 0, givenUp: 0 }
+  const rateLimiter = createRateLimiter({ perChatMs: 1100, minGlobalGapMs: 50 })
 
   const [settings, connections, library, wishlistRows, sentAlerts, idCacheMap] = await Promise.all([
     supabase('GET', 'notification_settings?select=*'),
@@ -422,6 +449,7 @@ async function main() {
       const candidateAlerts = buildFreeGameAlertCandidates(window, setting.ending_hours)
 
       for (const candidate of candidateAlerts) {
+        if (candidate.kind === 'day_before' && window.skipFirstAlert) continue
         if (!isAlertDue({
           kind: candidate.kind,
           target: candidate.target,
@@ -442,19 +470,6 @@ async function main() {
           alertKind: candidate.kind,
         })) continue
 
-        if (
-          candidate.kind === 'mid_window' &&
-          shouldSkipMidWindowForRecentLateDayBefore({
-            sentAlerts,
-            userId: setting.user_id,
-            window,
-            windowStart,
-            now,
-          })
-        ) {
-          continue
-        }
-
         const payload = buildAlertMessage({
           kind: candidate.kind,
           window,
@@ -467,6 +482,7 @@ async function main() {
           payload,
           dryRunLog,
           stats: deliveryStats,
+          rateLimiter,
         })
         if (!result.ok) continue
 
@@ -504,6 +520,8 @@ async function main() {
           alert_kind: candidate.kind,
           sent_at: now.toISOString(),
         })
+        // Never send one user two free-game alerts for the same game in one run
+        break
       }
     }
   }
@@ -598,6 +616,7 @@ async function main() {
             payload,
             dryRunLog,
             stats: deliveryStats,
+            rateLimiter,
           })
           if (result.ok) {
             deliveryStats.sent++
@@ -649,7 +668,14 @@ async function main() {
   )
 }
 
-main().catch((error) => {
-  console.error(error.message)
-  process.exit(1)
-})
+const isMainModule =
+  typeof process !== 'undefined' &&
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+
+if (isMainModule) {
+  runTelegramAlerts().catch((error) => {
+    console.error(error.message)
+    process.exit(1)
+  })
+}

@@ -1,0 +1,284 @@
+import { describe, it, mock } from 'node:test'
+import assert from 'node:assert/strict'
+import { runTelegramAlerts } from '../../../scripts/sendTelegramAlerts.mjs'
+
+function createFakeEnvAndFetch(db) {
+  const telegramSent = []
+
+  const fakeFetch = async (url, options = {}) => {
+    const urlStr = String(url)
+    const method = (options.method || 'GET').toUpperCase()
+    const body = options.body ? JSON.parse(options.body) : null
+
+    if (urlStr.startsWith('https://api.telegram.org/')) {
+      telegramSent.push({
+        method: urlStr.split('/').pop(),
+        chat_id: body.chat_id,
+        caption: body.caption || body.text || '',
+      })
+      return new Response(JSON.stringify({ ok: true, result: { message_id: telegramSent.length } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+
+    if (urlStr.startsWith('https://fake.supabase.co/rest/v1/')) {
+      const path = urlStr.replace('https://fake.supabase.co/rest/v1/', '')
+      const [table, query = ''] = path.split('?')
+
+      if (method === 'GET') {
+        if (table === 'free_game_windows') {
+          return new Response(JSON.stringify(db.free_game_windows), { status: 200 })
+        }
+        if (table === 'notification_settings') {
+          return new Response(JSON.stringify(db.notification_settings), { status: 200 })
+        }
+        if (table === 'telegram_connections') {
+          return new Response(
+            JSON.stringify(db.telegram_connections.filter((c) => c.active)),
+            { status: 200 }
+          )
+        }
+        if (table === 'saved_games') {
+          const isLibrary = query.includes('list_type=eq.library')
+          const isWishlist = query.includes('list_type=eq.wishlist')
+          const rows = db.saved_games.filter((g) =>
+            isLibrary ? g.list_type === 'library' : isWishlist ? g.list_type === 'wishlist' : true
+          )
+          return new Response(JSON.stringify(rows), { status: 200 })
+        }
+        if (table === 'sent_alerts') {
+          return new Response(JSON.stringify(db.sent_alerts), { status: 200 })
+        }
+        if (table === 'game_price_ids') {
+          return new Response(JSON.stringify([]), { status: 200 })
+        }
+      }
+
+      if (method === 'POST') {
+        if (table === 'free_game_windows') {
+          for (const row of body) {
+            const idx = db.free_game_windows.findIndex((r) => r.game_key === row.game_key)
+            if (idx >= 0) {
+              db.free_game_windows[idx] = { ...db.free_game_windows[idx], ...row }
+            } else {
+              db.free_game_windows.push({ ...row })
+            }
+          }
+          return new Response(null, { status: 204 })
+        }
+        if (table === 'sent_alerts') {
+          for (const row of body) {
+            const exists = db.sent_alerts.some(
+              (a) =>
+                a.user_id === row.user_id &&
+                a.game_key === row.game_key &&
+                a.window_start === row.window_start &&
+                a.alert_kind === row.alert_kind
+            )
+            if (!exists) {
+              db.sent_alerts.push({ ...row, sent_at: new Date().toISOString() })
+            }
+          }
+          return new Response(null, { status: 204 })
+        }
+      }
+
+      return new Response(JSON.stringify({}), { status: 200 })
+    }
+
+    throw new Error(`Unexpected fetch URL in test: ${urlStr}`)
+  }
+
+  return { fakeFetch, telegramSent }
+}
+
+async function runSenderTwice({ initialDb, nowMs }) {
+  const db = structuredClone(initialDb)
+  const { fakeFetch, telegramSent } = createFakeEnvAndFetch(db)
+
+  const prevEnv = {
+    DRY_RUN: process.env.DRY_RUN,
+    SUPABASE_URL: process.env.SUPABASE_URL,
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+    ITAD_API_KEY: process.env.ITAD_API_KEY,
+  }
+  const prevFetch = globalThis.fetch
+
+  process.env.DRY_RUN = ''
+  process.env.SUPABASE_URL = 'https://fake.supabase.co'
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'fake-service-key'
+  process.env.TELEGRAM_BOT_TOKEN = 'fake-bot-token'
+  process.env.ITAD_API_KEY = ''
+  globalThis.fetch = fakeFetch
+
+  if (nowMs) {
+    mock.timers.enable({ apis: ['Date'], now: nowMs })
+  }
+
+  try {
+    await runTelegramAlerts()
+    const sentRun1 = telegramSent.splice(0, telegramSent.length)
+
+    await runTelegramAlerts()
+    const sentRun2 = telegramSent.splice(0, telegramSent.length)
+
+    return { db, sentRun1, sentRun2 }
+  } finally {
+    if (nowMs) {
+      mock.timers.reset()
+    }
+    globalThis.fetch = prevFetch
+    for (const [k, v] of Object.entries(prevEnv)) {
+      if (v === undefined) delete process.env[k]
+      else process.env[k] = v
+    }
+  }
+}
+
+describe('sendTelegramAlerts two-run persistence proof', () => {
+  const baseUsers = {
+    notification_settings: [
+      { user_id: 'user-1', enabled: true, free_games_scope: 'all', free_platforms: ['pc'], ending_hours: 6 },
+    ],
+    telegram_connections: [{ user_id: 'user-1', chat_id: 'chat-1', active: true }],
+    saved_games: [],
+    sent_alerts: [],
+  }
+
+  it('empty free_game_windows table: should NOT blast already-live GamerPower games on Run 1 or Run 2', async () => {
+    const { db, sentRun1, sentRun2 } = await runSenderTwice({
+      initialDb: { ...baseUsers, free_game_windows: [] },
+      nowMs: Date.parse('2026-12-14T06:00:00.000Z'),
+    })
+
+    const ruleboundRun1 = sentRun1.filter((m) => m.caption.includes('Rulebound'))
+    const ruleboundRun2 = sentRun2.filter((m) => m.caption.includes('Rulebound'))
+    assert.equal(ruleboundRun1.length, 0, `Expected 0 Rulebound alerts on Run 1, got: ${JSON.stringify(ruleboundRun1)}`)
+    assert.equal(ruleboundRun2.length, 0, `Expected 0 Rulebound alerts on Run 2, got: ${JSON.stringify(ruleboundRun2)}`)
+    const saved = db.free_game_windows.find((w) => w.game_key === 'title:rulebound')
+    assert.ok(saved)
+    assert.equal(saved.skip_first_alert, true)
+  })
+
+  it('seeded free_game_windows (old code with start_at=null): should NOT send FREE NOW on Run 1 or Run 2 and persists skip_first_alert', async () => {
+    const { db, sentRun1, sentRun2 } = await runSenderTwice({
+      initialDb: {
+        ...baseUsers,
+        free_game_windows: [
+          {
+            game_key: 'title:rulebound',
+            title: 'Rulebound',
+            normalized_title: 'rulebound',
+            platform: 'PC, itch.io',
+            source: 'GamerPower',
+            start_at: null,
+            end_at: '2026-12-31T23:59:00.000Z',
+            updated_at: '2026-12-14T00:00:00.000Z',
+          },
+        ],
+      },
+      nowMs: Date.parse('2026-12-14T06:00:00.000Z'),
+    })
+
+    const ruleboundRun1 = sentRun1.filter((m) => m.caption.includes('Rulebound'))
+    const ruleboundRun2 = sentRun2.filter((m) => m.caption.includes('Rulebound'))
+    assert.equal(ruleboundRun1.length, 0, `Expected 0 Rulebound alerts on Run 1, got: ${JSON.stringify(ruleboundRun1)}`)
+    assert.equal(ruleboundRun2.length, 0, `Expected 0 Rulebound alerts on Run 2, got: ${JSON.stringify(ruleboundRun2)}`)
+    const saved = db.free_game_windows.find((w) => w.game_key === 'title:rulebound')
+    assert.equal(saved.skip_first_alert, true)
+  })
+
+  it('ending_soon still fires once for suppressed-first-alert game and is not resent on Run 2', async () => {
+    const { sentRun1, sentRun2 } = await runSenderTwice({
+      initialDb: {
+        ...baseUsers,
+        free_game_windows: [
+          {
+            game_key: 'title:rulebound',
+            title: 'Rulebound',
+            normalized_title: 'rulebound',
+            platform: 'PC, itch.io',
+            source: 'GamerPower',
+            start_at: '2026-12-14T00:00:00.000Z',
+            end_at: '2026-12-31T23:59:00.000Z',
+            skip_first_alert: true,
+            updated_at: '2026-12-14T00:00:00.000Z',
+          },
+        ],
+      },
+      nowMs: Date.parse('2026-12-31T20:00:00.000Z'),
+    })
+
+    const ruleboundRun1 = sentRun1.filter((m) => m.caption.includes('Rulebound'))
+    const ruleboundRun2 = sentRun2.filter((m) => m.caption.includes('Rulebound'))
+    assert.equal(ruleboundRun1.length, 1)
+    assert.match(ruleboundRun1[0].caption, /^ENDING IN 4 HOURS\n/)
+    assert.equal(ruleboundRun2.length, 0)
+  })
+
+  it('genuinely new GamerPower giveaway (table non-empty, no row for game yet): sends FREE NOW once on Run 1 and not on Run 2', async () => {
+    const { db, sentRun1, sentRun2 } = await runSenderTwice({
+      initialDb: {
+        ...baseUsers,
+        free_game_windows: [
+          {
+            game_key: 'title:othergame',
+            title: 'Other Game',
+            normalized_title: 'othergame',
+            platform: 'PC',
+            source: 'GamerPower',
+            start_at: '2026-12-01T00:00:00.000Z',
+            end_at: '2026-12-20T00:00:00.000Z',
+            skip_first_alert: false,
+            updated_at: '2026-12-01T00:00:00.000Z',
+          },
+        ],
+      },
+      nowMs: Date.parse('2026-12-14T06:00:00.000Z'),
+    })
+
+    const ruleboundRun1 = sentRun1.filter((m) => m.caption.includes('Rulebound'))
+    const ruleboundRun2 = sentRun2.filter((m) => m.caption.includes('Rulebound'))
+    assert.equal(ruleboundRun1.length, 1)
+    assert.match(ruleboundRun1[0].caption, /^FREE NOW\n/)
+    assert.equal(ruleboundRun2.length, 0)
+    const saved = db.free_game_windows.find((w) => w.game_key === 'title:rulebound')
+    assert.equal(saved.skip_first_alert, false)
+  })
+
+  it('seeded sent_alerts with old window_start=end_at: should NOT resend ending_soon', async () => {
+    const { sentRun1, sentRun2 } = await runSenderTwice({
+      initialDb: {
+        ...baseUsers,
+        free_game_windows: [
+          {
+            game_key: 'title:rulebound',
+            title: 'Rulebound',
+            normalized_title: 'rulebound',
+            platform: 'PC, itch.io',
+            source: 'GamerPower',
+            start_at: null,
+            end_at: '2026-12-31T23:59:00.000Z',
+            updated_at: '2026-12-14T00:00:00.000Z',
+          },
+        ],
+        sent_alerts: [
+          {
+            user_id: 'user-1',
+            game_key: 'title:rulebound',
+            window_start: '2026-12-31T23:59:00.000Z',
+            alert_kind: 'ending_soon',
+          },
+        ],
+      },
+      nowMs: Date.parse('2026-12-31T20:00:00.000Z'),
+    })
+
+    const ruleboundRun1 = sentRun1.filter((m) => m.caption.includes('Rulebound'))
+    const ruleboundRun2 = sentRun2.filter((m) => m.caption.includes('Rulebound'))
+    assert.equal(ruleboundRun1.length, 0, `Expected 0 Rulebound alerts on Run 1, got: ${JSON.stringify(ruleboundRun1)}`)
+    assert.equal(ruleboundRun2.length, 0, `Expected 0 Rulebound alerts on Run 2, got: ${JSON.stringify(ruleboundRun2)}`)
+  })
+})

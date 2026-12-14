@@ -12,6 +12,7 @@ import {
   isExpiredDeal,
   isOwnedTitle,
   normalizeOwnedTitle,
+  resolveFreeGameWindowsWithFirstSeen,
   resolveWindowStart,
   sendPhotoOrText,
   sendWithRetries,
@@ -170,7 +171,7 @@ describe('telegramAlertHelpers', () => {
 
     assert.equal(message.photo, window.image)
     assert.equal(message.parseMode, 'HTML')
-    assert.match(message.text, /^FREE NOW\n/)
+    assert.match(message.text, /^STILL FREE\n/)
     assert.match(message.text, /<b>Game &amp; &lt;Friends&gt;<\/b>/)
     assert.match(message.text, /Epic Games Store - PC \/ PlayStation \/ Xbox/)
     assert.match(message.text, /Normally ₹539, now FREE/)
@@ -182,7 +183,7 @@ describe('telegramAlertHelpers', () => {
     assert.equal(message.replyMarkup.inline_keyboard[0][1].url, 'https://wishradar.vercel.app')
   })
 
-  it('labels day-before and ending alerts with their real alert timing', () => {
+  it('labels day_before as FREE NOW, mid_window as STILL FREE, and ending_soon with hours', () => {
     const window = {
       title: 'Hollow Knight',
       platform: 'Epic',
@@ -190,12 +191,20 @@ describe('telegramAlertHelpers', () => {
       end_at: '2026-12-10T16:00:00.000Z',
       link: 'https://store.epicgames.com/en-US/p/hollow-knight',
     }
-    const tomorrow = buildAlertMessage({
+    const freeNow = buildAlertMessage({
       kind: 'day_before',
       window,
-      now: new Date('2026-12-02T17:00:00.000Z'),
+      now: new Date('2026-12-03T16:00:00.000Z'),
     })
-    assert.match(tomorrow.text, /^FREE TOMORROW\n/)
+    assert.match(freeNow.text, /^FREE NOW\n/)
+    assert.ok(!freeNow.text.includes('FREE TOMORROW'))
+
+    const stillFree = buildAlertMessage({
+      kind: 'mid_window',
+      window,
+      now: new Date('2026-12-07T04:00:00.000Z'),
+    })
+    assert.match(stillFree.text, /^STILL FREE\n/)
 
     const ending = buildAlertMessage({
       kind: 'ending_soon',
@@ -215,50 +224,73 @@ describe('telegramAlertHelpers', () => {
     assert.match(underOneHour.text, /Under 1 hour left/)
   })
 
-  it('renders a late day-before reminder as FREE NOW and skips its duplicate mid-window alert', () => {
-    const window = {
-      game_key: 'title:bread and fred',
-      title: 'Bread and Fred',
-      platform: 'Epic',
-      start_at: '2026-11-26T16:00:00.000Z',
-      end_at: '2026-12-03T16:00:00.000Z',
-      link: 'https://store.epicgames.com/en-US/p/bread-and-fred',
-      legacy_keys: [],
+  it('never fires before start_at, fires at start_at, and skips mid_window for <72h offers', () => {
+    const sevenDay = {
+      start_at: '2026-12-03T16:00:00.000Z',
+      end_at: '2026-12-10T16:00:00.000Z',
     }
-    const afterStart = new Date('2026-11-28T04:24:00.000Z')
-    const lateMsg = buildAlertMessage({ kind: 'day_before', window, now: afterStart })
-    assert.match(lateMsg.text, /^FREE NOW\n/)
-    assert.ok(!lateMsg.text.includes('Starts:'))
+    const sevenCandidates = buildFreeGameAlertCandidates(sevenDay)
+    assert.deepEqual(sevenCandidates.map(({ kind }) => kind), ['day_before', 'mid_window', 'ending_soon'])
+    assert.equal(sevenCandidates[0].target.toISOString(), '2026-12-03T16:00:00.000Z')
 
-    const sentAlerts = [
-      {
-        user_id: 'u1',
-        game_key: 'title:bread and fred',
-        window_start: '2026-11-26T16:00:00.000Z',
-        alert_kind: 'day_before',
-        sent_at: '2026-11-28T04:24:00.000Z',
-      },
-    ]
     assert.equal(
-      shouldSkipMidWindowForRecentLateDayBefore({
-        sentAlerts,
-        userId: 'u1',
-        window,
-        windowStart: resolveWindowStart(window),
-        now: new Date('2026-11-28T10:00:00.000Z'), // ~5.6h later
-      }),
-      true
-    )
-    assert.equal(
-      shouldSkipMidWindowForRecentLateDayBefore({
-        sentAlerts,
-        userId: 'u1',
-        window,
-        windowStart: resolveWindowStart(window),
-        now: new Date('2026-11-29T10:00:00.000Z'), // > 12h later
+      isAlertDue({
+        kind: 'day_before',
+        target: sevenCandidates[0].target,
+        end: new Date(sevenDay.end_at),
+        candidates: sevenCandidates,
+        now: new Date('2026-12-03T15:59:59.000Z'),
       }),
       false
     )
+    assert.equal(
+      isAlertDue({
+        kind: 'day_before',
+        target: sevenCandidates[0].target,
+        end: new Date(sevenDay.end_at),
+        candidates: sevenCandidates,
+        now: new Date('2026-12-03T16:00:00.000Z'),
+      }),
+      true
+    )
+
+    const shortOffer = {
+      start_at: '2026-12-03T16:00:00.000Z',
+      end_at: '2026-12-04T16:00:00.000Z',
+    }
+    assert.deepEqual(
+      buildFreeGameAlertCandidates(shortOffer).map(({ kind }) => kind),
+      ['day_before', 'ending_soon']
+    )
+  })
+
+  it('handles GamerPower first_seen, changed end_date, N/A end_date, and first deployment safely', () => {
+    const now = new Date('2026-12-14T08:00:00.000Z')
+    const rawWindows = [
+      { game_key: 'title:new gp', title: 'New GP', start_at: null, end_at: '2026-12-20T16:00:00.000Z' },
+      { game_key: 'title:na gp', title: 'NA GP', start_at: null, end_at: null },
+      { game_key: 'title:changed end', title: 'Changed End', start_at: null, end_at: '2026-12-25T16:00:00.000Z' },
+      { game_key: 'title:already live', title: 'Already Live', start_at: null, end_at: '2026-12-18T16:00:00.000Z' },
+      { game_key: 'title:reoffered', title: 'Reoffered', start_at: null, end_at: '2026-12-22T16:00:00.000Z' },
+    ]
+    const existingWindows = [
+      { game_key: 'title:changed end', start_at: '2026-12-12T00:00:00.000Z', end_at: '2026-12-19T16:00:00.000Z', updated_at: '2026-12-12T00:00:00.000Z' },
+      { game_key: 'title:already live', start_at: null, end_at: '2026-12-18T16:00:00.000Z', updated_at: '2026-12-13T00:00:00.000Z' },
+      { game_key: 'title:reoffered', start_at: '2026-11-01T00:00:00.000Z', end_at: '2026-11-08T00:00:00.000Z', updated_at: '2026-11-01T00:00:00.000Z' },
+    ]
+    const resolved = resolveFreeGameWindowsWithFirstSeen({ windows: rawWindows, existingWindows, now })
+    const byKey = new Map(resolved.map((w) => [w.game_key, w]))
+
+    assert.equal(byKey.get('title:new gp').start_at, now.toISOString())
+    assert.equal(byKey.get('title:new gp').skipFirstAlert, false)
+    assert.equal(byKey.get('title:na gp').skipFirstAlert, true)
+    assert.equal(buildFreeGameAlertCandidates(byKey.get('title:na gp')).length, 0)
+    assert.equal(byKey.get('title:changed end').start_at, '2026-12-12T00:00:00.000Z')
+    assert.equal(byKey.get('title:changed end').skipFirstAlert, false)
+    assert.equal(byKey.get('title:already live').start_at, '2026-12-13T00:00:00.000Z')
+    assert.equal(byKey.get('title:already live').skipFirstAlert, true)
+    assert.equal(byKey.get('title:reoffered').start_at, now.toISOString())
+    assert.equal(byKey.get('title:reoffered').skipFirstAlert, false)
   })
 
   it('allows same title in a different window and dedupes null-start_at windows stably', () => {
