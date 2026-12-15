@@ -3,6 +3,8 @@ import Footer from './components/Footer'
 import useLocalStorage from './hooks/useLocalStorage'
 import { hasSupabaseConfig, supabase } from './lib/supabase'
 import ErrorBoundary from './components/ErrorBoundary'
+import InstallAppBanner from './components/InstallAppBanner'
+import SwUpdateBanner from './components/SwUpdateBanner'
 import { useDeals } from './lib/dealsData'
 import { loadSnapshot } from './lib/snapshots'
 import HeaderSearch from './components/HeaderSearch'
@@ -52,6 +54,8 @@ function RouteFallback() {
   return (
     <div className="lr-page-loader" role="status" aria-label="Loading page">
       {showSpinner && <div className="lr-page-loader__spinner" />}
+      <SwUpdateBanner />
+      <InstallAppBanner />
     </div>
   )
 }
@@ -1231,6 +1235,8 @@ export default function App() {
           </button>
         </div>
       )}
+      <SwUpdateBanner />
+      <InstallAppBanner />
     </div>
   )
 }
