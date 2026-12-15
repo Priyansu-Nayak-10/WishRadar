@@ -86,10 +86,28 @@ function resolveDealActions(deal, resolvedStore, finalDealUrl, getGameActions) {
 }
 
 const DealsHeroCard = memo(function DealsHeroCard({ deal, getGameActions }) {
-  const candidates = useMemo(
-    () => (deal ? buildCardImageCandidates({ steamAppId: deal.steamAppId, image: deal.image }) : []),
-    [deal]
-  )
+  const candidates = useMemo(() => {
+    if (!deal) return []
+    const list = []
+    const seen = new Set()
+    const push = (src, source) => {
+      if (!src || typeof src !== 'string') return
+      const t = src.trim()
+      if (!t || seen.has(t)) return
+      seen.add(t)
+      list.push({ src: t, source })
+    }
+    const appId = deal.steamAppId != null ? String(deal.steamAppId).trim() : ''
+    if (appId && appId !== '0' && appId !== 'null' && appId !== 'undefined') {
+      push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_hero.jpg`, 'steam-hero')
+      push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`, 'steam-header')
+    }
+    if (deal.image) push(deal.image, 'metadata-image')
+    for (const c of buildCardImageCandidates({ steamAppId: deal.steamAppId, image: deal.image })) {
+      push(c.src, c.source)
+    }
+    return list
+  }, [deal])
 
   if (!deal || !deal.itadId) return null
 
