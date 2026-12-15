@@ -15,6 +15,8 @@ import {
   AlertTriangleIcon,
 } from './icons'
 import { resolveGameOffer, fetchLiveItadPrice } from '../lib/gameOffer'
+import { fetchGamePriceHistory, isValidItadUuid } from '../lib/priceHistory'
+import PriceHistorySection from './PriceHistorySection'
 import { fetchItadSearch } from '../lib/discoverApi'
 import { extractBaseTitle } from '../lib/itadSearch'
 import { titleKey } from '../lib/wishlistAlerts'
@@ -32,10 +34,17 @@ export default function GameDetailModal({
   const closeBtnRef = useRef(null)
 
   const [activeGame, setActiveGame] = useState(game)
+  const [priceHistory, setPriceHistory] = useState(null)
+  const [priceHistoryLoading, setPriceHistoryLoading] = useState(false)
+  const [priceHistoryError, setPriceHistoryError] = useState(null)
+  const [historyRetryCount, setHistoryRetryCount] = useState(0)
+
   useEffect(() => {
     setActiveGame(game)
     setLivePrice(null)
     setLivePriceError(null)
+    setPriceHistory(null)
+    setPriceHistoryError(null)
   }, [game])
 
   const [livePrice, setLivePrice] = useState(null)
@@ -186,6 +195,53 @@ export default function GameDetailModal({
       controller.abort()
     }
   }, [activeGame])
+
+  const resolvedItadId = activeGame?.itadId || livePrice?.itadId || null
+  const showPriceHistory = Boolean(
+    activeGame &&
+    offer.type !== 'console' &&
+    offer.type !== 'always_free'
+  )
+
+  // 3b. Load 12-month price history asynchronously after popup & ITAD ID resolve
+  useEffect(() => {
+    if (!showPriceHistory) {
+      setPriceHistory(null)
+      setPriceHistoryLoading(false)
+      setPriceHistoryError(null)
+      return
+    }
+    if (!isValidItadUuid(resolvedItadId)) {
+      setPriceHistory(null)
+      setPriceHistoryLoading(livePriceLoading)
+      setPriceHistoryError(null)
+      return
+    }
+
+    let cancelled = false
+    const controller = new AbortController()
+    setPriceHistoryLoading(true)
+    setPriceHistoryError(null)
+
+    fetchGamePriceHistory(resolvedItadId, controller.signal)
+      .then((data) => {
+        if (!cancelled) {
+          setPriceHistory(data)
+          setPriceHistoryLoading(false)
+        }
+      })
+      .catch((err) => {
+        if (!cancelled && err?.name !== 'AbortError') {
+          setPriceHistoryError("Couldn't load price history right now.")
+          setPriceHistoryLoading(false)
+        }
+      })
+
+    return () => {
+      cancelled = true
+      controller.abort()
+    }
+  }, [showPriceHistory, resolvedItadId, livePriceLoading, historyRetryCount])
 
   // 4. Per-store price list from ITAD (sorted lowest price first)
   const storePrices = useMemo(() => {
@@ -568,6 +624,17 @@ export default function GameDetailModal({
               <CheckIcon size={16} /> {actions.owned ? 'Owned' : 'I own this'}
             </button>
           </div>
+
+          {showPriceHistory && (
+            <PriceHistorySection
+              loading={priceHistoryLoading}
+              error={priceHistoryError}
+              history={priceHistory}
+              currentPrice={isDealOrPrice ? offer.price : null}
+              unmatched={!livePriceLoading && !isValidItadUuid(resolvedItadId)}
+              onRetry={() => setHistoryRetryCount((c) => c + 1)}
+            />
+          )}
 
           {/* 6. Other Editions & Bundles */}
           {!editionsLoading && otherEditions.length > 0 && (
