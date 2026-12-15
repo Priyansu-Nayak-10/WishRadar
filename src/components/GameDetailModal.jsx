@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react'
+import '../styles/gameDetailModal.css'
 import SafeImage from './SafeImage'
 import { SkeletonBlock } from './Skeleton'
 import { rawgImage } from '../lib/rawgImage'
-import TimeLeft from './TimeLeft'
 import PlatformIcons from './PlatformIcons'
 import {
   CloseIcon,
   HeartIcon,
   CheckIcon,
   ExternalLinkIcon,
-  FlameIcon,
   StarIcon,
   InfoIcon,
   AlertTriangleIcon,
+  ClockIcon,
 } from './icons'
 import { resolveGameOffer, fetchLiveItadPrice } from '../lib/gameOffer'
 import { fetchGamePriceHistory, isValidItadUuid } from '../lib/priceHistory'
@@ -22,6 +22,8 @@ import { extractBaseTitle } from '../lib/itadSearch'
 import { titleKey } from '../lib/wishlistAlerts'
 import { formatTimeLeft } from '../lib/freeGames'
 import { formatDealExpiry, formatDealPrice } from '../lib/dealsData'
+
+const VISIBLE_STORES_CAP = 8
 
 export default function GameDetailModal({
   game,
@@ -38,6 +40,7 @@ export default function GameDetailModal({
   const [priceHistoryLoading, setPriceHistoryLoading] = useState(false)
   const [priceHistoryError, setPriceHistoryError] = useState(null)
   const [historyRetryCount, setHistoryRetryCount] = useState(0)
+  const [showAllStores, setShowAllStores] = useState(false)
 
   useEffect(() => {
     setActiveGame(game)
@@ -45,6 +48,7 @@ export default function GameDetailModal({
     setLivePriceError(null)
     setPriceHistory(null)
     setPriceHistoryError(null)
+    setShowAllStores(false)
   }, [game])
 
   const [livePrice, setLivePrice] = useState(null)
@@ -58,7 +62,9 @@ export default function GameDetailModal({
 
   const requestClose = useCallback(() => {
     if (closing) return
-    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
       onClose()
       return
@@ -198,9 +204,7 @@ export default function GameDetailModal({
 
   const resolvedItadId = activeGame?.itadId || livePrice?.itadId || null
   const showPriceHistory = Boolean(
-    activeGame &&
-    offer.type !== 'console' &&
-    offer.type !== 'always_free'
+    activeGame && offer.type !== 'console' && offer.type !== 'always_free'
   )
 
   // 3b. Load 12-month price history asynchronously after popup & ITAD ID resolve
@@ -257,6 +261,20 @@ export default function GameDetailModal({
     return []
   }, [livePrice, activeGame, offer])
 
+  const maxStorePrice = useMemo(() => {
+    let max = 0
+    for (const s of storePrices) {
+      const p = Number(s?.price)
+      if (Number.isFinite(p) && p > max) max = p
+    }
+    return max || 1
+  }, [storePrices])
+
+  const visibleStores = showAllStores
+    ? storePrices
+    : storePrices.slice(0, VISIBLE_STORES_CAP)
+  const hiddenStoresCount = Math.max(0, storePrices.length - VISIBLE_STORES_CAP)
+
   // 5. Game actions (Wishlist and Owned state)
   const actions = useMemo(() => {
     if (getGameActions && activeGame) {
@@ -309,12 +327,10 @@ export default function GameDetailModal({
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    // Focus close button on open
     if (closeBtnRef.current) {
       closeBtnRef.current.focus()
     }
 
-    // Browser back button close integration
     const handlePopState = () => {
       requestClose()
     }
@@ -326,7 +342,6 @@ export default function GameDetailModal({
       document.body.style.overflow = originalOverflow
       window.removeEventListener('popstate', handlePopState)
 
-      // Return focus to trigger without scrolling
       if (triggerNode) {
         triggerNode.focus({ preventScroll: true })
       }
@@ -338,6 +353,11 @@ export default function GameDetailModal({
   const title = activeGame.name || activeGame.title || 'Game Details'
   const releaseYear = activeGame.released ? activeGame.released.slice(0, 4) : ''
   const rating = Number(activeGame.rating) > 0 ? Number(activeGame.rating).toFixed(1) : null
+  const primaryGenre = Array.isArray(activeGame.genres)
+    ? activeGame.genres[0]?.name || activeGame.genres[0]
+    : typeof activeGame.genre === 'string'
+      ? activeGame.genre.split('/')[0]?.trim()
+      : null
   const rawgUrl = activeGame.rawgId
     ? `https://rawg.io/games/${activeGame.rawgId}`
     : activeGame.slug
@@ -352,9 +372,15 @@ export default function GameDetailModal({
       ? 'Claim now'
       : offer.ctaText || (offer.store ? `Get deal on ${offer.store}` : 'Get deal')
 
+  const timerLabel = isDealOrPrice && offer.expiry
+    ? formatDealExpiry(offer.expiry) || 'Ending soon'
+    : isFree && offer.endDate
+      ? formatTimeLeft(offer.endDate)?.text || 'Ending soon'
+      : null
+
   return (
     <div
-      className={`game-modal-backdrop ${closing ? 'is-closing' : ''}`}
+      className={`gdm-backdrop ${closing ? 'is-closing' : ''}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) requestClose()
       }}
@@ -362,331 +388,370 @@ export default function GameDetailModal({
     >
       <div
         ref={dialogRef}
-        className={`game-modal-dialog ${closing ? 'is-closing' : ''}`}
+        className={`gdm-dialog ${closing ? 'is-closing' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="game-detail-title"
         onKeyDown={handleKeyDown}
       >
-        {/* 1. Header Art with Top-Right Controls */}
-        <div className="game-modal-art">
-          <SafeImage
-            steamAppID={activeGame.steamAppId}
-            src={rawgImage(activeGame.background_image || activeGame.image, 640)}
-            alt={title}
-            className="game-modal-art__img"
-            fallbackText={title.slice(0, 1)}
-          />
+        {/* LEFT COLUMN */}
+        <div className="gdm-left">
+          <div className="gdm-art">
+            <SafeImage
+              steamAppID={activeGame.steamAppId}
+              src={rawgImage(activeGame.background_image || activeGame.image, 640)}
+              alt={title}
+              className="gdm-art__img"
+              fallbackText={title.slice(0, 1)}
+            />
+            <div className="gdm-art__fade" aria-hidden="true" />
 
-          <div className="game-modal-art-actions">
-            <button
-              type="button"
-              className={`wr-icon-btn wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
-              onClick={(e) => {
-                e.stopPropagation()
-                if (!actions.owned) actions.onToggleWishlist()
-              }}
-              disabled={actions.owned}
-              aria-pressed={actions.wishlisted}
-              aria-disabled={actions.owned}
-              aria-label={actions.owned ? `${title} is in your library` : actions.wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`}
-              title={actions.owned ? 'In Library (Owned)' : actions.wishlisted ? 'Saved to Wishlist' : 'Add to Wishlist'}
-            >
-              <HeartIcon size={18} />
-            </button>
-            <button
-              ref={closeBtnRef}
-              type="button"
-              className="wr-icon-btn wr-icon-btn--round"
-              onClick={requestClose}
-              aria-label="Close"
-            >
-              <CloseIcon size={18} />
-            </button>
-          </div>
-        </div>
+            <div className="gdm-art__actions">
+              <button
+                type="button"
+                className={`gdm-ib ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (!actions.owned) actions.onToggleWishlist()
+                }}
+                disabled={actions.owned}
+                aria-pressed={actions.wishlisted}
+                aria-disabled={actions.owned}
+                aria-label={
+                  actions.owned
+                    ? `${title} is in your library`
+                    : actions.wishlisted
+                      ? `Remove ${title} from wishlist`
+                      : `Add ${title} to wishlist`
+                }
+                title={
+                  actions.owned
+                    ? 'In Library (Owned)'
+                    : actions.wishlisted
+                      ? 'Saved to Wishlist'
+                      : 'Add to Wishlist'
+                }
+              >
+                <HeartIcon size={20} active={actions.wishlisted} />
+              </button>
+              <button
+                ref={closeBtnRef}
+                type="button"
+                className="gdm-ib"
+                onClick={requestClose}
+                aria-label="Close"
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
 
-        {/* Modal Scrollable Body */}
-        <div className="game-modal-body">
-          {/* 2. Title, Year, Rating, Platforms */}
-          <div className="game-modal-header">
-            <h2 id="game-detail-title" className="wr-heading">
-              {title}
-            </h2>
-
-            {(releaseYear || rating || hasPlatforms) && (
-              <div className="game-modal-meta">
-                {releaseYear && <span className="game-modal-year">{releaseYear}</span>}
-                {releaseYear && (rating || hasPlatforms) && (
-                  <span className="game-modal-sep" aria-hidden="true">&middot;</span>
+            <div className="gdm-art__overlay">
+              <div className="gdm-tags">
+                <span className="gdm-tg gdm-tg--pc">
+                  {offer.type === 'console' ? 'CONSOLE' : 'PC'}
+                </span>
+                {primaryGenre && <span className="gdm-tg gdm-tg--genre">{primaryGenre}</span>}
+                {isDealOrPrice && offer.discount > 0 && (
+                  <span className="gdm-tg gdm-tg--sale">ON SALE</span>
                 )}
+                {isFree && <span className="gdm-tg gdm-tg--free">FREE</span>}
+              </div>
+              <h1 id="game-detail-title" className="gdm-title">
+                {title}
+              </h1>
+            </div>
+          </div>
+
+          <div className="gdm-left__body">
+            {(rating || hasPlatforms || storePrices.length > 0 || releaseYear) && (
+              <div className="gdm-meta">
                 {rating && (
-                  <span className="game-modal-rating" title={`Rating: ${rating}/5`}>
-                    <StarIcon size={14} className="game-modal-rating-star" />
+                  <span className="gdm-meta__rating" title={`Rating: ${rating}/5`}>
+                    <StarIcon size={16} color="#FFC53D" fill="#FFC53D" aria-hidden="true" />
                     <span>{rating}</span>
                   </span>
                 )}
-                {rating && hasPlatforms && (
-                  <span className="game-modal-sep" aria-hidden="true">&middot;</span>
+                {rating && (hasPlatforms || releaseYear || storePrices.length > 0) && (
+                  <span aria-hidden="true">·</span>
                 )}
                 {hasPlatforms && (
-                  <div className="game-modal-platforms" aria-label="Platforms">
+                  <span className="gdm-meta__platforms" aria-label="Platforms">
                     <PlatformIcons platforms={activeGame.platforms} size={16} />
-                  </div>
+                  </span>
+                )}
+                {!hasPlatforms && releaseYear && <span>{releaseYear}</span>}
+                {storePrices.length > 0 && (
+                  <>
+                    {(hasPlatforms || releaseYear) && <span aria-hidden="true">·</span>}
+                    <span>
+                      {storePrices.length} {storePrices.length === 1 ? 'store' : 'stores'}
+                    </span>
+                  </>
                 )}
               </div>
             )}
-          </div>
 
-          {/* 3. Per-Store Prices from ITAD */}
-          {(livePriceLoading || storePrices.length > 0) && (
-            <div className="game-modal-stores" aria-label="Store prices">
-              <span className="game-modal-stores-label">
-                {storePrices.length > 1 ? `Compare ${storePrices.length} stores` : 'Available on'}
-              </span>
-              {livePriceLoading && storePrices.length === 0 ? (
-                <div className="game-modal-chips-row" aria-busy="true">
-                  {[0, 1, 2].map((i) => (
-                    <SkeletonBlock
-                      key={i}
-                      as="span"
-                      width="112px"
-                      height="32px"
-                      radius="10px"
-                      style={{ display: 'inline-block' }}
-                    />
-                  ))}
+            {/* Best Price Box */}
+            <div className="gdm-price-box">
+              {livePriceLoading ? (
+                <div aria-busy="true" aria-label="Loading price">
+                  <SkeletonBlock width="140px" height="14px" radius="6px" />
+                  <SkeletonBlock
+                    width="190px"
+                    height="40px"
+                    radius="10px"
+                    style={{ marginTop: 10 }}
+                  />
                 </div>
+              ) : offer.type === 'console' ? (
+                <p className="gdm-notice">
+                  <InfoIcon size={16} />
+                  <span>{offer.message}</span>
+                </p>
+              ) : offer.type === 'error' ? (
+                <div>
+                  <p className="gdm-notice gdm-notice--error">
+                    <AlertTriangleIcon size={16} />
+                    <span>{offer.message}</span>
+                  </p>
+                  <button
+                    type="button"
+                    className="gdm-retry-btn"
+                    onClick={() => setRetryCount((c) => c + 1)}
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : isDealOrPrice ? (
+                <>
+                  <div className="gdm-price-box__top">
+                    <span>
+                      BEST PRICE{offer.store ? ` · ${offer.store}` : ''}
+                    </span>
+                    {timerLabel && (
+                      <span className="gdm-price-box__timer">
+                        <ClockIcon size={14} strokeWidth={2.2} aria-hidden="true" />
+                        <span>{timerLabel}</span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="gdm-price-box__values">
+                    <span className="gdm-price-now">{offer.formattedPrice}</span>
+                    {offer.formattedRegular && offer.discount > 0 && (
+                      <span className="gdm-price-was">{offer.formattedRegular}</span>
+                    )}
+                    {offer.discount > 0 && (
+                      <span className="gdm-dc gdm-dc--lg">-{offer.discount}%</span>
+                    )}
+                  </div>
+                </>
+              ) : isFree ? (
+                <>
+                  <div className="gdm-price-box__top">
+                    <span>FREE{offer.store ? ` · ${offer.store}` : ''}</span>
+                    {timerLabel && (
+                      <span className="gdm-price-box__timer">
+                        <ClockIcon size={14} strokeWidth={2.2} aria-hidden="true" />
+                        <span>{timerLabel}</span>
+                      </span>
+                    )}
+                  </div>
+                  <div className="gdm-price-box__values">
+                    <span className="gdm-price-now gdm-price-now--free">Free</span>
+                    {offer.formattedRegular && (
+                      <span className="gdm-price-was">{offer.formattedRegular}</span>
+                    )}
+                  </div>
+                </>
               ) : (
-                <div className="game-modal-store-list" role="list">
-                  {storePrices.map((s) => (
-                    <a
-                      key={`${s.storeId || s.store}`}
-                      href={s.url || '#'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      role="listitem"
-                      className={`game-modal-store-row ${s.isBest ? 'is-best' : ''}`}
-                      onClick={(e) => {
-                        if (!s.url) e.preventDefault()
-                      }}
-                    >
-                      <span className="game-modal-store-row__name">
-                        {s.store}
-                        {s.isBest && (
-                          <span className="wr-badge wr-badge--best-price">Best</span>
-                        )}
-                      </span>
-                      <span className="game-modal-store-row__pricing">
-                        {s.cut > 0 && (
-                          <span className="wr-badge wr-badge--discount">-{s.cut}%</span>
-                        )}
-                        <strong className="game-modal-store-row__price">{s.formattedPrice}</strong>
-                        {s.formattedRegular && (
-                          <del className="wr-price-old">{s.formattedRegular}</del>
-                        )}
-                        <ExternalLinkIcon size={12} aria-hidden="true" />
-                      </span>
-                    </a>
-                  ))}
+                <div>
+                  <p className="gdm-notice">
+                    <InfoIcon size={16} />
+                    <span>No active deals right now</span>
+                  </p>
+                  {offer.formattedHistoryLow && (
+                    <p className="gdm-history-low-note">
+                      Lowest price ever: <strong>{offer.formattedHistoryLow}</strong>
+                    </p>
+                  )}
                 </div>
               )}
             </div>
-          )}
 
-          {/* 4. Price Panel */}
-          <div className="game-modal-price-block">
-            {livePriceLoading ? (
-              <SkeletonBlock
-                className="game-modal-price-skeleton"
-                height="42px"
-                radius="10px"
-                aria-busy="true"
-                aria-label="Loading price"
-              />
-            ) : offer.type === 'console' ? (
-              <p className="game-modal-notice-text">
-                <InfoIcon size={16} />
-                <span>{offer.message}</span>
-              </p>
-            ) : offer.type === 'error' ? (
-              <>
-                <p className="game-modal-notice-text game-modal-notice-text--error">
-                  <AlertTriangleIcon size={16} />
-                  <span>{offer.message}</span>
-                </p>
-                <button
-                  type="button"
-                  className="wr-chip game-modal-retry-btn"
-                  onClick={() => setRetryCount((c) => c + 1)}
-                >
-                  Retry
-                </button>
-              </>
-            ) : isDealOrPrice ? (
-              <>
-                <div className="game-modal-price-left">
-                  {(offer.discount > 0 || offer.isLowestEver) && (
-                    <div className="game-modal-price-badges">
-                      {offer.discount > 0 && (
-                        <span className="wr-badge wr-badge--discount">
-                          -{offer.discount}%
-                        </span>
-                      )}
-                      {offer.isLowestEver && (
-                        <span className="wr-badge wr-badge--record" title="Lowest recorded price in India">
-                          <FlameIcon gradient={false} size={13} /> Lowest ever
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  <div className="game-modal-price-values">
-                    <b className="wr-price-sale">{offer.formattedPrice}</b>
-                    {offer.formattedRegular && offer.discount > 0 && (
-                      <s className="wr-price-old">{offer.formattedRegular}</s>
-                    )}
-                  </div>
-                </div>
-                {(offer.store || offer.expiry) && (
-                  <div className="game-modal-price-right">
-                    {offer.store && <span className="wr-store-chip">{offer.store}</span>}
-                    {offer.expiry && (
-                      <TimeLeft
-                        endDate={offer.expiry}
-                        label={formatDealExpiry(offer.expiry) || 'Ending soon'}
-                      />
-                    )}
-                  </div>
-                )}
-              </>
-            ) : isFree ? (
-              <>
-                <div className="game-modal-price-left">
-                  <div className="game-modal-price-values">
-                    <span className="game-modal-free-label">Free</span>
-                    {offer.formattedRegular && (
-                      <s className="wr-price-old">{offer.formattedRegular}</s>
-                    )}
-                  </div>
-                </div>
-                {(offer.store || offer.endDate) && (
-                  <div className="game-modal-price-right">
-                    {offer.store && <span className="wr-store-chip">{offer.store}</span>}
-                    {offer.endDate && (
-                      <TimeLeft
-                        endDate={offer.endDate}
-                        label={formatTimeLeft(offer.endDate)?.text || 'Ending soon'}
-                      />
-                    )}
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="game-modal-no-deal">
-                <p className="game-modal-notice-text">
-                  <InfoIcon size={16} />
-                  <span>No active deals right now</span>
-                </p>
-                {offer.formattedHistoryLow && (
-                  <p className="game-modal-history-low">
-                    Lowest price ever: <strong>{offer.formattedHistoryLow}</strong>
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* 5. Primary CTA and Owned Toggle */}
-          <div className="game-modal-actions">
             {offer.ctaUrl ? (
               <a
                 href={offer.ctaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="wr-cta"
+                className="gdm-cta"
               >
-                {ctaLabel} <ExternalLinkIcon size={16} />
+                {ctaLabel} <ExternalLinkIcon size={18} aria-hidden="true" />
               </a>
             ) : (
-              <span className="wr-cta wr-cta--disabled" aria-disabled="true">
+              <span className="gdm-cta gdm-cta--disabled" aria-disabled="true">
                 No active deal link
               </span>
             )}
 
             <button
               type="button"
-              className={`wr-cta wr-cta--secondary game-modal-owned-btn ${
-                actions.owned ? 'is-on' : ''
-              }`}
+              className={`gdm-owned-btn ${actions.owned ? 'is-on' : ''}`}
               onClick={actions.onToggleOwned}
               aria-pressed={actions.owned}
             >
-              <CheckIcon size={16} /> {actions.owned ? 'Owned' : 'I own this'}
+              <CheckIcon size={16} strokeWidth={2.6} color="#2DD4BF" aria-hidden="true" />
+              <span>{actions.owned ? 'Owned' : 'I own this'}</span>
             </button>
+
+            {showPriceHistory && (
+              <PriceHistorySection
+                loading={priceHistoryLoading}
+                error={priceHistoryError}
+                history={priceHistory}
+                currentPrice={isDealOrPrice ? offer.price : null}
+                unmatched={!livePriceLoading && !isValidItadUuid(resolvedItadId)}
+                onRetry={() => setHistoryRetryCount((c) => c + 1)}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN */}
+        <div className="gdm-right">
+          <div className="gdm-right__head">
+            <h2>
+              {storePrices.length > 1
+                ? `Compare ${storePrices.length} stores`
+                : storePrices.length === 1
+                  ? 'Available on 1 store'
+                  : 'Store comparison'}
+            </h2>
+            {storePrices.length > 0 && (
+              <span className="gdm-sort-pill">Lowest price first</span>
+            )}
           </div>
 
-          {showPriceHistory && (
-            <PriceHistorySection
-              loading={priceHistoryLoading}
-              error={priceHistoryError}
-              history={priceHistory}
-              currentPrice={isDealOrPrice ? offer.price : null}
-              unmatched={!livePriceLoading && !isValidItadUuid(resolvedItadId)}
-              onRetry={() => setHistoryRetryCount((c) => c + 1)}
-            />
-          )}
-
-          {/* 6. Other Editions & Bundles */}
-          {!editionsLoading && otherEditions.length > 0 && (
-            <div className="game-modal-editions" aria-label="Other editions and bundles">
-              <span className="game-modal-stores-label">Other editions &amp; bundles</span>
-              <div className="game-modal-editions-list">
-                {otherEditions.map((ed) => (
-                  <button
-                    key={ed.itadId}
-                    type="button"
-                    className="game-modal-edition-btn"
-                    onClick={() => {
-                      setActiveGame(ed)
-                      setLivePrice(null)
-                      setLivePriceError(null)
-                    }}
-                  >
-                    <span className="game-modal-edition-btn__title">
-                      {ed.title}
-                      {ed.editionLabel && ed.editionLabel !== 'Base Game' && (
-                        <span className={`wr-badge wr-badge--edition-${ed.editionTone || 'edition'}`}>
-                          {ed.editionLabel}
-                        </span>
-                      )}
-                    </span>
-                    <span className="game-modal-edition-btn__price">
-                      {ed.bestPrice ? (
-                        <>
-                          {ed.bestPrice.cut > 0 && (
-                            <span className="wr-badge wr-badge--discount">-{ed.bestPrice.cut}%</span>
-                          )}
-                          <strong>{formatDealPrice(ed.bestPrice.price)}</strong>
-                        </>
-                      ) : (
-                        <span className="game-modal-edition-btn__none">No deal</span>
-                      )}
-                    </span>
-                  </button>
-                ))}
+          {livePriceLoading && storePrices.length === 0 ? (
+            <div className="gdm-store-rows" aria-busy="true" aria-label="Loading store prices">
+              {Array.from({ length: 5 }, (_, idx) => (
+                <SkeletonBlock key={`store-skel-${idx}`} height="48px" radius="12px" />
+              ))}
+            </div>
+          ) : storePrices.length > 0 ? (
+            <>
+              <div className="gdm-store-rows" role="list">
+                {visibleStores.map((s) => {
+                  const pct = Math.max(
+                    18,
+                    Math.min(100, Math.round((Number(s.price || 0) / maxStorePrice) * 100))
+                  )
+                  return (
+                    <a
+                      key={`${s.storeId || s.store}`}
+                      href={s.url || '#'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      role="listitem"
+                      className={`gdm-row ${s.isBest ? 'is-best' : ''}`}
+                      onClick={(e) => {
+                        if (!s.url) e.preventDefault()
+                      }}
+                    >
+                      <div className="gdm-row__bar" style={{ width: `${pct}%` }} aria-hidden="true" />
+                      <span className="gdm-row__name">
+                        {s.store}
+                        {s.isBest && <span className="gdm-best-tg">BEST PRICE</span>}
+                      </span>
+                      <span className="gdm-row__pr">
+                        {s.cut > 0 && <span className="gdm-dc">-{s.cut}%</span>}
+                        <span className="gdm-row__now">{s.formattedPrice}</span>
+                        {s.formattedRegular && (
+                          <span className="gdm-row__was">{s.formattedRegular}</span>
+                        )}
+                        <ExternalLinkIcon size={16} className="gdm-row__ext" aria-hidden="true" />
+                      </span>
+                    </a>
+                  )
+                })}
               </div>
+
+              {hiddenStoresCount > 0 && (
+                <button
+                  type="button"
+                  className="gdm-more-btn"
+                  onClick={() => setShowAllStores((prev) => !prev)}
+                >
+                  {showAllStores
+                    ? 'Show fewer stores'
+                    : `Show ${hiddenStoresCount} more ${hiddenStoresCount === 1 ? 'store' : 'stores'}`}
+                </button>
+              )}
+            </>
+          ) : (
+            <div className="gdm-empty-stores">
+              {offer.type === 'console'
+                ? 'Live PC store comparison is unavailable for console-only titles.'
+                : 'No live PC store listings available for this title right now.'}
             </div>
           )}
 
-          {/* 6. RAWG Attribution */}
-          <footer className="game-modal-footer">
+          {!editionsLoading && otherEditions.length > 0 && (
+            <>
+              <div className="gdm-section-label">OTHER EDITIONS &amp; BUNDLES</div>
+              <div className="gdm-editions">
+                {otherEditions.map((ed) => {
+                  const isBundle = ed.editionTone === 'bundle'
+                  return (
+                    <button
+                      key={ed.itadId}
+                      type="button"
+                      className={`gdm-ed ${isBundle ? 'gdm-ed--bundle' : ''}`}
+                      onClick={() => {
+                        setActiveGame(ed)
+                        setLivePrice(null)
+                        setLivePriceError(null)
+                        setShowAllStores(false)
+                      }}
+                    >
+                      <span className="gdm-ed__title">
+                        {ed.title}
+                        {ed.editionLabel && ed.editionLabel !== 'Base Game' && (
+                          <span
+                            className={`gdm-tg ${isBundle ? 'gdm-tg--bundle' : 'gdm-tg--definitive'}`}
+                          >
+                            {ed.editionLabel}
+                          </span>
+                        )}
+                      </span>
+                      <span className="gdm-ed__price">
+                        {ed.bestPrice ? (
+                          <>
+                            {ed.bestPrice.cut > 0 && (
+                              <span className="gdm-dc">-{ed.bestPrice.cut}%</span>
+                            )}
+                            <span className="gdm-ed__now">
+                              {formatDealPrice(ed.bestPrice.price)}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="gdm-ed__none">No deal</span>
+                        )}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </>
+          )}
+
+          <footer className="gdm-footer">
             <a
               href={rawgUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="game-modal-rawg-link"
+              className="gdm-rawg-link"
             >
-              Data from RAWG <ExternalLinkIcon size={14} />
+              Data from RAWG <ExternalLinkIcon size={13} aria-hidden="true" />
             </a>
           </footer>
         </div>
