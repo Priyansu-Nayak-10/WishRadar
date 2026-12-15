@@ -2046,189 +2046,7 @@ textarea:focus-visible {
   font-weight: 600;
 }
 
-/* Library Page */
-.library-page {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding-bottom: 24px;
-}
-
-.library-header {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.library-header__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.library-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
-}
-
-.library-search {
-  width: 320px;
-  flex: none;
-}
-
-.library-filters {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.library-sort {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  margin-left: auto;
-}
-
-.library-sort-select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 36px;
-}
-
-.library-sort-chevron {
-  position: absolute;
-  right: 12px;
-  pointer-events: none;
-  color: #C9D6EE;
-}
-
-.library-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
-  padding: 8px 6px 14px;
-  margin: -8px -6px -14px;
-}
-
-@media (min-width: 1200px) {
-  .library-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-.library-card__title {
-  font-size: 15px;
-  line-height: 1.25;
-}
-
-.library-card__meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.library-card__meta svg {
-  flex: none;
-}
-
-.library-card__store-btn {
-  height: 40px;
-  min-height: 40px;
-  font-size: 14px;
-}
-
-.library-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 48px;
-  background: var(--surface);
-  border: 2px dashed var(--border-strong);
-  border-radius: var(--card-radius);
-  color: var(--text-muted);
-  gap: 14px;
-}
-
-@media (max-width: 640px) {
-  .library-search {
-    width: 100%;
-  }
-
-  .library-filters {
-    width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 2px;
-  }
-
-  .library-filters::-webkit-scrollbar {
-    display: none;
-  }
-
-  .library-filters .wr-chip {
-    flex: none;
-  }
-}
-
-@media (max-width: 768px) {
-  .library-grid {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  }
-}
-
-@media (max-width: 480px) {
-  .library-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-}
-
-.library-empty__icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: rgba(22, 140, 255, 0.08);
-  border: 1px solid rgba(22, 140, 255, 0.2);
-  color: var(--lime);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.library-empty h2 {
-  margin: 0;
-  font-size: 20px;
-  color: var(--bright);
-  font-weight: 750;
-}
-
-.library-empty p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--muted);
-  max-width: 400px;
-  line-height: 1.5;
-}
-
-.library-empty__actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
+/* Library Page styles moved to src/styles/libraryPage.css */
 
 .wishlist-page-redesign {
   display: flex;
@@ -3396,7 +3214,6 @@ textarea:focus-visible {
 .deals-redesign,
 .deals-page-redesign,
 .collections-redesign,
-.library-page,
 .wishlist-redesign,
 .wishlist-page-redesign,
 .search-results-page,
@@ -4721,7 +4538,6 @@ body:has(.auth-redesign) .bottom-nav {
 .deals-grid-redesign>.deal-card-redesign,
 .free-grid>.free-card,
 .wishlist-grid-redesign>.wishlist-card-redesign,
-.library-grid>.library-card,
 .popular-games-section__row>.popular-game-card,
 .coming-soon-section__row>.coming-game-card {
   animation: cardFadeIn 160ms ease-out;

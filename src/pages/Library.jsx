@@ -1,29 +1,25 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, memo } from 'react'
+import '../styles/libraryPage.css'
 import SafeImage from '../components/SafeImage'
-import FullBleedCard from '../components/cards/FullBleedCard'
 import { SkeletonBlock } from '../components/Skeleton'
 import CustomSelect from '../components/CustomSelect'
-import { buildCardImageCandidates } from '../lib/cardImages'
+import {
+  buildCardImageCandidates,
+  getTitleFallbackStyle,
+  useCardImage,
+} from '../lib/cardImages'
 import {
   SearchIcon,
   LibraryIcon,
   CheckIcon,
-  ExternalLinkIcon,
   TrashIcon,
 } from '../components/icons'
 
 const LIBRARY_SORT_OPTIONS = [
-  { value: 'recent', label: 'Recently Added' },
+  { value: 'recent', label: 'Recently added' },
   { value: 'az', label: 'Title A-Z' },
   { value: 'za', label: 'Title Z-A' },
 ]
-
-function formatLibrarySource(source) {
-  if (!source) return 'Added manually'
-  if (source === 'deal') return 'Claimed from a deal'
-  if (source === 'gamerpower') return 'Claimed free giveaway'
-  return source
-}
 
 const PLATFORMS = ['All', 'PC', 'Steam', 'Epic Games', 'GOG', 'PlayStation', 'Xbox']
 
@@ -54,21 +50,161 @@ const POPULAR_STARTER_GAMES = [
   },
 ]
 
+function getSourcePresentation(source) {
+  if (source === 'gamerpower') {
+    return { label: 'Free', variant: 'free' }
+  }
+  if (source === 'deal') {
+    return { label: 'Claimed from a deal', variant: 'deal' }
+  }
+  if (!source) {
+    return { label: 'Added manually', variant: 'manual' }
+  }
+  return { label: source, variant: 'manual' }
+}
+
+const LibraryCard = memo(function LibraryCard({ game, onRemove }) {
+  const imageCandidates = useMemo(
+    () =>
+      buildCardImageCandidates({
+        steamAppId: game.steamAppId || null,
+        image: game.image || null,
+      }),
+    [game.steamAppId, game.image]
+  )
+  const imageResetKey = `${game.title}|${game.steamAppId || ''}|${game.image || ''}`
+  const { currentCandidate, handleImageError } = useCardImage(imageCandidates, imageResetKey)
+  const fallback = getTitleFallbackStyle(game.title)
+  const sourceInfo = getSourcePresentation(game.source)
+
+  return (
+    <article className="lib-card">
+      <div className="lib-card__art">
+        {currentCandidate ? (
+          <img
+            src={currentCandidate.src}
+            alt={game.title}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="lib-card__img"
+            onError={handleImageError}
+          />
+        ) : (
+          <div
+            className="lib-card__fallback"
+            style={{ backgroundColor: fallback.bg }}
+            aria-hidden="true"
+          >
+            <span>{fallback.initials}</span>
+          </div>
+        )}
+        <div className="lib-card__fade" aria-hidden="true" />
+        <div className="lib-card__badges">
+          <span className="lib-badge-owned">
+            <CheckIcon size={12} strokeWidth={3.5} aria-hidden="true" />
+            OWNED
+          </span>
+          {game.platform && (
+            <span className="lib-badge-platform" title={game.platform}>
+              {game.platform}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          className="lib-card__remove"
+          onClick={() => onRemove?.(game.title)}
+          aria-label={`Remove ${game.title} from library`}
+          title="Remove from library"
+        >
+          <TrashIcon size={18} strokeWidth={2} />
+        </button>
+      </div>
+
+      <div className="lib-card__info">
+        <h3 className="lib-card__title" title={game.title}>
+          {game.title}
+        </h3>
+        <span className={`lib-source-pill lib-source-pill--${sourceInfo.variant}`}>
+          {sourceInfo.label}
+        </span>
+      </div>
+    </article>
+  )
+})
+
+function LibrarySkeleton() {
+  return (
+    <div role="status" aria-busy="true" aria-label="Syncing your library">
+      <div className="lib-stats" aria-hidden="true">
+        {[0, 1, 2, 3].map((idx) => (
+          <div className="lib-stat" key={`stat-skel-${idx}`}>
+            <SkeletonBlock width="48px" height="34px" radius="8px" />
+            <SkeletonBlock width="110px" height="14px" radius="6px" style={{ marginTop: 6 }} />
+          </div>
+        ))}
+      </div>
+
+      <div className="lib-skeleton-toolbar" aria-hidden="true" style={{ marginTop: 22 }}>
+        <div className="lib-skeleton-toolbar__left">
+          <SkeletonBlock width="260px" height="44px" radius="14px" />
+          {[52, 52, 74, 102, 62, 104, 62].map((w, idx) => (
+            <SkeletonBlock key={`chip-skel-${idx}`} width={`${w}px`} height="40px" radius="999px" />
+          ))}
+        </div>
+        <SkeletonBlock width="164px" height="40px" radius="12px" />
+      </div>
+
+      <div className="lib-grid" aria-hidden="true" style={{ marginTop: 22 }}>
+        {Array.from({ length: 8 }, (_, idx) => (
+          <article className="lib-card lib-card--skeleton" key={`card-skel-${idx}`}>
+            <div className="lib-card__art">
+              <SkeletonBlock width="100%" height="100%" radius="0" />
+            </div>
+            <div className="lib-card__info">
+              <SkeletonBlock width="84%" height="18px" radius="6px" style={{ marginTop: 4 }} />
+              <SkeletonBlock width="58%" height="18px" radius="6px" />
+              <SkeletonBlock width="96px" height="24px" radius="999px" />
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function Library({ games = [], syncing = false, onAdd, onRemove, onNavigate }) {
   const [searchTerm, setSearchTerm] = useState('')
   const [activePlatform, setActivePlatform] = useState('All')
   const [sortBy, setSortBy] = useState('recent') // 'recent' | 'az' | 'za'
 
+  const stats = useMemo(() => {
+    const list = Array.isArray(games) ? games : []
+    let deals = 0
+    let free = 0
+    let manual = 0
+    for (const g of list) {
+      if (g?.source === 'deal') deals += 1
+      else if (g?.source === 'gamerpower') free += 1
+      else manual += 1
+    }
+    return {
+      total: list.length,
+      deals,
+      free,
+      manual,
+    }
+  }, [games])
+
   const filteredGames = useMemo(() => {
     let list = Array.isArray(games) ? [...games] : []
 
-    // 1. Search filter
     if (searchTerm.trim()) {
       const q = searchTerm.trim().toLowerCase()
       list = list.filter((g) => (g.title || '').toLowerCase().includes(q))
     }
 
-    // 2. Platform filter
     if (activePlatform !== 'All') {
       const target = activePlatform.toLowerCase()
       list = list.filter((g) => {
@@ -83,11 +219,18 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
       })
     }
 
-    // 3. Sorting
     if (sortBy === 'recent') {
       list.sort((a, b) => {
-        const aTime = a?.addedAt ? (typeof a.addedAt === 'number' ? a.addedAt : new Date(a.addedAt).getTime()) : -1
-        const bTime = b?.addedAt ? (typeof b.addedAt === 'number' ? b.addedAt : new Date(b.addedAt).getTime()) : -1
+        const aTime = a?.addedAt
+          ? typeof a.addedAt === 'number'
+            ? a.addedAt
+            : new Date(a.addedAt).getTime()
+          : -1
+        const bTime = b?.addedAt
+          ? typeof b.addedAt === 'number'
+            ? b.addedAt
+            : new Date(b.addedAt).getTime()
+          : -1
         const validA = Number.isFinite(aTime) ? aTime : -1
         const validB = Number.isFinite(bTime) ? bTime : -1
         if (validA === -1 && validB === -1) return 0
@@ -105,218 +248,197 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
   }, [games, searchTerm, activePlatform, sortBy])
 
   return (
-    <div className="library-page collections-redesign">
-      <header className="library-header">
-        <div className="library-header__top">
+    <div className="lib-page">
+      <div className="lib-inner">
+        <header className="lib-header">
           <div>
-            <p className="wr-eyebrow">Your collection</p>
-            <h1 className="wr-heading">
-              My <em>Library</em>
+            <p className="lib-eyebrow">YOUR COLLECTION</p>
+            <h1 className="lib-heading">
+              My <span>Library</span>
             </h1>
           </div>
-          <span className="wr-count-pill">
-            {games.length} {games.length === 1 ? 'game' : 'games'} owned
+          <span className="lib-count-pill">
+            {stats.total} {stats.total === 1 ? 'game' : 'games'} owned
           </span>
-        </div>
-      </header>
+        </header>
 
-      {games.length > 0 && (
-        <div className="library-toolbar">
-          <label className="wr-input library-search">
-            <SearchIcon size={16} strokeWidth={2} />
-            <input
-              type="text"
-              placeholder="Search library..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              aria-label="Search owned games"
-            />
-          </label>
-
-          <div className="library-filters" aria-label="Filter by platform">
-            {PLATFORMS.map((platform) => (
-              <button
-                key={platform}
-                type="button"
-                className={`wr-chip ${activePlatform === platform ? 'is-active' : ''}`}
-                onClick={() => setActivePlatform(platform)}
-                aria-pressed={activePlatform === platform}
-              >
-                {platform}
-              </button>
-            ))}
-          </div>
-
-          <div className="library-sort">
-            <CustomSelect
-              options={LIBRARY_SORT_OPTIONS}
-              value={sortBy}
-              onChange={(nextSort) => setSortBy(nextSort)}
-              ariaLabel="Sort library"
-              prefixLabel="Sort:"
-            />
-          </div>
-        </div>
-      )}
-
-      {games.length === 0 && syncing ? (
-        <div className="list-sync-state" role="status" aria-busy="true">
-          <SkeletonBlock className="list-sync-state__bar" height="12px" radius="999px" />
-          <p className="list-sync-state__label">Syncing your lists…</p>
-        </div>
-      ) : games.length === 0 ? (
-        <div className="library-empty">
-          <div className="library-empty__icon" aria-hidden="true">
-            <LibraryIcon size={28} strokeWidth={1.75} />
-          </div>
-          <h2>Your library is empty</h2>
-          <p>
-            Keep track of all your claimed giveaways and purchased games in one place. Mark games as
-            owned to build your personal gaming library.
-          </p>
-          <div className="library-empty__actions">
-            <button
-              type="button"
-              className="lr-button"
-              onClick={() => onNavigate?.('free')}
-            >
-              Browse Free Games
-            </button>
-            <button
-              type="button"
-              className="lr-button lr-button--secondary"
-              onClick={() => onNavigate?.('deals')}
-            >
-              Browse Deals
-            </button>
-          </div>
-
-          <div className="empty-suggestions-shelf">
-            <div className="empty-suggestions-header">
-              <span className="empty-suggestions-kicker">COMMONLY CLAIMED</span>
-              <h3 className="empty-suggestions-title">Add Popular Titles to Library</h3>
-            </div>
-            <div className="empty-suggestions-grid">
-              {POPULAR_STARTER_GAMES.map((item) => {
-                const isOwned = games.some(
-                  (g) => (g.title || '').trim().toLowerCase() === item.title.trim().toLowerCase()
-                )
-                return (
-                  <article key={item.title} className="empty-suggestion-card">
-                    <div className="empty-suggestion-card__media">
-                      <SafeImage src={item.image} alt={item.title} fallbackText={item.title} />
-                    </div>
-                    <div className="empty-suggestion-card__body">
-                      <h4 className="empty-suggestion-card__title" title={item.title}>
-                        {item.title}
-                      </h4>
-                      <span className="empty-suggestion-card__meta">{item.platform}</span>
-                      <button
-                        type="button"
-                        className={`empty-suggestion-card__btn ${isOwned ? 'is-added' : ''}`}
-                        onClick={() => !isOwned && onAdd?.(item)}
-                        disabled={isOwned}
-                        aria-label={`Add ${item.title} to library`}
-                      >
-                        {isOwned ? (
-                          <>
-                            <CheckIcon size={13} aria-hidden="true" />
-                            <span>In Library</span>
-                          </>
-                        ) : (
-                          <>
-                            <span aria-hidden="true">+ </span>
-                            <span>Add to Library</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-      ) : filteredGames.length === 0 ? (
-        <div className="library-empty">
-          <h2>No matching games</h2>
-          <p>No games in your library match the current search or platform filter.</p>
-          <button
-            type="button"
-            className="lr-button lr-button--ghost"
-            onClick={() => {
-              setSearchTerm('')
-              setActivePlatform('All')
-            }}
-          >
-            Clear Filters
-          </button>
-        </div>
-      ) : (
-        <div className="library-grid">
-          {filteredGames.map((game) => (
-            <FullBleedCard
-              key={game.title}
-              title={game.title}
-              imageCandidates={buildCardImageCandidates({
-                steamAppId: game.steamAppId || null,
-                image: game.image || null,
-              })}
-              imageResetKey={`${game.title}|${game.steamAppId || ''}|${game.image || ''}`}
-              topLeft={
-                <>
-                  <span className="wr-badge wr-badge--accent">Owned</span>
-                  {game.platform && (
-                    <span className="wr-badge wr-badge--neutral" title={game.platform}>
-                      {game.platform}
-                    </span>
-                  )}
-                </>
-              }
-              topRight={
-                <button
-                  type="button"
-                  className="wr-icon-btn wr-icon-btn--sm wr-icon-btn--round wr-icon-btn--danger"
-                  onClick={() => onRemove?.(game.title)}
-                  aria-label={`Remove ${game.title} from library`}
-                  title="Remove from library"
-                >
-                  <TrashIcon size={16} />
-                </button>
-              }
-              topRightCount={1}
-              className="library-card"
-            >
-              <h2 className="wr-title library-card__title" title={game.title}>
-                {game.title}
-              </h2>
-              <div className="library-card__meta">
-                <CheckIcon size={14} />
-                <span>{formatLibrarySource(game.source)}</span>
+        {stats.total > 0 && (
+          <>
+            <div className="lib-stats">
+              <div className="lib-stat">
+                <b className="lib-stat__value">{stats.total}</b>
+                <span className="lib-stat__label">Games owned</span>
               </div>
-              {(() => {
-                const storeUrl =
-                  game.source === 'deal'
-                    ? game.url
-                    : game.source === 'gamerpower' && game.sourceId
-                      ? `https://www.gamerpower.com/open/${game.sourceId}`
-                      : null
-                if (!storeUrl) return null
-                return (
-                  <a
-                    href={storeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="wr-cta wr-cta--secondary wr-cta--block library-card__store-btn"
-                  >
-                    Store page <ExternalLinkIcon size={16} />
-                  </a>
-                )
-              })()}
-            </FullBleedCard>
-          ))}
-        </div>
-      )}
+              <div className="lib-stat">
+                <b className="lib-stat__value lib-stat__value--deals">{stats.deals}</b>
+                <span className="lib-stat__label">Claimed from deals</span>
+              </div>
+              <div className="lib-stat">
+                <b className="lib-stat__value lib-stat__value--free">{stats.free}</b>
+                <span className="lib-stat__label">Free claims</span>
+              </div>
+              <div className="lib-stat">
+                <b className="lib-stat__value lib-stat__value--manual">{stats.manual}</b>
+                <span className="lib-stat__label">Added manually</span>
+              </div>
+            </div>
+
+            <div className="lib-toolbar">
+              <div className="lib-toolbar__left">
+                <label className="lib-search">
+                  <SearchIcon size={17} strokeWidth={2} aria-hidden="true" />
+                  <input
+                    type="text"
+                    placeholder="Search library…"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    aria-label="Search owned games"
+                  />
+                </label>
+
+                <div className="lib-filters" role="group" aria-label="Filter by platform">
+                  {PLATFORMS.map((platform) => (
+                    <button
+                      key={platform}
+                      type="button"
+                      className={`lib-chip ${activePlatform === platform ? 'is-active' : ''}`}
+                      onClick={() => setActivePlatform(platform)}
+                      aria-pressed={activePlatform === platform}
+                    >
+                      {platform}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lib-sort">
+                <CustomSelect
+                  options={LIBRARY_SORT_OPTIONS}
+                  value={sortBy}
+                  onChange={(nextSort) => setSortBy(nextSort)}
+                  ariaLabel="Sort library"
+                  prefixLabel="Sort:"
+                />
+              </div>
+            </div>
+          </>
+        )}
+
+        {stats.total === 0 && syncing ? (
+          <LibrarySkeleton />
+        ) : stats.total === 0 ? (
+          <div className="lib-empty">
+            <div className="lib-empty__icon" aria-hidden="true">
+              <LibraryIcon size={28} strokeWidth={1.75} />
+            </div>
+            <h2>Your library is empty</h2>
+            <p>
+              Keep track of all your claimed giveaways and purchased games in one place. Mark games
+              as owned to build your personal gaming library.
+            </p>
+            <div className="lib-empty__actions">
+              <button
+                type="button"
+                className="lib-btn"
+                onClick={() => onNavigate?.('free')}
+              >
+                Browse Free Games
+              </button>
+              <button
+                type="button"
+                className="lib-btn lib-btn--secondary"
+                onClick={() => onNavigate?.('deals')}
+              >
+                Browse Deals
+              </button>
+            </div>
+
+            <div className="lib-starter">
+              <div className="lib-starter__header">
+                <span className="lib-starter__kicker">COMMONLY CLAIMED</span>
+                <h3 className="lib-starter__title">Add Popular Titles to Library</h3>
+              </div>
+              <div className="lib-starter__grid">
+                {POPULAR_STARTER_GAMES.map((item) => {
+                  const isOwned = games.some(
+                    (g) => (g.title || '').trim().toLowerCase() === item.title.trim().toLowerCase()
+                  )
+                  return (
+                    <article key={item.title} className="lib-starter-card">
+                      <div className="lib-starter-card__media">
+                        <SafeImage src={item.image} alt={item.title} fallbackText={item.title} />
+                      </div>
+                      <div className="lib-starter-card__body">
+                        <h4 className="lib-starter-card__title" title={item.title}>
+                          {item.title}
+                        </h4>
+                        <span className="lib-starter-card__meta">{item.platform}</span>
+                        <button
+                          type="button"
+                          className={`lib-starter-card__btn ${isOwned ? 'is-added' : ''}`}
+                          onClick={() => !isOwned && onAdd?.(item)}
+                          disabled={isOwned}
+                          aria-label={`Add ${item.title} to library`}
+                        >
+                          {isOwned ? (
+                            <>
+                              <CheckIcon size={13} aria-hidden="true" />
+                              <span>In Library</span>
+                            </>
+                          ) : (
+                            <>
+                              <span aria-hidden="true">+ </span>
+                              <span>Add to Library</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        ) : filteredGames.length === 0 ? (
+          <div className="lib-empty">
+            <h2>No matching games</h2>
+            <p>No games in your library match the current search or platform filter.</p>
+            <button
+              type="button"
+              className="lib-btn lib-btn--ghost"
+              onClick={() => {
+                setSearchTerm('')
+                setActivePlatform('All')
+              }}
+            >
+              Clear Filters
+            </button>
+          </div>
+        ) : (
+          <div className="lib-grid">
+            {filteredGames.map((game) => (
+              <LibraryCard key={game.title} game={game} onRemove={onRemove} />
+            ))}
+            {/* UI-only placeholder: wiring deferred */}
+            <button type="button" className="lib-card lib-card--add">
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#3AA0FF"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <b>Add a game</b>
+              <span>Track one you own elsewhere</span>
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
