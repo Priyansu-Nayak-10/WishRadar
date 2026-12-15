@@ -8,9 +8,10 @@
 }
 
 .wl-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 24px 60px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 16px 0 56px;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -836,7 +837,7 @@
 /* Responsive */
 @media (max-width: 768px) {
   .wl-inner {
-    padding: 28px 18px 48px;
+    padding: 16px 0 40px;
     gap: 18px;
   }
 
@@ -847,7 +848,7 @@
 
 @media (max-width: 640px) {
   .wl-inner {
-    padding: 20px 14px 36px;
+    padding: 12px 0 32px;
     gap: 16px;
   }
 

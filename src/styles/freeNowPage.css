@@ -8,9 +8,10 @@
 }
 
 .fn-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 24px 50px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 16px 0 50px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -835,7 +836,7 @@
 /* Responsive */
 @media (max-width: 768px) {
   .fn-inner {
-    padding: 28px 18px 40px;
+    padding: 16px 0 40px;
     gap: 16px;
   }
 
@@ -846,7 +847,7 @@
 
 @media (max-width: 640px) {
   .fn-inner {
-    padding: 20px 14px 36px;
+    padding: 12px 0 32px;
   }
 
   .fn-urgent-banner__cta {

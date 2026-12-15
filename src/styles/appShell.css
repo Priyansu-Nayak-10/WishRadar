@@ -275,7 +275,8 @@
 
 .footer-inner {
   display: flex;
-  width: min(100% - 40px, 1320px);
+  width: calc(100% - 160px);
+  max-width: none;
   margin-inline: auto;
   flex-direction: column;
   gap: 36px;
