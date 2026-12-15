@@ -6,6 +6,8 @@ function createFakeEnvAndFetch(db, { failOn = {} } = {}) {
   const telegramSent = []
   const postCalls = []
   db.job_health = db.job_health || []
+  db.dismissed_free_alerts = db.dismissed_free_alerts || []
+  db.telegram_alert_actions = db.telegram_alert_actions || []
 
   const fakeFetch = async (url, options = {}) => {
     const urlStr = String(url)
@@ -58,8 +60,24 @@ function createFakeEnvAndFetch(db, { failOn = {} } = {}) {
         if (table === 'sent_alerts') {
           return new Response(JSON.stringify(db.sent_alerts), { status: 200 })
         }
+        if (table === 'dismissed_free_alerts') {
+          return new Response(JSON.stringify(db.dismissed_free_alerts), { status: 200 })
+        }
         if (table === 'game_price_ids') {
           return new Response(JSON.stringify([]), { status: 200 })
+        }
+      }
+
+      if (method === 'DELETE') {
+        if (table === 'telegram_alert_actions') {
+          const match = query.match(/expires_at=lt\.([^&]+)/)
+          if (match) {
+            const cutoffMs = Date.parse(decodeURIComponent(match[1]))
+            db.telegram_alert_actions = db.telegram_alert_actions.filter(
+              (t) => Date.parse(t.expires_at) >= cutoffMs
+            )
+          }
+          return new Response(null, { status: 204 })
         }
       }
 
@@ -99,6 +117,12 @@ function createFakeEnvAndFetch(db, { failOn = {} } = {}) {
             } else {
               db.job_health.push({ ...row })
             }
+          }
+          return new Response(null, { status: 204 })
+        }
+        if (table === 'telegram_alert_actions') {
+          for (const row of body) {
+            db.telegram_alert_actions.push({ ...row })
           }
           return new Response(null, { status: 204 })
         }
@@ -465,5 +489,60 @@ describe('sendTelegramAlerts two-run persistence proof', () => {
 
     assert.ok(telegramSent.length > 0)
     assert.equal(db.sent_alerts.length, telegramSent.length)
+  })
+
+  it('skips ending_soon reminder after a dismissed_free_alerts press and cleans expired action tokens', async () => {
+    const { db, telegramSent } = await runSenderOnce({
+      initialDb: {
+        ...baseUsers,
+        free_game_windows: [
+          {
+            game_key: 'title:rulebound',
+            title: 'Rulebound',
+            normalized_title: 'rulebound',
+            platform: 'PC, itch.io',
+            source: 'GamerPower',
+            start_at: '2026-12-14T00:00:00.000Z',
+            end_at: '2026-12-31T23:59:00.000Z',
+            skip_first_alert: true,
+            updated_at: '2026-12-14T00:00:00.000Z',
+          },
+        ],
+        dismissed_free_alerts: [
+          {
+            user_id: 'user-1',
+            game_key: 'title:rulebound',
+            window_start: '2026-12-14T00:00:00.000Z',
+            action: 'dismiss',
+          },
+        ],
+        telegram_alert_actions: [
+          {
+            token: 'expiredtoken1234567890',
+            user_id: 'user-1',
+            game_key: 'title:old',
+            window_start: '2026-12-01T00:00:00.000Z',
+            action: 'claim',
+            title: 'Old Game',
+            expires_at: '2026-12-10T00:00:00.000Z',
+          },
+          {
+            token: 'freshtoken123456789012',
+            user_id: 'user-1',
+            game_key: 'title:rulebound',
+            window_start: '2026-12-14T00:00:00.000Z',
+            action: 'claim',
+            title: 'Rulebound',
+            expires_at: '2027-01-01T23:59:00.000Z',
+          },
+        ],
+      },
+      nowMs: Date.parse('2026-12-31T20:00:00.000Z'),
+    })
+
+    const ruleboundAlerts = telegramSent.filter((m) => m.caption.includes('Rulebound'))
+    assert.equal(ruleboundAlerts.length, 0)
+    assert.equal(db.telegram_alert_actions.some((t) => t.token === 'expiredtoken1234567890'), false)
+    assert.equal(db.telegram_alert_actions.some((t) => t.token === 'freshtoken123456789012'), true)
   })
 })
