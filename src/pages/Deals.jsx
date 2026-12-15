@@ -15,7 +15,10 @@ import {
   StarIcon,
   HeartIcon,
   CheckIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
 } from '../components/icons'
+import { SlidersHorizontal } from 'lucide-react'
 import {
   MAX_PRICE_CAP,
   formatDealPrice,
@@ -85,7 +88,13 @@ function resolveDealActions(deal, resolvedStore, finalDealUrl, getGameActions) {
   })
 }
 
-const DealsHeroCard = memo(function DealsHeroCard({ deal, getGameActions }) {
+const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions }) {
+  const [heroIndex, setHeroIndex] = useState(0)
+  const safeDeals = Array.isArray(deals) ? deals : []
+  const count = safeDeals.length
+  const activeIdx = count > 0 ? heroIndex % count : 0
+  const deal = safeDeals[activeIdx] || null
+
   const candidates = useMemo(() => {
     if (!deal) return []
     const list = []
@@ -132,6 +141,40 @@ const DealsHeroCard = memo(function DealsHeroCard({ deal, getGameActions }) {
         />
         <div className="dl-hero__fade" aria-hidden="true" />
         {cut > 0 && <span className="dl-hero__off">-{cut}%</span>}
+
+        {count > 1 && (
+          <div className="dl-hero__nav">
+            <button
+              type="button"
+              className="dl-hero__arrow"
+              onClick={() => setHeroIndex((i) => (i - 1 + count) % count)}
+              aria-label="Previous top pick"
+            >
+              <ChevronLeftIcon size={16} />
+            </button>
+            <button
+              type="button"
+              className="dl-hero__arrow"
+              onClick={() => setHeroIndex((i) => (i + 1) % count)}
+              aria-label="Next top pick"
+            >
+              <ChevronRightIcon size={16} />
+            </button>
+            <div className="dl-hero__dots" role="tablist" aria-label="Top pick slides">
+              {safeDeals.map((d, idx) => (
+                <button
+                  key={d.itadId || idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeIdx}
+                  aria-label={`Top pick ${idx + 1}`}
+                  className={`dl-hero__dot ${idx === activeIdx ? 'is-active' : ''}`}
+                  onClick={() => setHeroIndex(idx)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="dl-hero__body">
@@ -226,6 +269,7 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
   const [wellReviewed, setWellReviewed] = useState(initialParams.wellReviewed)
   const [maxPrice, setMaxPrice] = useState(initialParams.maxPrice)
   const [page, setPage] = useState(initialParams.page)
+  const [moreFiltersOpen, setMoreFiltersOpen] = useState(false)
 
   const {
     deals: allDeals,
@@ -293,17 +337,21 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
   }, [])
 
   const storeChips = useMemo(() => {
+    const formatChipLabel = (name) => {
+      const s = formatShortStoreName(name) || formatStoreName(name)
+      return s === 'Microsoft' || s === 'Microsoft Store' ? 'MS Store' : s
+    }
     if (Array.isArray(stores) && stores.length > 0) {
       return stores.map((s) => ({
         id: String(s.id),
-        label: formatShortStoreName(s.name) || formatStoreName(s.name),
+        label: formatChipLabel(s.name),
       }))
     }
     return [
       { id: '61', label: 'Steam' },
       { id: '16', label: 'Epic' },
       { id: '52', label: 'EA' },
-      { id: '48', label: 'Microsoft' },
+      { id: '48', label: 'MS Store' },
     ]
   }, [stores])
 
@@ -320,10 +368,17 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
     })
   }, [allDeals, debouncedQuery, store, tier, minDiscount, maxPrice, lowestOnly, wellReviewed, sort])
 
-  const featuredTopPick = useMemo(() => {
-    if (!Array.isArray(allDeals)) return null
-    return allDeals.find((d) => d && d.topPick) || null
+  const topPickDeals = useMemo(() => {
+    if (!Array.isArray(allDeals)) return []
+    return allDeals.filter((d) => d && d.topPick).slice(0, 4)
   }, [allDeals])
+
+  const moreFilterCount =
+    (tier !== 'all' ? 1 : 0) +
+    (minDiscount !== '0' ? 1 : 0) +
+    (maxPrice < MAX_PRICE_CAP ? 1 : 0) +
+    (lowestOnly ? 1 : 0) +
+    (wellReviewed ? 1 : 0)
 
   const totalPages = Math.max(1, Math.ceil(filteredDeals.length / PAGE_SIZE))
   const safePage = Math.min(Math.max(1, page), totalPages)
@@ -426,8 +481,8 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
         </header>
 
         {/* Top Pick Hero */}
-        {!loading && !searchQuery && featuredTopPick && safePage === 1 && (
-          <DealsHeroCard deal={featuredTopPick} getGameActions={getGameActions} />
+        {!loading && !searchQuery && topPickDeals.length > 0 && safePage === 1 && (
+          <DealsHeroCard deals={topPickDeals} getGameActions={getGameActions} />
         )}
 
         {/* Filters Panel */}
@@ -463,26 +518,19 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
 
               <span className="dl-divider" aria-hidden="true" />
 
-              <span className="dl-lb">TIER</span>
-              {[
-                { value: 'all', label: 'All' },
-                { value: 'aaa', label: 'AAA' },
-                { value: 'aa', label: 'AA' },
-                { value: 'indie', label: 'Indie' },
-              ].map((t) => (
-                <button
-                  key={t.value}
-                  type="button"
-                  className={`dl-ch ${tier === t.value ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setTier(t.value === 'all' ? 'all' : tier === t.value ? 'all' : t.value)
-                    setPage(1)
-                  }}
-                  aria-pressed={tier === t.value}
-                >
-                  {t.label}
-                </button>
-              ))}
+              <button
+                type="button"
+                className={`dl-ch dl-more-toggle ${moreFiltersOpen ? 'is-active' : ''}`}
+                onClick={() => setMoreFiltersOpen((prev) => !prev)}
+                aria-expanded={moreFiltersOpen}
+                aria-controls="deals-more-filters-panel"
+              >
+                <SlidersHorizontal size={14} aria-hidden="true" />
+                <span>More filters</span>
+                {moreFilterCount > 0 && (
+                  <span className="dl-more-badge">{moreFilterCount}</span>
+                )}
+              </button>
             </div>
 
             <div className="dl-sort">
@@ -499,90 +547,117 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
             </div>
           </div>
 
-          <div className="dl-g">
-            <span className="dl-lb">CUT</span>
-            {[
-              { value: '0', label: 'Any' },
-              { value: '25', label: '25%+' },
-              { value: '50', label: '50%+' },
-              { value: '75', label: '75%+' },
-            ].map((c) => (
-              <button
-                key={c.value}
-                type="button"
-                className={`dl-ch ${minDiscount === c.value ? 'is-active' : ''}`}
-                onClick={() => {
-                  setMinDiscount(c.value === '0' ? '0' : minDiscount === c.value ? '0' : c.value)
-                  setPage(1)
-                }}
-                aria-pressed={minDiscount === c.value}
-              >
-                {c.label}
-              </button>
-            ))}
+          {moreFiltersOpen && (
+            <div id="deals-more-filters-panel" className="dl-more-panel">
+              <div className="dl-g">
+                <span className="dl-lb">TIER</span>
+                {[
+                  { value: 'all', label: 'All' },
+                  { value: 'aaa', label: 'AAA' },
+                  { value: 'aa', label: 'AA' },
+                  { value: 'indie', label: 'Indie' },
+                ].map((t) => (
+                  <button
+                    key={t.value}
+                    type="button"
+                    className={`dl-ch ${tier === t.value ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setTier(t.value === 'all' ? 'all' : tier === t.value ? 'all' : t.value)
+                      setPage(1)
+                    }}
+                    aria-pressed={tier === t.value}
+                  >
+                    {t.label}
+                  </button>
+                ))}
 
-            <span className="dl-divider" aria-hidden="true" />
+                <span className="dl-divider" aria-hidden="true" />
 
-            <span className="dl-lb">PRICE</span>
-            {PRICE_CAP_OPTIONS.map((opt) => {
-              const isActive =
-                opt.value >= MAX_PRICE_CAP ? maxPrice >= MAX_PRICE_CAP : maxPrice === opt.value
-              return (
+                <span className="dl-lb">CUT</span>
+                {[
+                  { value: '0', label: 'Any' },
+                  { value: '25', label: '25%+' },
+                  { value: '50', label: '50%+' },
+                  { value: '75', label: '75%+' },
+                ].map((c) => (
+                  <button
+                    key={c.value}
+                    type="button"
+                    className={`dl-ch ${minDiscount === c.value ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setMinDiscount(c.value === '0' ? '0' : minDiscount === c.value ? '0' : c.value)
+                      setPage(1)
+                    }}
+                    aria-pressed={minDiscount === c.value}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="dl-g">
+                <span className="dl-lb">PRICE</span>
+                {PRICE_CAP_OPTIONS.map((opt) => {
+                  const isActive =
+                    opt.value >= MAX_PRICE_CAP ? maxPrice >= MAX_PRICE_CAP : maxPrice === opt.value
+                  return (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      className={`dl-ch ${isActive ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setMaxPrice(opt.value)
+                        setPage(1)
+                      }}
+                      aria-pressed={isActive}
+                    >
+                      {opt.label}
+                    </button>
+                  )
+                })}
+
+                <span className="dl-divider" aria-hidden="true" />
+
                 <button
-                  key={opt.label}
                   type="button"
-                  className={`dl-ch ${isActive ? 'is-active' : ''}`}
+                  className={`dl-ch ${lowestOnly ? 'is-active' : ''}`}
                   onClick={() => {
-                    setMaxPrice(opt.value)
+                    setLowestOnly(!lowestOnly)
                     setPage(1)
                   }}
-                  aria-pressed={isActive}
+                  aria-pressed={lowestOnly}
+                  title="Filter by games at their lowest recorded price"
                 >
-                  {opt.label}
+                  Lowest ever
                 </button>
-              )
-            })}
 
-            <span className="dl-divider" aria-hidden="true" />
+                <button
+                  type="button"
+                  className={`dl-ch ${wellReviewed ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setWellReviewed(!wellReviewed)
+                    setPage(1)
+                  }}
+                  aria-pressed={wellReviewed}
+                  title="Show only games with 75%+ positive reviews"
+                >
+                  Well reviewed
+                </button>
 
-            <button
-              type="button"
-              className={`dl-ch ${lowestOnly ? 'is-active' : ''}`}
-              onClick={() => {
-                setLowestOnly(!lowestOnly)
-                setPage(1)
-              }}
-              aria-pressed={lowestOnly}
-              title="Filter by games at their lowest recorded price"
-            >
-              Lowest ever
-            </button>
-
-            <button
-              type="button"
-              className={`dl-ch ${wellReviewed ? 'is-active' : ''}`}
-              onClick={() => {
-                setWellReviewed(!wellReviewed)
-                setPage(1)
-              }}
-              aria-pressed={wellReviewed}
-              title="Show only games with 75%+ positive reviews"
-            >
-              Well reviewed
-            </button>
-
-            {isFiltered && (
-              <button
-                type="button"
-                className="dl-reset-link"
-                onClick={handleResetFilters}
-                title="Reset all filters to default"
-              >
-                <RotateCcwIcon size={12} strokeWidth={2.5} />
-                Reset filters
-              </button>
-            )}
-          </div>
+                {isFiltered && (
+                  <button
+                    type="button"
+                    className="dl-reset-link"
+                    onClick={handleResetFilters}
+                    title="Reset all filters to default"
+                  >
+                    <RotateCcwIcon size={12} strokeWidth={2.5} />
+                    Reset filters
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Sale Calendar Banner */}
