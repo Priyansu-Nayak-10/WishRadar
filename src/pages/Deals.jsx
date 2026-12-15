@@ -183,7 +183,9 @@ const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions }
           <span>TOP PICK · EDITORS’ CHOICE</span>
         </div>
 
-        <h2 className="dl-hero__title">{displayTitle}</h2>
+        <h2 className="dl-hero__title" title={displayTitle}>
+          {displayTitle}
+        </h2>
 
         <div className="dl-mt" style={{ fontSize: 13 }}>
           <span className="dl-st">{shortStore}</span>
