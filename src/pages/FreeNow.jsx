@@ -1,10 +1,13 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import '../styles/freeNowPage.css'
-import FullBleedCard from '../components/cards/FullBleedCard.jsx'
 import CustomSelect from '../components/CustomSelect.jsx'
 import Pagination from '../components/Pagination.jsx'
-import TimeLeft from '../components/TimeLeft.jsx'
-import { buildCardImageCandidates } from '../lib/cardImages.js'
+import { SkeletonBlock } from '../components/Skeleton.jsx'
+import {
+  buildCardImageCandidates,
+  getTitleFallbackStyle,
+  useCardImage,
+} from '../lib/cardImages.js'
 import { supabase } from '../lib/supabase.js'
 import { fetchWithTimeout, loadSnapshot } from '../lib/snapshots.js'
 import { useNow } from '../lib/nowStore.js'
@@ -34,9 +37,9 @@ import {
   HeartIcon,
   SendIcon as TelegramIcon,
   PcIcon as PcPlatformIcon,
-  StoreIcon,
   CalendarIcon,
   RotateCcwIcon,
+  ClockIcon,
 } from '../components/icons'
 
 const GAMERPOWER_API = 'https://www.gamerpower.com/api/giveaways'
@@ -60,9 +63,9 @@ function getClaimTypeBucket(game) {
 
 function getClaimSecondaryBadge(game) {
   const t = String(game?.type || '').toLowerCase()
-  if (t.includes('dlc')) return { label: 'DLC', className: 'wr-badge--tier-aa' }
-  if (t.includes('loot') || t === 'other') return { label: 'Loot', className: 'wr-badge--top-pick' }
-  if (t.includes('early') || t.includes('beta')) return { label: 'Early', className: 'wr-badge--accent' }
+  if (t.includes('dlc')) return 'DLC'
+  if (t.includes('loot') || t === 'other') return 'Loot'
+  if (t.includes('early') || t.includes('beta')) return 'Early'
   return null
 }
 
@@ -74,6 +77,18 @@ export function formatComingStartBadge(startDate) {
     month: 'short',
     day: 'numeric',
   }).format(d)
+}
+
+function resolveClaimUrl(game) {
+  if (!game) return '#'
+  return (
+    game.open_giveaway_url ||
+    (game.slug && !/^[0-9a-f-]{30,}$/i.test(game.slug)
+      ? `https://store.epicgames.com/p/${game.slug}`
+      : '') ||
+    game.gamerpower_url ||
+    '#'
+  )
 }
 
 const STORE_CHIPS = [
@@ -106,14 +121,53 @@ const ALWAYS_SORT_OPTIONS = [
   { label: 'Z–A', value: 'za' },
 ]
 
-const FREE_SKELETON_BOTTOM = (
-  <>
-    <div className="free-card__skel-title lr-skeleton" />
-    <div className="free-card__skel-meta lr-skeleton" />
-    <div className="free-card__skel-worth lr-skeleton" />
-    <div className="free-card__skel-cta lr-skeleton" />
-  </>
-)
+function FreeCardSkeleton() {
+  return (
+    <article className="fn-card wr-fullbleed-card--skeleton" aria-hidden="true">
+      <div className="fn-card__art">
+        <SkeletonBlock width="100%" height="100%" radius="0" />
+      </div>
+      <div className="fn-card__info">
+        <SkeletonBlock width="84%" height="16px" radius="6px" style={{ marginTop: 4 }} />
+        <SkeletonBlock width="58%" height="16px" radius="6px" />
+        <div className="fn-card__meta">
+          <SkeletonBlock width="56px" height="22px" radius="8px" />
+          <SkeletonBlock width="72px" height="16px" radius="6px" />
+        </div>
+        <SkeletonBlock width="84px" height="16px" radius="6px" />
+        <div className="fn-actions">
+          <SkeletonBlock width="100%" height="44px" radius="12px" />
+          <SkeletonBlock width="44px" height="44px" radius="999px" style={{ flex: 'none' }} />
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function CardArtwork({ title, candidates, resetKey }) {
+  const { currentCandidate, handleImageError } = useCardImage(candidates, resetKey)
+  const fallback = getTitleFallbackStyle(title)
+
+  return currentCandidate ? (
+    <img
+      src={currentCandidate.src}
+      alt={title}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      className="fn-card__img"
+      onError={handleImageError}
+    />
+  ) : (
+    <div
+      className="fn-card__fallback"
+      style={{ backgroundColor: fallback.bg }}
+      aria-hidden="true"
+    >
+      <span>{fallback.initials}</span>
+    </div>
+  )
+}
 
 // ─── FreeCard (Claim Now) ────────────────────────────────────────────────────
 const FreeCard = memo(function FreeCard({
@@ -135,16 +189,7 @@ const FreeCard = memo(function FreeCard({
     })
   }, [game])
 
-  if (loading) {
-    return (
-      <FullBleedCard
-        loading
-        className="free-card free-card--claim"
-        skeletonBottom={FREE_SKELETON_BOTTOM}
-      />
-    )
-  }
-
+  if (loading) return <FreeCardSkeleton />
   if (!game) return null
 
   const store = normalizeStore(game)
@@ -159,118 +204,114 @@ const FreeCard = memo(function FreeCard({
     sourceId: game.id,
   })
 
-  const claimUrl =
-    game.open_giveaway_url ||
-    (game.slug && !/^[0-9a-f-]{30,}$/i.test(game.slug)
-      ? `https://store.epicgames.com/p/${game.slug}`
-      : '') ||
-    game.gamerpower_url ||
-    '#'
-
+  const claimUrl = resolveClaimUrl(game)
   const worthFormatted = formatWorthInr(game.worth || game.worthInr, fxRate)
+  const isUrgent = Boolean(timeLeft?.urgent)
+  const isUnknownTime = !timeLeft?.text || /tba|limited/i.test(timeLeft.text)
 
   return (
-    <FullBleedCard
-      title={title}
-      imageCandidates={candidates}
-      imageResetKey={`${game.id || title}|${game.steamAppId || ''}`}
-      className="free-card free-card--claim"
-      testId="free-card"
-      topRightCount={1}
-      topLeft={
-        <div className="free-card__tags">
-          <span className="wr-badge wr-badge--free">Free</span>
-          {secondaryBadge && (
-            <span className={`wr-badge ${secondaryBadge.className}`}>
-              {secondaryBadge.label}
-            </span>
-          )}
+    <article className="fn-card" data-testid="free-card">
+      <div className="fn-card__art">
+        <CardArtwork
+          title={title}
+          candidates={candidates}
+          resetKey={`${game.id || title}|${game.steamAppId || ''}`}
+        />
+        <div className="fn-card__fade" aria-hidden="true" />
+        <div className="fn-card__badges">
+          <span className="fn-badge-free">FREE</span>
+          {secondaryBadge && <span className="fn-badge-sec">{secondaryBadge}</span>}
         </div>
-      }
-      topRight={
         <button
           type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
+          className={`fn-ib fn-ib--hr ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
           aria-pressed={Boolean(actions.wishlisted)}
           aria-disabled={actions.owned}
           disabled={actions.owned}
-          aria-label={actions.owned ? `${title} is in your library` : actions.wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`}
-          title={actions.owned ? 'In library (owned)' : actions.wishlisted ? 'In wishlist' : 'Add to wishlist'}
+          aria-label={
+            actions.owned
+              ? `${title} is in your library`
+              : actions.wishlisted
+                ? `Remove ${title} from wishlist`
+                : `Add ${title} to wishlist`
+          }
+          title={
+            actions.owned
+              ? 'In library (owned)'
+              : actions.wishlisted
+                ? 'In wishlist'
+                : 'Add to wishlist'
+          }
           onClick={(e) => {
             e.stopPropagation()
             if (!actions.owned) actions.onToggleWishlist()
           }}
         >
-          <HeartIcon size={15} />
+          <HeartIcon size={18} active={actions.wishlisted} />
         </button>
-      }
-    >
-      {/* Row D: Title, max 2 lines, grows upward */}
-      <h3 className="wr-title free-card__title-btn" title={title}>
-        <button
-          type="button"
-          className="free-card__title-trigger"
-          onClick={() => onGameOpen?.(title)}
-        >
-          {title}
-        </button>
-      </h3>
-
-      {/* Row C: ONE non-wrapping meta line */}
-      <div className="free-card__meta-row">
-        <span className="wr-store-chip" title={store}>
-          <StoreIcon store={store} size={13} />
-          <span>{store}</span>
-        </span>
-        <span className="free-card__time-slot">
-          <TimeLeft
-            variant="chip"
-            endDate={game.end_date || game.endDate}
-            label={timeLeft.text}
-            now={now}
-          />
-        </span>
       </div>
 
-      {/* Row B: Worth value (struck through), fixed height */}
-      <div className="free-card__worth-row">
-        {worthFormatted ? (
-          <span className="free-card__worth">
-            Worth <del>{worthFormatted}</del>
+      <div className="fn-card__info">
+        <h3 className="fn-card__title" title={title}>
+          <button
+            type="button"
+            className="fn-card__title-btn"
+            onClick={() => onGameOpen?.(title)}
+          >
+            {title}
+          </button>
+        </h3>
+
+        <div className="fn-card__meta">
+          <span className="fn-store-chip" title={store}>
+            {store}
           </span>
-        ) : (
-          <span className="free-card__worth-empty" aria-hidden="true" />
-        )}
-      </div>
+          <span
+            className={`fn-time ${isUrgent ? 'fn-time--urgent' : isUnknownTime ? 'fn-time--none' : ''}`}
+          >
+            <ClockIcon size={13} strokeWidth={2.4} aria-hidden="true" />
+            <span>{timeLeft.text}</span>
+          </span>
+        </div>
 
-      {/* Row A: Claim CTA + Owned check, fixed height */}
-      <div className="free-card__actions" onClick={(e) => e.stopPropagation()}>
-        <a
-          href={claimUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="wr-cta free-card__claim-btn"
-          aria-label={`Claim ${title} for free (opens in new tab)`}
-        >
-          Claim now <ExternalLinkIcon size={14} />
-          <span className="sr-only"> (opens in new tab)</span>
-        </a>
+        <div className="fn-worth">
+          {worthFormatted ? (
+            <>
+              Worth <s>{worthFormatted}</s>
+            </>
+          ) : (
+            <span aria-hidden="true" />
+          )}
+        </div>
 
-        <button
-          type="button"
-          className={`wr-icon-btn ${actions.owned ? 'is-on' : ''}`}
-          onClick={(e) => {
-            e.preventDefault()
-            actions.onToggleOwned()
-          }}
-          aria-pressed={Boolean(actions.owned)}
-          aria-label={actions.owned ? `Remove ${title} from owned` : `Mark ${title} as owned`}
-          title={actions.owned ? 'Claimed / In your library' : 'I claimed this'}
-        >
-          <CheckIcon size={15} strokeWidth={2.4} />
-        </button>
+        <div className="fn-actions" onClick={(e) => e.stopPropagation()}>
+          <a
+            href={claimUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="fn-cta"
+            aria-label={`Claim ${title} for free (opens in new tab)`}
+          >
+            Claim now <ExternalLinkIcon size={16} aria-hidden="true" />
+            <span className="sr-only"> (opens in new tab)</span>
+          </a>
+
+          <button
+            type="button"
+            className={`fn-ib ${actions.owned ? 'is-on' : ''}`}
+            onClick={(e) => {
+              e.preventDefault()
+              actions.onToggleOwned()
+            }}
+            aria-pressed={Boolean(actions.owned)}
+            aria-label={actions.owned ? `Remove ${title} from owned` : `Mark ${title} as owned`}
+            title={actions.owned ? 'Claimed / In your library' : 'I own this'}
+          >
+            <CheckIcon size={18} strokeWidth={2.4} />
+          </button>
+        </div>
       </div>
-    </FullBleedCard>
+    </article>
   )
 })
 
@@ -292,16 +333,7 @@ const ComingSoonCard = memo(function ComingSoonCard({
     })
   }, [game])
 
-  if (loading) {
-    return (
-      <FullBleedCard
-        loading
-        className="free-card free-card--coming"
-        skeletonBottom={FREE_SKELETON_BOTTOM}
-      />
-    )
-  }
-
+  if (loading) return <FreeCardSkeleton />
   if (!game) return null
 
   if (game.startDate) {
@@ -319,7 +351,8 @@ const ComingSoonCard = memo(function ComingSoonCard({
 
   const startBadge = formatComingStartBadge(game.startDate)
   const startsIn = formatStartsIn(game.startDate, now)
-  const shortStartsIn = startsIn.replace(/^Starts in\s+/i, '') + (startsIn.startsWith('Starts in') ? ' left' : '')
+  const shortStartsIn =
+    startsIn.replace(/^Starts in\s+/i, '') + (startsIn.startsWith('Starts in') ? ' left' : '')
 
   const epicUrl =
     game.slug && !/^[0-9a-f-]{30,}$/i.test(game.slug)
@@ -327,17 +360,17 @@ const ComingSoonCard = memo(function ComingSoonCard({
       : `https://store.epicgames.com/browse?q=${encodeURIComponent(title)}`
 
   return (
-    <FullBleedCard
-      title={title}
-      imageCandidates={candidates}
-      imageResetKey={`${game.id || title}|${game.startDate || ''}`}
-      className="free-card free-card--coming"
-      testId="free-coming-card"
-      topRightCount={1}
-      topLeft={
-        <div className="free-card__tags">
+    <article className="fn-card" data-testid="free-coming-card">
+      <div className="fn-card__art">
+        <CardArtwork
+          title={title}
+          candidates={candidates}
+          resetKey={`${game.id || title}|${game.startDate || ''}`}
+        />
+        <div className="fn-card__fade" aria-hidden="true" />
+        <div className="fn-card__badges">
           <span
-            className="wr-badge wr-badge--release"
+            className="fn-badge-sec"
             title={startBadge === 'TBA' ? 'Start date TBA' : `Starts ${startBadge}`}
             aria-label={startBadge === 'TBA' ? 'Start date TBA' : `Starts ${startBadge}`}
           >
@@ -345,11 +378,9 @@ const ComingSoonCard = memo(function ComingSoonCard({
             <span>{startBadge}</span>
           </span>
         </div>
-      }
-      topRight={
         <button
           type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
+          className={`fn-ib fn-ib--hr ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
           onClick={(e) => {
             e.stopPropagation()
             if (!actions.owned) actions.onToggleWishlist()
@@ -357,68 +388,68 @@ const ComingSoonCard = memo(function ComingSoonCard({
           disabled={actions.owned}
           aria-pressed={Boolean(actions.wishlisted)}
           aria-disabled={actions.owned}
-          aria-label={actions.owned ? `${title} is in your library` : actions.wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`}
-          title={actions.owned ? 'In library (owned)' : actions.wishlisted ? 'Saved to wishlist' : 'Add to wishlist'}
+          aria-label={
+            actions.owned
+              ? `${title} is in your library`
+              : actions.wishlisted
+                ? `Remove ${title} from wishlist`
+                : `Add ${title} to wishlist`
+          }
+          title={
+            actions.owned
+              ? 'In library (owned)'
+              : actions.wishlisted
+                ? 'Saved to wishlist'
+                : 'Add to wishlist'
+          }
         >
-          <HeartIcon size={15} />
+          <HeartIcon size={18} active={actions.wishlisted} />
         </button>
-      }
-    >
-      {/* Row D: Title */}
-      <h3 className="wr-title free-card__title-btn" title={title}>
-        <button
-          type="button"
-          className="free-card__title-trigger"
-          onClick={() => onGameOpen?.(title)}
-        >
-          {title}
-        </button>
-      </h3>
-
-      {/* Row C: Store + Countdown chip */}
-      <div className="free-card__meta-row">
-        <span className="wr-store-chip">
-          <StoreIcon store="Epic Games" size={13} />
-          <span>Epic</span>
-        </span>
-        {game.startDate && (
-          <span className="free-card__time-slot">
-            <TimeLeft
-              variant="chip"
-              tone="calm"
-              endDate={game.startDate}
-              label={shortStartsIn}
-              now={now}
-            />
-          </span>
-        )}
       </div>
 
-      {/* Row B: Short description */}
-      <div className="free-card__worth-row">
+      <div className="fn-card__info">
+        <h3 className="fn-card__title" title={title}>
+          <button
+            type="button"
+            className="fn-card__title-btn"
+            onClick={() => onGameOpen?.(title)}
+          >
+            {title}
+          </button>
+        </h3>
+
+        <div className="fn-card__meta">
+          <span className="fn-store-chip">Epic</span>
+          {game.startDate && (
+            <span className="fn-time">
+              <ClockIcon size={13} strokeWidth={2.4} aria-hidden="true" />
+              <span>{shortStartsIn}</span>
+            </span>
+          )}
+        </div>
+
         {game.description ? (
-          <p className="free-card__desc-line" title={game.description}>
+          <p className="fn-desc" title={game.description}>
             {game.description}
           </p>
         ) : (
-          <span className="free-card__worth-empty" aria-hidden="true" />
+          <div className="fn-worth" aria-hidden="true" />
         )}
-      </div>
 
-      {/* Row A: CTA */}
-      <div className="free-card__actions" onClick={(e) => e.stopPropagation()}>
-        <a
-          href={epicUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="wr-cta free-card__claim-btn"
-          aria-label={`View ${title} on Epic (opens in new tab)`}
-        >
-          View on Epic <ExternalLinkIcon size={14} />
-          <span className="sr-only"> (opens in new tab)</span>
-        </a>
+        <div className="fn-actions" onClick={(e) => e.stopPropagation()}>
+          <a
+            href={epicUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="fn-cta"
+            aria-label={`View ${title} on Epic (opens in new tab)`}
+          >
+            View on Epic <ExternalLinkIcon size={16} aria-hidden="true" />
+            <span className="sr-only"> (opens in new tab)</span>
+          </a>
+        </div>
       </div>
-    </FullBleedCard>
+    </article>
   )
 })
 
@@ -436,16 +467,7 @@ const AlwaysFreeCard = memo(function AlwaysFreeCard({
     })
   }, [game])
 
-  if (loading) {
-    return (
-      <FullBleedCard
-        loading
-        className="free-card free-card--always"
-        skeletonBottom={FREE_SKELETON_BOTTOM}
-      />
-    )
-  }
-
+  if (loading) return <FreeCardSkeleton />
   if (!game) return null
 
   const playUrl = game.game_url || game.gameUrl || game.profileUrl || '#'
@@ -458,67 +480,64 @@ const AlwaysFreeCard = memo(function AlwaysFreeCard({
     : 'PC'
 
   return (
-    <FullBleedCard
-      title={game.title}
-      imageCandidates={candidates}
-      imageResetKey={`${game.id || game.title}|${game.thumbnail || ''}`}
-      className="free-card free-card--always"
-      testId="always-free-card"
-      topLeft={
-        <div className="free-card__tags">
-          <span className="wr-badge wr-badge--free">Always free</span>
+    <article className="fn-card" data-testid="always-free-card">
+      <div className="fn-card__art">
+        <CardArtwork
+          title={game.title}
+          candidates={candidates}
+          resetKey={`${game.id || game.title}|${game.thumbnail || ''}`}
+        />
+        <div className="fn-card__fade" aria-hidden="true" />
+        <div className="fn-card__badges">
+          <span className="fn-badge-free">FREE</span>
         </div>
-      }
-    >
-      {/* Row D: Title */}
-      <h3 className="wr-title free-card__title-btn" title={game.title}>
-        <button
-          type="button"
-          className="free-card__title-trigger"
-          onClick={() => onGameOpen?.(game.title)}
-        >
-          {game.title}
-        </button>
-      </h3>
-
-      {/* Row C: Platform + Genre single-line meta */}
-      <div className="free-card__meta-row">
-        <span className="wr-store-chip" title={rawPlatform}>
-          <PcPlatformIcon size={13} />
-          <span>{shortPlatform}</span>
-        </span>
-        {game.genre && (
-          <span className="free-card__genre-chip" title={game.genre}>
-            {game.genre}
-          </span>
-        )}
       </div>
 
-      {/* Row B: 1-line description */}
-      <div className="free-card__worth-row">
+      <div className="fn-card__info">
+        <h3 className="fn-card__title" title={game.title}>
+          <button
+            type="button"
+            className="fn-card__title-btn"
+            onClick={() => onGameOpen?.(game.title)}
+          >
+            {game.title}
+          </button>
+        </h3>
+
+        <div className="fn-card__meta">
+          <span className="fn-store-chip" title={rawPlatform}>
+            <PcPlatformIcon size={12} aria-hidden="true" />
+            <span>{shortPlatform}</span>
+          </span>
+          {game.genre && (
+            <span className="fn-time fn-time--none" title={game.genre}>
+              {game.genre}
+            </span>
+          )}
+        </div>
+
         {description ? (
-          <p className="free-card__desc-line" title={description}>
+          <p className="fn-desc" title={description}>
             {description}
           </p>
         ) : (
-          <span className="free-card__worth-empty" aria-hidden="true" />
+          <div className="fn-worth" aria-hidden="true" />
         )}
-      </div>
 
-      {/* Row A: Play now CTA */}
-      <div className="free-card__actions" onClick={(e) => e.stopPropagation()}>
-        <a
-          href={playUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="wr-cta free-card__claim-btn"
-          aria-label={`Play ${game.title} (opens in new tab)`}
-        >
-          Play now <ExternalLinkIcon size={14} />
-          <span className="sr-only"> (opens in new tab)</span>
-        </a>
+        <div className="fn-actions" onClick={(e) => e.stopPropagation()}>
+          <a
+            href={playUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="fn-cta"
+            aria-label={`Play ${game.title} (opens in new tab)`}
+          >
+            Play now <ExternalLinkIcon size={16} aria-hidden="true" />
+            <span className="sr-only"> (opens in new tab)</span>
+          </a>
+        </div>
       </div>
-    </FullBleedCard>
+    </article>
   )
 })
 
@@ -529,7 +548,12 @@ function titleKey(title = '') {
 
 export default function FreeNow({
   library = [],
-  getGameActions = () => ({ owned: false, wishlisted: false, onToggleOwned: () => {}, onToggleWishlist: () => {} }),
+  getGameActions = () => ({
+    owned: false,
+    wishlisted: false,
+    onToggleOwned: () => {},
+    onToggleWishlist: () => {},
+  }),
   onAvailabilityChange = () => {},
   activeTab = 'claim',
   onTabChange,
@@ -591,9 +615,35 @@ export default function FreeNow({
   const now = useNow()
 
   // Sync URL query params
-  const syncUrlParams = useCallback((overrides = {}, push = false) => {
-    if (typeof window === 'undefined') return
-    const nextState = {
+  const syncUrlParams = useCallback(
+    (overrides = {}, push = false) => {
+      if (typeof window === 'undefined') return
+      const nextState = {
+        tab,
+        claimType,
+        store,
+        sort,
+        gamesPage,
+        dlcPage,
+        earlyPage,
+        comingPage,
+        alwaysPage,
+        alwaysSearch,
+        alwaysGenre,
+        alwaysPlatform,
+        alwaysSort,
+        ...overrides,
+      }
+      const qs = serializeFreePageParams(nextState)
+      const path = window.location.pathname
+      const targetUrl = qs ? `${path}${qs}` : path
+      if (push) {
+        window.history.pushState(nextState, '', targetUrl)
+      } else {
+        window.history.replaceState(nextState, '', targetUrl)
+      }
+    },
+    [
       tab,
       claimType,
       store,
@@ -607,31 +657,8 @@ export default function FreeNow({
       alwaysGenre,
       alwaysPlatform,
       alwaysSort,
-      ...overrides,
-    }
-    const qs = serializeFreePageParams(nextState)
-    const path = window.location.pathname
-    const targetUrl = qs ? `${path}${qs}` : path
-    if (push) {
-      window.history.pushState(nextState, '', targetUrl)
-    } else {
-      window.history.replaceState(nextState, '', targetUrl)
-    }
-  }, [
-    tab,
-    claimType,
-    store,
-    sort,
-    gamesPage,
-    dlcPage,
-    earlyPage,
-    comingPage,
-    alwaysPage,
-    alwaysSearch,
-    alwaysGenre,
-    alwaysPlatform,
-    alwaysSort,
-  ])
+    ]
+  )
 
   // Restore state on browser Back/Forward
   useEffect(() => {
@@ -674,7 +701,6 @@ export default function FreeNow({
   const handleTabSelect = (nextTab) => {
     setTab(nextTab)
     onTabChange?.(nextTab)
-    // Reset pages when switching tabs
     setGamesPage(1)
     setDlcPage(1)
     setEarlyPage(1)
@@ -751,7 +777,13 @@ export default function FreeNow({
     try {
       const cached = sessionStorage.getItem(CACHE_KEY)
       if (cached) {
-        const { time, data, epicUpcoming: cachedUpcoming, alwaysList: cachedAlways, fxRate: cachedFx } = JSON.parse(cached)
+        const {
+          time,
+          data,
+          epicUpcoming: cachedUpcoming,
+          alwaysList: cachedAlways,
+          fxRate: cachedFx,
+        } = JSON.parse(cached)
         if (
           time &&
           Date.now() - time < CACHE_MS &&
@@ -783,13 +815,14 @@ export default function FreeNow({
     let snapshotTimestamp = null
 
     try {
-      const [gpSnapshotRes, epicSnapshotRes, itadSnapshotRes, alwaysRes, fxRes] = await Promise.allSettled([
-        loadSnapshot('gamerpower-free-games'),
-        loadSnapshot('epic-free-games'),
-        loadSnapshot('itad-deals'),
-        loadSnapshot('always-free-games'),
-        loadSnapshot('fx-rates'),
-      ])
+      const [gpSnapshotRes, epicSnapshotRes, itadSnapshotRes, alwaysRes, fxRes] =
+        await Promise.allSettled([
+          loadSnapshot('gamerpower-free-games'),
+          loadSnapshot('epic-free-games'),
+          loadSnapshot('itad-deals'),
+          loadSnapshot('always-free-games'),
+          loadSnapshot('fx-rates'),
+        ])
 
       if (fxRes.status === 'fulfilled' && fxRes.value) {
         const rate = Number(fxRes.value?.rates?.INR)
@@ -903,6 +936,23 @@ export default function FreeNow({
     return games.filter((game) => isActive(game, now) && !isMobile(game))
   }, [games, now])
 
+  const endingTodayHighlight = useMemo(() => {
+    let best = null
+    let bestEnd = Infinity
+    for (const game of activeClaimGames) {
+      const rawEnd = game?.end_date || game?.endDate
+      if (!rawEnd || rawEnd === 'N/A') continue
+      const ms = Date.parse(String(rawEnd).includes('T') ? rawEnd : String(rawEnd).replace(' ', 'T') + 'Z')
+      if (!Number.isFinite(ms)) continue
+      const diff = ms - now
+      if (diff > 0 && diff <= 24 * 60 * 60 * 1000 && ms < bestEnd) {
+        best = game
+        bestEnd = ms
+      }
+    }
+    return best
+  }, [activeClaimGames, now])
+
   const typeCounts = useMemo(() => {
     const counts = { games: 0, dlc: 0, early: 0 }
     for (const g of activeClaimGames) {
@@ -935,7 +985,8 @@ export default function FreeNow({
     return sortFreeGames(result, sort, now)
   }, [claimTabGames, store, showOwned, sort, now, ownedTitles])
 
-  const activeClaimPage = claimType === 'dlc' ? dlcPage : claimType === 'early' ? earlyPage : gamesPage
+  const activeClaimPage =
+    claimType === 'dlc' ? dlcPage : claimType === 'early' ? earlyPage : gamesPage
   const pagedClaim = useMemo(
     () => paginateFreeItems(filteredClaimGames, activeClaimPage, FREE_PAGE_SIZE),
     [filteredClaimGames, activeClaimPage]
@@ -1025,14 +1076,16 @@ export default function FreeNow({
   }
 
   const hasAlwaysFilters = Boolean(
-    alwaysSearch.trim() || alwaysGenre !== 'all' || alwaysPlatform !== 'all' || alwaysSort !== 'newest'
+    alwaysSearch.trim() ||
+      alwaysGenre !== 'all' ||
+      alwaysPlatform !== 'all' ||
+      alwaysSort !== 'newest'
   )
 
-  // Dynamic header titles (Part 4: distinct non-repetitive headings)
   const tabMeta = {
-    claim: { kicker: 'Free now', first: 'Claim', rest: 'Now' },
+    claim: { kicker: 'FREE NOW', first: 'Claim', rest: 'Now' },
     coming: { kicker: 'Epic schedule', first: 'Free Games', rest: 'Coming Next' },
-    always: { kicker: 'Free to play', first: 'Always', rest: 'Free' },
+    always: { kicker: 'FREE TO PLAY', first: 'Always', rest: 'Free' },
   }
   const currentMeta = tabMeta[tab] || tabMeta.claim
 
@@ -1053,480 +1106,500 @@ export default function FreeNow({
   }, [lastUpdated, now])
 
   return (
-    <section className="free-page-redesign" data-testid="free-page">
-      {/* ─── Header ─── */}
-      <header className="free-header">
-        <div className="free-header__titles">
-          <span className="lr-section-heading__kicker">{currentMeta.kicker}</span>
-          <div className="free-header__title-row">
-            <h1>
-              {currentMeta.first} <em>{currentMeta.rest}</em>
-            </h1>
-            {loading && tabCounts[tab] === 0 ? (
-              <span className="lr-skeleton free-count-skeleton" aria-label="Loading count" />
-            ) : (
-              <span className="free-count-badge">{tabCounts[tab]} games</span>
-            )}
+    <section className="fn-page" data-testid="free-page">
+      <div className="fn-inner">
+        {/* Header */}
+        <header className="fn-header">
+          <div>
+            <p className="fn-eyebrow">{currentMeta.kicker}</p>
+            <div className="fn-title-row">
+              <h1 className="fn-heading">
+                {currentMeta.first} <em>{currentMeta.rest}</em>
+              </h1>
+              {loading && tabCounts[tab] === 0 ? (
+                <SkeletonBlock width="76px" height="28px" radius="999px" />
+              ) : (
+                <span className="fn-count-pill">{tabCounts[tab]} games</span>
+              )}
+            </div>
+            {formattedUpdatedAgo && <p className="fn-updated">{formattedUpdatedAgo}</p>}
           </div>
-          {formattedUpdatedAgo && (
-            <p className="free-header__sub">{formattedUpdatedAgo}</p>
-          )}
-        </div>
 
-        {/* ─── Navigation Tabs ─── */}
-        <div className="free-tabs" role="tablist" aria-label="Free games categories">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'claim'}
-            className={`free-tab ${tab === 'claim' ? 'is-active' : ''}`}
-            onClick={() => handleTabSelect('claim')}
-          >
-            Claim now
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'coming'}
-            className={`free-tab ${tab === 'coming' ? 'is-active' : ''}`}
-            onClick={() => handleTabSelect('coming')}
-          >
-            Coming Next
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'always'}
-            className={`free-tab ${tab === 'always' ? 'is-active' : ''}`}
-            onClick={() => handleTabSelect('always')}
-          >
-            Always free
-          </button>
-        </div>
-      </header>
-
-      {/* ─── Slim Telegram Strip ─── */}
-      {!telegramConnected && !telegramDismissed && (
-        <aside className="free-telegram-strip" aria-label="Telegram alerts notice">
-          <div className="free-telegram-strip__left">
-            <span className="free-telegram-strip__icon">
-              <TelegramIcon />
-            </span>
-            <span className="free-telegram-strip__text">
-              Get free-game alerts straight to Telegram so you never miss a giveaway.
-            </span>
-          </div>
-          <div className="free-telegram-strip__actions">
+          <div className="fn-tabs" role="tablist" aria-label="Free games categories">
             <button
               type="button"
-              className="wr-cta free-telegram-strip__btn"
-              onClick={() => onNavigate('account')}
+              role="tab"
+              aria-selected={tab === 'claim'}
+              className={`fn-sg ${tab === 'claim' ? 'is-active' : ''}`}
+              onClick={() => handleTabSelect('claim')}
             >
-              Connect Telegram
+              Claim now
             </button>
             <button
               type="button"
-              className="wr-icon-btn wr-icon-btn--sm"
-              onClick={dismissTelegram}
-              aria-label="Dismiss Telegram prompt"
+              role="tab"
+              aria-selected={tab === 'coming'}
+              className={`fn-sg ${tab === 'coming' ? 'is-active' : ''}`}
+              onClick={() => handleTabSelect('coming')}
             >
-              <CloseIcon size={16} />
+              Coming Next
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'always'}
+              className={`fn-sg ${tab === 'always' ? 'is-active' : ''}`}
+              onClick={() => handleTabSelect('always')}
+            >
+              Always free
             </button>
           </div>
-        </aside>
-      )}
+        </header>
 
-      {/* ─── TAB 1: CLAIM NOW ─── */}
-      {tab === 'claim' && (
-        <div ref={claimSectionRef} className="free-section-anchor">
-          <div className="free-toolbar">
-            <div className="free-tabs free-type-tabs" role="tablist" aria-label="Offer type">
-              {CLAIM_TYPE_TABS.map((t) => (
-                <button
-                  key={t.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={claimType === t.value}
-                  className={`free-tab ${claimType === t.value ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setClaimType(t.value)
-                    setStore('all')
-                    syncUrlParams({ claimType: t.value, store: 'all' })
-                  }}
-                >
-                  {t.label}
-                  {loading && typeCounts[t.value] === 0 ? (
-                    <span className="lr-skeleton free-tab-count-skeleton" aria-hidden="true" />
-                  ) : (
-                    <span className="free-tab__count">{typeCounts[t.value]}</span>
-                  )}
-                </button>
-              ))}
+        {/* Urgent Ending Today Banner */}
+        {tab === 'claim' && endingTodayHighlight && (
+          <div className="fn-urgent-banner" role="region" aria-label="Ending today highlight">
+            <div className="fn-urgent-banner__copy">
+              <span className="fn-urgent-banner__dot" aria-hidden="true" />
+              <span className="fn-urgent-banner__kicker">ENDING TODAY</span>
+              <span>
+                <strong className="fn-urgent-banner__title">
+                  {cleanTitle(endingTodayHighlight.title)}
+                </strong>{' '}
+                is free on {normalizeStore(endingTodayHighlight)} only for a few more hours.
+              </span>
             </div>
-
-            <div className="free-filter-row">
-              {visibleStoreChips.map((chip) => (
-                <button
-                  key={chip.value}
-                  type="button"
-                  className={`wr-chip ${store === chip.value ? 'is-active' : ''}`}
-                  onClick={() => handleStoreSelect(chip.value)}
-                >
-                  {chip.label}
-                </button>
-              ))}
-
-              <CustomSelect
-                options={SORT_OPTIONS}
-                value={sort}
-                ariaLabel="Sort free games"
-                prefixLabel="Sort:"
-                className="free-sort-dropdown"
-                onChange={(nextSort) => handleSortSelect(nextSort)}
-              />
-            </div>
-
-            {(hiddenOwnedCount > 0 || store !== 'all' || sort !== 'ending' || showOwned) && (
-              <div className="free-filter-row free-filter-row--meta">
-                {hiddenOwnedCount > 0 && (
-                  <div className="free-owned-toggle-line">
-                    <span>{hiddenOwnedCount} owned {hiddenOwnedCount === 1 ? 'game' : 'games'} hidden</span>
-                    <button
-                      type="button"
-                      className="free-owned-toggle-btn"
-                      onClick={() => setShowOwned(!showOwned)}
-                      aria-pressed={showOwned}
-                    >
-                      {showOwned ? 'Hide' : 'Show'}
-                    </button>
-                  </div>
-                )}
-
-                {(store !== 'all' || sort !== 'ending' || showOwned) && (
-                  <button
-                    type="button"
-                    className="free-active-reset-btn"
-                    onClick={() => {
-                      handleStoreSelect('all')
-                      handleSortSelect('ending')
-                      setShowOwned(false)
-                    }}
-                    title="Reset filters to default"
-                  >
-                    <RotateCcwIcon size={12} strokeWidth={2.5} />
-                    Reset filters
-                  </button>
-                )}
-              </div>
-            )}
+            <a
+              href={resolveClaimUrl(endingTodayHighlight)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="fn-cta fn-urgent-banner__cta"
+            >
+              Claim now <ExternalLinkIcon size={16} aria-hidden="true" />
+            </a>
           </div>
+        )}
 
-          {error && (
-            <div className="free-error-box" role="alert">
-              <p>{error}</p>
-              <button type="button" onClick={loadData} className="free-retry-btn">
-                Retry
+        {/* Slim Telegram Strip */}
+        {!telegramConnected && !telegramDismissed && (
+          <aside className="fn-telegram-strip" aria-label="Telegram alerts notice">
+            <div className="fn-telegram-strip__left">
+              <span className="fn-telegram-strip__icon">
+                <TelegramIcon />
+              </span>
+              <span>
+                Get free-game alerts straight to Telegram so you never miss a giveaway.
+              </span>
+            </div>
+            <div className="fn-telegram-strip__actions">
+              <button
+                type="button"
+                className="fn-telegram-strip__btn"
+                onClick={() => onNavigate('account')}
+              >
+                Connect Telegram
+              </button>
+              <button
+                type="button"
+                className="fn-telegram-strip__close"
+                onClick={dismissTelegram}
+                aria-label="Dismiss Telegram prompt"
+              >
+                <CloseIcon size={16} />
               </button>
             </div>
-          )}
+          </aside>
+        )}
 
-          {loading && games.length === 0 ? (
-            <div className="free-grid" aria-busy="true">
-              {Array.from({ length: FREE_PAGE_SIZE }).map((_, i) => (
-                <FreeCard key={`claim-skel-${i}`} loading />
-              ))}
-            </div>
-          ) : pagedClaim.items.length > 0 ? (
-            <>
-              <div className="free-grid">
-                {pagedClaim.items.map((game) => (
-                  <FreeCard
-                    key={game.id || game.title}
-                    game={game}
-                    now={now}
-                    fxRate={fxRate}
-                    getGameActions={getGameActions}
-                    onGameOpen={onGameOpen}
+        {/* TAB 1: CLAIM NOW */}
+        {tab === 'claim' && (
+          <div ref={claimSectionRef}>
+            <div className="fn-toolbar">
+              <div className="fn-toolbar__top">
+                <div className="fn-toolbar__left">
+                  <div className="fn-type-track" role="tablist" aria-label="Offer type">
+                    {CLAIM_TYPE_TABS.map((t) => (
+                      <button
+                        key={t.value}
+                        type="button"
+                        role="tab"
+                        aria-selected={claimType === t.value}
+                        className={`fn-sg fn-sg--sm ${claimType === t.value ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setClaimType(t.value)
+                          setStore('all')
+                          syncUrlParams({ claimType: t.value, store: 'all' })
+                        }}
+                      >
+                        <span>{t.label}</span>
+                        {loading && typeCounts[t.value] === 0 ? (
+                          <SkeletonBlock width="20px" height="14px" radius="999px" />
+                        ) : (
+                          <span className="fn-sg__count">{typeCounts[t.value]}</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+
+                  <span className="fn-divider" aria-hidden="true" />
+
+                  {visibleStoreChips.map((chip) => (
+                    <button
+                      key={chip.value}
+                      type="button"
+                      className={`fn-chip ${store === chip.value ? 'is-active' : ''}`}
+                      onClick={() => handleStoreSelect(chip.value)}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="fn-sort">
+                  <CustomSelect
+                    options={SORT_OPTIONS}
+                    value={sort}
+                    ariaLabel="Sort free games"
+                    prefixLabel="Sort:"
+                    onChange={(nextSort) => handleSortSelect(nextSort)}
                   />
+                </div>
+              </div>
+
+              {(hiddenOwnedCount > 0 || store !== 'all' || sort !== 'ending' || showOwned) && (
+                <div className="fn-toolbar__meta">
+                  {hiddenOwnedCount > 0 && (
+                    <span>
+                      {hiddenOwnedCount} owned {hiddenOwnedCount === 1 ? 'game' : 'games'} hidden ·{' '}
+                      <button
+                        type="button"
+                        className="fn-meta-link"
+                        onClick={() => setShowOwned(!showOwned)}
+                        aria-pressed={showOwned}
+                      >
+                        {showOwned ? 'Hide' : 'Show'}
+                      </button>
+                    </span>
+                  )}
+
+                  {(store !== 'all' || sort !== 'ending' || showOwned) && (
+                    <button
+                      type="button"
+                      className="fn-reset-link"
+                      onClick={() => {
+                        handleStoreSelect('all')
+                        handleSortSelect('ending')
+                        setShowOwned(false)
+                      }}
+                      title="Reset filters to default"
+                    >
+                      <RotateCcwIcon size={12} strokeWidth={2.5} />
+                      Reset filters
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {error && (
+              <div className="fn-error" role="alert" style={{ marginTop: 20 }}>
+                <p>{error}</p>
+                <button type="button" onClick={loadData} className="fn-reset-btn">
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {loading && games.length === 0 ? (
+              <div className="fn-grid" aria-busy="true" style={{ marginTop: 20 }}>
+                {Array.from({ length: FREE_PAGE_SIZE }).map((_, i) => (
+                  <FreeCard key={`claim-skel-${i}`} loading />
                 ))}
               </div>
-              <Pagination
-                currentPage={pagedClaim.currentPage}
-                totalPages={pagedClaim.totalPages}
-                onPageChange={handleClaimPageChange}
-                ariaLabel={`${claimType} giveaways pagination`}
-                showFirstLast
-                showGoTo
-              />
-            </>
-          ) : (
-            !loading &&
-            !error && (
-              <div className="free-empty-state">
-                <h3 className="free-empty-title">No free games in this filter</h3>
-                <p className="free-empty-desc">
-                  Try switching store chips to &ldquo;All&rdquo; or reveal your owned games.
-                </p>
-                <button
-                  type="button"
-                  className="free-reset-btn"
-                  onClick={() => {
-                    handleStoreSelect('all')
-                    setShowOwned(true)
-                  }}
-                >
+            ) : pagedClaim.items.length > 0 ? (
+              <>
+                <div className="fn-grid" style={{ marginTop: 20 }}>
+                  {pagedClaim.items.map((game) => (
+                    <FreeCard
+                      key={game.id || game.title}
+                      game={game}
+                      now={now}
+                      fxRate={fxRate}
+                      getGameActions={getGameActions}
+                      onGameOpen={onGameOpen}
+                    />
+                  ))}
+                </div>
+                <Pagination
+                  currentPage={pagedClaim.currentPage}
+                  totalPages={pagedClaim.totalPages}
+                  onPageChange={handleClaimPageChange}
+                  ariaLabel={`${claimType} giveaways pagination`}
+                  showFirstLast
+                  showGoTo
+                />
+              </>
+            ) : (
+              !loading &&
+              !error && (
+                <div className="fn-empty" style={{ marginTop: 20 }}>
+                  <h3>No free games in this filter</h3>
+                  <p>Try switching store chips to &ldquo;All&rdquo; or reveal your owned games.</p>
+                  <button
+                    type="button"
+                    className="fn-reset-btn"
+                    onClick={() => {
+                      handleStoreSelect('all')
+                      setShowOwned(true)
+                    }}
+                  >
+                    Reset filters
+                  </button>
+                </div>
+              )
+            )}
+          </div>
+        )}
+
+        {/* TAB 2: FREE GAMES COMING NEXT */}
+        {tab === 'coming' && (
+          <div ref={comingSectionRef}>
+            {loading && comingGames.length === 0 ? (
+              <div className="fn-grid" aria-busy="true">
+                {Array.from({ length: FREE_PAGE_SIZE }).map((_, i) => (
+                  <ComingSoonCard key={`coming-skel-${i}`} loading />
+                ))}
+              </div>
+            ) : pagedComing.items.length > 0 ? (
+              <>
+                <div className="fn-grid">
+                  {pagedComing.items.map((game) => (
+                    <ComingSoonCard
+                      key={game.id || game.title}
+                      game={game}
+                      now={now}
+                      getGameActions={getGameActions}
+                      onGameOpen={onGameOpen}
+                    />
+                  ))}
+                </div>
+                <Pagination
+                  currentPage={pagedComing.currentPage}
+                  totalPages={pagedComing.totalPages}
+                  onPageChange={handleComingPageChange}
+                  ariaLabel="Coming next pagination"
+                  showFirstLast
+                  showGoTo
+                />
+              </>
+            ) : (
+              <div className="fn-empty">
+                <h3>No upcoming giveaways confirmed</h3>
+                <p>Epic Games announces upcoming free games weekly. Check back on Thursday!</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 3: ALWAYS FREE */}
+        {tab === 'always' && (
+          <div ref={alwaysSectionRef}>
+            <div className="fn-toolbar">
+              <div className="fn-always-row">
+                <div className="fn-always-search">
+                  <SearchIcon size={16} />
+                  <input
+                    type="text"
+                    value={alwaysSearchInput}
+                    onChange={(e) => setAlwaysSearchInput(e.target.value)}
+                    placeholder={`Search ${alwaysGames.length || 416} free games`}
+                    aria-label="Search always-free games"
+                  />
+                  {alwaysSearchInput && (
+                    <button
+                      type="button"
+                      className="fn-search-clear"
+                      onClick={() => {
+                        setAlwaysSearchInput('')
+                        setAlwaysSearch('')
+                        setAlwaysPage(1)
+                        syncUrlParams({ alwaysSearch: '', alwaysPage: 1 })
+                      }}
+                      aria-label="Clear search"
+                    >
+                      <CloseIcon size={14} />
+                    </button>
+                  )}
+                </div>
+
+                <div className="fn-sort">
+                  <CustomSelect
+                    options={alwaysGenresList}
+                    value={alwaysGenre}
+                    ariaLabel="Filter by genre"
+                    onChange={(nextGenre) => {
+                      setAlwaysGenre(nextGenre)
+                      setAlwaysPage(1)
+                      syncUrlParams({ alwaysGenre: nextGenre, alwaysPage: 1 })
+                    }}
+                  />
+                </div>
+
+                <div className="fn-sort">
+                  <CustomSelect
+                    options={ALWAYS_PLATFORM_OPTIONS}
+                    value={alwaysPlatform}
+                    ariaLabel="Filter by platform"
+                    onChange={(nextPlatform) => {
+                      setAlwaysPlatform(nextPlatform)
+                      setAlwaysPage(1)
+                      syncUrlParams({ alwaysPlatform: nextPlatform, alwaysPage: 1 })
+                    }}
+                  />
+                </div>
+
+                <div className="fn-sort">
+                  <CustomSelect
+                    options={ALWAYS_SORT_OPTIONS}
+                    value={alwaysSort}
+                    ariaLabel="Sort always-free games"
+                    prefixLabel="Sort:"
+                    onChange={(nextSort) => {
+                      setAlwaysSort(nextSort)
+                      setAlwaysPage(1)
+                      syncUrlParams({ alwaysSort: nextSort, alwaysPage: 1 })
+                    }}
+                  />
+                </div>
+
+                <span className="fn-always-count" aria-live="polite">
+                  {filteredAlwaysGames.length}{' '}
+                  {filteredAlwaysGames.length === 1 ? 'game' : 'games'}
+                </span>
+              </div>
+
+              {hasAlwaysFilters && (
+                <div className="fn-active-filters" aria-label="Active filters">
+                  {alwaysSearch.trim() && (
+                    <button
+                      type="button"
+                      className="fn-filter-pill"
+                      onClick={() => {
+                        setAlwaysSearchInput('')
+                        setAlwaysSearch('')
+                        setAlwaysPage(1)
+                        syncUrlParams({ alwaysSearch: '', alwaysPage: 1 })
+                      }}
+                    >
+                      <span>Search: &ldquo;{alwaysSearch.trim()}&rdquo;</span>
+                      <CloseIcon size={12} />
+                    </button>
+                  )}
+                  {alwaysGenre !== 'all' && (
+                    <button
+                      type="button"
+                      className="fn-filter-pill"
+                      onClick={() => {
+                        setAlwaysGenre('all')
+                        setAlwaysPage(1)
+                        syncUrlParams({ alwaysGenre: 'all', alwaysPage: 1 })
+                      }}
+                    >
+                      <span>Genre: {alwaysGenre}</span>
+                      <CloseIcon size={12} />
+                    </button>
+                  )}
+                  {alwaysPlatform !== 'all' && (
+                    <button
+                      type="button"
+                      className="fn-filter-pill"
+                      onClick={() => {
+                        setAlwaysPlatform('all')
+                        setAlwaysPage(1)
+                        syncUrlParams({ alwaysPlatform: 'all', alwaysPage: 1 })
+                      }}
+                    >
+                      <span>Platform: {alwaysPlatform === 'pc' ? 'PC' : 'Browser'}</span>
+                      <CloseIcon size={12} />
+                    </button>
+                  )}
+                  {alwaysSort !== 'newest' && (
+                    <button
+                      type="button"
+                      className="fn-filter-pill"
+                      onClick={() => {
+                        setAlwaysSort('newest')
+                        setAlwaysPage(1)
+                        syncUrlParams({ alwaysSort: 'newest', alwaysPage: 1 })
+                      }}
+                    >
+                      <span>
+                        Sort: {ALWAYS_SORT_OPTIONS.find((o) => o.value === alwaysSort)?.label}
+                      </span>
+                      <CloseIcon size={12} />
+                    </button>
+                  )}
+                  <button type="button" className="fn-reset-link" onClick={resetAlwaysFilters}>
+                    Clear all
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {loading && alwaysGames.length === 0 ? (
+              <div className="fn-grid" aria-busy="true" style={{ marginTop: 20 }}>
+                {Array.from({ length: FREE_PAGE_SIZE }).map((_, i) => (
+                  <AlwaysFreeCard key={`always-skel-${i}`} loading />
+                ))}
+              </div>
+            ) : pagedAlways.items.length > 0 ? (
+              <>
+                <div className="fn-grid" style={{ marginTop: 20 }}>
+                  {pagedAlways.items.map((game) => (
+                    <AlwaysFreeCard
+                      key={game.id || game.title}
+                      game={game}
+                      onGameOpen={onGameOpen}
+                    />
+                  ))}
+                </div>
+
+                <Pagination
+                  currentPage={pagedAlways.currentPage}
+                  totalPages={pagedAlways.totalPages}
+                  onPageChange={handleAlwaysPageChange}
+                  ariaLabel="Always free games pagination"
+                  showFirstLast
+                  showGoTo
+                />
+              </>
+            ) : (
+              <div className="fn-empty" style={{ marginTop: 20 }}>
+                <h3>
+                  {alwaysSearch.trim()
+                    ? `No games match '${alwaysSearch.trim()}'`
+                    : 'No always-free games found'}
+                </h3>
+                <p>Try adjusting your search, genre, or platform filters.</p>
+                <button type="button" className="fn-reset-btn" onClick={resetAlwaysFilters}>
                   Reset filters
                 </button>
               </div>
-            )
-          )}
-        </div>
-      )}
-
-      {/* ─── TAB 2: FREE GAMES COMING NEXT ─── */}
-      {tab === 'coming' && (
-        <div ref={comingSectionRef} className="free-section-anchor">
-          {loading && comingGames.length === 0 ? (
-            <div className="free-grid free-grid--coming" aria-busy="true">
-              {Array.from({ length: FREE_PAGE_SIZE }).map((_, i) => (
-                <ComingSoonCard key={`coming-skel-${i}`} loading />
-              ))}
-            </div>
-          ) : pagedComing.items.length > 0 ? (
-            <>
-              <div className="free-grid free-grid--coming">
-                {pagedComing.items.map((game) => (
-                  <ComingSoonCard
-                    key={game.id || game.title}
-                    game={game}
-                    now={now}
-                    getGameActions={getGameActions}
-                    onGameOpen={onGameOpen}
-                  />
-                ))}
-              </div>
-              <Pagination
-                currentPage={pagedComing.currentPage}
-                totalPages={pagedComing.totalPages}
-                onPageChange={handleComingPageChange}
-                ariaLabel="Coming next pagination"
-                showFirstLast
-                showGoTo
-              />
-            </>
-          ) : (
-            <div className="free-empty-state">
-              <h3 className="free-empty-title">No upcoming giveaways confirmed</h3>
-              <p className="free-empty-desc">
-                Epic Games announces upcoming free games weekly. Check back on Thursday!
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ─── TAB 3: ALWAYS FREE ─── */}
-      {tab === 'always' && (
-        <div ref={alwaysSectionRef} className="free-section-anchor">
-          <div className="free-toolbar free-toolbar--always-upgraded">
-            <div className="free-always-controls-row">
-              <div className="wr-input free-always-search">
-                <SearchIcon size={16} />
-                <input
-                  type="text"
-                  value={alwaysSearchInput}
-                  onChange={(e) => setAlwaysSearchInput(e.target.value)}
-                  placeholder={`Search ${alwaysGames.length || 416} free games`}
-                  aria-label="Search always-free games"
-                />
-                {alwaysSearchInput && (
-                  <button
-                    type="button"
-                    className="free-search-clear"
-                    onClick={() => {
-                      setAlwaysSearchInput('')
-                      setAlwaysSearch('')
-                      setAlwaysPage(1)
-                      syncUrlParams({ alwaysSearch: '', alwaysPage: 1 })
-                    }}
-                    aria-label="Clear search"
-                  >
-                    <CloseIcon size={14} />
-                  </button>
-                )}
-              </div>
-
-              <CustomSelect
-                options={alwaysGenresList}
-                value={alwaysGenre}
-                ariaLabel="Filter by genre"
-                className="free-always-dropdown"
-                onChange={(nextGenre) => {
-                  setAlwaysGenre(nextGenre)
-                  setAlwaysPage(1)
-                  syncUrlParams({ alwaysGenre: nextGenre, alwaysPage: 1 })
-                }}
-              />
-
-              <CustomSelect
-                options={ALWAYS_PLATFORM_OPTIONS}
-                value={alwaysPlatform}
-                ariaLabel="Filter by platform"
-                className="free-always-dropdown free-always-dropdown--sm"
-                onChange={(nextPlatform) => {
-                  setAlwaysPlatform(nextPlatform)
-                  setAlwaysPage(1)
-                  syncUrlParams({ alwaysPlatform: nextPlatform, alwaysPage: 1 })
-                }}
-              />
-
-              <CustomSelect
-                options={ALWAYS_SORT_OPTIONS}
-                value={alwaysSort}
-                ariaLabel="Sort always-free games"
-                prefixLabel="Sort:"
-                className="free-always-dropdown free-always-dropdown--sm"
-                onChange={(nextSort) => {
-                  setAlwaysSort(nextSort)
-                  setAlwaysPage(1)
-                  syncUrlParams({ alwaysSort: nextSort, alwaysPage: 1 })
-                }}
-              />
-
-              <span className="wr-count-pill free-always-result-count" aria-live="polite">
-                {filteredAlwaysGames.length} {filteredAlwaysGames.length === 1 ? 'game' : 'games'}
-              </span>
-            </div>
-
-            {hasAlwaysFilters && (
-              <div className="free-active-filters" aria-label="Active filters">
-                {alwaysSearch.trim() && (
-                  <button
-                    type="button"
-                    className="free-filter-pill"
-                    onClick={() => {
-                      setAlwaysSearchInput('')
-                      setAlwaysSearch('')
-                      setAlwaysPage(1)
-                      syncUrlParams({ alwaysSearch: '', alwaysPage: 1 })
-                    }}
-                  >
-                    <span>Search: &ldquo;{alwaysSearch.trim()}&rdquo;</span>
-                    <CloseIcon size={12} />
-                  </button>
-                )}
-                {alwaysGenre !== 'all' && (
-                  <button
-                    type="button"
-                    className="free-filter-pill"
-                    onClick={() => {
-                      setAlwaysGenre('all')
-                      setAlwaysPage(1)
-                      syncUrlParams({ alwaysGenre: 'all', alwaysPage: 1 })
-                    }}
-                  >
-                    <span>Genre: {alwaysGenre}</span>
-                    <CloseIcon size={12} />
-                  </button>
-                )}
-                {alwaysPlatform !== 'all' && (
-                  <button
-                    type="button"
-                    className="free-filter-pill"
-                    onClick={() => {
-                      setAlwaysPlatform('all')
-                      setAlwaysPage(1)
-                      syncUrlParams({ alwaysPlatform: 'all', alwaysPage: 1 })
-                    }}
-                  >
-                    <span>Platform: {alwaysPlatform === 'pc' ? 'PC' : 'Browser'}</span>
-                    <CloseIcon size={12} />
-                  </button>
-                )}
-                {alwaysSort !== 'newest' && (
-                  <button
-                    type="button"
-                    className="free-filter-pill"
-                    onClick={() => {
-                      setAlwaysSort('newest')
-                      setAlwaysPage(1)
-                      syncUrlParams({ alwaysSort: 'newest', alwaysPage: 1 })
-                    }}
-                  >
-                    <span>Sort: {ALWAYS_SORT_OPTIONS.find((o) => o.value === alwaysSort)?.label}</span>
-                    <CloseIcon size={12} />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="free-active-reset-btn"
-                  onClick={resetAlwaysFilters}
-                >
-                  Clear all
-                </button>
-              </div>
             )}
           </div>
+        )}
 
-          {loading && alwaysGames.length === 0 ? (
-            <div className="free-grid free-grid--always" aria-busy="true">
-              {Array.from({ length: FREE_PAGE_SIZE }).map((_, i) => (
-                <AlwaysFreeCard key={`always-skel-${i}`} loading />
-              ))}
-            </div>
-          ) : pagedAlways.items.length > 0 ? (
-            <>
-              <div className="free-grid free-grid--always">
-                {pagedAlways.items.map((game) => (
-                  <AlwaysFreeCard
-                    key={game.id || game.title}
-                    game={game}
-                    onGameOpen={onGameOpen}
-                  />
-                ))}
-              </div>
-
-              <Pagination
-                currentPage={pagedAlways.currentPage}
-                totalPages={pagedAlways.totalPages}
-                onPageChange={handleAlwaysPageChange}
-                ariaLabel="Always free games pagination"
-                showFirstLast
-                showGoTo
-              />
-            </>
-          ) : (
-            <div className="free-empty-state">
-              <h3 className="free-empty-title">
-                {alwaysSearch.trim()
-                  ? `No games match '${alwaysSearch.trim()}'`
-                  : 'No always-free games found'}
-              </h3>
-              <p className="free-empty-desc">
-                Try adjusting your search, genre, or platform filters.
-              </p>
-              <button
-                type="button"
-                className="free-reset-btn"
-                onClick={resetAlwaysFilters}
-              >
-                Reset filters
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      <footer className="free-attribution">
-        Data:{' '}
-        <a href="https://www.gamerpower.com/api-read" target="_blank" rel="noopener noreferrer">
-          GamerPower
-        </a>{' '}
-        &middot;{' '}
-        <a href="https://www.freetogame.com/api-doc" target="_blank" rel="noopener noreferrer">
-          FreeToGame
-        </a>
-      </footer>
+        <footer className="fn-attribution">
+          Data:{' '}
+          <a href="https://www.gamerpower.com/api-read" target="_blank" rel="noopener noreferrer">
+            GamerPower
+          </a>{' '}
+          &middot;{' '}
+          <a href="https://www.freetogame.com/api-doc" target="_blank" rel="noopener noreferrer">
+            FreeToGame
+          </a>
+        </footer>
+      </div>
     </section>
   )
 }

@@ -171,6 +171,21 @@
   --lr-font-xl: 24px;
   --lr-font-2xl: clamp(28px, 7vw, 44px);
   --lr-font-3xl: clamp(36px, 9vw, 64px);
+
+  /* Shared Redesign Prototype Tokens */
+  --bg-radial-top: radial-gradient(ellipse at 50% -10%, #0F2A4F 0%, #060B16 55%);
+  --surface-toolbar: #0A1222;
+  --border-subtle: #1B2740;
+  --border-control: #2A3B5E;
+  --text-secondary-ui: #C9D5EA;
+  --text-muted-ui: #8FA0BD;
+  --c-ok-ink: #04201B;
+  --c-deal-text: #FFA566;
+  --c-deal-soft: rgba(255, 138, 61, 0.15);
+  --c-manual: #A9B8D2;
+  --c-manual-soft: #16223A;
+  --card-overlay-bg: rgba(8, 14, 27, 0.72);
+  --card-badge-overlay-bg: rgba(8, 14, 27, 0.85);
 }
 
 .lr-button,
