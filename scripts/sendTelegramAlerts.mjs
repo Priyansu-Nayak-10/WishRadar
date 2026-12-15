@@ -12,13 +12,17 @@ import {
   shouldAlert,
 } from './lib/itad.mjs'
 import {
+  buildDismissedFreeAlertKeySet,
   buildSentAlertKeySet,
   buildAlertMessage,
   buildFreeGameAlertCandidates,
   buildWindowsFromSnapshots,
+  computeActionTokenExpiry,
   createRateLimiter,
+  generateActionToken,
   hasAlreadySentAlert,
   isExpiredDeal,
+  isFreeAlertDismissed,
   isOwnedTitle,
   normalizeOwnedTitle,
   normalizeTitle,
@@ -402,12 +406,13 @@ export async function runTelegramAlerts() {
   const deliveryStats = { sent: 0, retried: 0, givenUp: 0 }
   const rateLimiter = createRateLimiter({ perChatMs: 1100, minGlobalGapMs: 50 })
 
-  const [settings, connections, library, wishlistRows, sentAlerts, idCacheMap] = await Promise.all([
+  const [settings, connections, library, wishlistRows, sentAlerts, dismissedRows, idCacheMap] = await Promise.all([
     supabase('GET', 'notification_settings?select=*'),
     supabase('GET', 'telegram_connections?select=*&active=eq.true'),
     supabase('GET', 'saved_games?select=user_id,title,normalized_title,platform,list_type&list_type=eq.library'),
     supabase('GET', 'saved_games?select=id,user_id,title,normalized_title,platform,image,notify,last_alerted_at,last_alerted_discount,last_alerted_price,alert_count_this_week,alert_week_start&list_type=eq.wishlist'),
     supabase('GET', 'sent_alerts?select=*'),
+    supabase('GET', 'dismissed_free_alerts?select=user_id,game_key,window_start'),
     loadPriceIdCache(),
   ])
   if (
@@ -415,7 +420,8 @@ export async function runTelegramAlerts() {
     !Array.isArray(connections) ||
     !Array.isArray(library) ||
     !Array.isArray(wishlistRows) ||
-    !Array.isArray(sentAlerts)
+    !Array.isArray(sentAlerts) ||
+    !Array.isArray(dismissedRows)
   ) {
     throw new Error('Failed to read required alert state tables from Supabase')
   }
@@ -444,6 +450,7 @@ export async function runTelegramAlerts() {
     wishlistGamesByUser.get(game.user_id).push(game)
   }
   const sentKeys = buildSentAlertKeySet(sentAlerts)
+  const dismissedKeys = buildDismissedFreeAlertKeySet(dismissedRows)
 
   const sentInRun = new Set()
 
@@ -474,6 +481,13 @@ export async function runTelegramAlerts() {
         if (sentInRun.has(runKey)) continue
 
         const windowStart = resolveWindowStart(window)
+        if (isFreeAlertDismissed({
+          dismissedKeys,
+          userId: setting.user_id,
+          window,
+          windowStart,
+        })) continue
+
         if (hasAlreadySentAlert({
           sentKeys,
           userId: setting.user_id,
@@ -482,11 +496,46 @@ export async function runTelegramAlerts() {
           alertKind: candidate.kind,
         })) continue
 
+        let actionTokens = null
+        if (!DRY_RUN) {
+          const claimToken = generateActionToken()
+          const dismissToken = generateActionToken()
+          const expiresAt = computeActionTokenExpiry({ window, now })
+          const baseRow = {
+            user_id: setting.user_id,
+            game_key: window.game_key,
+            window_start: windowStart,
+            title: window.title,
+            platform: window.platform || '',
+            image: window.image || null,
+            source: window.source || window.store || null,
+            expires_at: expiresAt,
+          }
+          try {
+            await supabase(
+              'POST',
+              'telegram_alert_actions',
+              [
+                { ...baseRow, token: claimToken, action: 'claim' },
+                { ...baseRow, token: dismissToken, action: 'dismiss' },
+              ],
+              'return=minimal'
+            )
+            actionTokens = { claimToken, dismissToken }
+          } catch (err) {
+            console.warn(
+              `[WARN] Could not store telegram_alert_actions tokens for ${window.game_key}:`,
+              err?.message || err
+            )
+          }
+        }
+
         const payload = buildAlertMessage({
           kind: candidate.kind,
           window,
           now,
           endingHours: setting.ending_hours,
+          actionTokens,
         })
         const result = await deliverTelegramMessage({
           chatId: connection.chat_id,
@@ -680,6 +729,17 @@ export async function runTelegramAlerts() {
   )
 
   if (!DRY_RUN) {
+    try {
+      await supabase(
+        'DELETE',
+        `telegram_alert_actions?expires_at=lt.${encodeURIComponent(now.toISOString())}`,
+        undefined,
+        'return=minimal'
+      )
+    } catch (err) {
+      console.warn('[WARN] Failed to clean expired telegram_alert_actions:', err?.message || err)
+    }
+
     try {
       const finishedAt = new Date().toISOString()
       await supabase(

@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { processWebhookUpdate, verifyWebhookSecret } from './callbackHandler.mjs'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')
 const supabaseServiceKey =
@@ -48,10 +49,7 @@ Deno.serve(async (request) => {
     return new Response('Method not allowed', { status: 405 })
   }
 
-  if (
-    !webhookSecret ||
-    request.headers.get('X-Telegram-Bot-Api-Secret-Token') !== webhookSecret
-  ) {
+  if (!verifyWebhookSecret(request.headers.get('X-Telegram-Bot-Api-Secret-Token'), webhookSecret)) {
     return new Response('Unauthorized', { status: 401 })
   }
 
@@ -59,7 +57,10 @@ Deno.serve(async (request) => {
     return new Response('Supabase server configuration missing', { status: 500 })
   }
 
+  const supabase = createClient(supabaseUrl, supabaseServiceKey)
+
   let update: {
+    callback_query?: Record<string, unknown>
     message?: {
       chat?: { id: number; username?: string }
       text?: string
@@ -72,62 +73,74 @@ Deno.serve(async (request) => {
     return new Response('Invalid JSON', { status: 400 })
   }
 
-  const chat = update.message?.chat
-  const text = update.message?.text?.trim() || ''
-  const startMatch = text.match(/^\/start(?:@[\w]+)?(?:\s+(.+))?$/i)
+  const outcome = await processWebhookUpdate({
+    providedSecret: request.headers.get('X-Telegram-Bot-Api-Secret-Token'),
+    expectedSecret: webhookSecret,
+    update,
+    telegram,
+    consumeAction: async ({ token, chatId }) => {
+      const { data, error } = await supabase.rpc('consume_telegram_alert_action', {
+        p_token: token,
+        p_chat_id: chatId,
+      })
+      if (error || !Array.isArray(data) || data.length === 0) {
+        return { status: 'unknown' }
+      }
+      return data[0]
+    },
+    handleMessage: async (msgUpdate) => {
+      const chat = msgUpdate.message?.chat
+      const text = msgUpdate.message?.text?.trim() || ''
+      const startMatch = text.match(/^\/start(?:@[\w]+)?(?:\s+(.+))?$/i)
 
-  if (!chat?.id) {
-    return new Response('OK')
-  }
+      if (!chat?.id) return
+      if (isLinkAttemptRateLimited(chat.id)) return
 
-  if (isLinkAttemptRateLimited(chat.id)) {
-    return new Response('OK')
-  }
+      if (!startMatch || !startMatch[1]) {
+        await telegram('sendMessage', {
+          chat_id: chat.id,
+          text: 'Open WishRadar, choose Account, and select Connect Telegram to get a one-time link.',
+        })
+        return
+      }
 
-  if (!startMatch || !startMatch[1]) {
-    await telegram('sendMessage', {
-      chat_id: chat.id,
-      text: 'Open WishRadar, choose Account, and select Connect Telegram to get a one-time link.',
-    })
-    return new Response('OK')
-  }
+      const code = startMatch[1].trim().toUpperCase()
+      if (!/^[A-F0-9]{32}$/.test(code)) {
+        await telegram('sendMessage', {
+          chat_id: chat.id,
+          text: 'This WishRadar link is invalid or expired. Create a new one in your Account page.',
+        })
+        return
+      }
 
-  const code = startMatch[1].trim().toUpperCase()
-  if (!/^[A-F0-9]{32}$/.test(code)) {
-    await telegram('sendMessage', {
-      chat_id: chat.id,
-      text: 'This WishRadar link is invalid or expired. Create a new one in your Account page.',
-    })
-    return new Response('OK')
-  }
+      const { data: userId, error: linkError } = await supabase.rpc('consume_telegram_link_code', {
+        p_code: code,
+        p_chat_id: String(chat.id),
+        p_username: chat.username || null,
+      })
 
-  const supabase = createClient(supabaseUrl, supabaseServiceKey)
-  const { data: userId, error: linkError } = await supabase.rpc('consume_telegram_link_code', {
-    p_code: code,
-    p_chat_id: String(chat.id),
-    p_username: chat.username || null,
+      if (linkError) {
+        await telegram('sendMessage', {
+          chat_id: chat.id,
+          text: 'WishRadar could not verify this link. Please try again.',
+        })
+        return
+      }
+
+      if (!userId) {
+        await telegram('sendMessage', {
+          chat_id: chat.id,
+          text: 'This WishRadar link is invalid or expired. Create a new one in your Account page.',
+        })
+        return
+      }
+
+      await telegram('sendMessage', {
+        chat_id: chat.id,
+        text: 'Telegram connected successfully to WishRadar. Free-game alerts are ready to be configured.',
+      })
+    },
   })
 
-  if (linkError) {
-    await telegram('sendMessage', {
-      chat_id: chat.id,
-      text: 'WishRadar could not verify this link. Please try again.',
-    })
-    return new Response('OK')
-  }
-
-  if (!userId) {
-    await telegram('sendMessage', {
-      chat_id: chat.id,
-      text: 'This WishRadar link is invalid or expired. Create a new one in your Account page.',
-    })
-    return new Response('OK')
-  }
-
-  await telegram('sendMessage', {
-    chat_id: chat.id,
-    text: 'Telegram connected successfully to WishRadar. Free-game alerts are ready to be configured.',
-  })
-
-  return new Response('OK')
+  return new Response(outcome.body, { status: outcome.status })
 })

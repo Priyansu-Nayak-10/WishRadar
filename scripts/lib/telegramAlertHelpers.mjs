@@ -314,6 +314,54 @@ export function buildSentAlertKeySet(sentAlerts = []) {
   return set
 }
 
+export function generateActionToken() {
+  const bytes = new Uint8Array(16) // 128 bits
+  globalThis.crypto.getRandomValues(bytes)
+  let binary = ''
+  for (const b of bytes) binary += String.fromCharCode(b)
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+export function computeActionTokenExpiry({ window, now = new Date() } = {}) {
+  const endMs = window?.end_at ? Date.parse(window.end_at) : NaN
+  if (Number.isFinite(endMs)) {
+    return new Date(endMs + 24 * 60 * 60 * 1000).toISOString()
+  }
+  const nowMs = now instanceof Date ? now.getTime() : Date.parse(now)
+  const baseMs = Number.isFinite(nowMs) ? nowMs : Date.now()
+  return new Date(baseMs + 14 * 24 * 60 * 60 * 1000).toISOString()
+}
+
+export function buildDismissedFreeAlertKeySet(dismissedRows = []) {
+  const set = new Set()
+  for (const row of dismissedRows || []) {
+    if (!row) continue
+    const ws = normalizeWindowStart(row.window_start)
+    set.add(`${row.user_id}|${row.game_key}|${ws}`)
+  }
+  return set
+}
+
+export function isFreeAlertDismissed({ dismissedKeys, userId, window, windowStart }) {
+  if (!dismissedKeys || !window) return false
+  const windowStarts = [normalizeWindowStart(windowStart)]
+  if (window.end_at) {
+    const legacyEndStart = normalizeWindowStart(window.end_at)
+    if (!windowStarts.includes(legacyEndStart)) {
+      windowStarts.push(legacyEndStart)
+    }
+  }
+  const keys = [window.game_key, ...(window.legacy_keys || [])]
+  for (const ws of windowStarts) {
+    for (const key of keys) {
+      if (dismissedKeys.has(`${userId}|${key}|${ws}`)) {
+        return true
+      }
+    }
+  }
+  return false
+}
+
 export function hasAlreadySentAlert({ sentKeys, userId, window, windowStart, alertKind }) {
   if (!sentKeys || !window) return false
   const windowStarts = [normalizeWindowStart(windowStart)]
@@ -565,6 +613,13 @@ export function buildAlertMessage(alert) {
   const buttons = []
   if (storeUrl) buttons.push({ text: isDeal ? 'View deal' : 'Claim now', url: storeUrl })
   buttons.push({ text: 'Open WishRadar', url: 'https://wishradar.vercel.app' })
+  const inlineKeyboard = [buttons]
+  if (!isDeal && alert?.actionTokens?.claimToken && alert?.actionTokens?.dismissToken) {
+    inlineKeyboard.push([
+      { text: 'I claimed it', callback_data: `c:${alert.actionTokens.claimToken}` },
+      { text: 'Not interested', callback_data: `n:${alert.actionTokens.dismissToken}` },
+    ])
+  }
   const text = buildMessageText({
     alert: { ...alert, kind, window, now },
     title,
@@ -579,7 +634,7 @@ export function buildAlertMessage(alert) {
     photo: image,
     text,
     parseMode: 'HTML',
-    replyMarkup: { inline_keyboard: [buttons] },
+    replyMarkup: { inline_keyboard: inlineKeyboard },
     buttonLabel: buttons[0].text,
     urlHost: getUrlHost(storeUrl || buttons[0].url),
   }
