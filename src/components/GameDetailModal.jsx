@@ -12,11 +12,11 @@ import {
   StarIcon,
   InfoIcon,
   AlertTriangleIcon,
-  ClockIcon,
 } from './icons'
 import { resolveGameOffer, fetchLiveItadPrice } from '../lib/gameOffer'
 import { fetchGamePriceHistory, isValidItadUuid } from '../lib/priceHistory'
 import PriceHistorySection from './PriceHistorySection'
+import CustomSelect from './CustomSelect'
 import { fetchItadSearch } from '../lib/discoverApi'
 import { extractBaseTitle } from '../lib/itadSearch'
 import { titleKey } from '../lib/wishlistAlerts'
@@ -24,6 +24,22 @@ import { formatTimeLeft } from '../lib/freeGames'
 import { formatDealExpiry, formatDealPrice } from '../lib/dealsData'
 
 const VISIBLE_STORES_CAP = 8
+
+const STORE_SORT_OPTIONS = [
+  { label: 'Lowest price first', value: 'price-asc' },
+  { label: 'Highest discount', value: 'discount-desc' },
+  { label: 'Store A–Z', value: 'name-asc' },
+]
+
+function getStoreMonogram(storeName = '') {
+  const clean = String(storeName || '').trim()
+  if (!clean) return 'ST'
+  const words = clean.split(/[\s-]+/).filter(Boolean)
+  if (words.length >= 2) {
+    return `${words[0][0]}${words[1][0]}`.toUpperCase()
+  }
+  return clean.slice(0, 2).toUpperCase()
+}
 
 export default function GameDetailModal({
   game,
@@ -41,6 +57,7 @@ export default function GameDetailModal({
   const [priceHistoryError, setPriceHistoryError] = useState(null)
   const [historyRetryCount, setHistoryRetryCount] = useState(0)
   const [showAllStores, setShowAllStores] = useState(false)
+  const [storeSort, setStoreSort] = useState('price-asc')
 
   useEffect(() => {
     setActiveGame(game)
@@ -49,6 +66,7 @@ export default function GameDetailModal({
     setPriceHistory(null)
     setPriceHistoryError(null)
     setShowAllStores(false)
+    setStoreSort('price-asc')
   }, [game])
 
   const [livePrice, setLivePrice] = useState(null)
@@ -270,10 +288,25 @@ export default function GameDetailModal({
     return max || 1
   }, [storePrices])
 
+  const sortedStorePrices = useMemo(() => {
+    const list = [...storePrices]
+    if (storeSort === 'discount-desc') {
+      list.sort((a, b) => (Number(b?.cut || 0) - Number(a?.cut || 0)) || (Number(a?.price || 0) - Number(b?.price || 0)))
+    } else if (storeSort === 'name-asc') {
+      list.sort((a, b) => String(a?.store || '').localeCompare(String(b?.store || '')))
+    }
+    return list
+  }, [storePrices, storeSort])
+
+  const onSaleStoreCount = useMemo(
+    () => storePrices.filter((s) => Number(s?.cut || 0) > 0).length,
+    [storePrices]
+  )
+
   const visibleStores = showAllStores
-    ? storePrices
-    : storePrices.slice(0, VISIBLE_STORES_CAP)
-  const hiddenStoresCount = Math.max(0, storePrices.length - VISIBLE_STORES_CAP)
+    ? sortedStorePrices
+    : sortedStorePrices.slice(0, VISIBLE_STORES_CAP)
+  const hiddenStoresCount = Math.max(0, sortedStorePrices.length - VISIBLE_STORES_CAP)
 
   // 5. Game actions (Wishlist and Owned state)
   const actions = useMemo(() => {
@@ -492,15 +525,15 @@ export default function GameDetailModal({
             )}
 
             {/* Best Price Box */}
-            <div className="gdm-price-box">
+            <div className={`gdm-price-box ${(isDealOrPrice || isFree) ? 'is-active' : ''}`}>
               {livePriceLoading ? (
                 <div aria-busy="true" aria-label="Loading price">
                   <SkeletonBlock width="140px" height="14px" radius="6px" />
                   <SkeletonBlock
                     width="190px"
-                    height="40px"
+                    height="36px"
                     radius="10px"
-                    style={{ marginTop: 10 }}
+                    style={{ marginTop: 8 }}
                   />
                 </div>
               ) : offer.type === 'console' ? (
@@ -525,12 +558,13 @@ export default function GameDetailModal({
               ) : isDealOrPrice ? (
                 <>
                   <div className="gdm-price-box__top">
-                    <span>
+                    <span className="gdm-price-box__store">
+                      <span className="gdm-price-box__dot" aria-hidden="true" />
                       BEST PRICE{offer.store ? ` · ${offer.store}` : ''}
                     </span>
                     {timerLabel && (
                       <span className="gdm-price-box__timer">
-                        <ClockIcon size={14} strokeWidth={2.2} aria-hidden="true" />
+                        <span className="gdm-pulse-dot" aria-hidden="true" />
                         <span>{timerLabel}</span>
                       </span>
                     )}
@@ -548,10 +582,13 @@ export default function GameDetailModal({
               ) : isFree ? (
                 <>
                   <div className="gdm-price-box__top">
-                    <span>FREE{offer.store ? ` · ${offer.store}` : ''}</span>
+                    <span className="gdm-price-box__store">
+                      <span className="gdm-price-box__dot" aria-hidden="true" />
+                      FREE{offer.store ? ` · ${offer.store}` : ''}
+                    </span>
                     {timerLabel && (
                       <span className="gdm-price-box__timer">
-                        <ClockIcon size={14} strokeWidth={2.2} aria-hidden="true" />
+                        <span className="gdm-pulse-dot" aria-hidden="true" />
                         <span>{timerLabel}</span>
                       </span>
                     )}
@@ -619,141 +656,196 @@ export default function GameDetailModal({
         {/* RIGHT COLUMN */}
         <div className="gdm-right">
           <div className="gdm-right__head">
-            <h2>
-              {storePrices.length > 1
-                ? `Compare ${storePrices.length} stores`
-                : storePrices.length === 1
-                  ? 'Available on 1 store'
-                  : 'Store comparison'}
-            </h2>
+            <div className="gdm-right__head-copy">
+              <div className="gdm-right__title-row">
+                <h2>
+                  {storePrices.length > 1
+                    ? `Compare ${storePrices.length} stores`
+                    : storePrices.length === 1
+                      ? 'Available on 1 store'
+                      : 'Store comparison'}
+                </h2>
+                {onSaleStoreCount > 0 && (
+                  <span className="gdm-sale-count-pill">
+                    {onSaleStoreCount} ON SALE
+                  </span>
+                )}
+              </div>
+              <p className="gdm-right__sub">
+                Official digital stores &amp; authorized PC key retailers · Prices in INR
+              </p>
+            </div>
             {storePrices.length > 0 && (
-              <span className="gdm-sort-pill">Lowest price first</span>
+              <CustomSelect
+                options={STORE_SORT_OPTIONS}
+                value={storeSort}
+                ariaLabel="Sort stores"
+                className="gdm-sort-select"
+                onChange={setStoreSort}
+              />
             )}
           </div>
 
-          {livePriceLoading && storePrices.length === 0 ? (
-            <div className="gdm-store-rows" aria-busy="true" aria-label="Loading store prices">
-              {Array.from({ length: 5 }, (_, idx) => (
-                <SkeletonBlock key={`store-skel-${idx}`} height="48px" radius="12px" />
-              ))}
-            </div>
-          ) : storePrices.length > 0 ? (
-            <>
-              <div className="gdm-store-rows" role="list">
-                {visibleStores.map((s) => {
-                  const pct = Math.max(
-                    18,
-                    Math.min(100, Math.round((Number(s.price || 0) / maxStorePrice) * 100))
-                  )
-                  return (
-                    <a
-                      key={`${s.storeId || s.store}`}
-                      href={s.url || '#'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      role="listitem"
-                      className={`gdm-row ${s.isBest ? 'is-best' : ''}`}
-                      onClick={(e) => {
-                        if (!s.url) e.preventDefault()
-                      }}
-                    >
-                      <div className="gdm-row__bar" style={{ width: `${pct}%` }} aria-hidden="true" />
-                      <span className="gdm-row__name">
-                        {s.store}
-                        {s.isBest && <span className="gdm-best-tg">BEST PRICE</span>}
-                      </span>
-                      <span className="gdm-row__pr">
-                        {s.cut > 0 && <span className="gdm-dc">-{s.cut}%</span>}
-                        <span className="gdm-row__now">{s.formattedPrice}</span>
-                        {s.formattedRegular && (
-                          <span className="gdm-row__was">{s.formattedRegular}</span>
-                        )}
-                        <ExternalLinkIcon size={16} className="gdm-row__ext" aria-hidden="true" />
-                      </span>
-                    </a>
-                  )
-                })}
+          <div className="gdm-right__content">
+            {livePriceLoading && storePrices.length === 0 ? (
+              <div className="gdm-store-rows" aria-busy="true" aria-label="Loading store prices">
+                {Array.from({ length: 5 }, (_, idx) => (
+                  <SkeletonBlock key={`store-skel-${idx}`} height="56px" radius="14px" />
+                ))}
               </div>
-
-              {hiddenStoresCount > 0 && (
-                <button
-                  type="button"
-                  className="gdm-more-btn"
-                  onClick={() => setShowAllStores((prev) => !prev)}
-                >
-                  {showAllStores
-                    ? 'Show fewer stores'
-                    : `Show ${hiddenStoresCount} more ${hiddenStoresCount === 1 ? 'store' : 'stores'}`}
-                </button>
-              )}
-            </>
-          ) : (
-            <div className="gdm-empty-stores">
-              {offer.type === 'console'
-                ? 'Live PC store comparison is unavailable for console-only titles.'
-                : 'No live PC store listings available for this title right now.'}
-            </div>
-          )}
-
-          {!editionsLoading && otherEditions.length > 0 && (
-            <>
-              <div className="gdm-section-label">OTHER EDITIONS &amp; BUNDLES</div>
-              <div className="gdm-editions">
-                {otherEditions.map((ed) => {
-                  const isBundle = ed.editionTone === 'bundle'
-                  return (
-                    <button
-                      key={ed.itadId}
-                      type="button"
-                      className={`gdm-ed ${isBundle ? 'gdm-ed--bundle' : ''}`}
-                      onClick={() => {
-                        setActiveGame(ed)
-                        setLivePrice(null)
-                        setLivePriceError(null)
-                        setShowAllStores(false)
-                      }}
-                    >
-                      <span className="gdm-ed__title">
-                        {ed.title}
-                        {ed.editionLabel && ed.editionLabel !== 'Base Game' && (
-                          <span
-                            className={`gdm-tg ${isBundle ? 'gdm-tg--bundle' : 'gdm-tg--definitive'}`}
-                          >
-                            {ed.editionLabel}
+            ) : storePrices.length > 0 ? (
+              <>
+                <div className="gdm-store-rows" role="list">
+                  {visibleStores.map((s) => {
+                    const pct = Math.max(
+                      18,
+                      Math.min(100, Math.round((Number(s.price || 0) / maxStorePrice) * 100))
+                    )
+                    const monogram = getStoreMonogram(s.store)
+                    return (
+                      <a
+                        key={`${s.storeId || s.store}`}
+                        href={s.url || '#'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        role="listitem"
+                        className={`gdm-row ${s.isBest ? 'is-best' : ''}`}
+                        onClick={(e) => {
+                          if (!s.url) e.preventDefault()
+                        }}
+                      >
+                        <div className="gdm-row__bar" style={{ width: `${pct}%` }} aria-hidden="true" />
+                        <span className="gdm-row__left">
+                          <span className={`gdm-row__monogram ${s.isBest ? 'is-best' : ''}`} aria-hidden="true">
+                            {monogram}
                           </span>
-                        )}
-                      </span>
-                      <span className="gdm-ed__price">
-                        {ed.bestPrice ? (
-                          <>
-                            {ed.bestPrice.cut > 0 && (
-                              <span className="gdm-dc">-{ed.bestPrice.cut}%</span>
-                            )}
-                            <span className="gdm-ed__now">
-                              {formatDealPrice(ed.bestPrice.price)}
+                          <span className="gdm-row__identity">
+                            <span className="gdm-row__name">
+                              {s.store}
+                              {s.isBest && <span className="gdm-best-tg">BEST PRICE</span>}
                             </span>
-                          </>
-                        ) : (
-                          <span className="gdm-ed__none">No deal</span>
-                        )}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            </>
-          )}
+                            <span className="gdm-row__drm">
+                              {s.drm || (s.isOfficial ? 'Official Store' : 'PC Digital Key')}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="gdm-row__pr">
+                          {s.cut > 0 && (
+                            <span className={`gdm-dc ${s.isBest ? '' : 'gdm-dc--alt'}`}>-{s.cut}%</span>
+                          )}
+                          <span className="gdm-row__now">{s.formattedPrice}</span>
+                          {s.formattedRegular && (
+                            <span className="gdm-row__was">{s.formattedRegular}</span>
+                          )}
+                          <span className="gdm-row__ext-box" aria-hidden="true">
+                            <ExternalLinkIcon size={14} />
+                          </span>
+                        </span>
+                      </a>
+                    )
+                  })}
+                </div>
 
-          <footer className="gdm-footer">
-            <a
-              href={rawgUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="gdm-rawg-link"
-            >
-              Data from RAWG <ExternalLinkIcon size={13} aria-hidden="true" />
-            </a>
-          </footer>
+                {hiddenStoresCount > 0 && (
+                  <button
+                    type="button"
+                    className={`gdm-more-btn ${showAllStores ? 'is-open' : ''}`}
+                    onClick={() => setShowAllStores((prev) => !prev)}
+                  >
+                    <span>
+                      {showAllStores
+                        ? 'Show fewer stores'
+                        : `Show ${hiddenStoresCount} more ${hiddenStoresCount === 1 ? 'store' : 'stores'}`}
+                    </span>
+                    <span className="gdm-more-btn__chev" aria-hidden="true">⌄</span>
+                  </button>
+                )}
+              </>
+            ) : (
+              <div className="gdm-empty-stores">
+                {offer.type === 'console'
+                  ? 'Live PC store comparison is unavailable for console-only titles.'
+                  : 'No live PC store listings available for this title right now.'}
+              </div>
+            )}
+
+            {!editionsLoading && otherEditions.length > 0 && (
+              <div className="gdm-editions-section">
+                <div className="gdm-editions-head">
+                  <div className="gdm-section-label">OTHER EDITIONS &amp; BUNDLES</div>
+                  <span className="gdm-editions-count">
+                    {otherEditions.length} related {otherEditions.length === 1 ? 'edition' : 'editions'}
+                  </span>
+                </div>
+                <div className="gdm-editions">
+                  {otherEditions.map((ed) => {
+                    const isBundle = ed.editionTone === 'bundle'
+                    return (
+                      <button
+                        key={ed.itadId}
+                        type="button"
+                        className={`gdm-ed ${isBundle ? 'gdm-ed--bundle' : ''}`}
+                        onClick={() => {
+                          setActiveGame(ed)
+                          setLivePrice(null)
+                          setLivePriceError(null)
+                          setShowAllStores(false)
+                        }}
+                      >
+                        <div className="gdm-ed__top">
+                          {ed.editionLabel && ed.editionLabel !== 'Base Game' ? (
+                            <span
+                              className={`gdm-tg ${isBundle ? 'gdm-tg--bundle' : 'gdm-tg--definitive'}`}
+                            >
+                              {ed.editionLabel}
+                            </span>
+                          ) : (
+                            <span className="gdm-tg gdm-tg--standard">Standard</span>
+                          )}
+                          {ed.bestPrice?.cut > 0 && (
+                            <span className="gdm-dc">-{ed.bestPrice.cut}%</span>
+                          )}
+                        </div>
+                        <div className="gdm-ed__body">
+                          <span className="gdm-ed__title">{ed.title}</span>
+                          <span className="gdm-ed__price">
+                            {ed.bestPrice ? (
+                              <>
+                                <span className="gdm-ed__now">
+                                  {formatDealPrice(ed.bestPrice.price)}
+                                </span>
+                                <span className="gdm-ed__store">
+                                  {ed.bestPrice.cut > 0
+                                    ? `Best on ${ed.bestPrice.store || 'Store'}`
+                                    : ed.bestPrice.store || 'Store'}
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <span className="gdm-ed__none">No deal</span>
+                                <span className="gdm-ed__inspect">Inspect →</span>
+                              </>
+                            )}
+                          </span>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            <footer className="gdm-footer">
+              <a
+                href={rawgUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="gdm-rawg-link"
+              >
+                Data from RAWG <ExternalLinkIcon size={13} aria-hidden="true" />
+              </a>
+            </footer>
+          </div>
         </div>
       </div>
     </div>

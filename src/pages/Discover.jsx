@@ -1,8 +1,14 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import '../styles/discoverPage.css'
+import '../styles/searchResults.css'
 import {
   CloseIcon,
 } from '../components/icons'
+import {
+  WindowsIcon,
+  PlayStationIcon,
+  XboxIcon,
+} from '../components/icons/BrandIcons'
 import CustomSelect from '../components/CustomSelect'
 import {
   getNextSlideIndex,
@@ -22,7 +28,7 @@ import ComingSoonSection from '../components/ComingSoonSection'
 import SaleBanner from '../components/SaleBanner'
 import SafeImage from '../components/SafeImage'
 import TimeLeft from '../components/TimeLeft'
-import GameCard from '../components/GameCard'
+import SearchResultCard from '../components/SearchResultCard'
 import {
   FreeGamesListSkeleton,
   HeroSkeleton,
@@ -72,7 +78,12 @@ function formatDate(value) {
 }
 
 const SUGGESTED_SEARCHES = ['Spider-Man', 'Grand Theft Auto V', 'Elden Ring']
-const SEARCH_PLATFORMS = ['All', 'PC', 'PlayStation', 'Xbox']
+const SEARCH_PLATFORMS = [
+  { key: 'All', label: 'All', Icon: null },
+  { key: 'PC', label: 'PC', Icon: WindowsIcon },
+  { key: 'PlayStation', label: 'PlayStation', Icon: PlayStationIcon },
+  { key: 'Xbox', label: 'Xbox', Icon: XboxIcon },
+]
 const SEARCH_SORT_OPTIONS = [
   { label: 'On sale first', value: 'sale_first' },
   { label: 'Relevance', value: 'relevant' },
@@ -151,103 +162,128 @@ function SearchResultsView({
 
   return (
     <div className="search-results-page">
-      <div className="search-results-header">
-        <div className="search-results-heading">
-          <p className="wr-eyebrow">Search results</p>
-          <div className="search-results-title-row">
-            <h1 className="wr-heading">
-              Results for <em>&ldquo;{searchTerm}&rdquo;</em>
-            </h1>
-            <button
-              type="button"
-              className="wr-chip search-clear-button"
-              onClick={onClearSearch}
-            >
-              Clear search <CloseIcon size={16} />
-            </button>
-          </div>
+      <div className="sr-status-strip">
+        <span className="sr-radar-dot" aria-hidden="true">
+          <span className="sr-radar-dot__ping" />
+          <span className="sr-radar-dot__core" />
+        </span>
+        <span className="sr-eyebrow">Search results</span>
+        <span className="sr-strip-sep" aria-hidden="true">•</span>
+        <span className="sr-scanner-pill">
+          <span className="sr-scanner-pill__dot" aria-hidden="true" />
+          Live store scanner
+        </span>
+      </div>
+
+      <header className="sr-header">
+        <div className="sr-header__main">
+          <h1 className="sr-title">
+            Results for <em className="sr-title__query">&ldquo;{searchTerm}&rdquo;</em>
+          </h1>
           {!searchLoading && !searchError && (
-            <p className="search-results-meta">
-              {filteredResults.length} {filteredResults.length === 1 ? 'result' : 'results'}
-              {activePlatform !== 'All' ? ` for ${activePlatform}` : ''}
-            </p>
+            <div className="sr-meta-row">
+              <span className="sr-count-badge">
+                <strong>{filteredResults.length}</strong>{' '}
+                {filteredResults.length === 1 ? 'result' : 'results'}
+                {activePlatform !== 'All' ? ` for ${activePlatform}` : ''}
+              </span>
+              <span className="sr-meta-hint">
+                Prices tracked across Steam, Epic, Microsoft Store &amp; verified key stores
+              </span>
+            </div>
           )}
         </div>
 
-        <div className="search-results-controls">
-          <div className="search-type-filters" role="group" aria-label="Filter results by type">
-            {SEARCH_FILTER_CHIPS.map((chip) => {
-              const count = filterCounts[chip.id] ?? 0
-              const isActive = activeFilter === chip.id
-              return (
-                <button
-                  key={chip.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  className={`wr-chip ${isActive ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setActiveFilter(chip.id)
-                    setVisibleCount(SEARCH_INITIAL_COUNT)
-                  }}
-                >
-                  {chip.label} <span className="search-chip-count">{count}</span>
-                </button>
-              )
-            })}
+        <button
+          type="button"
+          className="sr-clear-btn"
+          onClick={onClearSearch}
+        >
+          <span>Clear search</span>
+          <span className="sr-clear-btn__icon" aria-hidden="true">
+            <CloseIcon size={13} />
+          </span>
+        </button>
+      </header>
+
+      <section className="sr-controls" aria-label="Search Filters">
+        <div className="sr-type-filters" role="group" aria-label="Filter results by type">
+          {SEARCH_FILTER_CHIPS.map((chip) => {
+            const count = filterCounts[chip.id] ?? 0
+            const isActive = activeFilter === chip.id
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                aria-pressed={isActive}
+                className={`sr-cat-pill ${isActive ? 'is-active' : ''}`}
+                onClick={() => {
+                  setActiveFilter(chip.id)
+                  setVisibleCount(SEARCH_INITIAL_COUNT)
+                }}
+              >
+                <span>{chip.label}</span>
+                <span className="sr-cat-pill__count">{count}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="sr-controls__right">
+          <div className="sr-platform-group" role="group" aria-label="Platform filters">
+            {SEARCH_PLATFORMS.map(({ key, label, Icon }) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={activePlatform === key}
+                className={`sr-platform-pill ${activePlatform === key ? 'is-active' : ''}`}
+                onClick={() => {
+                  onSelectPlatform(key)
+                  setVisibleCount(SEARCH_INITIAL_COUNT)
+                }}
+              >
+                {Icon && <Icon size={13} />}
+                <span>{label}</span>
+              </button>
+            ))}
           </div>
 
-          <div className="search-results-controls__right">
-            <div className="search-platform-filters" role="group" aria-label="Platform filters">
-              {SEARCH_PLATFORMS.map((platform) => (
-                <button
-                  key={platform}
-                  type="button"
-                  aria-pressed={activePlatform === platform}
-                  className={`wr-chip ${activePlatform === platform ? 'is-active' : ''}`}
-                  onClick={() => {
-                    onSelectPlatform(platform)
-                    setVisibleCount(SEARCH_INITIAL_COUNT)
-                  }}
-                >
-                  {platform}
-                </button>
-              ))}
-            </div>
-            <CustomSelect
-              options={SEARCH_SORT_OPTIONS}
-              value={sortBy}
-              ariaLabel="Sort search results"
-              prefixLabel="Sort:"
-              className="search-sort-dropdown"
-              onChange={(nextSort) => {
-                setSortBy(nextSort)
-                setVisibleCount(SEARCH_INITIAL_COUNT)
-              }}
-            />
-          </div>
+          <CustomSelect
+            options={SEARCH_SORT_OPTIONS}
+            value={sortBy}
+            ariaLabel="Sort search results"
+            prefixLabel="Sort:"
+            className="sr-sort-dropdown"
+            onChange={(nextSort) => {
+              setSortBy(nextSort)
+              setVisibleCount(SEARCH_INITIAL_COUNT)
+            }}
+          />
         </div>
-      </div>
+      </section>
 
       {searchLoading && (
-        <div className="search-results-grid" aria-busy="true" aria-label="Loading search results">
+        <div className="sr-grid" aria-busy="true" aria-label="Loading search results">
           {SKELETON_ITEMS.map((i) => (
-            <GameCard key={`skel-${i}`} loading />
+            <SearchResultCard key={`skel-${i}`} loading />
           ))}
         </div>
       )}
 
       {searchError && (
-        <div className="search-error-state" role="alert">
-          <p>Search unavailable right now. {searchError}</p>
-          <button type="button" className="lr-button" onClick={onRetry}>
+        <div className="sr-state-card" role="alert">
+          <div className="sr-state-card__icon" aria-hidden="true">!</div>
+          <h2>Search unavailable right now</h2>
+          <p>{searchError}</p>
+          <button type="button" className="sr-state-card__btn" onClick={onRetry}>
             Retry search
           </button>
         </div>
       )}
 
       {!searchLoading && !searchError && searchResults.length === 0 && (
-        <div className="search-empty-state">
-          <div className="lr-art-fallback" aria-hidden="true">?</div>
+        <div className="sr-state-card">
+          <div className="sr-state-card__icon" aria-hidden="true">?</div>
           <h2>No results for &ldquo;{searchTerm}&rdquo;.</h2>
           <p>Try the full title or check the spelling.</p>
           <div className="search-popular-searches">
@@ -267,12 +303,13 @@ function SearchResultsView({
       )}
 
       {!searchLoading && !searchError && searchResults.length > 0 && filteredResults.length === 0 && (
-        <div className="search-empty-state">
+        <div className="sr-state-card">
+          <div className="sr-state-card__icon" aria-hidden="true">⌕</div>
           <h2>No results in this filter.</h2>
           <p>Try switching back to All to see all {searchResults.length} results for &ldquo;{searchTerm}&rdquo;.</p>
           <button
             type="button"
-            className="lr-button"
+            className="sr-state-card__btn"
             onClick={() => {
               setActiveFilter('all')
               onSelectPlatform('All')
@@ -286,7 +323,7 @@ function SearchResultsView({
 
       {!searchLoading && !searchError && visibleItems.length > 0 && (
         <>
-          <div className="search-results-grid">
+          <div className="sr-grid">
             {visibleItems.map((game) => {
               const cardProps = mapSearchResultToCardProps(game)
               if (!cardProps) return null
@@ -308,7 +345,7 @@ function SearchResultsView({
                 : { owned: false, wishlisted: false, onToggleOwned: () => {}, onToggleWishlist: () => {} }
 
               return (
-                <GameCard
+                <SearchResultCard
                   key={cardProps.id}
                   {...cardProps}
                   wishlisted={actions.wishlisted}
@@ -324,9 +361,9 @@ function SearchResultsView({
           {hasMore && (
             <div ref={loadMoreSentinelRef} className="search-load-more-sentinel" aria-hidden="true">
               {loadingMore && (
-                <div className="search-results-grid">
+                <div className="sr-grid">
                   {LOAD_MORE_SKELETONS.map((i) => (
-                    <GameCard key={`more-skel-${i}`} loading />
+                    <SearchResultCard key={`more-skel-${i}`} loading />
                   ))}
                 </div>
               )}

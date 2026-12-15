@@ -226,12 +226,16 @@ textarea:focus-visible {
 }
 
 .app-header {
-  position: relative;
-  height: 80px;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 72px;
   padding: 0 80px;
   overflow: visible;
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: rgba(6, 11, 22, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .header-inner,
@@ -256,7 +260,8 @@ textarea:focus-visible {
   min-height: 44px;
   color: #ffffff;
   text-decoration: none;
-  min-width: 0;
+  flex-shrink: 0;
+  overflow: visible;
 }
 
 .brand-lockup {

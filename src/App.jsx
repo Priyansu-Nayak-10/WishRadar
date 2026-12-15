@@ -1012,12 +1012,13 @@ export default function App() {
                     >
                       <Avatar
                         avatarId={userProfile?.avatarId || DEFAULT_AVATAR_ID}
-                        size={38}
+                        size={32}
                         className="shell-avatar-img"
                       />
                       <span className="shell-avatar-name">
                         {userProfile?.displayName || getDefaultDisplayName(session.user)}
                       </span>
+                      <span className="shell-avatar-caret" aria-hidden="true">▾</span>
                     </button>
                     {accountMenuOpen && (
                       <div className="shell-account-dropdown" id="account-navigation-menu" role="menu">
