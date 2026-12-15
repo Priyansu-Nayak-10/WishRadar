@@ -1139,8 +1139,14 @@
 /* Grid & Cards */
 .dl-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+@media (min-width: 1200px) {
+  .dl-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 .dl-card {

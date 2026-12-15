@@ -1,15 +1,14 @@
 import { memo, useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import '../styles/dealsPage.css'
+import DealCard from '../components/DealCard'
 import CustomSelect from '../components/CustomSelect'
 import Pagination from '../components/Pagination'
-import { SkeletonBlock } from '../components/Skeleton'
 import {
   buildCardImageCandidates,
   getTitleFallbackStyle,
   useCardImage,
 } from '../lib/cardImages'
 import {
-  FlameIcon,
   SearchIcon,
   RotateCcwIcon,
   CloseIcon,
@@ -24,7 +23,6 @@ import {
   formatShortStoreName,
   formatShortDealTime,
   formatDealTitle,
-  selectDealBadges,
   parseDealsParams,
   serializeDealsParams,
   filterAndSortDeals,
@@ -193,180 +191,6 @@ const DealsHeroCard = memo(function DealsHeroCard({ deal, getGameActions }) {
     </article>
   )
 })
-
-const DealsPageCard = memo(function DealsPageCard({ deal, getGameActions }) {
-  const candidates = useMemo(
-    () => (deal ? buildCardImageCandidates({ steamAppId: deal.steamAppId, image: deal.image }) : []),
-    [deal]
-  )
-
-  if (!deal || !deal.itadId) return null
-
-  const resolvedStore = formatStoreName(deal.shop?.name || 'PC Store')
-  const shortStore = formatShortStoreName(deal.shop?.name || 'PC Store')
-  const salePrice = Number(deal.price || 0)
-  const regularPrice = Number(deal.regular || 0)
-  const expiryLabel = formatShortDealTime(deal.expiry)
-  const isUrgent = Boolean(expiryLabel && /left/i.test(expiryLabel))
-  const displayTitle = formatDealTitle(deal.title) || deal.title || 'Game'
-  const finalDealUrl = deal.directUrl || deal.url || '#'
-  const { badges, tooltip: badgesTooltip } = selectDealBadges(deal)
-  const actions = resolveDealActions(deal, resolvedStore, finalDealUrl, getGameActions)
-
-  return (
-    <article className="dl-card" data-testid="deal-card">
-      <div className="dl-card__art">
-        <DealArtwork
-          title={displayTitle}
-          candidates={candidates}
-          resetKey={`${deal.itadId}|${deal.steamAppId || ''}|${deal.image || ''}`}
-        />
-        <div className="dl-card__fade" aria-hidden="true" />
-
-        <div className="dl-card__bt" title={badgesTooltip || undefined}>
-          {badges.map((b) => {
-            if (b.type === 'discount') {
-              return (
-                <span key="discount" className="dl-off">
-                  {b.label}
-                </span>
-              )
-            }
-            if (b.type === 'record') {
-              return (
-                <span key="record" className="dl-tg dl-tg--lw">
-                  <FlameIcon gradient={false} size={11} aria-hidden="true" />
-                  <span>LOWEST</span>
-                </span>
-              )
-            }
-            if (b.type === 'top-pick') {
-              return (
-                <span key="top-pick" className="dl-tg dl-tg--pk">
-                  ★ PICK
-                </span>
-              )
-            }
-            return (
-              <span key={b.label} className="dl-tg dl-tg--tier">
-                {b.label}
-              </span>
-            )
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            if (!actions.owned) actions.onToggleWishlist()
-          }}
-          disabled={actions.owned}
-          className={`dl-ib dl-ib--hr ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-disabled' : ''}`}
-          aria-pressed={Boolean(actions.wishlisted)}
-          aria-disabled={Boolean(actions.owned)}
-          aria-label={
-            actions.owned
-              ? `${deal.title} is in your library`
-              : actions.wishlisted
-                ? `Remove ${deal.title} from wishlist`
-                : `Add ${deal.title} to wishlist`
-          }
-          title={
-            actions.owned
-              ? 'In Library (Owned)'
-              : actions.wishlisted
-                ? 'In Wishlist'
-                : 'Add to Wishlist'
-          }
-        >
-          <HeartIcon size={18} active={actions.wishlisted} />
-        </button>
-      </div>
-
-      <div className="dl-card__info">
-        <h3 className="dl-card__title" title={deal.title} aria-label={deal.title}>
-          {displayTitle}
-        </h3>
-
-        <div className="dl-mt">
-          <span className="dl-st" title={resolvedStore}>
-            {shortStore}
-          </span>
-          {deal.reviewPercent != null ? (
-            <span className="dl-rt">★ {deal.reviewPercent}%</span>
-          ) : deal.metacritic != null ? (
-            <span className="dl-rt">MC {deal.metacritic}</span>
-          ) : null}
-          {expiryLabel && (
-            <span className={`dl-tm ${isUrgent ? 'dl-tm--urgent' : ''}`}>{expiryLabel}</span>
-          )}
-        </div>
-
-        <div className="dl-pc">
-          <b>{formatDealPrice(salePrice)}</b>
-          {regularPrice > salePrice && <s>{formatDealPrice(regularPrice)}</s>}
-        </div>
-
-        <div className="dl-ac">
-          <a
-            href={finalDealUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="dl-gd"
-            aria-label={`Get deal for ${deal.title} (opens in new tab)`}
-            onClick={(e) => {
-              if (!finalDealUrl || finalDealUrl === '#') e.preventDefault()
-            }}
-          >
-            Get deal
-            <span className="sr-only"> (opens in new tab)</span>
-          </a>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              actions.onToggleOwned()
-            }}
-            className={`dl-ib dl-ib--owned ${actions.owned ? 'is-on' : ''}`}
-            aria-pressed={Boolean(actions.owned)}
-            aria-label={actions.owned ? `Remove ${deal.title} from owned` : `Mark ${deal.title} as owned`}
-            title={actions.owned ? 'Owned in Library' : 'I own this'}
-          >
-            <CheckIcon size={18} strokeWidth={2.4} />
-          </button>
-        </div>
-      </div>
-    </article>
-  )
-})
-
-function DealsSkeletonCard() {
-  return (
-    <article className="dl-card" aria-hidden="true">
-      <div className="dl-card__art">
-        <SkeletonBlock width="100%" height="100%" radius="0" />
-      </div>
-      <div className="dl-card__info">
-        <SkeletonBlock width="84%" height="16px" radius="6px" style={{ marginTop: 4 }} />
-        <SkeletonBlock width="58%" height="16px" radius="6px" />
-        <div className="dl-mt">
-          <SkeletonBlock width="52px" height="22px" radius="8px" />
-          <SkeletonBlock width="42px" height="16px" radius="6px" />
-          <SkeletonBlock width="64px" height="16px" radius="6px" style={{ marginLeft: 'auto' }} />
-        </div>
-        <SkeletonBlock width="104px" height="26px" radius="8px" />
-        <div className="dl-ac">
-          <SkeletonBlock width="100%" height="44px" radius="12px" />
-          <SkeletonBlock width="44px" height="44px" radius="999px" style={{ flex: 'none' }} />
-        </div>
-      </div>
-    </article>
-  )
-}
 
 export default function Deals({ getGameActions, onAvailabilityChange, onNavigate }) {
   const initialParams = useMemo(() => {
@@ -777,10 +601,10 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
         <div className="dl-grid" role="region" aria-label="Deals list" aria-busy={loading}>
           {loading
             ? Array.from({ length: PAGE_SIZE }).map((_, i) => (
-                <DealsSkeletonCard key={`skel-${i}`} />
+                <DealCard key={`skel-${i}`} loading />
               ))
             : pagedDeals.map((deal) => (
-                <DealsPageCard
+                <DealCard
                   key={deal.itadId}
                   deal={deal}
                   getGameActions={getGameActions}

@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import '../styles/wishlistPage.css'
 import { supabase } from '../lib/supabase'
+import FullBleedCard from '../components/cards/FullBleedCard'
+import TimeLeft from '../components/TimeLeft'
 import SafeImage from '../components/SafeImage'
 import { SkeletonBlock } from '../components/Skeleton'
 import CustomSelect from '../components/CustomSelect'
-import {
-  buildCardImageCandidates,
-  getTitleFallbackStyle,
-  useCardImage,
-} from '../lib/cardImages'
+import { buildCardImageCandidates } from '../lib/cardImages'
 import {
   BellIcon,
   TrashIcon,
@@ -16,7 +14,7 @@ import {
   CheckIcon,
   FlameIcon,
   StarIcon,
-  ClockIcon,
+  StoreIcon,
 } from '../components/icons'
 import {
   titleKey,
@@ -199,196 +197,225 @@ function WishlistCard({
     () => buildCardImageCandidates({ steamAppId: resolvedSteamAppId, image: primaryImage }),
     [resolvedSteamAppId, primaryImage]
   )
-  const imageResetKey = `${game.title}|${resolvedSteamAppId || ''}|${primaryImage || ''}`
-  const { currentCandidate, handleImageError } = useCardImage(candidates, imageResetKey)
-  const fallback = getTitleFallbackStyle(game.title || 'Game')
   const isMutedArt = cardState === 'not_on_sale' || cardState === 'console'
 
-  return (
-    <article className="wl-card">
-      <div className={`wl-card__art ${isMutedArt ? 'wl-card__art--muted' : ''}`}>
-        {currentCandidate ? (
-          <img
-            src={currentCandidate.src}
-            alt={game.title || 'Game'}
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="wl-card__img"
-            onError={handleImageError}
-          />
-        ) : (
-          <div
-            className="wl-card__fallback"
-            style={{ backgroundColor: fallback.bg }}
-            aria-hidden="true"
-          >
-            <span>{fallback.initials}</span>
-          </div>
-        )}
-        <div className="wl-card__fade" aria-hidden="true" />
-
-        <div className="wl-card__badges">
-          {cardState === 'free' && <span className="wl-badge-free">Free now</span>}
-          {cardState === 'sale' && (
-            <>
-              <span className="wl-badge-off">-{Math.round(Number(deal.cut))}%</span>
-              {(goodEval.fires || (userEval.fires && userEval.isNearLow)) && (
-                <span
-                  className="wl-badge-low"
-                  title={deal.isLowestEver ? 'All-time low' : 'Near low'}
-                  aria-label={deal.isLowestEver ? 'All-time low' : 'Near low'}
-                >
-                  <FlameIcon gradient={false} size={11} aria-hidden="true" />
-                  <span>{deal.isLowestEver ? 'LOWEST' : 'NEAR LOW'}</span>
-                </span>
-              )}
-            </>
-          )}
-          {cardState === 'console' && <span className="wl-badge-nodeal">CONSOLE</span>}
-          {cardState === 'not_on_sale' && (
-            <span className="wl-badge-nodeal">
-              {priceLoading ? 'CHECKING PRICE' : 'NO CURRENT DEAL'}
+  const topLeftSlot = (
+    <>
+      {cardState === 'free' && (
+        <>
+          <span className="wr-badge wr-badge--free">-100%</span>
+          <span className="wr-badge wr-badge--free">Free</span>
+        </>
+      )}
+      {cardState === 'sale' && (
+        <>
+          <span className="wr-badge wr-badge--discount">-{Math.round(Number(deal.cut))}%</span>
+          {(goodEval.fires || (userEval.fires && userEval.isNearLow)) && (
+            <span
+              className="wr-badge wr-badge--record"
+              title={deal.isLowestEver ? 'All-time low' : 'Near low'}
+              aria-label={deal.isLowestEver ? 'All-time low' : 'Near low'}
+            >
+              <FlameIcon gradient={false} size={11} aria-hidden="true" />
+              <span>{deal.isLowestEver ? 'LOWEST' : 'NEAR LOW'}</span>
             </span>
           )}
-        </div>
+        </>
+      )}
+      {cardState === 'console' && <span className="wr-badge wr-badge--neutral">CONSOLE</span>}
+      {cardState === 'not_on_sale' && (
+        <span className="wr-badge wr-badge--neutral">
+          {priceLoading ? 'CHECKING' : 'NO DEAL'}
+        </span>
+      )}
+    </>
+  )
 
-        <button
-          type="button"
-          className={`wl-ib wl-ib--bell ${isAlertsOn ? 'is-on' : ''}`}
-          onClick={() => onUpdate(game.title, { notify: !isAlertsOn })}
-          aria-label={isAlertsOn ? 'Turn off price alerts' : 'Turn on price alerts'}
-          aria-pressed={isAlertsOn}
-          title={isAlertsOn ? 'Price alerts ON' : 'Price alerts OFF'}
-        >
-          <BellIcon active={isAlertsOn} size={18} />
-        </button>
+  const topRightSlot = (
+    <>
+      <button
+        type="button"
+        className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round wr-icon-btn--alert ${isAlertsOn ? 'is-on' : ''}`}
+        onClick={() => onUpdate(game.title, { notify: !isAlertsOn })}
+        aria-label={isAlertsOn ? 'Turn off price alerts' : 'Turn on price alerts'}
+        aria-pressed={isAlertsOn}
+        title={isAlertsOn ? 'Price alerts ON' : 'Price alerts OFF'}
+      >
+        <BellIcon active={isAlertsOn} size={15} />
+      </button>
+      <button
+        type="button"
+        className="wr-icon-btn wr-icon-btn--sm wr-icon-btn--round wr-icon-btn--danger"
+        onClick={() => onRemove(game.title)}
+        aria-label={`Remove ${game.title} from wishlist`}
+        title="Remove from wishlist"
+      >
+        <TrashIcon size={15} />
+      </button>
+    </>
+  )
 
-        <button
-          type="button"
-          className="wl-ib wl-ib--del"
-          onClick={() => onRemove(game.title)}
-          aria-label={`Remove ${game.title} from wishlist`}
-          title="Remove from wishlist"
-        >
-          <TrashIcon size={18} />
-        </button>
+  return (
+    <FullBleedCard
+      title={game.title || 'Game'}
+      imageCandidates={candidates}
+      imageResetKey={`${game.title}|${resolvedSteamAppId || ''}|${primaryImage || ''}`}
+      topLeft={topLeftSlot}
+      topRight={topRightSlot}
+      topRightCount={2}
+      className={`wl-fullbleed-card ${isMutedArt ? 'wl-fullbleed-card--muted' : ''}`.trim()}
+    >
+      <h3 className="wr-title wl-fullbleed__title" title={game.title}>
+        {game.title}
+      </h3>
+
+      <div className="wl-fullbleed__meta">
+        {cardState === 'console' ? (
+          String(storeLabel)
+            .split(/\s*[,/|]+\s*/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((plat) => (
+              <span key={plat} className="wr-store-chip">
+                {plat}
+              </span>
+            ))
+        ) : (
+          <span className="wr-store-chip">
+            <StoreIcon store={storeLabel} size={13} />
+            <span>{storeLabel}</span>
+          </span>
+        )}
+
+        {expiryLabel && cardState === 'sale' && (
+          <TimeLeft endDate={deal.expiry} label={expiryLabel} now={now} variant="chip" />
+        )}
+
+        {cardState === 'free' && (freeGame?.end_date || freeGame?.endDate) && (
+          <TimeLeft
+            endDate={freeGame.end_date || freeGame.endDate}
+            label={formatCountdown(freeGame.end_date || freeGame.endDate, now)}
+            now={now}
+            variant="chip"
+          />
+        )}
       </div>
 
-      <div className="wl-card__info">
-        <h3 className="wl-card__title" title={game.title}>
-          {game.title}
-        </h3>
-
-        <div
-          className={`wl-card__meta ${cardState === 'console' ? 'wl-card__meta--platforms' : ''}`}
-        >
-          {cardState === 'console' ? (
-            String(storeLabel)
-              .split(/\s*[,/|]+\s*/)
-              .filter(Boolean)
-              .map((plat) => (
-                <span key={plat} className="wl-store-chip">
-                  {plat}
-                </span>
-              ))
-          ) : (
-            <span className="wl-store-chip">{storeLabel}</span>
-          )}
-
-          {expiryLabel && cardState === 'sale' && (
-            <span className="wl-time">
-              <ClockIcon size={13} strokeWidth={2.4} aria-hidden="true" />
-              <span>{expiryLabel}</span>
-            </span>
-          )}
-
-          {cardState === 'free' && (freeGame?.end_date || freeGame?.endDate) && (
-            <span className="wl-time">
-              <ClockIcon size={13} strokeWidth={2.4} aria-hidden="true" />
-              <span>{formatCountdown(freeGame.end_date || freeGame.endDate, now)}</span>
-            </span>
-          )}
-        </div>
-
-        {cardState === 'free' && (
-          <>
-            <div className="wl-price-row">
-              <span className="wl-price-free">Free</span>
-              {freeWorthInr && <del>{freeWorthInr}</del>}
-            </div>
-            {claimUrl && (
+      {cardState === 'free' && (
+        <>
+          <div className="wl-fullbleed__price">
+            <strong className="wr-price-sale">Free</strong>
+            {freeWorthInr && <del className="wr-price-old">{freeWorthInr}</del>}
+          </div>
+          {claimUrl && (
+            <div className="wl-fullbleed__actions">
               <a
                 href={claimUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="wl-cta"
+                className="wr-cta"
                 aria-label={`Claim ${game.title} for free (opens in new tab)`}
               >
-                Claim now <ExternalLinkIcon size={16} aria-hidden="true" />
+                Claim free
                 <span className="sr-only"> (opens in new tab)</span>
               </a>
-            )}
-          </>
-        )}
-
-        {cardState === 'sale' && (
-          <>
-            <div className="wl-price-row">
-              <b>{formatDealPrice(deal.price)}</b>
-              {Number(deal.regular) > Number(deal.price) && <s>{formatDealPrice(deal.regular)}</s>}
+              <a
+                href={claimUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="wr-icon-btn"
+                aria-label={`Open ${game.title} giveaway in new tab`}
+              >
+                <ExternalLinkIcon size={15} />
+              </a>
             </div>
-            {dealUrl && (
+          )}
+        </>
+      )}
+
+      {cardState === 'sale' && (
+        <>
+          <div className="wl-fullbleed__price">
+            <strong className="wr-price-sale">{formatDealPrice(deal.price)}</strong>
+            {Number(deal.regular) > Number(deal.price) && (
+              <del className="wr-price-old">{formatDealPrice(deal.regular)}</del>
+            )}
+          </div>
+          {dealUrl && (
+            <div className="wl-fullbleed__actions">
               <a
                 href={dealUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="wl-cta"
-                aria-label={`View deal for ${game.title} (opens in new tab)`}
+                className="wr-cta"
+                aria-label={`Get deal for ${game.title} (opens in new tab)`}
               >
-                View deal <ExternalLinkIcon size={16} aria-hidden="true" />
+                Get deal
                 <span className="sr-only"> (opens in new tab)</span>
               </a>
+              <a
+                href={dealUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="wr-icon-btn"
+                aria-label={`Open ${game.title} deal in new tab`}
+              >
+                <ExternalLinkIcon size={15} />
+              </a>
+            </div>
+          )}
+        </>
+      )}
+
+      {cardState === 'not_on_sale' && (
+        <>
+          <div className="wl-fullbleed__price">
+            {priceLoading ? (
+              <SkeletonBlock height="18px" width="75%" radius="6px" />
+            ) : (
+              <span className="wl-fullbleed__status">No active deal</span>
             )}
-          </>
-        )}
+          </div>
+          <div className="wl-fullbleed__actions">
+            <span className="wr-cta wr-cta--secondary wr-cta--disabled" aria-disabled="true">
+              {isAlertsOn ? 'Alert active' : 'Waiting for deal'}
+            </span>
+          </div>
+        </>
+      )}
 
-        {cardState === 'not_on_sale' &&
-          (priceLoading ? (
-            <div className="wl-note">
-              <SkeletonBlock height="16px" width="82%" radius="6px" />
-              <SkeletonBlock height="16px" width="60%" radius="6px" style={{ marginTop: 8 }} />
-            </div>
-          ) : (
-            <div className="wl-note">
-              {isAlertsOn
-                ? 'Not on sale in Steam, Epic or EA Store. Your alert is on, so you’ll hear the moment it drops.'
-                : 'Not on sale in Steam, Epic or EA Store. Turn on alerts to get notified when it drops.'}
-            </div>
-          ))}
-
-        {cardState === 'console' && (
-          <>
-            <div className="wl-note">Price tracking unavailable for console stores.</div>
-            <div className="wl-console-links">
-              {getConsoleLinks(game.title, game.platform).map((lnk) => (
-                <a
-                  key={lnk.label}
-                  href={lnk.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="wl-console-link"
-                >
-                  {lnk.label} <ExternalLinkIcon size={14} aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    </article>
+      {cardState === 'console' && (
+        <>
+          <div className="wl-fullbleed__price">
+            <span className="wl-fullbleed__status">Console store only</span>
+          </div>
+          <div className="wl-fullbleed__actions">
+            {getConsoleLinks(game.title, game.platform).slice(0, 1).map((lnk) => (
+              <a
+                key={lnk.label}
+                href={lnk.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="wr-cta wr-cta--secondary"
+              >
+                {lnk.label} <ExternalLinkIcon size={14} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+    </FullBleedCard>
   )
 }
+
+const WL_SKELETON_BOTTOM = (
+  <>
+    <div className="wl-skel-title lr-skeleton" />
+    <div className="wl-skel-meta lr-skeleton" />
+    <div className="wl-skel-price lr-skeleton" />
+    <div className="wl-skel-cta lr-skeleton" />
+  </>
+)
 
 function WishlistSkeleton() {
   return (
@@ -398,22 +425,13 @@ function WishlistSkeleton() {
         <SkeletonBlock width="28px" height="24px" radius="999px" />
       </div>
       <div className="wl-grid" aria-hidden="true" style={{ marginTop: 22 }}>
-        {Array.from({ length: 4 }, (_, idx) => (
-          <article className="wl-card" key={`wl-skel-${idx}`}>
-            <div className="wl-card__art">
-              <SkeletonBlock width="100%" height="100%" radius="0" />
-            </div>
-            <div className="wl-card__info">
-              <SkeletonBlock width="84%" height="18px" radius="6px" style={{ marginTop: 4 }} />
-              <SkeletonBlock width="58%" height="18px" radius="6px" />
-              <div className="wl-card__meta">
-                <SkeletonBlock width="56px" height="24px" radius="8px" />
-                <SkeletonBlock width="80px" height="16px" radius="6px" />
-              </div>
-              <SkeletonBlock width="110px" height="28px" radius="8px" />
-              <SkeletonBlock width="100%" height="46px" radius="12px" />
-            </div>
-          </article>
+        {Array.from({ length: 5 }, (_, idx) => (
+          <FullBleedCard
+            key={`wl-skel-${idx}`}
+            loading
+            className="wl-fullbleed-card"
+            skeletonBottom={WL_SKELETON_BOTTOM}
+          />
         ))}
       </div>
     </div>

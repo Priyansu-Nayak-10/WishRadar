@@ -465,8 +465,31 @@
 .fn-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 18px;
+  gap: 16px;
 }
+
+@media (min-width: 1200px) {
+  .fn-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.fn-fullbleed-card .fn-card__title {
+  margin: 0;
+  min-height: 0;
+}
+
+.fn-card__price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.fn-skel-title { height: 22px; width: 85%; border-radius: 6px; }
+.fn-skel-meta { height: 22px; width: 70%; border-radius: 7px; }
+.fn-skel-price { height: 26px; width: 55%; border-radius: 6px; }
+.fn-skel-cta { height: 44px; width: 100%; border-radius: 12px; }
 
 .fn-card {
   background: var(--surface);
@@ -649,8 +672,9 @@
 .fn-card__meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  flex-wrap: nowrap;
+  min-width: 0;
   font-size: 12px;
   font-weight: 600;
 }

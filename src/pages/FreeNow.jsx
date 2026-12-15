@@ -1,13 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import '../styles/freeNowPage.css'
+import FullBleedCard from '../components/cards/FullBleedCard.jsx'
 import CustomSelect from '../components/CustomSelect.jsx'
 import Pagination from '../components/Pagination.jsx'
+import TimeLeft from '../components/TimeLeft.jsx'
 import { SkeletonBlock } from '../components/Skeleton.jsx'
-import {
-  buildCardImageCandidates,
-  getTitleFallbackStyle,
-  useCardImage,
-} from '../lib/cardImages.js'
+import { buildCardImageCandidates } from '../lib/cardImages.js'
 import { supabase } from '../lib/supabase.js'
 import { fetchWithTimeout, loadSnapshot } from '../lib/snapshots.js'
 import { useNow } from '../lib/nowStore.js'
@@ -37,9 +35,9 @@ import {
   HeartIcon,
   SendIcon as TelegramIcon,
   PcIcon as PcPlatformIcon,
+  StoreIcon,
   CalendarIcon,
   RotateCcwIcon,
-  ClockIcon,
 } from '../components/icons'
 
 const GAMERPOWER_API = 'https://www.gamerpower.com/api/giveaways'
@@ -121,53 +119,14 @@ const ALWAYS_SORT_OPTIONS = [
   { label: 'Z–A', value: 'za' },
 ]
 
-function FreeCardSkeleton() {
-  return (
-    <article className="fn-card wr-fullbleed-card--skeleton" aria-hidden="true">
-      <div className="fn-card__art">
-        <SkeletonBlock width="100%" height="100%" radius="0" />
-      </div>
-      <div className="fn-card__info">
-        <SkeletonBlock width="84%" height="16px" radius="6px" style={{ marginTop: 4 }} />
-        <SkeletonBlock width="58%" height="16px" radius="6px" />
-        <div className="fn-card__meta">
-          <SkeletonBlock width="56px" height="22px" radius="8px" />
-          <SkeletonBlock width="72px" height="16px" radius="6px" />
-        </div>
-        <SkeletonBlock width="84px" height="16px" radius="6px" />
-        <div className="fn-actions">
-          <SkeletonBlock width="100%" height="44px" radius="12px" />
-          <SkeletonBlock width="44px" height="44px" radius="999px" style={{ flex: 'none' }} />
-        </div>
-      </div>
-    </article>
-  )
-}
-
-function CardArtwork({ title, candidates, resetKey }) {
-  const { currentCandidate, handleImageError } = useCardImage(candidates, resetKey)
-  const fallback = getTitleFallbackStyle(title)
-
-  return currentCandidate ? (
-    <img
-      src={currentCandidate.src}
-      alt={title}
-      loading="lazy"
-      decoding="async"
-      referrerPolicy="no-referrer"
-      className="fn-card__img"
-      onError={handleImageError}
-    />
-  ) : (
-    <div
-      className="fn-card__fallback"
-      style={{ backgroundColor: fallback.bg }}
-      aria-hidden="true"
-    >
-      <span>{fallback.initials}</span>
-    </div>
-  )
-}
+const FREE_SKELETON_BOTTOM = (
+  <>
+    <div className="fn-skel-title lr-skeleton" />
+    <div className="fn-skel-meta lr-skeleton" />
+    <div className="fn-skel-price lr-skeleton" />
+    <div className="fn-skel-cta lr-skeleton" />
+  </>
+)
 
 // ─── FreeCard (Claim Now) ────────────────────────────────────────────────────
 const FreeCard = memo(function FreeCard({
@@ -189,7 +148,15 @@ const FreeCard = memo(function FreeCard({
     })
   }, [game])
 
-  if (loading) return <FreeCardSkeleton />
+  if (loading) {
+    return (
+      <FullBleedCard
+        loading
+        className="fn-fullbleed-card"
+        skeletonBottom={FREE_SKELETON_BOTTOM}
+      />
+    )
+  }
   if (!game) return null
 
   const store = normalizeStore(game)
@@ -206,112 +173,118 @@ const FreeCard = memo(function FreeCard({
 
   const claimUrl = resolveClaimUrl(game)
   const worthFormatted = formatWorthInr(game.worth || game.worthInr, fxRate)
-  const isUrgent = Boolean(timeLeft?.urgent)
-  const isUnknownTime = !timeLeft?.text || /tba|limited/i.test(timeLeft.text)
 
   return (
-    <article className="fn-card" data-testid="free-card">
-      <div className="fn-card__art">
-        <CardArtwork
-          title={title}
-          candidates={candidates}
-          resetKey={`${game.id || title}|${game.steamAppId || ''}`}
-        />
-        <div className="fn-card__fade" aria-hidden="true" />
-        <div className="fn-card__badges">
-          <span className="fn-badge-free">FREE</span>
-          {secondaryBadge && <span className="fn-badge-sec">{secondaryBadge}</span>}
-        </div>
-        <button
-          type="button"
-          className={`fn-ib fn-ib--hr ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
-          aria-pressed={Boolean(actions.wishlisted)}
-          aria-disabled={actions.owned}
-          disabled={actions.owned}
-          aria-label={
-            actions.owned
-              ? `${title} is in your library`
-              : actions.wishlisted
-                ? `Remove ${title} from wishlist`
-                : `Add ${title} to wishlist`
-          }
-          title={
-            actions.owned
-              ? 'In library (owned)'
-              : actions.wishlisted
-                ? 'In wishlist'
-                : 'Add to wishlist'
-          }
-          onClick={(e) => {
-            e.stopPropagation()
-            if (!actions.owned) actions.onToggleWishlist()
-          }}
-        >
-          <HeartIcon size={18} active={actions.wishlisted} />
-        </button>
-      </div>
-
-      <div className="fn-card__info">
-        <h3 className="fn-card__title" title={title}>
+    <FullBleedCard
+      title={title}
+      imageCandidates={candidates}
+      imageResetKey={`${game.id || title}|${game.steamAppId || ''}`}
+      className="fn-fullbleed-card"
+      testId="free-card"
+      topRightCount={2}
+      topLeft={
+        <>
+          <span className="wr-badge wr-badge--free">-100%</span>
+          <span className="wr-badge wr-badge--free">{secondaryBadge || 'FREE'}</span>
+        </>
+      }
+      topRight={
+        <>
           <button
             type="button"
-            className="fn-card__title-btn"
-            onClick={() => onGameOpen?.(title)}
+            className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
+            aria-pressed={Boolean(actions.wishlisted)}
+            aria-disabled={actions.owned}
+            disabled={actions.owned}
+            aria-label={
+              actions.owned
+                ? `${title} is in your library`
+                : actions.wishlisted
+                  ? `Remove ${title} from wishlist`
+                  : `Add ${title} to wishlist`
+            }
+            title={
+              actions.owned
+                ? 'In library (owned)'
+                : actions.wishlisted
+                  ? 'In wishlist'
+                  : 'Add to wishlist'
+            }
+            onClick={(e) => {
+              e.stopPropagation()
+              if (!actions.owned) actions.onToggleWishlist()
+            }}
           >
-            {title}
+            <HeartIcon size={15} />
           </button>
-        </h3>
-
-        <div className="fn-card__meta">
-          <span className="fn-store-chip" title={store}>
-            {store}
-          </span>
-          <span
-            className={`fn-time ${isUrgent ? 'fn-time--urgent' : isUnknownTime ? 'fn-time--none' : ''}`}
-          >
-            <ClockIcon size={13} strokeWidth={2.4} aria-hidden="true" />
-            <span>{timeLeft.text}</span>
-          </span>
-        </div>
-
-        <div className="fn-worth">
-          {worthFormatted ? (
-            <>
-              Worth <s>{worthFormatted}</s>
-            </>
-          ) : (
-            <span aria-hidden="true" />
-          )}
-        </div>
-
-        <div className="fn-actions" onClick={(e) => e.stopPropagation()}>
-          <a
-            href={claimUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="fn-cta"
-            aria-label={`Claim ${title} for free (opens in new tab)`}
-          >
-            Claim now <ExternalLinkIcon size={16} aria-hidden="true" />
-            <span className="sr-only"> (opens in new tab)</span>
-          </a>
-
           <button
             type="button"
-            className={`fn-ib ${actions.owned ? 'is-on' : ''}`}
+            className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.owned ? 'is-on' : ''}`}
             onClick={(e) => {
               e.preventDefault()
+              e.stopPropagation()
               actions.onToggleOwned()
             }}
             aria-pressed={Boolean(actions.owned)}
             aria-label={actions.owned ? `Remove ${title} from owned` : `Mark ${title} as owned`}
             title={actions.owned ? 'Claimed / In your library' : 'I own this'}
           >
-            <CheckIcon size={18} strokeWidth={2.4} />
+            <CheckIcon size={15} strokeWidth={2.4} />
           </button>
-        </div>
+        </>
+      }
+    >
+      <h3 className="wr-title fn-card__title" title={title}>
+        <button
+          type="button"
+          className="fn-card__title-btn"
+          onClick={() => onGameOpen?.(title)}
+        >
+          {title}
+        </button>
+      </h3>
+
+      <div className="fn-card__meta">
+        <span className="wr-store-chip" title={store}>
+          <StoreIcon store={store} size={13} />
+          <span>{store}</span>
+        </span>
+        <TimeLeft
+          variant="chip"
+          endDate={game.end_date || game.endDate}
+          label={timeLeft.text}
+          now={now}
+        />
       </div>
-    </article>
+
+      <div className="fn-card__price-row">
+        <strong className="wr-price-sale">Free</strong>
+        {worthFormatted && <del className="wr-price-old">{worthFormatted}</del>}
+      </div>
+
+      <div className="fn-actions" onClick={(e) => e.stopPropagation()}>
+        <a
+          href={claimUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="wr-cta"
+          aria-label={`Claim ${title} for free (opens in new tab)`}
+        >
+          Claim free
+          <span className="sr-only"> (opens in new tab)</span>
+        </a>
+        <a
+          href={claimUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="wr-icon-btn"
+          aria-label={`Open ${title} giveaway in new tab`}
+          title="Open giveaway"
+        >
+          <ExternalLinkIcon size={15} />
+        </a>
+      </div>
+    </FullBleedCard>
   )
 })
 
@@ -333,7 +306,15 @@ const ComingSoonCard = memo(function ComingSoonCard({
     })
   }, [game])
 
-  if (loading) return <FreeCardSkeleton />
+  if (loading) {
+    return (
+      <FullBleedCard
+        loading
+        className="fn-fullbleed-card"
+        skeletonBottom={FREE_SKELETON_BOTTOM}
+      />
+    )
+  }
   if (!game) return null
 
   if (game.startDate) {
@@ -360,27 +341,26 @@ const ComingSoonCard = memo(function ComingSoonCard({
       : `https://store.epicgames.com/browse?q=${encodeURIComponent(title)}`
 
   return (
-    <article className="fn-card" data-testid="free-coming-card">
-      <div className="fn-card__art">
-        <CardArtwork
-          title={title}
-          candidates={candidates}
-          resetKey={`${game.id || title}|${game.startDate || ''}`}
-        />
-        <div className="fn-card__fade" aria-hidden="true" />
-        <div className="fn-card__badges">
-          <span
-            className="fn-badge-sec"
-            title={startBadge === 'TBA' ? 'Start date TBA' : `Starts ${startBadge}`}
-            aria-label={startBadge === 'TBA' ? 'Start date TBA' : `Starts ${startBadge}`}
-          >
-            {startBadge !== 'TBA' && <CalendarIcon size={12} aria-hidden="true" />}
-            <span>{startBadge}</span>
-          </span>
-        </div>
+    <FullBleedCard
+      title={title}
+      imageCandidates={candidates}
+      imageResetKey={`${game.id || title}|${game.startDate || ''}`}
+      className="fn-fullbleed-card"
+      testId="free-coming-card"
+      topRightCount={1}
+      topLeft={
+        <span
+          className="wr-badge wr-badge--release"
+          title={startBadge === 'TBA' ? 'Start date TBA' : `Starts ${startBadge}`}
+        >
+          {startBadge !== 'TBA' && <CalendarIcon size={12} aria-hidden="true" />}
+          <span>{startBadge}</span>
+        </span>
+      }
+      topRight={
         <button
           type="button"
-          className={`fn-ib fn-ib--hr ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
+          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
           onClick={(e) => {
             e.stopPropagation()
             if (!actions.owned) actions.onToggleWishlist()
@@ -395,61 +375,62 @@ const ComingSoonCard = memo(function ComingSoonCard({
                 ? `Remove ${title} from wishlist`
                 : `Add ${title} to wishlist`
           }
-          title={
-            actions.owned
-              ? 'In library (owned)'
-              : actions.wishlisted
-                ? 'Saved to wishlist'
-                : 'Add to wishlist'
-          }
         >
-          <HeartIcon size={18} active={actions.wishlisted} />
+          <HeartIcon size={15} />
         </button>
-      </div>
+      }
+    >
+      <h3 className="wr-title fn-card__title" title={title}>
+        <button
+          type="button"
+          className="fn-card__title-btn"
+          onClick={() => onGameOpen?.(title)}
+        >
+          {title}
+        </button>
+      </h3>
 
-      <div className="fn-card__info">
-        <h3 className="fn-card__title" title={title}>
-          <button
-            type="button"
-            className="fn-card__title-btn"
-            onClick={() => onGameOpen?.(title)}
-          >
-            {title}
-          </button>
-        </h3>
-
-        <div className="fn-card__meta">
-          <span className="fn-store-chip">Epic</span>
-          {game.startDate && (
-            <span className="fn-time">
-              <ClockIcon size={13} strokeWidth={2.4} aria-hidden="true" />
-              <span>{shortStartsIn}</span>
-            </span>
-          )}
-        </div>
-
-        {game.description ? (
-          <p className="fn-desc" title={game.description}>
-            {game.description}
-          </p>
-        ) : (
-          <div className="fn-worth" aria-hidden="true" />
+      <div className="fn-card__meta">
+        <span className="wr-store-chip">
+          <StoreIcon store="Epic Games" size={13} />
+          <span>Epic</span>
+        </span>
+        {game.startDate && (
+          <TimeLeft
+            variant="chip"
+            tone="calm"
+            endDate={game.startDate}
+            label={shortStartsIn}
+            now={now}
+          />
         )}
-
-        <div className="fn-actions" onClick={(e) => e.stopPropagation()}>
-          <a
-            href={epicUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="fn-cta"
-            aria-label={`View ${title} on Epic (opens in new tab)`}
-          >
-            View on Epic <ExternalLinkIcon size={16} aria-hidden="true" />
-            <span className="sr-only"> (opens in new tab)</span>
-          </a>
-        </div>
       </div>
-    </article>
+
+      <div className="fn-card__price-row">
+        <strong className="wr-price-sale">Free soon</strong>
+      </div>
+
+      <div className="fn-actions" onClick={(e) => e.stopPropagation()}>
+        <a
+          href={epicUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="wr-cta"
+          aria-label={`View ${title} on Epic (opens in new tab)`}
+        >
+          View on Epic
+        </a>
+        <a
+          href={epicUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="wr-icon-btn"
+          aria-label={`Open ${title} on Epic in new tab`}
+        >
+          <ExternalLinkIcon size={15} />
+        </a>
+      </div>
+    </FullBleedCard>
   )
 })
 
@@ -467,11 +448,18 @@ const AlwaysFreeCard = memo(function AlwaysFreeCard({
     })
   }, [game])
 
-  if (loading) return <FreeCardSkeleton />
+  if (loading) {
+    return (
+      <FullBleedCard
+        loading
+        className="fn-fullbleed-card"
+        skeletonBottom={FREE_SKELETON_BOTTOM}
+      />
+    )
+  }
   if (!game) return null
 
   const playUrl = game.game_url || game.gameUrl || game.profileUrl || '#'
-  const description = game.short_description || game.description || ''
   const rawPlatform = String(game.platform || 'PC')
   const shortPlatform = rawPlatform.toLowerCase().includes('web browser')
     ? rawPlatform.toLowerCase().includes('pc')
@@ -480,64 +468,58 @@ const AlwaysFreeCard = memo(function AlwaysFreeCard({
     : 'PC'
 
   return (
-    <article className="fn-card" data-testid="always-free-card">
-      <div className="fn-card__art">
-        <CardArtwork
-          title={game.title}
-          candidates={candidates}
-          resetKey={`${game.id || game.title}|${game.thumbnail || ''}`}
-        />
-        <div className="fn-card__fade" aria-hidden="true" />
-        <div className="fn-card__badges">
-          <span className="fn-badge-free">FREE</span>
-        </div>
+    <FullBleedCard
+      title={game.title}
+      imageCandidates={candidates}
+      imageResetKey={`${game.id || game.title}|${game.thumbnail || ''}`}
+      className="fn-fullbleed-card"
+      testId="always-free-card"
+      topRightCount={0}
+      topLeft={<span className="wr-badge wr-badge--free">Always free</span>}
+    >
+      <h3 className="wr-title fn-card__title" title={game.title}>
+        <button
+          type="button"
+          className="fn-card__title-btn"
+          onClick={() => onGameOpen?.(game.title)}
+        >
+          {game.title}
+        </button>
+      </h3>
+
+      <div className="fn-card__meta">
+        <span className="wr-store-chip" title={rawPlatform}>
+          <PcPlatformIcon size={12} aria-hidden="true" />
+          <span>{shortPlatform}</span>
+        </span>
+        {game.genre && <span className="wr-time-chip wr-time-chip--none">{game.genre}</span>}
       </div>
 
-      <div className="fn-card__info">
-        <h3 className="fn-card__title" title={game.title}>
-          <button
-            type="button"
-            className="fn-card__title-btn"
-            onClick={() => onGameOpen?.(game.title)}
-          >
-            {game.title}
-          </button>
-        </h3>
-
-        <div className="fn-card__meta">
-          <span className="fn-store-chip" title={rawPlatform}>
-            <PcPlatformIcon size={12} aria-hidden="true" />
-            <span>{shortPlatform}</span>
-          </span>
-          {game.genre && (
-            <span className="fn-time fn-time--none" title={game.genre}>
-              {game.genre}
-            </span>
-          )}
-        </div>
-
-        {description ? (
-          <p className="fn-desc" title={description}>
-            {description}
-          </p>
-        ) : (
-          <div className="fn-worth" aria-hidden="true" />
-        )}
-
-        <div className="fn-actions" onClick={(e) => e.stopPropagation()}>
-          <a
-            href={playUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="fn-cta"
-            aria-label={`Play ${game.title} (opens in new tab)`}
-          >
-            Play now <ExternalLinkIcon size={16} aria-hidden="true" />
-            <span className="sr-only"> (opens in new tab)</span>
-          </a>
-        </div>
+      <div className="fn-card__price-row">
+        <strong className="wr-price-sale">Free</strong>
       </div>
-    </article>
+
+      <div className="fn-actions" onClick={(e) => e.stopPropagation()}>
+        <a
+          href={playUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="wr-cta"
+          aria-label={`Play ${game.title} (opens in new tab)`}
+        >
+          Play now
+        </a>
+        <a
+          href={playUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="wr-icon-btn"
+          aria-label={`Open ${game.title} in new tab`}
+        >
+          <ExternalLinkIcon size={15} />
+        </a>
+      </div>
+    </FullBleedCard>
   )
 })
 

@@ -265,9 +265,51 @@
 /* Grid & Cards */
 .wl-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
 }
+
+@media (min-width: 1200px) {
+  .wl-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.wl-fullbleed-card--muted .wr-fullbleed-card__img {
+  filter: saturate(0.45) brightness(0.8);
+}
+
+.wl-fullbleed__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.wl-fullbleed__price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.wl-fullbleed__status {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted-ui);
+}
+
+.wl-fullbleed__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wl-skel-title { height: 22px; width: 85%; border-radius: 6px; }
+.wl-skel-meta { height: 22px; width: 70%; border-radius: 7px; }
+.wl-skel-price { height: 26px; width: 55%; border-radius: 6px; }
+.wl-skel-cta { height: 44px; width: 100%; border-radius: 12px; }
 
 .wl-card {
   background: var(--surface);
@@ -831,8 +873,8 @@
 
 @media (max-width: 480px) {
   .wl-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .wl-card__art {
