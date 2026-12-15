@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import {
   bestDeal,
@@ -221,8 +221,16 @@ async function main() {
       sourceUrl: 'https://www.gamerpower.com',
       games: cleanFreeGames,
     })
+    console.log('GamerPower snapshot status: ok')
+    if (process.env.GITHUB_OUTPUT) {
+      await appendFile(process.env.GITHUB_OUTPUT, 'gamerpower_ok=true\n', 'utf8')
+    }
   } else {
     console.warn('GamerPower fetch failed or returned non-array:', freeGamesRes.reason?.message || 'unknown error')
+    console.warn('GamerPower snapshot status: failed')
+    if (process.env.GITHUB_OUTPUT) {
+      await appendFile(process.env.GITHUB_OUTPUT, 'gamerpower_ok=false\n', 'utf8')
+    }
   }
 
   let cleanAlwaysFreeGames = []

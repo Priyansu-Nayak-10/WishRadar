@@ -2,8 +2,10 @@ import { describe, it, mock } from 'node:test'
 import assert from 'node:assert/strict'
 import { runTelegramAlerts } from '../../../scripts/sendTelegramAlerts.mjs'
 
-function createFakeEnvAndFetch(db) {
+function createFakeEnvAndFetch(db, { failOn = {} } = {}) {
   const telegramSent = []
+  const postCalls = []
+  db.job_health = db.job_health || []
 
   const fakeFetch = async (url, options = {}) => {
     const urlStr = String(url)
@@ -25,6 +27,12 @@ function createFakeEnvAndFetch(db) {
     if (urlStr.startsWith('https://fake.supabase.co/rest/v1/')) {
       const path = urlStr.replace('https://fake.supabase.co/rest/v1/', '')
       const [table, query = ''] = path.split('?')
+
+      if (failOn[`${method}:${table}`]) {
+        return new Response(JSON.stringify({ message: `Injected ${method} ${table} failure` }), {
+          status: 500,
+        })
+      }
 
       if (method === 'GET') {
         if (table === 'free_game_windows') {
@@ -56,6 +64,7 @@ function createFakeEnvAndFetch(db) {
       }
 
       if (method === 'POST') {
+        postCalls.push({ table, body })
         if (table === 'free_game_windows') {
           for (const row of body) {
             const idx = db.free_game_windows.findIndex((r) => r.game_key === row.game_key)
@@ -82,6 +91,17 @@ function createFakeEnvAndFetch(db) {
           }
           return new Response(null, { status: 204 })
         }
+        if (table === 'job_health') {
+          for (const row of body) {
+            const idx = db.job_health.findIndex((r) => r.job_name === row.job_name)
+            if (idx >= 0) {
+              db.job_health[idx] = { ...db.job_health[idx], ...row }
+            } else {
+              db.job_health.push({ ...row })
+            }
+          }
+          return new Response(null, { status: 204 })
+        }
       }
 
       return new Response(JSON.stringify({}), { status: 200 })
@@ -90,7 +110,46 @@ function createFakeEnvAndFetch(db) {
     throw new Error(`Unexpected fetch URL in test: ${urlStr}`)
   }
 
-  return { fakeFetch, telegramSent }
+  return { fakeFetch, telegramSent, postCalls }
+}
+
+async function runSenderOnce({ initialDb, nowMs, failOn = {} }) {
+  const db = structuredClone(initialDb)
+  const { fakeFetch, telegramSent, postCalls } = createFakeEnvAndFetch(db, { failOn })
+
+  const prevEnv = {
+    DRY_RUN: process.env.DRY_RUN,
+    SUPABASE_URL: process.env.SUPABASE_URL,
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+    ITAD_API_KEY: process.env.ITAD_API_KEY,
+  }
+  const prevFetch = globalThis.fetch
+
+  process.env.DRY_RUN = ''
+  process.env.SUPABASE_URL = 'https://fake.supabase.co'
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'fake-service-key'
+  process.env.TELEGRAM_BOT_TOKEN = 'fake-bot-token'
+  process.env.ITAD_API_KEY = ''
+  globalThis.fetch = fakeFetch
+
+  if (nowMs) {
+    mock.timers.enable({ apis: ['Date'], now: nowMs })
+  }
+
+  try {
+    await runTelegramAlerts()
+    return { db, telegramSent, postCalls }
+  } finally {
+    if (nowMs) {
+      mock.timers.reset()
+    }
+    globalThis.fetch = prevFetch
+    for (const [k, v] of Object.entries(prevEnv)) {
+      if (v === undefined) delete process.env[k]
+      else process.env[k] = v
+    }
+  }
 }
 
 async function runSenderTwice({ initialDb, nowMs }) {
@@ -280,5 +339,131 @@ describe('sendTelegramAlerts two-run persistence proof', () => {
     const ruleboundRun2 = sentRun2.filter((m) => m.caption.includes('Rulebound'))
     assert.equal(ruleboundRun1.length, 0, `Expected 0 Rulebound alerts on Run 1, got: ${JSON.stringify(ruleboundRun1)}`)
     assert.equal(ruleboundRun2.length, 0, `Expected 0 Rulebound alerts on Run 2, got: ${JSON.stringify(ruleboundRun2)}`)
+  })
+
+  it('aborts before any upsert or Telegram send when free_game_windows read fails', async () => {
+    const db = {
+      ...baseUsers,
+      free_game_windows: [],
+    }
+    const { fakeFetch, telegramSent, postCalls } = createFakeEnvAndFetch(db, {
+      failOn: { 'GET:free_game_windows': true },
+    })
+
+    const prevEnv = {
+      DRY_RUN: process.env.DRY_RUN,
+      SUPABASE_URL: process.env.SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+      TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+    }
+    const prevFetch = globalThis.fetch
+    process.env.DRY_RUN = ''
+    process.env.SUPABASE_URL = 'https://fake.supabase.co'
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'fake-service-key'
+    process.env.TELEGRAM_BOT_TOKEN = 'fake-bot-token'
+    globalThis.fetch = fakeFetch
+
+    try {
+      await assert.rejects(() => runTelegramAlerts(), /Supabase GET free_game_windows/)
+      assert.equal(postCalls.length, 0)
+      assert.equal(telegramSent.length, 0)
+    } finally {
+      globalThis.fetch = prevFetch
+      for (const [k, v] of Object.entries(prevEnv)) {
+        if (v === undefined) delete process.env[k]
+        else process.env[k] = v
+      }
+    }
+  })
+
+  it('aborts before any Telegram send or sent_alerts insert when sent_alerts read fails', async () => {
+    const db = {
+      ...baseUsers,
+      free_game_windows: [],
+    }
+    const { fakeFetch, telegramSent, postCalls } = createFakeEnvAndFetch(db, {
+      failOn: { 'GET:sent_alerts': true },
+    })
+
+    const prevEnv = {
+      DRY_RUN: process.env.DRY_RUN,
+      SUPABASE_URL: process.env.SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+      TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+    }
+    const prevFetch = globalThis.fetch
+    process.env.DRY_RUN = ''
+    process.env.SUPABASE_URL = 'https://fake.supabase.co'
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'fake-service-key'
+    process.env.TELEGRAM_BOT_TOKEN = 'fake-bot-token'
+    globalThis.fetch = fakeFetch
+
+    try {
+      await assert.rejects(() => runTelegramAlerts(), /Supabase GET sent_alerts/)
+      assert.equal(telegramSent.length, 0)
+      assert.equal(postCalls.filter((p) => p.table === 'sent_alerts').length, 0)
+    } finally {
+      globalThis.fetch = prevFetch
+      for (const [k, v] of Object.entries(prevEnv)) {
+        if (v === undefined) delete process.env[k]
+        else process.env[k] = v
+      }
+    }
+  })
+
+  it('updates only last_success_at and updated_at on job_health (leaving failing_since and last_warned_at untouched)', async () => {
+    const { db, postCalls } = await runSenderOnce({
+      initialDb: {
+        ...baseUsers,
+        free_game_windows: [],
+        job_health: [
+          {
+            job_name: 'telegram-alerts',
+            last_success_at: '2026-12-14T00:00:00.000Z',
+            failing_since: '2026-12-14T03:00:00.000Z',
+            last_warned_at: '2026-12-14T03:00:00.000Z',
+            updated_at: '2026-12-14T03:00:00.000Z',
+          },
+        ],
+      },
+      nowMs: Date.parse('2026-12-14T06:00:00.000Z'),
+    })
+
+    const healthPost = postCalls.find((p) => p.table === 'job_health')
+    assert.ok(healthPost)
+    assert.deepEqual(Object.keys(healthPost.body[0]).sort(), [
+      'job_name',
+      'last_success_at',
+      'updated_at',
+    ])
+    assert.equal(db.job_health[0].failing_since, '2026-12-14T03:00:00.000Z')
+    assert.equal(db.job_health[0].last_warned_at, '2026-12-14T03:00:00.000Z')
+    assert.equal(db.job_health[0].last_success_at, '2026-12-14T06:00:00.000Z')
+  })
+
+  it('logs and does not throw or roll back sent_alerts when job_health write fails', async () => {
+    const { db, telegramSent } = await runSenderOnce({
+      initialDb: {
+        ...baseUsers,
+        free_game_windows: [
+          {
+            game_key: 'title:othergame',
+            title: 'Other Game',
+            normalized_title: 'othergame',
+            platform: 'PC',
+            source: 'GamerPower',
+            start_at: '2026-12-01T00:00:00.000Z',
+            end_at: '2026-12-20T00:00:00.000Z',
+            skip_first_alert: false,
+            updated_at: '2026-12-01T00:00:00.000Z',
+          },
+        ],
+      },
+      nowMs: Date.parse('2026-12-14T06:00:00.000Z'),
+      failOn: { 'POST:job_health': true },
+    })
+
+    assert.ok(telegramSent.length > 0)
+    assert.equal(db.sent_alerts.length, telegramSent.length)
   })
 })

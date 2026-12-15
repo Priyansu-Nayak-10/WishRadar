@@ -30,10 +30,12 @@ jobs:
         run: npm ci
 
       - name: Fetch Epic free games
+        id: fetch_epic
         continue-on-error: true
         run: npm run fetch:epic
 
       - name: Fetch ITAD deals & giveaway snapshots
+        id: fetch_snapshots
         continue-on-error: true
         env:
           ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }}
@@ -49,3 +51,29 @@ jobs:
           git commit -m "Update WishRadar data snapshots"
           git pull --rebase origin main
           git push
+
+      - name: Record snapshot-update health
+        if: ${{ steps.fetch_epic.outcome == 'success' && steps.fetch_snapshots.outcome == 'success' && steps.fetch_snapshots.outputs.gamerpower_ok == 'true' }}
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "::warning::Skipping job_health update: SUPABASE_URL or SUPABASE_SECRET_KEY missing"
+            exit 0
+          fi
+          now_iso=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          status=$(curl -sS -o /tmp/job_health_resp.txt -w '%{http_code}' \
+            -X POST "$SUPABASE_URL/rest/v1/job_health?on_conflict=job_name" \
+            -H "apikey: $SUPABASE_SECRET_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: resolution=merge-duplicates,return=minimal" \
+            -d "[{\"job_name\":\"snapshot-update\",\"last_success_at\":\"$now_iso\",\"updated_at\":\"$now_iso\"}]")
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::warning::Failed to record job_health for snapshot-update (HTTP $status)"
+            cat /tmp/job_health_resp.txt || true
+            exit 1
+          fi
+          echo "Recorded job_health success for snapshot-update at $now_iso"
