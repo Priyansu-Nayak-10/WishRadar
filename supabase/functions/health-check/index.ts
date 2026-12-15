@@ -1,0 +1,74 @@
+// @ts-nocheck
+import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { runHealthCheck } from './healthCheckCore.mjs'
+
+const supabaseUrl = Deno.env.get('SUPABASE_URL')
+const supabaseServiceKey =
+  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ||
+  Deno.env.get('SUPABASE_SECRET_KEY')
+const telegramToken = Deno.env.get('TELEGRAM_BOT_TOKEN')
+const adminChatId = Deno.env.get('ADMIN_TELEGRAM_CHAT_ID')
+const healthCheckSecret = Deno.env.get('HEALTH_CHECK_SECRET')
+
+async function sendTelegramMessage({ chatId, text }: { chatId: string; text: string }) {
+  if (!telegramToken) {
+    return { ok: false, error: 'TELEGRAM_BOT_TOKEN is not configured' }
+  }
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        disable_web_page_preview: true,
+      }),
+    })
+    if (!response.ok) {
+      return { ok: false, status: response.status }
+    }
+    const data = await response.json().catch(() => ({}))
+    return { ok: data?.ok !== false }
+  } catch {
+    return { ok: false }
+  }
+}
+
+Deno.serve(async (request) => {
+  if (request.method !== 'POST') {
+    return new Response('Method not allowed', { status: 405 })
+  }
+
+  if (!supabaseUrl || !supabaseServiceKey) {
+    return new Response('Supabase server configuration missing', { status: 500 })
+  }
+
+  const client = createClient(supabaseUrl, supabaseServiceKey)
+
+  const outcome = await runHealthCheck({
+    providedSecret: request.headers.get('X-Health-Check-Secret'),
+    expectedSecret: healthCheckSecret,
+    adminChatId,
+    readJobs: async () => {
+      const { data, error } = await client
+        .from('job_health')
+        .select('job_name,last_success_at,failing_since,last_warned_at,updated_at')
+        .order('job_name', { ascending: true })
+      if (error) throw new Error(`Failed to read job_health: ${error.message}`)
+      return data || []
+    },
+    updateJob: async (jobName: string, patch: Record<string, unknown>) => {
+      const { error } = await client
+        .from('job_health')
+        .update(patch)
+        .eq('job_name', jobName)
+      if (error) throw new Error(`Failed to update job_health: ${error.message}`)
+    },
+    sendTelegram: sendTelegramMessage,
+  })
+
+  return new Response(JSON.stringify(outcome.body), {
+    status: outcome.status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+})

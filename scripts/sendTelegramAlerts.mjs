@@ -365,7 +365,10 @@ export async function runTelegramAlerts() {
   const rawWindows = buildWindowsFromSnapshots({ epic, gamerPower, now })
   const existingWindows = DRY_RUN
     ? []
-    : await supabase('GET', 'free_game_windows?select=game_key,start_at,end_at,updated_at,skip_first_alert').catch(() => [])
+    : await supabase('GET', 'free_game_windows?select=game_key,start_at,end_at,updated_at,skip_first_alert')
+  if (!DRY_RUN && !Array.isArray(existingWindows)) {
+    throw new Error('Failed to read free_game_windows: unexpected response')
+  }
   const windows = resolveFreeGameWindowsWithFirstSeen({
     windows: rawWindows,
     existingWindows,
@@ -407,6 +410,15 @@ export async function runTelegramAlerts() {
     supabase('GET', 'sent_alerts?select=*'),
     loadPriceIdCache(),
   ])
+  if (
+    !Array.isArray(settings) ||
+    !Array.isArray(connections) ||
+    !Array.isArray(library) ||
+    !Array.isArray(wishlistRows) ||
+    !Array.isArray(sentAlerts)
+  ) {
+    throw new Error('Failed to read required alert state tables from Supabase')
+  }
   console.log(`SENDER_PHASE=settings_loaded settings=${settings.length} connections=${connections.length}`)
 
   const ownedTitlesByUser = new Map()
@@ -666,6 +678,24 @@ export async function runTelegramAlerts() {
   console.log(
     `Processed wishlist deals, sent=${deliveryStats.sent} wishlistAlerts=${wishlistAlertsSent} retried=${deliveryStats.retried} givenUp=${deliveryStats.givenUp}`
   )
+
+  if (!DRY_RUN) {
+    try {
+      const finishedAt = new Date().toISOString()
+      await supabase(
+        'POST',
+        'job_health?on_conflict=job_name',
+        [{
+          job_name: 'telegram-alerts',
+          last_success_at: finishedAt,
+          updated_at: finishedAt,
+        }],
+        'resolution=merge-duplicates,return=minimal'
+      )
+    } catch (err) {
+      console.error('[WARN] Failed to record job_health for telegram-alerts:', err?.message || err)
+    }
+  }
 }
 
 const isMainModule =
