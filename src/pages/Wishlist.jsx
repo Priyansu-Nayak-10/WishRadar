@@ -30,6 +30,7 @@ import {
   matchDealForGame,
   useDeals,
 } from '../lib/dealsData'
+import { formatIndiaStorePrice, getIndiaStoreMeta } from '../lib/indiaStores'
 import { fetchWithTimeout, loadSnapshot } from '../lib/snapshots'
 import { useNow } from '../lib/nowStore'
 import { formatWorthInr, mergeFreeSources } from '../lib/freeGames'
@@ -209,21 +210,29 @@ function WishlistCard({
           <span className="wr-badge wr-badge--free">Free</span>
         </>
       )}
-      {cardState === 'sale' && (
-        <>
-          <span className="wr-badge wr-badge--discount">-{Math.round(Number(deal.cut))}%</span>
-          {(goodEval.fires || (userEval.fires && userEval.isNearLow)) && (
-            <span
-              className="wr-badge wr-badge--record"
-              title={deal.isLowestEver ? 'All-time low' : 'Near low'}
-              aria-label={deal.isLowestEver ? 'All-time low' : 'Near low'}
-            >
-              <FlameIcon gradient={false} size={11} aria-hidden="true" />
-              <span>{deal.isLowestEver ? 'LOWEST' : 'NEAR LOW'}</span>
-            </span>
-          )}
-        </>
-      )}
+      {cardState === 'sale' && (() => {
+        const isSaleApprox = Boolean(
+          deal?.isApproximate ??
+            getIndiaStoreMeta(deal?.storeId ?? deal?.shop?.id, deal?.store ?? deal?.shop?.name).isApproximate
+        )
+        return (
+          <>
+            {!isSaleApprox && (
+              <span className="wr-badge wr-badge--discount">-{Math.round(Number(deal.cut))}%</span>
+            )}
+            {(goodEval.fires || (userEval.fires && userEval.isNearLow)) && (
+              <span
+                className="wr-badge wr-badge--record"
+                title={deal.isLowestEver ? 'All-time low' : 'Near low'}
+                aria-label={deal.isLowestEver ? 'All-time low' : 'Near low'}
+              >
+                <FlameIcon gradient={false} size={11} aria-hidden="true" />
+                <span>{deal.isLowestEver ? 'LOWEST' : 'NEAR LOW'}</span>
+              </span>
+            )}
+          </>
+        )
+      })()}
       {cardState === 'console' && <span className="wr-badge wr-badge--neutral">CONSOLE</span>}
       {cardState === 'not_on_sale' && (
         <span className="wr-badge wr-badge--neutral">
@@ -352,39 +361,47 @@ function WishlistCard({
         </>
       )}
 
-      {cardState === 'sale' && (
-        <>
-          <div className="wl-fullbleed__price">
-            <strong className="wr-price-sale">{formatDealPrice(deal.price)}</strong>
-            {Number(deal.regular) > Number(deal.price) && (
-              <del className="wr-price-old">{formatDealPrice(deal.regular)}</del>
-            )}
-          </div>
-          {dealUrl && (
-            <div className="wl-fullbleed__actions">
-              <a
-                href={dealUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="wr-cta"
-                aria-label={`Get deal for ${game.title} (opens in new tab)`}
-              >
-                Get deal
-                <span className="sr-only"> (opens in new tab)</span>
-              </a>
-              <a
-                href={dealUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="wr-icon-btn"
-                aria-label={`Open ${game.title} deal in new tab`}
-              >
-                <ExternalLinkIcon size={15} />
-              </a>
+      {cardState === 'sale' && (() => {
+        const isApprox = Boolean(
+          deal?.isApproximate ??
+            getIndiaStoreMeta(deal?.storeId ?? deal?.shop?.id, deal?.store ?? deal?.shop?.name).isApproximate
+        )
+        return (
+          <>
+            <div className="wl-fullbleed__price">
+              <strong className="wr-price-sale">
+                {formatIndiaStorePrice(formatDealPrice(deal.price), isApprox)}
+              </strong>
+              {!isApprox && Number(deal.regular) > Number(deal.price) && (
+                <del className="wr-price-old">{formatDealPrice(deal.regular)}</del>
+              )}
             </div>
-          )}
-        </>
-      )}
+            {dealUrl && (
+              <div className="wl-fullbleed__actions">
+                <a
+                  href={dealUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="wr-cta"
+                  aria-label={`Get deal for ${game.title} (opens in new tab)`}
+                >
+                  Get deal
+                  <span className="sr-only"> (opens in new tab)</span>
+                </a>
+                <a
+                  href={dealUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="wr-icon-btn"
+                  aria-label={`Open ${game.title} deal in new tab`}
+                >
+                  <ExternalLinkIcon size={15} />
+                </a>
+              </div>
+            )}
+          </>
+        )
+      })()}
 
       {cardState === 'not_on_sale' && (
         <>

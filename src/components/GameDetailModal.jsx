@@ -22,6 +22,11 @@ import { extractBaseTitle } from '../lib/itadSearch'
 import { titleKey } from '../lib/wishlistAlerts'
 import { formatTimeLeft } from '../lib/freeGames'
 import { formatDealExpiry, formatDealPrice } from '../lib/dealsData'
+import {
+  APPROXIMATE_PRICE_NOTE,
+  formatIndiaStorePrice,
+  getIndiaStoreMeta,
+} from '../lib/indiaStores'
 
 const VISIBLE_STORES_CAP = 8
 
@@ -278,19 +283,52 @@ export default function GameDetailModal({
     }
   }, [showPriceHistory, resolvedItadId, livePriceLoading, historyRetryCount])
 
-  // 4. Per-store price list from ITAD (sorted lowest price first)
+  // 4. Per-store price list from ITAD (allowlisted stores only, sorted lowest price first)
   const storePrices = useMemo(() => {
+    let raw = []
     if (Array.isArray(livePrice?.stores) && livePrice.stores.length > 0) {
-      return livePrice.stores
+      raw = livePrice.stores
+    } else if (Array.isArray(activeGame?.stores) && activeGame.stores[0]?.store) {
+      raw = activeGame.stores
+    } else if (Array.isArray(offer?.stores) && offer.stores.length > 0) {
+      raw = offer.stores
     }
-    if (Array.isArray(activeGame?.stores) && activeGame.stores[0]?.store) {
-      return activeGame.stores
+    if (raw.length === 0) return []
+
+    const filtered = []
+    for (const item of raw) {
+      if (!item) continue
+      const meta = getIndiaStoreMeta(item.storeId, item.store)
+      if (!meta.allowlisted) continue
+      const isApprox = Boolean(item.isApproximate ?? meta.isApproximate)
+      const priceNum = Number(item.price)
+      const formattedPrice =
+        item.formattedPrice && (!isApprox || String(item.formattedPrice).startsWith('≈'))
+          ? item.formattedPrice
+          : formatIndiaStorePrice(formatDealPrice(priceNum), isApprox)
+      const formattedRegular = isApprox
+        ? null
+        : (item.formattedRegular ?? (Number(item.regular) > priceNum ? formatDealPrice(item.regular) : null))
+      filtered.push({
+        ...item,
+        tier: item.tier ?? meta.tier,
+        bestEligible: item.bestEligible ?? meta.bestEligible,
+        isApproximate: isApprox,
+        formattedPrice,
+        formattedRegular,
+        isBest: false,
+      })
     }
-    if (Array.isArray(offer?.stores) && offer.stores.length > 0) {
-      return offer.stores
-    }
-    return []
+
+    const bestEntry = filtered.find((s) => s.bestEligible)
+    if (bestEntry) bestEntry.isBest = true
+    return filtered
   }, [livePrice, activeGame, offer])
+
+  const hasApproximateStore = useMemo(
+    () => storePrices.some((s) => s.isApproximate),
+    [storePrices]
+  )
 
   const maxStorePrice = useMemo(() => {
     let max = 0
@@ -312,7 +350,7 @@ export default function GameDetailModal({
   }, [storePrices, storeSort])
 
   const onSaleStoreCount = useMemo(
-    () => storePrices.filter((s) => Number(s?.cut || 0) > 0).length,
+    () => storePrices.filter((s) => !s.isApproximate && Number(s?.cut || 0) > 0).length,
     [storePrices]
   )
 
@@ -772,11 +810,11 @@ export default function GameDetailModal({
                           </span>
                         </span>
                         <span className="gdm-row__pr">
-                          {s.cut > 0 && (
+                          {!s.isApproximate && s.cut > 0 && (
                             <span className={`gdm-dc ${s.isBest ? '' : 'gdm-dc--alt'}`}>-{s.cut}%</span>
                           )}
                           <span className="gdm-row__now">{s.formattedPrice}</span>
-                          {s.formattedRegular && (
+                          {!s.isApproximate && s.formattedRegular && (
                             <span className="gdm-row__was">{s.formattedRegular}</span>
                           )}
                           <span className="gdm-row__ext-box" aria-hidden="true">
@@ -801,6 +839,10 @@ export default function GameDetailModal({
                     </span>
                     <span className="gdm-more-btn__chev" aria-hidden="true">⌄</span>
                   </button>
+                )}
+
+                {hasApproximateStore && (
+                  <p className="gdm-approx-note">{APPROXIMATE_PRICE_NOTE}</p>
                 )}
               </>
             ) : (
@@ -854,7 +896,13 @@ export default function GameDetailModal({
                             {ed.bestPrice ? (
                               <>
                                 <span className="gdm-ed__now">
-                                  {formatDealPrice(ed.bestPrice.price)}
+                                  {formatIndiaStorePrice(
+                                    formatDealPrice(ed.bestPrice.price),
+                                    Boolean(
+                                      ed.bestPrice.isApproximate ??
+                                        getIndiaStoreMeta(ed.bestPrice.storeId, ed.bestPrice.store).isApproximate
+                                    )
+                                  )}
                                 </span>
                                 <span className="gdm-ed__store">
                                   {ed.bestPrice.cut > 0

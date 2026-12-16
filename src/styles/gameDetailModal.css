@@ -1092,6 +1092,13 @@
   }
 }
 
+.gdm-approx-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gdm-backdrop,
   .gdm-backdrop.is-closing,

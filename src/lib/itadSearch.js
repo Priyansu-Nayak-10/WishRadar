@@ -1,4 +1,5 @@
 import { formatDealPrice, formatStoreName } from './dealsData.js'
+import { getIndiaStoreMeta, formatIndiaStorePrice } from './indiaStores.js'
 
 export function extractSteamAppId(rawShopId) {
   if (!rawShopId) return null
@@ -120,6 +121,9 @@ export function buildStorePriceList(priceEntry, { title = '', steamAppId = null 
     if (!d || !d.shop) continue
     const shopId = Number(d.shop.id)
     const rawShopName = d.shop.name || 'Store'
+    const meta = getIndiaStoreMeta(shopId, rawShopName)
+    if (!meta.allowlisted) continue
+
     const storeName = formatStoreName(rawShopName)
     const price = Number(d.price?.amount ?? 0)
     const regular = Number(d.regular?.amount ?? 0)
@@ -150,10 +154,15 @@ export function buildStorePriceList(priceEntry, { title = '', steamAppId = null 
       storeId: shopId,
       store: storeName,
       rawStore: rawShopName,
+      tier: meta.tier,
+      bestEligible: meta.bestEligible,
+      isApproximate: meta.isApproximate,
       price,
       regular,
-      formattedPrice: formatDealPrice(price),
-      formattedRegular: regular > price ? formatDealPrice(regular) : null,
+      formattedPrice: formatIndiaStorePrice(formatDealPrice(price), meta.isApproximate),
+      formattedRegular: meta.isApproximate
+        ? null
+        : (regular > price ? formatDealPrice(regular) : null),
       cut: Math.round(cut),
       currency: d.price?.currency || 'INR',
       url: directUrl || d.url || '',
@@ -170,8 +179,10 @@ export function buildStorePriceList(priceEntry, { title = '', steamAppId = null 
     return b.cut - a.cut
   })
 
-  if (stores.length > 0) {
-    stores[0].isBest = true
+  // Only Tier 1 & Tier 2 stores can hold BEST PRICE (Tier 3 is comparison list only)
+  const bestStore = stores.find((s) => s.bestEligible) || null
+  if (bestStore) {
+    bestStore.isBest = true
   }
 
   const historyLowRaw = priceEntry.historyLow?.all?.amount ?? priceEntry.historyLow?.amount ?? null
@@ -181,7 +192,7 @@ export function buildStorePriceList(priceEntry, { title = '', steamAppId = null 
 
   return {
     stores,
-    bestPrice: stores[0] || null,
+    bestPrice: bestStore,
     historyLow,
   }
 }
@@ -209,6 +220,8 @@ export function mapItadSearchResult(item, priceEntry = null, rawSteamShopId = nu
     ? {
         store: bestPrice.store,
         storeId: bestPrice.storeId,
+        tier: bestPrice.tier,
+        isApproximate: Boolean(bestPrice.isApproximate),
         price: bestPrice.price,
         regular: bestPrice.regular,
         cut: bestPrice.cut,

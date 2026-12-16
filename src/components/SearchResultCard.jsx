@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useState } from 'react'
 import PlatformIcons from './PlatformIcons'
 import { getTitleFallbackStyle } from '../lib/cardImages'
 import { formatDealPrice } from '../lib/dealsData'
+import { formatIndiaStorePrice, getIndiaStoreMeta } from '../lib/indiaStores'
 import { getOriginalRawgUrl } from '../lib/rawgImage'
 import { HeartIcon, CheckIcon, StarIcon } from './icons'
 
@@ -84,7 +85,11 @@ const SearchResultCard = memo(function SearchResultCard({
   const { initials } = getTitleFallbackStyle(title)
   const ratingStr = rating != null && Number(rating) > 0 ? Number(rating).toFixed(1) : null
   const pState = priceInfo?.state || 'no_deal'
-  const showDiscountBadge = pState === 'sale' && Number(priceInfo.cut || 0) > 0
+  const isApproximate = Boolean(
+    priceInfo?.isApproximate ??
+      getIndiaStoreMeta(priceInfo?.storeId, priceInfo?.store).isApproximate
+  )
+  const showDiscountBadge = !isApproximate && pState === 'sale' && Number(priceInfo.cut || 0) > 0
   const discountPct = showDiscountBadge ? Math.round(priceInfo.cut) : 0
 
   return (
@@ -213,9 +218,11 @@ const SearchResultCard = memo(function SearchResultCard({
           {pState === 'sale' && (
             <>
               <div className="sr-card__price-row">
-                <span className="sr-card__cut-pill">-{discountPct}%</span>
-                <strong className="sr-card__price-now">{formatDealPrice(priceInfo.price)}</strong>
-                {priceInfo.regular > priceInfo.price && (
+                {!isApproximate && <span className="sr-card__cut-pill">-{discountPct}%</span>}
+                <strong className="sr-card__price-now">
+                  {formatIndiaStorePrice(formatDealPrice(priceInfo.price), isApproximate)}
+                </strong>
+                {!isApproximate && priceInfo.regular > priceInfo.price && (
                   <del className="sr-card__price-was">{formatDealPrice(priceInfo.regular)}</del>
                 )}
               </div>
@@ -232,7 +239,9 @@ const SearchResultCard = memo(function SearchResultCard({
           {pState === 'full' && (
             <>
               <div className="sr-card__price-row">
-                <strong className="sr-card__price-now">{formatDealPrice(priceInfo.price)}</strong>
+                <strong className="sr-card__price-now">
+                  {formatIndiaStorePrice(formatDealPrice(priceInfo.price), isApproximate)}
+                </strong>
               </div>
               <div className="sr-card__store-row">
                 <span className="sr-card__store-label">

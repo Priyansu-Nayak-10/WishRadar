@@ -100,8 +100,8 @@ describe('resolveGameOffer pure price resolution', () => {
         price: 399,
         regular: 1599,
         cut: 75,
-        shop: 'GOG',
-        url: 'https://gog.com/witcher3',
+        shop: 'Steam',
+        url: 'https://store.steampowered.com/app/292030',
         isLowestEver: false,
       },
     }
@@ -112,9 +112,9 @@ describe('resolveGameOffer pure price resolution', () => {
     assert.equal(offer.formattedPrice, '₹399')
     assert.equal(offer.discount, 75)
     assert.equal(offer.badge, '-75%')
-    assert.equal(offer.store, 'GOG')
-    assert.equal(offer.ctaText, 'Get deal on GOG')
-    assert.equal(offer.ctaUrl, 'https://gog.com/witcher3')
+    assert.equal(offer.store, 'Steam')
+    assert.equal(offer.ctaText, 'Get deal on Steam')
+    assert.equal(offer.ctaUrl, 'https://store.steampowered.com/app/292030')
   })
 
   test('resolves live ITAD price with cut === 0 as price without discount badge', () => {

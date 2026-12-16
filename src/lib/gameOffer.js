@@ -1,5 +1,6 @@
 import { titleKey, isConsoleGame } from './wishlistAlerts.js'
 import { matchDealForGame, formatDealPrice, formatStoreName } from './dealsData.js'
+import { getIndiaStoreMeta, formatIndiaStorePrice } from './indiaStores.js'
 import { normalizeRawgStore, sortStoresByPriority } from './rawgStores.js'
 import { fetchWithTimeout } from './snapshots.js'
 
@@ -137,11 +138,18 @@ export function resolveGameOffer(game, sources = {}) {
       ? game.stores
       : []
   const liveStores = Array.isArray(livePrice?.stores) ? livePrice.stores : []
-  const itadStores = liveStores.length > 0 ? liveStores : preloadedStores
+  const rawItadStores = liveStores.length > 0 ? liveStores : preloadedStores
+  const itadStores = rawItadStores.filter((s) =>
+    getIndiaStoreMeta(s.storeId, s.store).allowlisted
+  )
 
-  if (itadStores.length > 0) {
-    const best = itadStores[0]
-    const discount = Math.round(Number(best.cut || 0))
+  const best = itadStores.find(
+    (s) => s.bestEligible ?? getIndiaStoreMeta(s.storeId, s.store).bestEligible
+  )
+  if (best) {
+    const meta = getIndiaStoreMeta(best.storeId, best.store)
+    const isApproximate = Boolean(best.isApproximate ?? meta.isApproximate)
+    const discount = isApproximate ? 0 : Math.round(Number(best.cut || 0))
     const storeName = formatStoreName(best.store) || 'Store'
     const historyLow = livePrice?.historyLow ?? game.historyLow ?? null
     const isLowestEver = historyLow !== null && best.price <= historyLow
@@ -150,10 +158,13 @@ export function resolveGameOffer(game, sources = {}) {
       badge: discount > 0 ? `-${discount}%` : null,
       badgeType: discount > 0 ? 'sale' : null,
       price: best.price,
-      formattedPrice: formatDealPrice(best.price),
+      formattedPrice: formatIndiaStorePrice(formatDealPrice(best.price), isApproximate),
       regular: best.regular,
-      formattedRegular: best.regular > best.price ? formatDealPrice(best.regular) : null,
+      formattedRegular: isApproximate
+        ? null
+        : (best.regular > best.price ? formatDealPrice(best.regular) : null),
       discount,
+      isApproximate,
       store: storeName,
       isLowestEver,
       historyLow,
@@ -169,31 +180,36 @@ export function resolveGameOffer(game, sources = {}) {
   if (Array.isArray(deals) && deals.length > 0) {
     const matchedDeal = matchDealForGame(game, deals)
     if (matchedDeal && typeof matchedDeal.price === 'number') {
-      const discount = Math.round(Number(matchedDeal.cut || 0))
       const storeName = formatStoreName(matchedDeal.shop?.name || matchedDeal.shop) || 'Store'
-      const fallback = pickRawgFallback(rawgStores, storeName)
-      const ctaUrl = matchedDeal.url || fallback?.url || null
-      return {
-        type: discount > 0 ? 'deal' : 'price',
-        badge: discount > 0 ? `-${discount}%` : null,
-        badgeType: discount > 0 ? 'sale' : null,
-        price: matchedDeal.price,
-        formattedPrice: formatDealPrice(matchedDeal.price),
-        regular: matchedDeal.regular,
-        formattedRegular: matchedDeal.regular
-          ? formatDealPrice(matchedDeal.regular)
-          : null,
-        discount,
-        store: storeName,
-        isLowestEver: Boolean(matchedDeal.isLowestEver),
-        historyLow: matchedDeal.historyLow ?? null,
-        formattedHistoryLow: matchedDeal.historyLow != null ? formatDealPrice(matchedDeal.historyLow) : null,
-        expiry: matchedDeal.expiry || null,
-        ctaText: matchedDeal.url
-          ? (discount > 0 ? `Get deal on ${storeName}` : `View on ${storeName}`)
-          : (fallback ? `View on ${fallback.name}` : 'Get deal'),
-        ctaUrl,
-        stores: [],
+      const meta = getIndiaStoreMeta(matchedDeal.shop?.id ?? matchedDeal.storeId, storeName)
+      if (meta.bestEligible) {
+        const isApproximate = Boolean(matchedDeal.isApproximate ?? meta.isApproximate)
+        const discount = isApproximate ? 0 : Math.round(Number(matchedDeal.cut || 0))
+        const fallback = pickRawgFallback(rawgStores, storeName)
+        const ctaUrl = matchedDeal.url || fallback?.url || null
+        return {
+          type: discount > 0 ? 'deal' : 'price',
+          badge: discount > 0 ? `-${discount}%` : null,
+          badgeType: discount > 0 ? 'sale' : null,
+          price: matchedDeal.price,
+          formattedPrice: formatIndiaStorePrice(formatDealPrice(matchedDeal.price), isApproximate),
+          regular: matchedDeal.regular,
+          formattedRegular: isApproximate
+            ? null
+            : (matchedDeal.regular ? formatDealPrice(matchedDeal.regular) : null),
+          discount,
+          isApproximate,
+          store: storeName,
+          isLowestEver: Boolean(matchedDeal.isLowestEver),
+          historyLow: matchedDeal.historyLow ?? null,
+          formattedHistoryLow: matchedDeal.historyLow != null ? formatDealPrice(matchedDeal.historyLow) : null,
+          expiry: matchedDeal.expiry || null,
+          ctaText: matchedDeal.url
+            ? (discount > 0 ? `Get deal on ${storeName}` : `View on ${storeName}`)
+            : (fallback ? `View on ${fallback.name}` : 'Get deal'),
+          ctaUrl,
+          stores: itadStores,
+        }
       }
     }
   }
@@ -202,31 +218,38 @@ export function resolveGameOffer(game, sources = {}) {
   if (livePrice) {
     const deal = livePrice.deal || (typeof livePrice.price === 'number' ? livePrice : null)
     if (deal && typeof deal.price === 'number') {
-      const discount = Math.round(Number(deal.cut || 0))
       const storeName = formatStoreName(deal.shop?.name || deal.shop || deal.store) || 'Store'
-      const fallback = pickRawgFallback(rawgStores, storeName)
-      const ctaUrl = deal.url || fallback?.url || null
-      return {
-        type: discount > 0 ? 'deal' : 'price',
-        badge: discount > 0 ? `-${discount}%` : null,
-        badgeType: discount > 0 ? 'sale' : null,
-        price: deal.price,
-        formattedPrice: formatDealPrice(deal.price),
-        regular: deal.regular,
-        formattedRegular: deal.regular ? formatDealPrice(deal.regular) : null,
-        discount,
-        store: storeName,
-        isLowestEver: Boolean(deal.isLowestEver),
-        historyLow: livePrice.historyLow ?? deal.historyLow ?? null,
-        formattedHistoryLow: (livePrice.historyLow ?? deal.historyLow) != null
-          ? formatDealPrice(livePrice.historyLow ?? deal.historyLow)
-          : null,
-        expiry: deal.expiry || null,
-        ctaText: deal.url
-          ? (discount > 0 ? `Get deal on ${storeName}` : `View on ${storeName}`)
-          : (fallback ? `View on ${fallback.name}` : 'Get deal'),
-        ctaUrl,
-        stores: liveStores,
+      const meta = getIndiaStoreMeta(deal.storeId ?? deal.shop?.id, storeName)
+      if (meta.bestEligible) {
+        const isApproximate = Boolean(deal.isApproximate ?? meta.isApproximate)
+        const discount = isApproximate ? 0 : Math.round(Number(deal.cut || 0))
+        const fallback = pickRawgFallback(rawgStores, storeName)
+        const ctaUrl = deal.url || fallback?.url || null
+        return {
+          type: discount > 0 ? 'deal' : 'price',
+          badge: discount > 0 ? `-${discount}%` : null,
+          badgeType: discount > 0 ? 'sale' : null,
+          price: deal.price,
+          formattedPrice: formatIndiaStorePrice(formatDealPrice(deal.price), isApproximate),
+          regular: deal.regular,
+          formattedRegular: isApproximate
+            ? null
+            : (deal.regular ? formatDealPrice(deal.regular) : null),
+          discount,
+          isApproximate,
+          store: storeName,
+          isLowestEver: Boolean(deal.isLowestEver),
+          historyLow: livePrice.historyLow ?? deal.historyLow ?? null,
+          formattedHistoryLow: (livePrice.historyLow ?? deal.historyLow) != null
+            ? formatDealPrice(livePrice.historyLow ?? deal.historyLow)
+            : null,
+          expiry: deal.expiry || null,
+          ctaText: deal.url
+            ? (discount > 0 ? `Get deal on ${storeName}` : `View on ${storeName}`)
+            : (fallback ? `View on ${fallback.name}` : 'Get deal'),
+          ctaUrl,
+          stores: itadStores,
+        }
       }
     }
 
@@ -240,7 +263,7 @@ export function resolveGameOffer(game, sources = {}) {
         canFetchLive: false,
         ctaUrl: null,
         ctaText: null,
-        stores: [],
+        stores: itadStores,
       }
     }
   }

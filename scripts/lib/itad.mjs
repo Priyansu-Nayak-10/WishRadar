@@ -18,14 +18,15 @@ export const MAX_RETRIES = 2
 export const MAX_REQUESTS_PER_RUN = 75
 export const REQUEST_DELAY_MS = 150
 
-export const SHOP_ALLOWLIST = [
-  { id: 61, name: 'Steam' },
-  { id: 16, name: 'Epic Game Store' },
-  { id: 52, name: 'EA Store' },
-  { id: 48, name: 'Microsoft Store' },
-]
+import {
+  TIER_1_SHOPS,
+  TIER_1_SHOP_IDS,
+  getIndiaStoreMeta,
+} from '../../src/lib/indiaStores.js'
 
-export const SHOP_ALLOWLIST_IDS = new Set(SHOP_ALLOWLIST.map((s) => s.id))
+export const SHOP_ALLOWLIST = TIER_1_SHOPS
+
+export const SHOP_ALLOWLIST_IDS = TIER_1_SHOP_IDS
 export const MAX_PRICES_BATCH_SIZE = 200
 
 // High-profile titles from RAWG popular games and major releases
@@ -345,7 +346,7 @@ export function bestDeal(priceEntry) {
   }
 
   const allowedDeals = priceEntry.deals.filter(
-    (d) => d && d.shop && SHOP_ALLOWLIST_IDS.has(Number(d.shop.id))
+    (d) => d && d.shop && getIndiaStoreMeta(d.shop.id, d.shop.name).bestEligible
   )
   if (allowedDeals.length === 0) return null
 
@@ -357,6 +358,7 @@ export function bestDeal(priceEntry) {
   })
 
   const best = sorted[0]
+  const bestMeta = getIndiaStoreMeta(best.shop?.id, best.shop?.name)
   const historyAll = priceEntry.historyLow?.all?.amount ?? priceEntry.historyLow?.amount ?? null
   const historyY1 = priceEntry.historyLow?.y1?.amount ?? null
   const historyM3 = priceEntry.historyLow?.m3?.amount ?? null
@@ -375,6 +377,8 @@ export function bestDeal(priceEntry) {
     itadId: priceEntry.id || '',
     store: best.shop?.name || '',
     storeId: best.shop?.id ?? null,
+    tier: bestMeta.tier,
+    isApproximate: bestMeta.isApproximate,
     price: priceVal,
     regular: regularVal,
     cut: Number(best.cut ?? 0),
