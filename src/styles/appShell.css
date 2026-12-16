@@ -544,13 +544,13 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1023px) {
   .app-header {
     padding-inline: 24px;
   }
 
-  .shell-search {
-    height: 46px;
+  .footer-inner {
+    width: calc(100% - 48px);
   }
 }
 
