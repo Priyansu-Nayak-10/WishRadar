@@ -931,3 +931,24 @@
   background: rgba(22, 140, 255, 0.24);
   border-color: var(--accent-hover);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-radar-dot__ping {
+    animation: none;
+  }
+
+  .sr-card,
+  .sr-card__img,
+  .sr-card__deal-cue,
+  .sr-cat-pill,
+  .sr-platform-pill,
+  .sr-clear-btn,
+  .sr-card__action-btn {
+    transition: none;
+  }
+
+  .sr-card:hover,
+  .sr-card:hover .sr-card__img {
+    transform: none;
+  }
+}

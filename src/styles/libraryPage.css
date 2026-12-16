@@ -770,3 +770,14 @@
     min-height: 300px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-card,
+  .lib-card:hover,
+  .lib-pill,
+  .lib-btn {
+    transition: none;
+    transform: none;
+    animation: none;
+  }
+}

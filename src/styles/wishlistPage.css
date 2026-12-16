@@ -882,3 +882,13 @@
     height: 220px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-seg-btn,
+  .wl-btn,
+  .wl-telegram-btn,
+  .wl-section__link {
+    transition: none;
+    animation: none;
+  }
+}

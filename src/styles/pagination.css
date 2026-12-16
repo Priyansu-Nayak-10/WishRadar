@@ -17,7 +17,7 @@
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
-  transition: all 0.15s ease-out;
+  transition: border-color 0.15s ease-out, color 0.15s ease-out, background-color 0.15s ease-out;
 }
 
 .deals-pager__btn:hover:not(:disabled) {
@@ -51,7 +51,7 @@
   cursor: pointer;
   font-size: 14px;
   font-weight: 700;
-  transition: all 0.15s ease-out;
+  transition: border-color 0.15s ease-out, color 0.15s ease-out, background-color 0.15s ease-out;
 }
 
 .deals-pager__page:hover {
@@ -113,5 +113,12 @@
   .deals-pager__goto {
     margin-top: 4px;
     margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deals-pager__btn,
+  .deals-pager__page {
+    transition: none;
   }
 }

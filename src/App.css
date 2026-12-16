@@ -124,7 +124,7 @@ textarea:focus-visible {
   padding: 4px 10px;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .app-toast__undo-btn:hover {
@@ -4198,7 +4198,7 @@ body:has(.auth-redesign) .bottom-nav {
   padding: 8px 16px;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .wr-landing__btn-ghost:hover {
@@ -4216,7 +4216,7 @@ body:has(.auth-redesign) .bottom-nav {
   padding: 8px 18px;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   box-shadow: 0 0 16px rgba(22, 140, 255, 0.35);
 }
 
@@ -4310,7 +4310,7 @@ body:has(.auth-redesign) .bottom-nav {
   border: 1px solid var(--accent);
   cursor: pointer;
   box-shadow: 0 0 20px rgba(22, 140, 255, 0.4);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .wr-landing__cta-main:hover {
@@ -4336,7 +4336,7 @@ body:has(.auth-redesign) .bottom-nav {
   border-radius: 10px;
   border: 1px solid var(--border);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .wr-landing__cta-secondary:hover {
@@ -4413,7 +4413,7 @@ body:has(.auth-redesign) .bottom-nav {
   padding: 28px 24px;
   display: flex;
   flex-direction: column;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .wr-landing__section--alt .wr-landing__feature-card {
@@ -5186,7 +5186,7 @@ body:has(.auth-redesign) .bottom-nav {
   padding: 8px 0;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .wr-auth-tab.is-active {
@@ -5219,7 +5219,7 @@ body:has(.auth-redesign) .bottom-nav {
   padding: 9px 14px;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .wr-auth-social-btn:hover {
@@ -5338,7 +5338,7 @@ body:has(.auth-redesign) .bottom-nav {
   font-size: 13px;
   padding: 9px 12px;
   border-radius: 8px;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   box-sizing: border-box;
 }
 
@@ -5430,7 +5430,7 @@ body:has(.auth-redesign) .bottom-nav {
   cursor: pointer;
   margin-top: 4px;
   box-shadow: 0 0 16px rgba(22, 140, 255, 0.35);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .wr-auth-submit-btn:hover {

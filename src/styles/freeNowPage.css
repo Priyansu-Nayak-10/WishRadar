@@ -903,3 +903,13 @@
     height: 40px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .fn-tab,
+  .fn-chip,
+  .fn-telegram-strip__btn,
+  .fn-telegram-strip__close {
+    transition: none;
+    animation: none;
+  }
+}
