@@ -39,7 +39,7 @@ const Wishlist = lazy(() => import('./pages/Wishlist'))
 const News = lazy(() => import('./pages/News'))
 const Account = lazy(() => import('./pages/Account'))
 const Library = lazy(() => import('./pages/Library'))
-const LandingPage = lazy(() => import('./pages/LandingPage'))
+import LandingPage from './pages/LandingPage'
 const AuthPage = lazy(() => import('./pages/AuthPage'))
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 const TermsOfService = lazy(() => import('./pages/TermsOfService'))
