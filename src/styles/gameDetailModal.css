@@ -552,6 +552,52 @@
   color: var(--warning);
 }
 
+.gdm-hist__err {
+  margin: 8px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.gdm-hist__retry {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-secondary-ui);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.gdm-hist__retry::after {
+  content: '';
+  position: absolute;
+  inset: -13px -10px;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.gdm-hist__retry:hover {
+  color: var(--text);
+}
+
+.gdm-hist__retry:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.gdm-hist__retry:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 /* ─── Right Independently Scrollable Column ──────────────────────────────── */
 .gdm-right {
   flex: 1 1 auto;

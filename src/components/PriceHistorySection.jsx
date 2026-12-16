@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { SkeletonBlock } from './Skeleton'
-import { AlertTriangleIcon, InfoIcon } from './icons'
+import { InfoIcon } from './icons'
 import { formatDealPrice } from '../lib/dealsData'
 import { computePriceVerdict } from '../lib/priceHistory'
 
@@ -110,17 +110,21 @@ export default function PriceHistorySection({
           <SkeletonBlock height="64px" radius="8px" />
         </div>
       ) : error ? (
-        <div style={{ marginTop: 8 }}>
-          <p className="gdm-notice gdm-notice--error">
-            <AlertTriangleIcon size={15} />
-            <span>{error}</span>
-          </p>
+        <p className="gdm-hist__err" role="status">
+          <span>Price history unavailable right now</span>
           {onRetry && (
-            <button type="button" className="gdm-retry-btn" onClick={onRetry}>
+            <button
+              type="button"
+              className="gdm-hist__retry"
+              disabled={loading}
+              onClick={() => {
+                if (!loading) onRetry()
+              }}
+            >
               Retry
             </button>
           )}
-        </div>
+        </p>
       ) : unmatched || (!historyLow && points.length === 0) ? (
         <div style={{ marginTop: 8 }}>
           <p className="gdm-notice">

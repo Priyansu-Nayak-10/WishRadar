@@ -168,8 +168,27 @@ test('fetchGamePriceHistory treats only API JSON 404 no_history as empty; HTML/n
         onRetry: () => {},
       })
     )
-    assert.ok(errHtml.includes("Couldn&#x27;t load price history right now.") || errHtml.includes("Couldn't load price history right now."))
+    assert.ok(errHtml.includes('Price history unavailable right now'))
+    assert.ok(errHtml.includes('role="status"'))
     assert.ok(errHtml.includes('Retry'))
+    assert.equal(errHtml.includes('gdm-notice--error'), false)
+
+    const loadedHtml = renderToString(
+      React.createElement(PriceHistorySection, {
+        loading: false,
+        error: null,
+        currentPrice: 399,
+        history: {
+          points: [
+            { date: '2026-01-01', price: 999 },
+            { date: '2026-06-01', price: 399 },
+          ],
+          historyLow: { price: 299, store: 'Steam' },
+        },
+      })
+    )
+    assert.ok(loadedHtml.includes('<svg'))
+    assert.equal(loadedHtml.includes('Price history unavailable right now'), false)
   } finally {
     await vite.close()
   }
