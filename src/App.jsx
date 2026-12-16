@@ -54,8 +54,6 @@ function RouteFallback() {
   return (
     <div className="lr-page-loader" role="status" aria-label="Loading page">
       {showSpinner && <div className="lr-page-loader__spinner" />}
-      <SwUpdateBanner />
-      <InstallAppBanner />
     </div>
   )
 }

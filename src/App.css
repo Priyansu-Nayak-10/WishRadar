@@ -323,6 +323,7 @@ textarea:focus-visible {
 
 .main-content {
   position: relative;
+  min-height: 85dvh;
   padding-top: 30px;
   padding-bottom: 0;
 }
@@ -3267,7 +3268,7 @@ body:has(.auth-redesign) .bottom-nav {
 
 /* ─── Route Lazy-Load Spinner ─── */
 .lr-page-loader {
-  min-height: 60vh;
+  min-height: 85dvh;
   display: flex;
   align-items: center;
   justify-content: center;
