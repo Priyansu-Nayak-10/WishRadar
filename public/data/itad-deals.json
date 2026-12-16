@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T04:30:18.376Z",
+  "generatedAt": "2026-12-16T05:00:16.200Z",
   "country": "IN",
   "currency": "INR",
   "shops": [
@@ -21,6 +21,75 @@
     }
   ],
   "deals": [
+    {
+      "itadId": "018d937e-f9f4-7235-b38c-bfdcb325b577",
+      "slug": "tomb-raider-game-of-the-year-edition",
+      "title": "Tomb Raider Game of the Year Edition",
+      "type": "game",
+      "image": "https://assets.isthereanydeal.com/018d937e-f9f4-7235-b38c-bfdcb325b577/banner600.jpg?t=1792779624",
+      "shop": {
+        "id": 16,
+        "name": "Epic Game Store"
+      },
+      "price": 89.9,
+      "regular": 899,
+      "regularPrice": 899,
+      "cut": 90,
+      "currency": "INR",
+      "worth": {
+        "amount": 899,
+        "currency": "INR",
+        "source": "Epic Game Store"
+      },
+      "historyLow": 82.62,
+      "historyLow1y": 82.62,
+      "historyLow3m": 89.9,
+      "isLowestEver": false,
+      "isNewLow": false,
+      "expiry": "2027-01-07T16:00:00.000Z",
+      "url": "https://itad.link/018d959e-08bf-7215-9bed-8398354f9f79/?app=t1ehff",
+      "directUrl": "https://itad.link/018d959e-08bf-7215-9bed-8398354f9f79/?app=t1ehff",
+      "steamUrl": "https://store.steampowered.com/app/203160",
+      "platforms": [],
+      "steamAppId": "203160",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
+      "tags": [
+        "Adventure",
+        "Action",
+        "Female Protagonist",
+        "Third Person",
+        "Singleplayer"
+      ],
+      "publishers": [
+        "Crystal Dynamics",
+        "Square Enix",
+        "Aspyr Media Inc",
+        "Aspyr Media, Inc.",
+        "Aspyr",
+        "Feral Interactive (Mac)",
+        "Eidos Interactive Corp",
+        "Crystal DynamicsFeral Interactive (Mac)"
+      ],
+      "developers": [
+        "Crystal Dynamics",
+        "Feral Interactive (Mac)",
+        "Feral Interactive (Linux)",
+        "Nixxes",
+        "Eidos-Montréal",
+        "Nixxes Software",
+        "EidosMontréal"
+      ],
+      "releaseDate": "2013-03-04",
+      "reviewPercent": 95,
+      "reviewCount": 176520,
+      "metacritic": null,
+      "opencritic": null,
+      "popularityRank": 19,
+      "tier": "AA",
+      "score": 95,
+      "otherShops": [],
+      "topPick": true
+    },
     {
       "itadId": "018d937e-efe4-70f0-920b-130e6f0c9d13",
       "slug": "undertale",
@@ -65,7 +134,7 @@
         }
       ],
       "steamAppId": "391540",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Great Soundtrack",
         "Story Rich",
@@ -125,7 +194,7 @@
       "steamUrl": "https://store.steampowered.com/app/1771300",
       "platforms": [],
       "steamAppId": "1771300",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Medieval",
@@ -194,7 +263,7 @@
       "steamUrl": "https://store.steampowered.com/app/286690",
       "platforms": [],
       "steamAppId": "286690",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Post-apocalyptic",
         "FPS",
@@ -269,7 +338,7 @@
         }
       ],
       "steamAppId": "361420",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Multiplayer",
         "Open World Survival Craft",
@@ -326,7 +395,7 @@
       "steamUrl": "https://store.steampowered.com/app/489830",
       "platforms": [],
       "steamAppId": "489830",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "RPG",
@@ -390,7 +459,7 @@
         }
       ],
       "steamAppId": "2050650",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Horror",
         "Action",
@@ -453,7 +522,7 @@
       "steamUrl": "https://store.steampowered.com/app/1174180",
       "platforms": [],
       "steamAppId": "1174180",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Story Rich",
@@ -523,7 +592,7 @@
         }
       ],
       "steamAppId": "1092790",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Card Battler",
         "Card Game",
@@ -579,7 +648,7 @@
       "steamUrl": "https://store.steampowered.com/app/1817070",
       "platforms": [],
       "steamAppId": "1817070",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Superhero",
@@ -641,7 +710,7 @@
       "steamUrl": "https://store.steampowered.com/app/753640",
       "platforms": [],
       "steamAppId": "753640",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Exploration",
         "Space",
@@ -698,7 +767,7 @@
       "steamUrl": "https://store.steampowered.com/app/282070",
       "platforms": [],
       "steamAppId": "282070",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival",
         "War",
@@ -769,7 +838,7 @@
       "steamUrl": "https://store.steampowered.com/app/1222140",
       "platforms": [],
       "steamAppId": "1222140",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Choices Matter",
         "Story Rich",
@@ -827,7 +896,7 @@
       "steamUrl": "https://store.steampowered.com/app/1426210",
       "platforms": [],
       "steamAppId": "1426210",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Co-op",
         "Multiplayer",
@@ -897,7 +966,7 @@
         }
       ],
       "steamAppId": "646570",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Roguelike Deckbuilder",
         "Card Game",
@@ -955,7 +1024,7 @@
       "steamUrl": "https://store.steampowered.com/app/8870",
       "platforms": [],
       "steamAppId": "8870",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Shooter",
@@ -1032,7 +1101,7 @@
       "steamUrl": "https://store.steampowered.com/app/1593500",
       "platforms": [],
       "steamAppId": "1593500",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Singleplayer",
@@ -1093,7 +1162,7 @@
       "steamUrl": "https://store.steampowered.com/app/287390",
       "platforms": [],
       "steamAppId": "287390",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Post-apocalyptic",
         "FPS",
@@ -1175,7 +1244,7 @@
         }
       ],
       "steamAppId": "247080",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Rhythm",
         "Roguelike",
@@ -1232,7 +1301,7 @@
       "steamUrl": "https://store.steampowered.com/app/323190",
       "platforms": [],
       "steamAppId": "323190",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "City Builder",
         "Survival",
@@ -1257,7 +1326,7 @@
       "tier": "AA",
       "score": 88,
       "otherShops": [],
-      "topPick": true
+      "topPick": false
     },
     {
       "itadId": "018d937f-0e0c-70be-91d5-75e399e6b4e3",
@@ -1295,7 +1364,7 @@
         }
       ],
       "steamAppId": "208650",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Open World",
@@ -1375,7 +1444,7 @@
         }
       ],
       "steamAppId": "548430",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Dwarves",
         "Co-op",
@@ -1433,7 +1502,7 @@
       "steamUrl": "https://store.steampowered.com/app/588650",
       "platforms": [],
       "steamAppId": "588650",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Roguelike",
@@ -1501,7 +1570,7 @@
       "steamUrl": "https://store.steampowered.com/app/1332010",
       "platforms": [],
       "steamAppId": "1332010",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Cats",
         "Adventure",
@@ -1563,7 +1632,7 @@
         }
       ],
       "steamAppId": "1888160",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Mechs",
         "Character Customization",
@@ -1632,7 +1701,7 @@
         }
       ],
       "steamAppId": "534380",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Co-op",
@@ -1706,7 +1775,7 @@
         }
       ],
       "steamAppId": "204450",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Western",
         "FPS",
@@ -1766,7 +1835,7 @@
       "steamUrl": "https://store.steampowered.com/app/972660",
       "platforms": [],
       "steamAppId": "972660",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Emotional",
         "Story Rich",
@@ -1832,7 +1901,7 @@
         }
       ],
       "steamAppId": "412020",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Post-apocalyptic",
         "FPS",
@@ -1906,7 +1975,7 @@
         }
       ],
       "steamAppId": "379430",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Medieval",
         "RPG",
@@ -1970,7 +2039,7 @@
         }
       ],
       "steamAppId": "387290",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Atmospheric",
         "Metroidvania",
@@ -2032,7 +2101,7 @@
       "steamUrl": "https://store.steampowered.com/app/1091500",
       "platforms": [],
       "steamAppId": "1091500",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Cyberpunk",
         "Open World",
@@ -2102,7 +2171,7 @@
       "steamUrl": "https://store.steampowered.com/app/1659420",
       "platforms": [],
       "steamAppId": "1659420",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Story Rich",
@@ -2167,7 +2236,7 @@
         }
       ],
       "steamAppId": "526870",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Base Building",
         "Automation",
@@ -2230,7 +2299,7 @@
         }
       ],
       "steamAppId": "996580",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "3D Platformer",
         "Adventure",
@@ -2313,7 +2382,7 @@
         }
       ],
       "steamAppId": "431240",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Multiplayer",
         "Casual",
@@ -2380,7 +2449,7 @@
         }
       ],
       "steamAppId": "108710",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Horror",
@@ -2444,7 +2513,7 @@
         }
       ],
       "steamAppId": "883710",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Zombies",
         "Survival Horror",
@@ -2525,7 +2594,7 @@
         }
       ],
       "steamAppId": "2668510",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Western",
@@ -2594,7 +2663,7 @@
       "steamUrl": "https://store.steampowered.com/app/2215430",
       "platforms": [],
       "steamAppId": "2215430",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Action",
@@ -2662,7 +2731,7 @@
         }
       ],
       "steamAppId": "3357650",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Cute",
         "Sci-fi",
@@ -2729,7 +2798,7 @@
         }
       ],
       "steamAppId": "367500",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Open World",
@@ -2804,7 +2873,7 @@
         }
       ],
       "steamAppId": "48700",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Medieval",
         "RPG",
@@ -2863,7 +2932,7 @@
       "steamUrl": "https://store.steampowered.com/app/782330",
       "platforms": [],
       "steamAppId": "782330",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Gore",
         "FPS",
@@ -2926,7 +2995,7 @@
         }
       ],
       "steamAppId": "3764200",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival Horror",
         "Zombies",
@@ -3000,7 +3069,7 @@
       "steamUrl": "https://store.steampowered.com/app/990080",
       "platforms": [],
       "steamAppId": "990080",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Magic",
         "Open World",
@@ -3086,7 +3155,7 @@
         }
       ],
       "steamAppId": "774361",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Metroidvania",
         "Souls-like",
@@ -3153,7 +3222,7 @@
         }
       ],
       "steamAppId": "1462040",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Action RPG",
@@ -3210,7 +3279,7 @@
       "steamUrl": "https://store.steampowered.com/app/213670",
       "platforms": [],
       "steamAppId": "213670",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Comedy",
@@ -3271,7 +3340,7 @@
         }
       ],
       "steamAppId": "1196590",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival Horror",
         "Horror",
@@ -3351,7 +3420,7 @@
         }
       ],
       "steamAppId": "1057090",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Beautiful",
         "Metroidvania",
@@ -3412,7 +3481,7 @@
         }
       ],
       "steamAppId": "582010",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Co-op",
         "Multiplayer",
@@ -3496,7 +3565,7 @@
         }
       ],
       "steamAppId": "275850",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Space",
@@ -3553,7 +3622,7 @@
       "steamUrl": "https://store.steampowered.com/app/1868140",
       "platforms": [],
       "steamAppId": "1868140",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Pixel Graphics",
         "Management",
@@ -3610,7 +3679,7 @@
       "steamUrl": "https://store.steampowered.com/app/3768760",
       "platforms": [],
       "steamAppId": "3768760",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action-Adventure",
         "Espionage",
@@ -3669,7 +3738,7 @@
       "steamUrl": "https://store.steampowered.com/app/2322010",
       "platforms": [],
       "steamAppId": "2322010",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Adventure",
@@ -3741,7 +3810,7 @@
         }
       ],
       "steamAppId": "645630",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Automobile Sim",
@@ -3803,7 +3872,7 @@
         }
       ],
       "steamAppId": "1282100",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Souls-like",
         "Co-op",
@@ -3882,7 +3951,7 @@
         }
       ],
       "steamAppId": "462780",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Hack and Slash",
@@ -3948,7 +4017,7 @@
         }
       ],
       "steamAppId": "2183900",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Co-op",
         "Action",
@@ -4010,7 +4079,7 @@
         }
       ],
       "steamAppId": "254700",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Inventory Management",
         "Survival Horror",
@@ -4072,7 +4141,7 @@
       "steamUrl": "https://store.steampowered.com/app/632470",
       "platforms": [],
       "steamAppId": "632470",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Story Rich",
@@ -4144,7 +4213,7 @@
         }
       ],
       "steamAppId": "367450",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Building",
         "Physics",
@@ -4205,7 +4274,7 @@
         }
       ],
       "steamAppId": "1608230",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Puzzle Platformer",
@@ -4263,7 +4332,7 @@
       "steamUrl": "https://store.steampowered.com/app/874260",
       "platforms": [],
       "steamAppId": "874260",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Time Travel",
@@ -4326,7 +4395,7 @@
         }
       ],
       "steamAppId": "812140",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Action-Adventure",
@@ -4411,7 +4480,7 @@
         }
       ],
       "steamAppId": "493340",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Building",
@@ -4482,7 +4551,7 @@
         }
       ],
       "steamAppId": "2186680",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Choices Matter",
@@ -4558,7 +4627,7 @@
         }
       ],
       "steamAppId": "787480",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Detective",
         "Visual Novel",
@@ -4626,7 +4695,7 @@
         }
       ],
       "steamAppId": "1551360",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Racing",
         "Open World",
@@ -4687,7 +4756,7 @@
         }
       ],
       "steamAppId": "1643320",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "FPS",
@@ -4749,7 +4818,7 @@
       "steamUrl": "https://store.steampowered.com/app/3489700",
       "platforms": [],
       "steamAppId": "3489700",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Female Protagonist",
         "Action",
@@ -4814,7 +4883,7 @@
         }
       ],
       "steamAppId": "1623730",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Survival",
@@ -4895,7 +4964,7 @@
       "steamUrl": "https://store.steampowered.com/app/1903340",
       "platforms": [],
       "steamAppId": "1903340",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Turn-Based Combat",
         "Story Rich",
@@ -4958,7 +5027,7 @@
         }
       ],
       "steamAppId": "1190000",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Automobile Sim",
@@ -5021,7 +5090,7 @@
         }
       ],
       "steamAppId": "815370",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival",
         "Open World Survival Craft",
@@ -5078,7 +5147,7 @@
       "steamUrl": "https://store.steampowered.com/app/750920",
       "platforms": [],
       "steamAppId": "750920",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Action",
@@ -5169,7 +5238,7 @@
         }
       ],
       "steamAppId": "582160",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Assassins",
@@ -5247,7 +5316,7 @@
         }
       ],
       "steamAppId": "870780",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Supernatural",
@@ -5305,7 +5374,7 @@
       "steamUrl": "https://store.steampowered.com/app/1030840",
       "platforms": [],
       "steamAppId": "1030840",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Crime",
@@ -5364,7 +5433,7 @@
       "steamUrl": "https://store.steampowered.com/app/220240",
       "platforms": [],
       "steamAppId": "220240",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "FPS",
@@ -5431,7 +5500,7 @@
         }
       ],
       "steamAppId": "304240",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival Horror",
         "Zombies",
@@ -5499,7 +5568,7 @@
         }
       ],
       "steamAppId": "692850",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Metroidvania",
         "Female Protagonist",
@@ -5556,7 +5625,7 @@
       "steamUrl": "https://store.steampowered.com/app/728880",
       "platforms": [],
       "steamAppId": "728880",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Multiplayer",
         "Online Co-Op",
@@ -5637,7 +5706,7 @@
         }
       ],
       "steamAppId": "261550",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Medieval",
         "Strategy",
@@ -5720,7 +5789,7 @@
         }
       ],
       "steamAppId": "420530",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Story Rich",
         "Pixel Graphics",
@@ -5781,7 +5850,7 @@
         }
       ],
       "steamAppId": "418370",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Horror",
         "Survival Horror",
@@ -5850,7 +5919,7 @@
         }
       ],
       "steamAppId": "1466060",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Open World",
@@ -5911,7 +5980,7 @@
         }
       ],
       "steamAppId": "1588550",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Exploration",
         "Stylized",
@@ -5986,7 +6055,7 @@
         }
       ],
       "steamAppId": "686060",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Turn-Based Tactics",
         "Roguelite",
@@ -6044,7 +6113,7 @@
       "steamUrl": "https://store.steampowered.com/app/2379780",
       "platforms": [],
       "steamAppId": "2379780",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Card Game",
         "Roguelike",
@@ -6106,7 +6175,7 @@
         }
       ],
       "steamAppId": "1088850",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Singleplayer",
         "Story Rich",
@@ -6184,7 +6253,7 @@
         }
       ],
       "steamAppId": "330020",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Multiplayer",
         "Roguelike",
@@ -6241,7 +6310,7 @@
       "steamUrl": "https://store.steampowered.com/app/552520",
       "platforms": [],
       "steamAppId": "552520",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Action-Adventure",
@@ -6304,7 +6373,7 @@
       "steamUrl": "https://store.steampowered.com/app/1466640",
       "platforms": [],
       "steamAppId": "1466640",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Choices Matter",
         "Adventure",
@@ -6383,7 +6452,7 @@
         }
       ],
       "steamAppId": "952060",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Zombies",
@@ -6463,7 +6532,7 @@
         }
       ],
       "steamAppId": "33230",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Open World",
@@ -6538,7 +6607,7 @@
         }
       ],
       "steamAppId": "473950",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Puzzle",
         "Surreal",
@@ -6599,7 +6668,7 @@
         }
       ],
       "steamAppId": "1382070",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Puzzle Platformer",
         "Puzzle",
@@ -6623,19 +6692,7 @@
       "popularityRank": 712,
       "tier": "Indie",
       "score": 80,
-      "otherShops": [
-        {
-          "shop": {
-            "id": 16,
-            "name": "Epic Game Store"
-          },
-          "price": 275,
-          "regular": 1100,
-          "cut": 75,
-          "url": "https://itad.link/019a30ae-e9de-7149-a528-cf24315237c6/?app=t1ehff",
-          "isLowestEver": true
-        }
-      ],
+      "otherShops": [],
       "topPick": false
     },
     {
@@ -6678,7 +6735,7 @@
         }
       ],
       "steamAppId": "1574820",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Visual Novel",
         "Emotional",
@@ -6746,7 +6803,7 @@
         }
       ],
       "steamAppId": "1562430",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Exploration",
         "Fishing",
@@ -6825,7 +6882,7 @@
         }
       ],
       "steamAppId": "1601570",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival",
         "Base Building",
@@ -6900,7 +6957,7 @@
         }
       ],
       "steamAppId": "1297900",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Adventure",
@@ -6973,7 +7030,7 @@
         }
       ],
       "steamAppId": "606150",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Shop Keeper",
         "Hack and Slash",
@@ -7057,7 +7114,7 @@
         }
       ],
       "steamAppId": "699170",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Strategy",
@@ -7133,7 +7190,7 @@
         }
       ],
       "steamAppId": "658850",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Point & Click",
         "Political Sim",
@@ -7198,7 +7255,7 @@
       "steamUrl": "https://store.steampowered.com/app/629760",
       "platforms": [],
       "steamAppId": "629760",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Medieval",
         "Multiplayer",
@@ -7261,7 +7318,7 @@
         }
       ],
       "steamAppId": "617290",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Souls-like",
         "Action",
@@ -7323,7 +7380,7 @@
       "steamUrl": "https://store.steampowered.com/app/298110",
       "platforms": [],
       "steamAppId": "298110",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Action",
@@ -7393,7 +7450,7 @@
         }
       ],
       "steamAppId": "1321440",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Creature Collector",
         "Turn-Based Combat",
@@ -7455,7 +7512,7 @@
         }
       ],
       "steamAppId": "55150",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Third-Person Shooter",
@@ -7520,7 +7577,7 @@
         }
       ],
       "steamAppId": "1172620",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Multiplayer",
         "Open World",
@@ -7591,7 +7648,7 @@
         }
       ],
       "steamAppId": "1049410",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Puzzle",
         "First-Person",
@@ -7653,7 +7710,7 @@
         }
       ],
       "steamAppId": "312520",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Difficult",
         "Atmospheric",
@@ -7714,7 +7771,7 @@
         }
       ],
       "steamAppId": "323470",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Anime",
         "Fighting",
@@ -7773,7 +7830,7 @@
       "steamUrl": "https://store.steampowered.com/app/960990",
       "platforms": [],
       "steamAppId": "960990",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Choices Matter",
         "Story Rich",
@@ -7831,7 +7888,7 @@
       "steamUrl": "https://store.steampowered.com/app/368260",
       "platforms": [],
       "steamAppId": "368260",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Superhero",
         "Turn-Based Tactics",
@@ -7904,7 +7961,7 @@
         }
       ],
       "steamAppId": "1062160",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Building",
         "Physics",
@@ -7960,7 +8017,7 @@
       "steamUrl": "https://store.steampowered.com/app/1164940",
       "platforms": [],
       "steamAppId": "1164940",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Shooter",
         "Singleplayer",
@@ -8027,7 +8084,7 @@
         }
       ],
       "steamAppId": "474960",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Story Rich",
         "Action",
@@ -8094,7 +8151,7 @@
         }
       ],
       "steamAppId": "48190",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Open World",
@@ -8165,7 +8222,7 @@
         }
       ],
       "steamAppId": "610370",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Real Time Tactics",
         "Strategy",
@@ -8242,7 +8299,7 @@
         }
       ],
       "steamAppId": "493520",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Online Co-Op",
         "Horror",
@@ -8302,7 +8359,7 @@
       "steamUrl": "https://store.steampowered.com/app/260230",
       "platforms": [],
       "steamAppId": "260230",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Atmospheric",
         "Historical",
@@ -8363,7 +8420,7 @@
         }
       ],
       "steamAppId": "1182900",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Action",
@@ -8426,7 +8483,7 @@
         }
       ],
       "steamAppId": "1328350",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "FPS",
         "Boomer Shooter",
@@ -8499,7 +8556,7 @@
         }
       ],
       "steamAppId": "1304930",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Horror",
         "Multiplayer",
@@ -8561,7 +8618,7 @@
         }
       ],
       "steamAppId": "3008130",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Zombies",
         "Open World",
@@ -8644,7 +8701,7 @@
         }
       ],
       "steamAppId": "1989270",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Visual Novel",
         "Choices Matter",
@@ -8701,7 +8758,7 @@
       "steamUrl": "https://store.steampowered.com/app/1888930",
       "platforms": [],
       "steamAppId": "1888930",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Story Rich",
         "Post-apocalyptic",
@@ -8775,7 +8832,7 @@
         }
       ],
       "steamAppId": "251570",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival",
         "Zombies",
@@ -8846,7 +8903,7 @@
       "steamUrl": "https://store.steampowered.com/app/1621690",
       "platforms": [],
       "steamAppId": "1621690",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Survival",
@@ -8906,7 +8963,7 @@
       "steamUrl": "https://store.steampowered.com/app/2651280",
       "platforms": [],
       "steamAppId": "2651280",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Open World",
@@ -8974,7 +9031,7 @@
         }
       ],
       "steamAppId": "2638890",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Singleplayer",
@@ -9065,7 +9122,7 @@
         }
       ],
       "steamAppId": "3156770",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "FPS",
         "Dark Fantasy",
@@ -9142,7 +9199,7 @@
         }
       ],
       "steamAppId": "1681430",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "FPS",
         "Action",
@@ -9217,7 +9274,7 @@
         }
       ],
       "steamAppId": "1372280",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Fighting",
         "2D Fighter",
@@ -9282,7 +9339,7 @@
         }
       ],
       "steamAppId": "448510",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Local Co-Op",
         "Multiplayer",
@@ -9343,7 +9400,7 @@
       "steamUrl": "https://store.steampowered.com/app/960910",
       "platforms": [],
       "steamAppId": "960910",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Choices Matter",
         "Story Rich",
@@ -9413,7 +9470,7 @@
         }
       ],
       "steamAppId": "637090",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Mechs",
         "Strategy",
@@ -9476,7 +9533,7 @@
         }
       ],
       "steamAppId": "434460",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "Comedy",
@@ -9540,7 +9597,7 @@
         }
       ],
       "steamAppId": "217200",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Multiplayer",
         "Strategy",
@@ -9604,7 +9661,7 @@
       "steamUrl": "https://store.steampowered.com/app/1174180",
       "platforms": [],
       "steamAppId": "1174180",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Story Rich",
@@ -9662,7 +9719,7 @@
       "steamUrl": "https://store.steampowered.com/app/17460",
       "platforms": [],
       "steamAppId": "17460",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Sci-fi",
@@ -9684,6 +9741,67 @@
       "opencritic": null,
       "popularityRank": 592,
       "tier": "AAA",
+      "score": 77,
+      "otherShops": [],
+      "topPick": false
+    },
+    {
+      "itadId": "018d937f-0191-73dd-95c3-ca3fec878ba8",
+      "slug": "planet-zoo",
+      "title": "Planet Zoo",
+      "type": "game",
+      "image": "https://assets.isthereanydeal.com/018d937f-0191-73dd-95c3-ca3fec878ba8/banner600.jpg?t=1787100015",
+      "shop": {
+        "id": 61,
+        "name": "Steam"
+      },
+      "price": 537,
+      "regular": 2149,
+      "regularPrice": 2149,
+      "cut": 75,
+      "currency": "INR",
+      "worth": {
+        "amount": 2149,
+        "currency": "INR",
+        "source": "Steam"
+      },
+      "historyLow": 107,
+      "historyLow1y": 107,
+      "historyLow3m": 537,
+      "isLowestEver": false,
+      "isNewLow": false,
+      "expiry": "2026-12-17T18:00:00.000Z",
+      "url": "https://store.steampowered.com/app/703080",
+      "directUrl": "https://store.steampowered.com/app/703080",
+      "steamUrl": "https://store.steampowered.com/app/703080",
+      "platforms": [
+        {
+          "id": 1,
+          "name": "Windows"
+        }
+      ],
+      "steamAppId": "703080",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
+      "tags": [
+        "Management",
+        "Zoo",
+        "Simulation",
+        "Building",
+        "Sandbox"
+      ],
+      "publishers": [
+        "Frontier Developments"
+      ],
+      "developers": [
+        "Frontier Developments"
+      ],
+      "releaseDate": "2019-11-04",
+      "reviewPercent": 90,
+      "reviewCount": 81840,
+      "metacritic": 81,
+      "opencritic": 81,
+      "popularityRank": 542,
+      "tier": "AA",
       "score": 77,
       "otherShops": [],
       "topPick": false
@@ -9724,7 +9842,7 @@
         }
       ],
       "steamAppId": "969990",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "3D Platformer",
         "Adventure",
@@ -9763,67 +9881,6 @@
           "isLowestEver": false
         }
       ],
-      "topPick": false
-    },
-    {
-      "itadId": "018d937f-0191-73dd-95c3-ca3fec878ba8",
-      "slug": "planet-zoo",
-      "title": "Planet Zoo",
-      "type": "game",
-      "image": "https://assets.isthereanydeal.com/018d937f-0191-73dd-95c3-ca3fec878ba8/banner600.jpg?t=1787100015",
-      "shop": {
-        "id": 61,
-        "name": "Steam"
-      },
-      "price": 537,
-      "regular": 2149,
-      "regularPrice": 2149,
-      "cut": 75,
-      "currency": "INR",
-      "worth": {
-        "amount": 2149,
-        "currency": "INR",
-        "source": "Steam"
-      },
-      "historyLow": 107,
-      "historyLow1y": 107,
-      "historyLow3m": 537,
-      "isLowestEver": false,
-      "isNewLow": false,
-      "expiry": "2026-12-17T18:00:00.000Z",
-      "url": "https://store.steampowered.com/app/703080",
-      "directUrl": "https://store.steampowered.com/app/703080",
-      "steamUrl": "https://store.steampowered.com/app/703080",
-      "platforms": [
-        {
-          "id": 1,
-          "name": "Windows"
-        }
-      ],
-      "steamAppId": "703080",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
-      "tags": [
-        "Management",
-        "Zoo",
-        "Simulation",
-        "Building",
-        "Sandbox"
-      ],
-      "publishers": [
-        "Frontier Developments"
-      ],
-      "developers": [
-        "Frontier Developments"
-      ],
-      "releaseDate": "2019-11-04",
-      "reviewPercent": 90,
-      "reviewCount": 81840,
-      "metacritic": 81,
-      "opencritic": 81,
-      "popularityRank": 542,
-      "tier": "AA",
-      "score": 77,
-      "otherShops": [],
       "topPick": false
     },
     {
@@ -9866,7 +9923,7 @@
         }
       ],
       "steamAppId": "434650",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "4 Player Local",
         "Action Roguelike",
@@ -9929,7 +9986,7 @@
         }
       ],
       "steamAppId": "22100",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Medieval",
@@ -9993,7 +10050,7 @@
         }
       ],
       "steamAppId": "602520",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Hentai",
         "Sexual Content",
@@ -10049,7 +10106,7 @@
       "steamUrl": "https://store.steampowered.com/app/1659040",
       "platforms": [],
       "steamAppId": "1659040",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Stealth",
         "Assassins",
@@ -10113,7 +10170,7 @@
         }
       ],
       "steamAppId": "1657630",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Cute",
         "Relaxing",
@@ -10171,7 +10228,7 @@
       "steamUrl": "https://store.steampowered.com/app/2215200",
       "platforms": [],
       "steamAppId": "2215200",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Co-op",
         "Open World",
@@ -10238,7 +10295,7 @@
         }
       ],
       "steamAppId": "3669870",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Hack and Slash",
         "Action RPG",
@@ -10312,7 +10369,7 @@
         }
       ],
       "steamAppId": "1282100",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Souls-like",
         "Co-op",
@@ -10340,19 +10397,7 @@
       "popularityRank": 3270,
       "tier": "AAA",
       "score": 76,
-      "otherShops": [
-        {
-          "shop": {
-            "id": 16,
-            "name": "Epic Game Store"
-          },
-          "price": 406,
-          "regular": 4060,
-          "cut": 90,
-          "url": "https://itad.link/018d959c-5b7a-71b1-8b52-34ac9e207ecd/?app=t1ehff",
-          "isLowestEver": true
-        }
-      ],
+      "otherShops": [],
       "topPick": false
     },
     {
@@ -10399,7 +10444,7 @@
         }
       ],
       "steamAppId": "761620",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Dystopian ",
         "Choices Matter",
@@ -10465,7 +10510,7 @@
         }
       ],
       "steamAppId": "351970",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "JRPG",
         "Anime",
@@ -10535,7 +10580,7 @@
         }
       ],
       "steamAppId": "407130",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Tanks",
         "Simulation",
@@ -10592,7 +10637,7 @@
       "steamUrl": "https://store.steampowered.com/app/602320",
       "platforms": [],
       "steamAppId": "602320",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Trains",
         "Puzzle",
@@ -10622,6 +10667,72 @@
       "metacritic": null,
       "opencritic": null,
       "popularityRank": 1455,
+      "tier": "AA",
+      "score": 76,
+      "otherShops": [],
+      "topPick": false
+    },
+    {
+      "itadId": "018d937f-0c69-7231-82e4-a6b53bbd75ed",
+      "slug": "men-of-war-assault-squad-2",
+      "title": "Men of War: Assault Squad 2 ",
+      "type": "game",
+      "image": "https://assets.isthereanydeal.com/018d937f-0c69-7231-82e4-a6b53bbd75ed/banner600.jpg?t=1790879873",
+      "shop": {
+        "id": 61,
+        "name": "Steam"
+      },
+      "price": 202,
+      "regular": 1349,
+      "regularPrice": 1349,
+      "cut": 85,
+      "currency": "INR",
+      "worth": {
+        "amount": 1349,
+        "currency": "INR",
+        "source": "Steam"
+      },
+      "historyLow": 184.64,
+      "historyLow1y": 184.64,
+      "historyLow3m": 184.64,
+      "isLowestEver": false,
+      "isNewLow": false,
+      "expiry": "2026-12-17T18:00:00.000Z",
+      "url": "https://store.steampowered.com/app/244450",
+      "directUrl": "https://store.steampowered.com/app/244450",
+      "steamUrl": "https://store.steampowered.com/app/244450",
+      "platforms": [
+        {
+          "id": 1,
+          "name": "Windows"
+        }
+      ],
+      "steamAppId": "244450",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
+      "tags": [
+        "Strategy",
+        "World War II",
+        "War",
+        "RTS",
+        "Simulation"
+      ],
+      "publishers": [
+        "Fulqrum Games",
+        "1C Online Games Ltd.",
+        "Fulqrum Publishing",
+        "Fulqrum Publishing Ltd",
+        "Digitalmindsoft",
+        "713"
+      ],
+      "developers": [
+        "Digitalmindsoft"
+      ],
+      "releaseDate": "2014-05-15",
+      "reviewPercent": 91,
+      "reviewCount": 35893,
+      "metacritic": 68,
+      "opencritic": 69,
+      "popularityRank": 1568,
       "tier": "AA",
       "score": 76,
       "otherShops": [],
@@ -10663,7 +10774,7 @@
         }
       ],
       "steamAppId": "710920",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Adventure",
@@ -10687,72 +10798,6 @@
       "opencritic": 78,
       "popularityRank": 736,
       "tier": "AAA",
-      "score": 76,
-      "otherShops": [],
-      "topPick": false
-    },
-    {
-      "itadId": "018d937f-0c69-7231-82e4-a6b53bbd75ed",
-      "slug": "men-of-war-assault-squad-2",
-      "title": "Men of War: Assault Squad 2 ",
-      "type": "game",
-      "image": "https://assets.isthereanydeal.com/018d937f-0c69-7231-82e4-a6b53bbd75ed/banner600.jpg?t=1790879873",
-      "shop": {
-        "id": 61,
-        "name": "Steam"
-      },
-      "price": 202,
-      "regular": 1349,
-      "regularPrice": 1349,
-      "cut": 85,
-      "currency": "INR",
-      "worth": {
-        "amount": 1349,
-        "currency": "INR",
-        "source": "Steam"
-      },
-      "historyLow": 184.64,
-      "historyLow1y": 184.64,
-      "historyLow3m": 184.64,
-      "isLowestEver": false,
-      "isNewLow": false,
-      "expiry": "2026-12-17T18:00:00.000Z",
-      "url": "https://store.steampowered.com/app/244450",
-      "directUrl": "https://store.steampowered.com/app/244450",
-      "steamUrl": "https://store.steampowered.com/app/244450",
-      "platforms": [
-        {
-          "id": 1,
-          "name": "Windows"
-        }
-      ],
-      "steamAppId": "244450",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
-      "tags": [
-        "Strategy",
-        "World War II",
-        "War",
-        "RTS",
-        "Simulation"
-      ],
-      "publishers": [
-        "Fulqrum Games",
-        "1C Online Games Ltd.",
-        "Fulqrum Publishing",
-        "Fulqrum Publishing Ltd",
-        "Digitalmindsoft",
-        "713"
-      ],
-      "developers": [
-        "Digitalmindsoft"
-      ],
-      "releaseDate": "2014-05-15",
-      "reviewPercent": 91,
-      "reviewCount": 35893,
-      "metacritic": 68,
-      "opencritic": 69,
-      "popularityRank": 1568,
-      "tier": "AA",
       "score": 76,
       "otherShops": [],
       "topPick": false
@@ -10793,7 +10838,7 @@
         }
       ],
       "steamAppId": "775500",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Anime",
         "Action",
@@ -10855,7 +10900,7 @@
       "steamUrl": "https://store.steampowered.com/app/447040",
       "platforms": [],
       "steamAppId": "447040",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Hacking",
@@ -10918,7 +10963,7 @@
         }
       ],
       "steamAppId": "1446780",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Hunting",
@@ -11006,7 +11051,7 @@
         }
       ],
       "steamAppId": "814370",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Creature Collector",
         "Pixel Graphics",
@@ -11085,7 +11130,7 @@
         }
       ],
       "steamAppId": "648350",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Building",
         "Dinosaurs",
@@ -11146,7 +11191,7 @@
         }
       ],
       "steamAppId": "803330",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Adventure",
@@ -11207,7 +11252,7 @@
       "steamUrl": "https://store.steampowered.com/app/1123770",
       "platforms": [],
       "steamAppId": "1123770",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action Roguelike",
         "Isometric",
@@ -11273,7 +11318,7 @@
         }
       ],
       "steamAppId": "1424330",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Dogs",
         "Wholesome",
@@ -11296,70 +11341,6 @@
       "metacritic": null,
       "opencritic": 75,
       "popularityRank": 2570,
-      "tier": "AA",
-      "score": 76,
-      "otherShops": [],
-      "topPick": false
-    },
-    {
-      "itadId": "018d937e-ff28-73e2-aef1-c5d047422d67",
-      "slug": "mount-and-blade-with-fire-and-sword",
-      "title": "Mount and Blade: With Fire and Sword",
-      "type": "game",
-      "image": "https://assets.isthereanydeal.com/018d937e-ff28-73e2-aef1-c5d047422d67/banner600.jpg?t=1790945723",
-      "shop": {
-        "id": 61,
-        "name": "Steam"
-      },
-      "price": 124,
-      "regular": 499,
-      "regularPrice": 499,
-      "cut": 75,
-      "currency": "INR",
-      "worth": {
-        "amount": 499,
-        "currency": "INR",
-        "source": "Steam"
-      },
-      "historyLow": 124,
-      "historyLow1y": 124,
-      "historyLow3m": 124,
-      "isLowestEver": true,
-      "isNewLow": true,
-      "expiry": "2026-12-17T17:00:00.000Z",
-      "url": "https://store.steampowered.com/app/48720",
-      "directUrl": "https://store.steampowered.com/app/48720",
-      "steamUrl": "https://store.steampowered.com/app/48720",
-      "platforms": [
-        {
-          "id": 1,
-          "name": "Windows"
-        }
-      ],
-      "steamAppId": "48720",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
-      "tags": [
-        "RPG",
-        "Open World",
-        "Medieval",
-        "Action",
-        "Strategy"
-      ],
-      "publishers": [
-        "Taleworlds Entertainment",
-        "631",
-        "TaleWorlds Enteratinment",
-        "Paradox Interactive"
-      ],
-      "developers": [
-        "Taleworlds Entertainment"
-      ],
-      "releaseDate": "2011-03-03",
-      "reviewPercent": 87,
-      "reviewCount": 11268,
-      "metacritic": 68,
-      "opencritic": null,
-      "popularityRank": 1110,
       "tier": "AA",
       "score": 76,
       "otherShops": [],
@@ -11401,7 +11382,7 @@
         }
       ],
       "steamAppId": "1244460",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Dinosaurs",
         "Building",
@@ -11421,6 +11402,70 @@
       "metacritic": 76,
       "opencritic": 79,
       "popularityRank": 1147,
+      "tier": "AA",
+      "score": 76,
+      "otherShops": [],
+      "topPick": false
+    },
+    {
+      "itadId": "018d937e-ff28-73e2-aef1-c5d047422d67",
+      "slug": "mount-and-blade-with-fire-and-sword",
+      "title": "Mount and Blade: With Fire and Sword",
+      "type": "game",
+      "image": "https://assets.isthereanydeal.com/018d937e-ff28-73e2-aef1-c5d047422d67/banner600.jpg?t=1790945723",
+      "shop": {
+        "id": 61,
+        "name": "Steam"
+      },
+      "price": 124,
+      "regular": 499,
+      "regularPrice": 499,
+      "cut": 75,
+      "currency": "INR",
+      "worth": {
+        "amount": 499,
+        "currency": "INR",
+        "source": "Steam"
+      },
+      "historyLow": 124,
+      "historyLow1y": 124,
+      "historyLow3m": 124,
+      "isLowestEver": true,
+      "isNewLow": true,
+      "expiry": "2026-12-17T17:00:00.000Z",
+      "url": "https://store.steampowered.com/app/48720",
+      "directUrl": "https://store.steampowered.com/app/48720",
+      "steamUrl": "https://store.steampowered.com/app/48720",
+      "platforms": [
+        {
+          "id": 1,
+          "name": "Windows"
+        }
+      ],
+      "steamAppId": "48720",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
+      "tags": [
+        "RPG",
+        "Open World",
+        "Medieval",
+        "Action",
+        "Strategy"
+      ],
+      "publishers": [
+        "Taleworlds Entertainment",
+        "631",
+        "TaleWorlds Enteratinment",
+        "Paradox Interactive"
+      ],
+      "developers": [
+        "Taleworlds Entertainment"
+      ],
+      "releaseDate": "2011-03-03",
+      "reviewPercent": 87,
+      "reviewCount": 11268,
+      "metacritic": 68,
+      "opencritic": null,
+      "popularityRank": 1110,
       "tier": "AA",
       "score": 76,
       "otherShops": [],
@@ -11457,7 +11502,7 @@
       "steamUrl": "https://store.steampowered.com/app/2114740",
       "platforms": [],
       "steamAppId": "2114740",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Difficult",
         "Combat",
@@ -11519,7 +11564,7 @@
       "steamUrl": "https://store.steampowered.com/app/2138710",
       "platforms": [],
       "steamAppId": "2138710",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Martial Arts",
         "Action",
@@ -11583,7 +11628,7 @@
         }
       ],
       "steamAppId": "585420",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Sandbox",
         "Physics",
@@ -11648,7 +11693,7 @@
         }
       ],
       "steamAppId": "1967430",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Puzzle",
         "Adventure",
@@ -11716,7 +11761,7 @@
         }
       ],
       "steamAppId": "860510",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Horror",
         "Adventure",
@@ -11781,7 +11826,7 @@
         }
       ],
       "steamAppId": "1217060",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Roguelite",
         "Roguelike",
@@ -11843,7 +11888,7 @@
         }
       ],
       "steamAppId": "3241660",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Horror",
         "Online Co-Op",
@@ -11899,7 +11944,7 @@
       "steamUrl": "https://store.steampowered.com/app/2531310",
       "platforms": [],
       "steamAppId": "2531310",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Story Rich",
         "Post-apocalyptic",
@@ -11968,7 +12013,7 @@
         }
       ],
       "steamAppId": "1663850",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Pixel Graphics",
         "Cinematic",
@@ -12035,7 +12080,7 @@
         }
       ],
       "steamAppId": "1794680",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action Roguelike",
         "Bullet Hell",
@@ -12100,7 +12145,7 @@
         }
       ],
       "steamAppId": "704850",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Singleplayer",
@@ -12163,7 +12208,7 @@
         }
       ],
       "steamAppId": "698670",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Gore",
         "Horror",
@@ -12226,7 +12271,7 @@
         }
       ],
       "steamAppId": "2478970",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action-Adventure",
         "Female Protagonist",
@@ -12287,7 +12332,7 @@
       "steamUrl": "https://store.steampowered.com/app/1071870",
       "platforms": [],
       "steamAppId": "1071870",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Online Co-Op",
         "Co-op",
@@ -12354,7 +12399,7 @@
         }
       ],
       "steamAppId": "798460",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "JRPG",
@@ -12434,7 +12479,7 @@
         }
       ],
       "steamAppId": "742300",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Platformer",
@@ -12497,7 +12542,7 @@
       "steamUrl": "https://store.steampowered.com/app/2751000",
       "platforms": [],
       "steamAppId": "2751000",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Metroidvania",
         "Exploration",
@@ -12571,7 +12616,7 @@
         }
       ],
       "steamAppId": "1084160",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "Turn-Based Tactics",
@@ -12635,7 +12680,7 @@
         }
       ],
       "steamAppId": "812140",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Action-Adventure",
@@ -12705,7 +12750,7 @@
         }
       ],
       "steamAppId": "812140",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Action-Adventure",
@@ -12773,7 +12818,7 @@
         }
       ],
       "steamAppId": "459220",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "RTS",
@@ -12850,7 +12895,7 @@
         }
       ],
       "steamAppId": "359320",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Space Sim",
         "Space",
@@ -12911,7 +12956,7 @@
         }
       ],
       "steamAppId": "222480",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Horror",
         "Action",
@@ -12978,7 +13023,7 @@
         }
       ],
       "steamAppId": "228380",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Racing",
         "Destruction",
@@ -13038,7 +13083,7 @@
       "steamUrl": "https://store.steampowered.com/app/371660",
       "platforms": [],
       "steamAppId": "371660",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Survival",
@@ -13096,7 +13141,7 @@
       "steamUrl": "https://store.steampowered.com/app/13570",
       "platforms": [],
       "steamAppId": "13570",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Stealth",
         "Action",
@@ -13158,7 +13203,7 @@
         }
       ],
       "steamAppId": "673130",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Boomer Shooter",
         "FPS",
@@ -13220,7 +13265,7 @@
         }
       ],
       "steamAppId": "1458140",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Driving",
         "Survival",
@@ -13295,7 +13340,7 @@
         }
       ],
       "steamAppId": "587620",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Mythology",
@@ -13362,7 +13407,7 @@
         }
       ],
       "steamAppId": "1129580",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Building",
         "Crafting",
@@ -13419,7 +13464,7 @@
       "steamUrl": "https://store.steampowered.com/app/1931770",
       "platforms": [],
       "steamAppId": "1931770",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Puzzle",
         "Adventure",
@@ -13476,7 +13521,7 @@
       "steamUrl": "https://store.steampowered.com/app/986130",
       "platforms": [],
       "steamAppId": "986130",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Detective",
         "Immersive Sim",
@@ -13550,7 +13595,7 @@
         }
       ],
       "steamAppId": "739630",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Horror",
         "Online Co-Op",
@@ -13618,7 +13663,7 @@
       "steamUrl": "https://store.steampowered.com/app/2075800",
       "platforms": [],
       "steamAppId": "2075800",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Turn-Based Tactics",
         "Turn-Based Strategy",
@@ -13687,7 +13732,7 @@
         }
       ],
       "steamAppId": "396900",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Racing",
         "Combat Racing",
@@ -13752,7 +13797,7 @@
         }
       ],
       "steamAppId": "582160",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Assassins",
@@ -13808,7 +13853,7 @@
       "steamUrl": "https://store.steampowered.com/app/535480",
       "platforms": [],
       "steamAppId": "535480",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Metroidvania",
         "Lovecraftian",
@@ -13870,7 +13915,7 @@
       "steamUrl": "https://store.steampowered.com/app/300380",
       "platforms": [],
       "steamAppId": "300380",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Vehicular Combat",
         "Racing",
@@ -13933,7 +13978,7 @@
       "steamUrl": "https://store.steampowered.com/app/304390",
       "platforms": [],
       "steamAppId": "304390",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Medieval",
         "Swordplay",
@@ -13998,7 +14043,7 @@
         }
       ],
       "steamAppId": "1332720",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Singleplayer",
@@ -14060,7 +14105,7 @@
         }
       ],
       "steamAppId": "1089090",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Anime",
         "Hack and Slash",
@@ -14127,7 +14172,7 @@
         }
       ],
       "steamAppId": "258520",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Mystery",
         "Atmospheric",
@@ -14186,7 +14231,7 @@
       "steamUrl": "https://store.steampowered.com/app/1184370",
       "platforms": [],
       "steamAppId": "1184370",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Choices Matter",
@@ -14245,7 +14290,7 @@
       "steamUrl": "https://store.steampowered.com/app/285920",
       "platforms": [],
       "steamAppId": "285920",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Building",
         "Sandbox",
@@ -14308,7 +14353,7 @@
         }
       ],
       "steamAppId": "1622910",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Horror",
         "Psychological Horror",
@@ -14382,7 +14427,7 @@
         }
       ],
       "steamAppId": "15100",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Combat",
@@ -14464,7 +14509,7 @@
         }
       ],
       "steamAppId": "492720",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "City Builder",
         "Strategy",
@@ -14528,7 +14573,7 @@
       "steamUrl": "https://store.steampowered.com/app/233270",
       "platforms": [],
       "steamAppId": "233270",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "FPS",
         "1980s",
@@ -14585,7 +14630,7 @@
       "steamUrl": "https://store.steampowered.com/app/463530",
       "platforms": [],
       "steamAppId": "463530",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "Simulation",
@@ -14644,7 +14689,7 @@
       "steamUrl": "https://store.steampowered.com/app/780290",
       "platforms": [],
       "steamAppId": "780290",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Difficult",
         "Online Co-Op",
@@ -14724,7 +14769,7 @@
         }
       ],
       "steamAppId": "740130",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Anime",
         "JRPG",
@@ -14791,7 +14836,7 @@
         }
       ],
       "steamAppId": "201870",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Open World",
@@ -14861,7 +14906,7 @@
         }
       ],
       "steamAppId": "1850160",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Puzzle",
@@ -14917,7 +14962,7 @@
       "steamUrl": "https://store.steampowered.com/app/398850",
       "platforms": [],
       "steamAppId": "398850",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Typing",
         "Adventure",
@@ -14986,7 +15031,7 @@
         }
       ],
       "steamAppId": "1147550",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "1980s",
@@ -15054,7 +15099,7 @@
         }
       ],
       "steamAppId": "1149620",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Economy",
@@ -15124,7 +15169,7 @@
         }
       ],
       "steamAppId": "1384160",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Fighting",
         "2D Fighter",
@@ -15197,7 +15242,7 @@
         }
       ],
       "steamAppId": "3240220",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Sexual Content",
@@ -15279,7 +15324,7 @@
         }
       ],
       "steamAppId": "2162800",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Automation",
         "Management",
@@ -15352,7 +15397,7 @@
         }
       ],
       "steamAppId": "1585180",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Exploration",
@@ -15415,7 +15460,7 @@
         }
       ],
       "steamAppId": "1149460",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival",
         "Open World Survival Craft",
@@ -15484,7 +15529,7 @@
         }
       ],
       "steamAppId": "461950",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Pixel Graphics",
         "Indie",
@@ -15541,7 +15586,7 @@
       "steamUrl": "https://store.steampowered.com/app/934700",
       "platforms": [],
       "steamAppId": "934700",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Co-op",
         "Zombies",
@@ -15602,7 +15647,7 @@
       "steamUrl": "https://store.steampowered.com/app/826630",
       "platforms": [],
       "steamAppId": "826630",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RTS",
         "Strategy",
@@ -15674,7 +15719,7 @@
         }
       ],
       "steamAppId": "327030",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Multiplayer",
         "Strategy",
@@ -15742,7 +15787,7 @@
         }
       ],
       "steamAppId": "21980",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Western",
         "Action",
@@ -15802,7 +15847,7 @@
       "steamUrl": "https://store.steampowered.com/app/460930",
       "platforms": [],
       "steamAppId": "460930",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Shooter",
@@ -15866,7 +15911,7 @@
       "steamUrl": "https://store.steampowered.com/app/13600",
       "platforms": [],
       "steamAppId": "13600",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Adventure",
@@ -15928,7 +15973,7 @@
         }
       ],
       "steamAppId": "1286990",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival Horror",
         "World War I",
@@ -16003,7 +16048,7 @@
         }
       ],
       "steamAppId": "451020",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Turn-Based Combat",
@@ -16067,7 +16112,7 @@
         }
       ],
       "steamAppId": "788100",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Roguelike",
         "Platformer",
@@ -16137,7 +16182,7 @@
         }
       ],
       "steamAppId": "35130",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Adventure",
@@ -16199,7 +16244,7 @@
         }
       ],
       "steamAppId": "311560",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Assassins",
@@ -16274,7 +16319,7 @@
         }
       ],
       "steamAppId": "1373960",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Surreal",
         "Puzzle",
@@ -16343,7 +16388,7 @@
       "steamUrl": "https://store.steampowered.com/app/488790",
       "platforms": [],
       "steamAppId": "488790",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Comedy",
@@ -16400,7 +16445,7 @@
       "steamUrl": "https://store.steampowered.com/app/1285190",
       "platforms": [],
       "steamAppId": "1285190",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "FPS",
         "Looter Shooter",
@@ -16465,7 +16510,7 @@
         }
       ],
       "steamAppId": "381210",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Horror",
         "Multiplayer",
@@ -16557,7 +16602,7 @@
         }
       ],
       "steamAppId": "1629520",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Puzzle",
         "Relaxing",
@@ -16621,7 +16666,7 @@
         }
       ],
       "steamAppId": "1984270",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "JRPG",
@@ -16690,7 +16735,7 @@
         }
       ],
       "steamAppId": "1478500",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Co-op Campaign",
         "Puzzle",
@@ -16751,7 +16796,7 @@
         }
       ],
       "steamAppId": "2527500",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Psychological Horror",
         "Cute",
@@ -16808,7 +16853,7 @@
       "steamUrl": "https://store.steampowered.com/app/1153640",
       "platforms": [],
       "steamAppId": "1153640",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Adventure",
@@ -16866,7 +16911,7 @@
       "steamUrl": "https://store.steampowered.com/app/2290180",
       "platforms": [],
       "steamAppId": "2290180",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Racing",
         "Open World",
@@ -16932,7 +16977,7 @@
         }
       ],
       "steamAppId": "7830",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "World War II",
@@ -17001,7 +17046,7 @@
         }
       ],
       "steamAppId": "589360",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "JRPG",
@@ -17067,7 +17112,7 @@
         }
       ],
       "steamAppId": "368500",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Assassins",
         "Open World",
@@ -17145,7 +17190,7 @@
         }
       ],
       "steamAppId": "289650",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Assassins",
@@ -17219,7 +17264,7 @@
         }
       ],
       "steamAppId": "1335790",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Online Co-Op",
         "Puzzle",
@@ -17285,7 +17330,7 @@
       "steamUrl": "https://store.steampowered.com/app/916440",
       "platforms": [],
       "steamAppId": "916440",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "City Builder",
         "Strategy",
@@ -17343,7 +17388,7 @@
       "steamUrl": "https://store.steampowered.com/app/243470",
       "platforms": [],
       "steamAppId": "243470",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Hacking",
@@ -17400,7 +17445,7 @@
       "steamUrl": "https://store.steampowered.com/app/983970",
       "platforms": [],
       "steamAppId": "983970",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Romance",
         "Sexual Content",
@@ -17467,7 +17512,7 @@
         }
       ],
       "steamAppId": "1946700",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Psychological Horror",
         "Horror",
@@ -17532,7 +17577,7 @@
         }
       ],
       "steamAppId": "1158850",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Visual Novel",
         "Adventure",
@@ -17599,7 +17644,7 @@
         }
       ],
       "steamAppId": "761600",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Hack and Slash",
@@ -17668,7 +17713,7 @@
         }
       ],
       "steamAppId": "1250760",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Singleplayer",
         "Visual Novel",
@@ -17729,7 +17774,7 @@
         }
       ],
       "steamAppId": "2958130",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Dinosaurs",
@@ -17803,7 +17848,7 @@
         }
       ],
       "steamAppId": "1371980",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Souls-like",
         "Online Co-Op",
@@ -17863,7 +17908,7 @@
       "steamUrl": "https://store.steampowered.com/app/4078430",
       "platforms": [],
       "steamAppId": "4078430",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Racing",
         "Multiplayer",
@@ -17925,7 +17970,7 @@
         }
       ],
       "steamAppId": "3751260",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Open World",
@@ -17990,7 +18035,7 @@
         }
       ],
       "steamAppId": "427410",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival",
         "Online Co-Op",
@@ -18013,6 +18058,67 @@
       "popularityRank": 188,
       "tier": "AA",
       "score": 72,
+      "otherShops": [],
+      "topPick": false
+    },
+    {
+      "itadId": "018d937f-1d25-7060-974d-5cd00dbd54bb",
+      "slug": "the-uncertain-last-quiet-day",
+      "title": "The Uncertain: Last Quiet Day",
+      "type": "game",
+      "image": "https://assets.isthereanydeal.com/018d937f-1d25-7060-974d-5cd00dbd54bb/banner600.jpg?t=1786209656",
+      "shop": {
+        "id": 16,
+        "name": "Epic Game Store"
+      },
+      "price": 23.9,
+      "regular": 239,
+      "regularPrice": 239,
+      "cut": 90,
+      "currency": "INR",
+      "worth": {
+        "amount": 239,
+        "currency": "INR",
+        "source": "Epic Game Store"
+      },
+      "historyLow": 23.9,
+      "historyLow1y": 23.9,
+      "historyLow3m": 23.9,
+      "isLowestEver": true,
+      "isNewLow": true,
+      "expiry": "2027-01-07T16:00:00.000Z",
+      "url": "https://itad.link/018d959e-e735-713c-a3bd-0907bd381f48/?app=t1ehff",
+      "directUrl": "https://itad.link/018d959e-e735-713c-a3bd-0907bd381f48/?app=t1ehff",
+      "steamUrl": "https://store.steampowered.com/app/406970",
+      "platforms": [],
+      "steamAppId": "406970",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
+      "tags": [
+        "Adventure",
+        "Indie",
+        "Robots",
+        "Atmospheric",
+        "Sci-fi"
+      ],
+      "publishers": [
+        "New Game order",
+        "ComonGames",
+        "Postmeta Games Ltd.",
+        "META Publishing"
+      ],
+      "developers": [
+        "ComonGames",
+        "New Game order",
+        "New Games Order"
+      ],
+      "releaseDate": "2016-09-21",
+      "reviewPercent": 75,
+      "reviewCount": 1685,
+      "metacritic": null,
+      "opencritic": null,
+      "popularityRank": 644,
+      "tier": "Indie",
+      "score": 71,
       "otherShops": [],
       "topPick": false
     },
@@ -18052,7 +18158,7 @@
         }
       ],
       "steamAppId": "2909400",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Action",
@@ -18114,7 +18220,7 @@
         }
       ],
       "steamAppId": "1334730",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Boomer Shooter",
         "FPS",
@@ -18177,7 +18283,7 @@
       "steamUrl": "https://store.steampowered.com/app/460920",
       "platforms": [],
       "steamAppId": "460920",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Sports",
         "Open World",
@@ -18242,7 +18348,7 @@
         }
       ],
       "steamAppId": "428660",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Indie",
@@ -18304,7 +18410,7 @@
         }
       ],
       "steamAppId": "339340",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Horror",
         "Zombies",
@@ -18372,7 +18478,7 @@
         }
       ],
       "steamAppId": "1282150",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "3D Platformer",
         "Family Friendly",
@@ -18437,7 +18543,7 @@
         }
       ],
       "steamAppId": "1590910",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "FPS",
         "Boomer Shooter",
@@ -18498,7 +18604,7 @@
       "steamUrl": "https://store.steampowered.com/app/1113120",
       "platforms": [],
       "steamAppId": "1113120",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Space",
         "City Builder",
@@ -18566,7 +18672,7 @@
         }
       ],
       "steamAppId": "593640",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Point & Click",
         "Atmospheric",
@@ -18628,7 +18734,7 @@
         }
       ],
       "steamAppId": "363440",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Platformer",
         "Retro",
@@ -18694,7 +18800,7 @@
         }
       ],
       "steamAppId": "594650",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Multiplayer",
         "FPS",
@@ -18755,7 +18861,7 @@
         }
       ],
       "steamAppId": "1082710",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Party-Based RPG",
         "Exploration",
@@ -18816,7 +18922,7 @@
         }
       ],
       "steamAppId": "2240790",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Dating Sim",
         "Visual Novel",
@@ -18883,7 +18989,7 @@
         }
       ],
       "steamAppId": "1734320",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "RPG",
@@ -18950,7 +19056,7 @@
         }
       ],
       "steamAppId": "3265700",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Card Battler",
         "Dungeon Crawler",
@@ -19026,7 +19132,7 @@
         }
       ],
       "steamAppId": "1799840",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "First-Person",
         "Exploration",
@@ -19087,7 +19193,7 @@
         }
       ],
       "steamAppId": "2208920",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Action-Adventure",
@@ -19156,7 +19262,7 @@
       "steamUrl": "https://store.steampowered.com/app/1301950",
       "platforms": [],
       "steamAppId": "1301950",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "3D Platformer",
         "Puzzle Platformer",
@@ -19221,7 +19327,7 @@
         }
       ],
       "steamAppId": "289300",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "World War II",
@@ -19287,7 +19393,7 @@
         }
       ],
       "steamAppId": "606280",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Hack and Slash",
         "Action",
@@ -19351,7 +19457,7 @@
         }
       ],
       "steamAppId": "265550",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Zombies",
         "Open World",
@@ -19421,7 +19527,7 @@
         }
       ],
       "steamAppId": "3020",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Western",
         "Action",
@@ -19480,7 +19586,7 @@
       "steamUrl": "https://store.steampowered.com/app/365590",
       "platforms": [],
       "steamAppId": "365590",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Looter Shooter",
@@ -19536,7 +19642,7 @@
       "steamUrl": "https://store.steampowered.com/app/939960",
       "platforms": [],
       "steamAppId": "939960",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "FPS",
@@ -19601,7 +19707,7 @@
         }
       ],
       "steamAppId": "1573280",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "World War II",
@@ -19665,7 +19771,7 @@
         }
       ],
       "steamAppId": "1341820",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Choices Matter",
         "Story Rich",
@@ -19727,7 +19833,7 @@
         }
       ],
       "steamAppId": "1310410",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Psychological Horror",
         "Horror",
@@ -19790,7 +19896,7 @@
         }
       ],
       "steamAppId": "1496590",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Open World",
@@ -19853,7 +19959,7 @@
         }
       ],
       "steamAppId": "3035570",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Parkour",
         "Assassins",
@@ -19934,7 +20040,7 @@
         }
       ],
       "steamAppId": "1199030",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Deckbuilding",
         "Card Game",
@@ -19993,7 +20099,7 @@
       "steamUrl": "https://store.steampowered.com/app/1620730",
       "platforms": [],
       "steamAppId": "1620730",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Singleplayer",
@@ -20051,7 +20157,7 @@
       "steamUrl": "https://store.steampowered.com/app/13520",
       "platforms": [],
       "steamAppId": "13520",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "FPS",
         "Action",
@@ -20115,7 +20221,7 @@
         }
       ],
       "steamAppId": "3159330",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action-Adventure",
         "Open World",
@@ -20203,7 +20309,7 @@
         }
       ],
       "steamAppId": "1122340",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Cooking",
@@ -20262,7 +20368,7 @@
       "steamUrl": "https://store.steampowered.com/app/1328660",
       "platforms": [],
       "steamAppId": "1328660",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Racing",
         "Driving",
@@ -20325,7 +20431,7 @@
         }
       ],
       "steamAppId": "1458300",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Interactive Fiction",
         "Psychological Horror",
@@ -20381,7 +20487,7 @@
       "steamUrl": "https://store.steampowered.com/app/19980",
       "platforms": [],
       "steamAppId": "19980",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Adventure",
@@ -20442,7 +20548,7 @@
         }
       ],
       "steamAppId": "1811040",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Interactive Fiction",
@@ -20505,7 +20611,7 @@
         }
       ],
       "steamAppId": "45740",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Zombies",
         "Action",
@@ -20532,70 +20638,6 @@
       "metacritic": 78,
       "opencritic": null,
       "popularityRank": 799,
-      "tier": "AAA",
-      "score": 69,
-      "otherShops": [],
-      "topPick": false
-    },
-    {
-      "itadId": "018d937e-f8de-70ce-9342-50d0c5eda672",
-      "slug": "assassins-creed-syndicate-gold-edition",
-      "title": "Assassin's Creed Syndicate Gold Edition",
-      "type": "game",
-      "image": "https://assets.isthereanydeal.com/018d937e-f8de-70ce-9342-50d0c5eda672/banner600.jpg?t=1784002514",
-      "shop": {
-        "id": 61,
-        "name": "Steam"
-      },
-      "price": 874,
-      "regular": 3499,
-      "regularPrice": 3499,
-      "cut": 75,
-      "currency": "INR",
-      "worth": {
-        "amount": 3499,
-        "currency": "INR",
-        "source": "Steam"
-      },
-      "historyLow": 524,
-      "historyLow1y": 524,
-      "historyLow3m": 699,
-      "isLowestEver": false,
-      "isNewLow": false,
-      "expiry": "2026-12-17T18:00:00.000Z",
-      "url": "https://store.steampowered.com/app/368500",
-      "directUrl": "https://store.steampowered.com/app/368500",
-      "steamUrl": "https://store.steampowered.com/app/368500",
-      "platforms": [
-        {
-          "id": 1,
-          "name": "Windows"
-        }
-      ],
-      "steamAppId": "368500",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
-      "tags": [
-        "Assassins",
-        "Open World",
-        "Action",
-        "Stealth",
-        "Parkour"
-      ],
-      "publishers": [
-        "Ubisoft",
-        "KOEI TECMO GAMES",
-        "KOEI TECMO GAMES CO LTD."
-      ],
-      "developers": [
-        "KOEI TECMO GAMES CO LTD.",
-        "Ubisoft"
-      ],
-      "releaseDate": "2015-10-23",
-      "reviewPercent": 80,
-      "reviewCount": 31628,
-      "metacritic": null,
-      "opencritic": null,
-      "popularityRank": 3238,
       "tier": "AAA",
       "score": 69,
       "otherShops": [],
@@ -20637,7 +20679,7 @@
         }
       ],
       "steamAppId": "494840",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "World War II",
@@ -20694,7 +20736,7 @@
       "steamUrl": "https://store.steampowered.com/app/2717880",
       "platforms": [],
       "steamAppId": "2717880",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Roguelite",
         "Action Roguelike",
@@ -20755,7 +20797,7 @@
         }
       ],
       "steamAppId": "1501750",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Souls-like",
         "Online Co-Op",
@@ -20837,7 +20879,7 @@
         }
       ],
       "steamAppId": "1601580",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "City Builder",
         "Strategy",
@@ -20912,7 +20954,7 @@
         }
       ],
       "steamAppId": "2753900",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Roguelike",
         "Base Building",
@@ -20970,7 +21012,7 @@
       "steamUrl": "https://store.steampowered.com/app/1357860",
       "platforms": [],
       "steamAppId": "1357860",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Strategy",
@@ -21034,7 +21076,7 @@
         }
       ],
       "steamAppId": "1211020",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Multiplayer",
@@ -21096,7 +21138,7 @@
         }
       ],
       "steamAppId": "2950790",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Military",
         "Simulation",
@@ -21165,7 +21207,7 @@
         }
       ],
       "steamAppId": "488730",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Top-Down Shooter",
         "Action Roguelike",
@@ -21236,7 +21278,7 @@
         }
       ],
       "steamAppId": "1000410",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Boomer Shooter",
@@ -21308,7 +21350,7 @@
         }
       ],
       "steamAppId": "11480",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "World War II",
@@ -21369,7 +21411,7 @@
       "steamUrl": "https://store.steampowered.com/app/2698940",
       "platforms": [],
       "steamAppId": "2698940",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Racing",
         "Open World",
@@ -21431,7 +21473,7 @@
         }
       ],
       "steamAppId": "2221490",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Looter Shooter",
         "Open World",
@@ -21506,7 +21548,7 @@
         }
       ],
       "steamAppId": "2272250",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "FPS",
         "Lovecraftian",
@@ -21583,7 +21625,7 @@
         }
       ],
       "steamAppId": "1763250",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Roguelite",
         "Co-op",
@@ -21610,7 +21652,19 @@
       "popularityRank": 1566,
       "tier": "AAA",
       "score": 68,
-      "otherShops": [],
+      "otherShops": [
+        {
+          "shop": {
+            "id": 16,
+            "name": "Epic Game Store"
+          },
+          "price": 275,
+          "regular": 1100,
+          "cut": 75,
+          "url": "https://itad.link/019a8238-efd9-71eb-9671-7038f312aed7/?app=t1ehff",
+          "isLowestEver": true
+        }
+      ],
       "topPick": false
     },
     {
@@ -21649,7 +21703,7 @@
         }
       ],
       "steamAppId": "1581770",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "RPG",
@@ -21708,7 +21762,7 @@
       "steamUrl": "https://store.steampowered.com/app/1343240",
       "platforms": [],
       "steamAppId": "1343240",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Souls-like",
         "Difficult",
@@ -21770,7 +21824,7 @@
       "steamUrl": "https://store.steampowered.com/app/646910",
       "platforms": [],
       "steamAppId": "646910",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Racing",
         "Open World",
@@ -21840,7 +21894,7 @@
         }
       ],
       "steamAppId": "2400510",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Roguelike Deckbuilder",
         "Roguelike",
@@ -21902,7 +21956,7 @@
         }
       ],
       "steamAppId": "2356560",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "JRPG",
@@ -21970,7 +22024,7 @@
         }
       ],
       "steamAppId": "2958970",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Survival Horror",
@@ -22033,7 +22087,7 @@
         }
       ],
       "steamAppId": "2840190",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Puzzle",
         "Adventure",
@@ -22095,7 +22149,7 @@
         }
       ],
       "steamAppId": "3065800",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Extraction Shooter",
         "PvP",
@@ -22158,7 +22212,7 @@
         }
       ],
       "steamAppId": "1364780",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "2D Fighter",
         "Fighting",
@@ -22236,7 +22290,7 @@
         }
       ],
       "steamAppId": "2101960",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival Horror",
         "Horror",
@@ -22301,7 +22355,7 @@
         }
       ],
       "steamAppId": "4249100",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival Horror",
         "Action",
@@ -22372,7 +22426,7 @@
         }
       ],
       "steamAppId": "4249120",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival Horror",
         "Action",
@@ -22443,7 +22497,7 @@
         }
       ],
       "steamAppId": "606160",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Sci-fi",
         "Singleplayer",
@@ -22505,7 +22559,7 @@
         }
       ],
       "steamAppId": "2143680",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Cute",
         "Interactive Fiction",
@@ -22571,7 +22625,7 @@
         }
       ],
       "steamAppId": "3839300",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Roguelike Deckbuilder",
         "Physics",
@@ -22637,7 +22691,7 @@
         }
       ],
       "steamAppId": "2607060",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "RTS",
@@ -22698,7 +22752,7 @@
         }
       ],
       "steamAppId": "1911610",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action Roguelike",
         "Hack and Slash",
@@ -22760,7 +22814,7 @@
         }
       ],
       "steamAppId": "2483190",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Racing",
         "Open World",
@@ -22821,7 +22875,7 @@
         }
       ],
       "steamAppId": "3751950",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action-Adventure",
         "Open World",
@@ -22904,7 +22958,7 @@
       "steamUrl": "https://store.steampowered.com/app/3404260",
       "platforms": [],
       "steamAppId": "3404260",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Rhythm",
         "Beat 'em up",
@@ -22963,7 +23017,7 @@
       "steamUrl": "https://store.steampowered.com/app/2842040",
       "platforms": [],
       "steamAppId": "2842040",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Singleplayer",
         "Open World",
@@ -23029,7 +23083,7 @@
         }
       ],
       "steamAppId": "1286580",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Local Co-Op",
         "Online Co-Op",
@@ -23095,7 +23149,7 @@
         }
       ],
       "steamAppId": "495050",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Platformer",
@@ -23164,7 +23218,7 @@
         }
       ],
       "steamAppId": "2688950",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Sandbox",
@@ -23237,7 +23291,7 @@
         }
       ],
       "steamAppId": "3035570",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Parkour",
         "Assassins",
@@ -23301,7 +23355,7 @@
         }
       ],
       "steamAppId": "3046600",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Dark Fantasy",
@@ -23369,7 +23423,7 @@
         }
       ],
       "steamAppId": "1250410",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Flight",
@@ -23432,7 +23486,7 @@
         }
       ],
       "steamAppId": "230070",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "CRPG",
         "Story Rich",
@@ -23494,7 +23548,7 @@
         }
       ],
       "steamAppId": "3244220",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Exploration",
         "Mining",
@@ -23573,7 +23627,7 @@
       "steamUrl": "https://store.steampowered.com/app/550320",
       "platforms": [],
       "steamAppId": "550320",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Racing",
         "Driving",
@@ -23641,7 +23695,7 @@
         }
       ],
       "steamAppId": "3500390",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Action",
@@ -23712,7 +23766,7 @@
         }
       ],
       "steamAppId": "1395520",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Supernatural",
         "Detective",
@@ -23774,7 +23828,7 @@
         }
       ],
       "steamAppId": "3720420",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action-Adventure",
         "Roguelite",
@@ -23836,7 +23890,7 @@
         }
       ],
       "steamAppId": "293760",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Management",
@@ -23897,7 +23951,7 @@
         }
       ],
       "steamAppId": "1903340",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Turn-Based Combat",
         "Story Rich",
@@ -23960,7 +24014,7 @@
         }
       ],
       "steamAppId": "1872680",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Metroidvania",
         "Female Protagonist",
@@ -24022,7 +24076,7 @@
       "steamUrl": "https://store.steampowered.com/app/2221920",
       "platforms": [],
       "steamAppId": "2221920",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Open World",
@@ -24079,7 +24133,7 @@
       "steamUrl": "https://store.steampowered.com/app/1975440",
       "platforms": [],
       "steamAppId": "1975440",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Underwater",
@@ -24143,7 +24197,7 @@
         }
       ],
       "steamAppId": "1011670",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Sandbox",
@@ -24211,7 +24265,7 @@
         }
       ],
       "steamAppId": "2304440",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action-Adventure",
         "Creature Collector",
@@ -24273,7 +24327,7 @@
         }
       ],
       "steamAppId": "1013140",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Open World",
@@ -24338,7 +24392,7 @@
         }
       ],
       "steamAppId": "746580",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Indie",
@@ -24398,7 +24452,7 @@
       "steamUrl": "https://store.steampowered.com/app/31170",
       "platforms": [],
       "steamAppId": "31170",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Exploration",
         "Puzzle",
@@ -24461,7 +24515,7 @@
         }
       ],
       "steamAppId": "2947440",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Psychological Horror",
         "Horror",
@@ -24527,7 +24581,7 @@
         }
       ],
       "steamAppId": "2527390",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Adventure",
@@ -24598,7 +24652,7 @@
         }
       ],
       "steamAppId": "1747830",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Exploration",
         "Hack and Slash",
@@ -24659,7 +24713,7 @@
       "steamUrl": "https://store.steampowered.com/app/2208350",
       "platforms": [],
       "steamAppId": "2208350",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Psychological Horror",
@@ -24733,7 +24787,7 @@
         }
       ],
       "steamAppId": "4249110",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival Horror",
         "Action",
@@ -24808,7 +24862,7 @@
         }
       ],
       "steamAppId": "2885870",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Mystery",
         "Puzzle",
@@ -24870,7 +24924,7 @@
         }
       ],
       "steamAppId": "2401970",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Investigation",
@@ -24937,7 +24991,7 @@
         }
       ],
       "steamAppId": "2552430",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "RPG",
@@ -25000,7 +25054,7 @@
         }
       ],
       "steamAppId": "3556750",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "RTS",
@@ -25064,7 +25118,7 @@
         }
       ],
       "steamAppId": "2288340",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Flight",
         "Action",
@@ -25130,7 +25184,7 @@
         }
       ],
       "steamAppId": "1943950",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Horror",
         "Multiplayer",
@@ -25195,7 +25249,7 @@
         }
       ],
       "steamAppId": "1374490",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Open World",
         "Survival",
@@ -25268,7 +25322,7 @@
         }
       ],
       "steamAppId": "3045200",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Rhythm",
         "Music",
@@ -25329,7 +25383,7 @@
         }
       ],
       "steamAppId": "2333000",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Exploration",
         "Horror",
@@ -25405,7 +25459,7 @@
         }
       ],
       "steamAppId": "2567870",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Co-op",
         "Adventure",
@@ -25477,7 +25531,7 @@
         }
       ],
       "steamAppId": "3832490",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Bullet Heaven",
         "Action Roguelike",
@@ -25538,7 +25592,7 @@
         }
       ],
       "steamAppId": "1488490",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Cyberpunk",
         "Simulation",
@@ -25604,7 +25658,7 @@
         }
       ],
       "steamAppId": "635200",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Survival",
         "Isometric",
@@ -25670,7 +25724,7 @@
         }
       ],
       "steamAppId": "1287530",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Colony Sim",
         "Strategy",
@@ -25737,7 +25791,7 @@
         }
       ],
       "steamAppId": "678900",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Farming Sim",
@@ -25761,68 +25815,6 @@
       "metacritic": null,
       "opencritic": 47,
       "popularityRank": 2163,
-      "tier": "AA",
-      "score": 65,
-      "otherShops": [],
-      "topPick": false
-    },
-    {
-      "itadId": "018d937f-20bd-7018-a327-fa7c14d7b14a",
-      "slug": "martha-is-dead",
-      "title": "Martha is Dead",
-      "type": "game",
-      "image": "https://assets.isthereanydeal.com/018d937f-20bd-7018-a327-fa7c14d7b14a/banner600.jpg?t=1796901020",
-      "shop": {
-        "id": 61,
-        "name": "Steam"
-      },
-      "price": 174,
-      "regular": 699,
-      "regularPrice": 699,
-      "cut": 75,
-      "currency": "INR",
-      "worth": {
-        "amount": 699,
-        "currency": "INR",
-        "source": "Steam"
-      },
-      "historyLow": 141.55,
-      "historyLow1y": 141.55,
-      "historyLow3m": 174,
-      "isLowestEver": false,
-      "isNewLow": false,
-      "expiry": "2026-12-17T13:00:00.000Z",
-      "url": "https://store.steampowered.com/app/515960",
-      "directUrl": "https://store.steampowered.com/app/515960",
-      "steamUrl": "https://store.steampowered.com/app/515960",
-      "platforms": [
-        {
-          "id": 1,
-          "name": "Windows"
-        }
-      ],
-      "steamAppId": "515960",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
-      "tags": [
-        "Psychological Horror",
-        "Horror",
-        "Story Rich",
-        "Atmospheric",
-        "Adventure"
-      ],
-      "publishers": [
-        "Wired Productions",
-        "Wired Productions Ltd"
-      ],
-      "developers": [
-        "LKA"
-      ],
-      "releaseDate": "2022-02-24",
-      "reviewPercent": 78,
-      "reviewCount": 2766,
-      "metacritic": 73,
-      "opencritic": 69,
-      "popularityRank": 2330,
       "tier": "AA",
       "score": 65,
       "otherShops": [],
@@ -25864,7 +25856,7 @@
         }
       ],
       "steamAppId": "1231990",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Action",
@@ -25885,6 +25877,68 @@
       "metacritic": 74,
       "opencritic": 74,
       "popularityRank": 1886,
+      "tier": "AA",
+      "score": 65,
+      "otherShops": [],
+      "topPick": false
+    },
+    {
+      "itadId": "018d937f-20bd-7018-a327-fa7c14d7b14a",
+      "slug": "martha-is-dead",
+      "title": "Martha is Dead",
+      "type": "game",
+      "image": "https://assets.isthereanydeal.com/018d937f-20bd-7018-a327-fa7c14d7b14a/banner600.jpg?t=1796901020",
+      "shop": {
+        "id": 61,
+        "name": "Steam"
+      },
+      "price": 174,
+      "regular": 699,
+      "regularPrice": 699,
+      "cut": 75,
+      "currency": "INR",
+      "worth": {
+        "amount": 699,
+        "currency": "INR",
+        "source": "Steam"
+      },
+      "historyLow": 141.55,
+      "historyLow1y": 141.55,
+      "historyLow3m": 174,
+      "isLowestEver": false,
+      "isNewLow": false,
+      "expiry": "2026-12-17T13:00:00.000Z",
+      "url": "https://store.steampowered.com/app/515960",
+      "directUrl": "https://store.steampowered.com/app/515960",
+      "steamUrl": "https://store.steampowered.com/app/515960",
+      "platforms": [
+        {
+          "id": 1,
+          "name": "Windows"
+        }
+      ],
+      "steamAppId": "515960",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
+      "tags": [
+        "Psychological Horror",
+        "Horror",
+        "Story Rich",
+        "Atmospheric",
+        "Adventure"
+      ],
+      "publishers": [
+        "Wired Productions",
+        "Wired Productions Ltd"
+      ],
+      "developers": [
+        "LKA"
+      ],
+      "releaseDate": "2022-02-24",
+      "reviewPercent": 78,
+      "reviewCount": 2766,
+      "metacritic": 73,
+      "opencritic": 69,
+      "popularityRank": 2330,
       "tier": "AA",
       "score": 65,
       "otherShops": [],
@@ -25926,7 +25980,7 @@
         }
       ],
       "steamAppId": "3333700",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Strategy",
         "Roguelike Deckbuilder",
@@ -25988,7 +26042,7 @@
         }
       ],
       "steamAppId": "991170",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Simulation",
         "Casual",
@@ -26054,7 +26108,7 @@
         }
       ],
       "steamAppId": "2751000",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Metroidvania",
         "Exploration",
@@ -26115,7 +26169,7 @@
         }
       ],
       "steamAppId": "1920480",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Beat 'em up",
         "Action",
@@ -26192,7 +26246,7 @@
         }
       ],
       "steamAppId": "2187220",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Adventure",
         "Visual Novel",
@@ -26262,7 +26316,7 @@
         }
       ],
       "steamAppId": "1223500",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Indie",
         "Casual",
@@ -26324,7 +26378,7 @@
         }
       ],
       "steamAppId": "2627260",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Action",
         "Hack and Slash",
@@ -26386,7 +26440,7 @@
         }
       ],
       "steamAppId": "2451100",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "RPG",
         "Automation",
@@ -26455,7 +26509,7 @@
         }
       ],
       "steamAppId": "3808690",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Roguelike",
         "Bullet Hell",
@@ -26518,7 +26572,7 @@
         }
       ],
       "steamAppId": "1804010",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
+      "fetchedAt": "2026-12-16T05:00:16.200Z",
       "tags": [
         "Dungeon Crawler",
         "Survival Horror",
@@ -26546,84 +26600,6 @@
       "tier": "AA",
       "score": 65,
       "otherShops": [],
-      "topPick": false
-    },
-    {
-      "itadId": "019170f2-605f-7141-91b1-4e7da7bcd658",
-      "slug": "reanimal",
-      "title": "REANIMAL",
-      "type": "game",
-      "image": "https://assets.isthereanydeal.com/019170f2-605f-7141-91b1-4e7da7bcd658/banner600.jpg?t=1797344424",
-      "shop": {
-        "id": 61,
-        "name": "Steam"
-      },
-      "price": 1120,
-      "regular": 1600,
-      "regularPrice": 1600,
-      "cut": 30,
-      "currency": "INR",
-      "worth": {
-        "amount": 1600,
-        "currency": "INR",
-        "source": "Steam"
-      },
-      "historyLow": 1120,
-      "historyLow1y": 1120,
-      "historyLow3m": 1120,
-      "isLowestEver": true,
-      "isNewLow": true,
-      "expiry": "2026-12-17T18:00:00.000Z",
-      "url": "https://store.steampowered.com/app/2129530",
-      "directUrl": "https://store.steampowered.com/app/2129530",
-      "steamUrl": "https://store.steampowered.com/app/2129530",
-      "platforms": [
-        {
-          "id": 1,
-          "name": "Windows"
-        }
-      ],
-      "steamAppId": "2129530",
-      "fetchedAt": "2026-12-16T04:30:18.376Z",
-      "tags": [
-        "Horror",
-        "Co-op",
-        "Adventure",
-        "Multiplayer",
-        "Atmospheric"
-      ],
-      "publishers": [
-        "THQ Nordic",
-        "THQ Nordic GmbH",
-        "680",
-        "Amplifier Studios",
-        "THQ Nordic, Amplifier Studios",
-        "Tarsier Studios"
-      ],
-      "developers": [
-        "Tarsier Studios"
-      ],
-      "releaseDate": "2026-02-13",
-      "reviewPercent": 80,
-      "reviewCount": 15616,
-      "metacritic": 80,
-      "opencritic": 80,
-      "popularityRank": 1016,
-      "tier": "AAA",
-      "score": 65,
-      "otherShops": [
-        {
-          "shop": {
-            "id": 16,
-            "name": "Epic Game Store"
-          },
-          "price": 1120,
-          "regular": 1600,
-          "cut": 30,
-          "url": "https://itad.link/019c5792-ed33-71d0-ac76-21f4944015ec/?app=t1ehff",
-          "isLowestEver": true
-        }
-      ],
       "topPick": false
     },
     {
@@ -26657,7 +26633,7 @@
       "steamUrl": "https://store.steampowered.com/app/1145350",
       "platforms": [],
       "steamAppId": "1145350",
-      "fetchedAt": "2026-12-16T04:30:18.376Z"
+      "fetchedAt": "2026-12-16T05:00:16.200Z"
     },
     {
       "itadId": "018d937f-7598-73d1-9435-6d3358dd5f98",
@@ -26690,7 +26666,7 @@
       "steamUrl": null,
       "platforms": [],
       "steamAppId": null,
-      "fetchedAt": "2026-12-16T04:30:18.376Z"
+      "fetchedAt": "2026-12-16T05:00:16.200Z"
     }
   ],
   "free": [
@@ -26725,7 +26701,7 @@
       "steamUrl": "https://store.steampowered.com/app/5001890",
       "platforms": [],
       "steamAppId": "5001890",
-      "fetchedAt": "2026-12-16T04:30:18.376Z"
+      "fetchedAt": "2026-12-16T05:00:16.200Z"
     },
     {
       "itadId": "019e50cb-3a4f-7226-bc10-3271a9e56577",
@@ -26758,7 +26734,7 @@
       "steamUrl": null,
       "platforms": [],
       "steamAppId": null,
-      "fetchedAt": "2026-12-16T04:30:18.376Z"
+      "fetchedAt": "2026-12-16T05:00:16.200Z"
     },
     {
       "itadId": "01a1b895-5cf9-711a-ab39-c1732c383ed3",
@@ -26791,7 +26767,7 @@
       "steamUrl": null,
       "platforms": [],
       "steamAppId": null,
-      "fetchedAt": "2026-12-16T04:30:18.376Z"
+      "fetchedAt": "2026-12-16T05:00:16.200Z"
     },
     {
       "itadId": "018eec9c-2eea-7202-9f37-ca3278a5b450",
@@ -26824,7 +26800,7 @@
       "steamUrl": null,
       "platforms": [],
       "steamAppId": null,
-      "fetchedAt": "2026-12-16T04:30:18.376Z"
+      "fetchedAt": "2026-12-16T05:00:16.200Z"
     },
     {
       "itadId": "01a13e99-2718-717e-8ab5-d734d4516a7f",
@@ -26857,27 +26833,27 @@
       "steamUrl": null,
       "platforms": [],
       "steamAppId": null,
-      "fetchedAt": "2026-12-16T04:30:18.376Z"
+      "fetchedAt": "2026-12-16T05:00:16.200Z"
     }
   ],
   "summary": {
     "totalDeals": 400,
     "byStore": {
-      "Steam": 266,
-      "Epic Game Store": 105,
+      "Epic Game Store": 107,
+      "Steam": 264,
       "Microsoft Store": 29
     },
     "byTier": {
-      "AAA": 186,
-      "AA": 178,
-      "Indie": 36
+      "AAA": 184,
+      "AA": 179,
+      "Indie": 37
     },
     "byDiscount": {
       "<25%": 14,
-      "25-49%": 52,
+      "25-49%": 51,
       "50-74%": 121,
-      "75-89%": 161,
-      "90%+": 52
+      "75-89%": 160,
+      "90%+": 54
     },
     "withReviewsCount": 400,
     "lowestEverCount": 165,
