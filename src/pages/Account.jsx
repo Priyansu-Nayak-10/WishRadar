@@ -702,30 +702,32 @@ export default function Account({
             Continue with Google
           </button>
 
-          <p className="auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '4px 0 0' }}>
-            By continuing you agree to the{' '}
-            <a
-              href="/terms"
-              onClick={(e) => {
-                e.preventDefault()
-                onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
-              }}
-              style={{ color: '#38bdf8', textDecoration: 'underline' }}
-            >
-              Terms
-            </a>{' '}
-            and{' '}
-            <a
-              href="/privacy"
-              onClick={(e) => {
-                e.preventDefault()
-                onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
-              }}
-              style={{ color: '#38bdf8', textDecoration: 'underline' }}
-            >
-              Privacy Policy
-            </a>.
-          </p>
+          {mode !== 'signup' && (
+            <p className="auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '4px 0 0' }}>
+              By continuing you agree to the{' '}
+              <a
+                href="/terms"
+                onClick={(e) => {
+                  e.preventDefault()
+                  onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
+                }}
+                style={{ color: '#38bdf8', textDecoration: 'underline' }}
+              >
+                Terms
+              </a>{' '}
+              and{' '}
+              <a
+                href="/privacy"
+                onClick={(e) => {
+                  e.preventDefault()
+                  onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
+                }}
+                style={{ color: '#38bdf8', textDecoration: 'underline' }}
+              >
+                Privacy Policy
+              </a>.
+            </p>
+          )}
         </form>
       </div>
     </section>
