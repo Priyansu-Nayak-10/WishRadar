@@ -58,6 +58,8 @@ function DealArtwork({ title, candidates, resetKey, className = 'dl-card__img', 
     <img
       src={currentCandidate.src}
       alt={title}
+      width={460}
+      height={215}
       loading={priority ? 'eager' : 'lazy'}
       decoding={priority ? 'sync' : 'async'}
       fetchPriority={priority ? 'high' : undefined}
@@ -110,8 +112,8 @@ const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions, 
     }
     const appId = deal.steamAppId != null ? String(deal.steamAppId).trim() : ''
     if (appId && appId !== '0' && appId !== 'null' && appId !== 'undefined') {
-      push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_hero.jpg`, 'steam-hero')
       push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`, 'steam-header')
+      push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_hero.jpg`, 'steam-hero')
     }
     if (deal.image) push(deal.image, 'metadata-image')
     for (const c of buildCardImageCandidates({ steamAppId: deal.steamAppId, image: deal.image })) {
@@ -459,11 +461,9 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
                 {loading ? 'Loading...' : `${filteredDeals.length} deals`}
               </span>
             </div>
-            {headerSubtitle && (
-              <p className="dl-updated" role={isStale ? 'status' : undefined}>
-                {headerSubtitle}
-              </p>
-            )}
+            <p className="dl-updated" role={isStale ? 'status' : undefined}>
+              {headerSubtitle || '\u00A0'}
+            </p>
           </div>
 
           <label className="dl-search">

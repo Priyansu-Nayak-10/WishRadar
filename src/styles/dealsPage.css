@@ -1628,6 +1628,10 @@
     padding: 22px;
   }
 
+  .dl-hero--skeleton .dl-hero__body {
+    min-height: 258px;
+  }
+
   .dl-hero__fade {
     background: linear-gradient(180deg, rgba(10, 18, 34, 0) 45%, #0A1222);
   }
