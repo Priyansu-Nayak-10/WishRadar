@@ -77,3 +77,30 @@ jobs:
             exit 1
           fi
           echo "Recorded job_health success for snapshot-update at $now_iso"
+
+      - name: Verify critical snapshot fetches succeeded
+        if: ${{ always() }}
+        run: |
+          failed=0
+          epic_outcome="${{ steps.fetch_epic.outcome }}"
+          snapshots_outcome="${{ steps.fetch_snapshots.outcome }}"
+          gamerpower_ok="${{ steps.fetch_snapshots.outputs.gamerpower_ok }}"
+
+          if [ "$epic_outcome" != "success" ]; then
+            echo "::error::Critical snapshot fetch failed: Epic free games (outcome=$epic_outcome)"
+            failed=1
+          fi
+
+          if [ "$snapshots_outcome" != "success" ]; then
+            echo "::error::Critical snapshot fetch failed: ITAD deals & giveaway snapshots (outcome=$snapshots_outcome)"
+            failed=1
+          fi
+
+          if [ "$gamerpower_ok" != "true" ]; then
+            echo "::error::Critical snapshot fetch failed: GamerPower free games (gamerpower_ok=${gamerpower_ok:-missing})"
+            failed=1
+          fi
+
+          if [ "$failed" -ne 0 ]; then
+            exit 1
+          fi
