@@ -1127,7 +1127,7 @@ export function HomeRedesign({
         </aside>
       </section>
 
-      <TopDeals getGameActions={getGameActions} onNavigate={onNavigate} />
+      <TopDeals getGameActions={getGameActions} onNavigate={onNavigate} onOpenGameDetail={onOpenGameDetail} />
 
       <SaleBanner onOpenSales={() => onNavigate('sales')} />
 
@@ -1143,6 +1143,7 @@ export function HomeRedesign({
         freeGames={freeGames}
         getGameActions={getGameActions}
         onNavigate={onNavigate}
+        onOpenGameDetail={onOpenGameDetail}
       />
 
       <section className="discover-section home-news-grid" ref={newsPanelRef}>

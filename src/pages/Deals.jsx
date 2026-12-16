@@ -8,6 +8,7 @@ import {
   getTitleFallbackStyle,
   useCardImage,
 } from '../lib/cardImages'
+import { mapDealToModalInput } from '../lib/modalInputs'
 import {
   SearchIcon,
   RotateCcwIcon,
@@ -88,7 +89,7 @@ function resolveDealActions(deal, resolvedStore, finalDealUrl, getGameActions) {
   })
 }
 
-const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions }) {
+const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions, onOpenGameDetail }) {
   const [heroIndex, setHeroIndex] = useState(0)
   const safeDeals = Array.isArray(deals) ? deals : []
   const count = safeDeals.length
@@ -184,7 +185,14 @@ const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions }
         </div>
 
         <h2 className="dl-hero__title" title={displayTitle}>
-          {displayTitle}
+          <button
+            type="button"
+            className="wr-card-open-btn dl-hero__title-btn"
+            onClick={(e) => onOpenGameDetail?.(mapDealToModalInput(deal), e.currentTarget)}
+            aria-label={`View details for ${displayTitle}`}
+          >
+            {displayTitle}
+          </button>
         </h2>
 
         <div className="dl-mt" style={{ fontSize: 13 }}>
@@ -255,7 +263,7 @@ const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions }
   )
 })
 
-export default function Deals({ getGameActions, onAvailabilityChange, onNavigate }) {
+export default function Deals({ getGameActions, onAvailabilityChange, onNavigate, onOpenGameDetail }) {
   const initialParams = useMemo(() => {
     if (typeof window === 'undefined') return parseDealsParams('')
     return parseDealsParams(window.location.search)
@@ -484,7 +492,11 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
 
         {/* Top Pick Hero */}
         {!loading && !searchQuery && topPickDeals.length > 0 && safePage === 1 && (
-          <DealsHeroCard deals={topPickDeals} getGameActions={getGameActions} />
+          <DealsHeroCard
+            deals={topPickDeals}
+            getGameActions={getGameActions}
+            onOpenGameDetail={onOpenGameDetail}
+          />
         )}
 
         {/* Filters Panel */}
@@ -703,6 +715,7 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
                   key={deal.itadId}
                   deal={deal}
                   getGameActions={getGameActions}
+                  onOpenGameDetail={onOpenGameDetail}
                 />
               ))}
         </div>

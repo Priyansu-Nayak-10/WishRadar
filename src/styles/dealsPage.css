@@ -907,6 +907,7 @@
 
 /* Top Pick Hero */
 .dl-hero {
+  position: relative;
   display: flex;
   border-radius: 26px;
   overflow: hidden;
@@ -914,6 +915,21 @@
   background: linear-gradient(120deg, #0F2036, #0A1222);
   height: 300px;
   flex-wrap: nowrap;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dl-hero:has(.wr-card-open-btn:focus-visible) {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+  border-color: var(--accent);
+  box-shadow: var(--card-hover-shadow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dl-hero:hover {
+    border-color: var(--accent);
+    box-shadow: var(--card-hover-shadow);
+  }
 }
 
 .dl-hero__art {
@@ -1055,6 +1071,19 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.dl-hero__title-btn {
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dl-hero__body .dl-ac {
+  position: relative;
+  z-index: 2;
 }
 
 .dl-hero__price {

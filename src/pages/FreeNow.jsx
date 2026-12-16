@@ -237,7 +237,8 @@ const FreeCard = memo(function FreeCard({
       <h3 className="wr-title fn-card__title" title={title}>
         <button
           type="button"
-          className="fn-card__title-btn"
+          className="wr-card-open-btn fn-card__title-btn"
+          aria-label={`View details for ${title}`}
           onClick={(e) =>
             onGameOpen?.(
               {
@@ -246,6 +247,7 @@ const FreeCard = memo(function FreeCard({
                 store,
                 image: game.image || game.thumbnail,
                 url: game.open_giveaway_url || game.url,
+                isFree: true,
               },
               e.currentTarget
             )
@@ -394,7 +396,8 @@ const ComingSoonCard = memo(function ComingSoonCard({
       <h3 className="wr-title fn-card__title" title={title}>
         <button
           type="button"
-          className="fn-card__title-btn"
+          className="wr-card-open-btn fn-card__title-btn"
+          aria-label={`View details for ${title}`}
           onClick={(e) =>
             onGameOpen?.(
               {
@@ -403,6 +406,7 @@ const ComingSoonCard = memo(function ComingSoonCard({
                 store: 'Epic Games',
                 image: game.image,
                 url: game.url,
+                isComingSoon: true,
               },
               e.currentTarget
             )
@@ -502,7 +506,8 @@ const AlwaysFreeCard = memo(function AlwaysFreeCard({
       <h3 className="wr-title fn-card__title" title={game.title}>
         <button
           type="button"
-          className="fn-card__title-btn"
+          className="wr-card-open-btn fn-card__title-btn"
+          aria-label={`View details for ${game.title}`}
           onClick={(e) =>
             onGameOpen?.(
               {

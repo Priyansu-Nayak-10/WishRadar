@@ -220,9 +220,22 @@ export default function GameDetailModal({
     }
   }, [activeGame])
 
+  const isComingSoon = Boolean(
+    activeGame?.isComingSoon ||
+    (activeGame?.startDate &&
+      Number.isFinite(Date.parse(activeGame.startDate)) &&
+      Date.parse(activeGame.startDate) > Date.now()) ||
+    (activeGame?.released &&
+      Number.isFinite(Date.parse(activeGame.released)) &&
+      Date.parse(activeGame.released) > Date.now())
+  )
   const resolvedItadId = activeGame?.itadId || livePrice?.itadId || null
   const showPriceHistory = Boolean(
-    activeGame && offer.type !== 'console' && offer.type !== 'always_free'
+    activeGame &&
+    offer.type !== 'console' &&
+    offer.type !== 'always_free' &&
+    !activeGame?.isAlwaysFree &&
+    !(isComingSoon && offer.type !== 'deal' && offer.type !== 'price')
   )
 
   // 3b. Load 12-month price history asynchronously after popup & ITAD ID resolve
@@ -399,11 +412,35 @@ export default function GameDetailModal({
 
   const hasPlatforms = Array.isArray(activeGame.platforms) && activeGame.platforms.length > 0
   const isDealOrPrice = offer.type === 'deal' || offer.type === 'price'
-  const isFree = offer.type === 'free_now' || offer.type === 'always_free'
+  const isExplicitFree = Boolean(activeGame?.isFree || activeGame?.isAlwaysFree)
+  const isFree =
+    offer.type === 'free_now' ||
+    offer.type === 'always_free' ||
+    (!isDealOrPrice && !isComingSoon && isExplicitFree)
+  const releaseInfo =
+    activeGame.releaseLabel ||
+    (activeGame.startDate
+      ? `Free starting ${new Date(activeGame.startDate).toLocaleDateString('en-IN', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        })}`
+      : null) ||
+    (activeGame.released ? `Releases ${activeGame.released}` : 'Release date TBA')
+
+  const effectiveCtaUrl =
+    offer.ctaUrl ||
+    (isFree || isComingSoon ? activeGame?.url || activeGame?.stores?.[0]?.url || null : null)
   const ctaLabel =
     offer.type === 'free_now'
       ? 'Claim now'
-      : offer.ctaText || (offer.store ? `Get deal on ${offer.store}` : 'Get deal')
+      : isFree
+        ? offer.ctaText || 'Claim free'
+        : isComingSoon && !isDealOrPrice && effectiveCtaUrl
+          ? activeGame?.stores?.[0]?.name
+            ? `View on ${activeGame.stores[0].name}`
+            : 'View store page'
+          : offer.ctaText || (offer.store ? `Get deal on ${offer.store}` : 'Get deal')
 
   const timerLabel = isDealOrPrice && offer.expiry
     ? formatDealExpiry(offer.expiry) || 'Ending soon'
@@ -488,6 +525,11 @@ export default function GameDetailModal({
                   <span className="gdm-tg gdm-tg--sale">ON SALE</span>
                 )}
                 {isFree && <span className="gdm-tg gdm-tg--free">FREE</span>}
+                {isComingSoon && !isDealOrPrice && !isFree && (
+                  <span className="gdm-tg gdm-tg--pc">
+                    {activeGame.isUpcomingGiveaway ? 'COMING FREE' : 'COMING SOON'}
+                  </span>
+                )}
               </div>
               <h1 id="game-detail-title" className="gdm-title">
                 {title}
@@ -604,9 +646,9 @@ export default function GameDetailModal({
                 <div>
                   <p className="gdm-notice">
                     <InfoIcon size={16} />
-                    <span>No active deals right now</span>
+                    <span>{isComingSoon ? releaseInfo : 'No active deals right now'}</span>
                   </p>
-                  {offer.formattedHistoryLow && (
+                  {!isComingSoon && offer.formattedHistoryLow && (
                     <p className="gdm-history-low-note">
                       Lowest price ever: <strong>{offer.formattedHistoryLow}</strong>
                     </p>
@@ -615,9 +657,9 @@ export default function GameDetailModal({
               )}
             </div>
 
-            {offer.ctaUrl ? (
+            {effectiveCtaUrl ? (
               <a
-                href={offer.ctaUrl}
+                href={effectiveCtaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="gdm-cta"
@@ -626,7 +668,7 @@ export default function GameDetailModal({
               </a>
             ) : (
               <span className="gdm-cta gdm-cta--disabled" aria-disabled="true">
-                No active deal link
+                {isComingSoon ? 'Not released yet' : 'No active deal link'}
               </span>
             )}
 

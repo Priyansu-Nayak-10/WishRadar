@@ -3,6 +3,7 @@ import '../styles/dealsPage.css'
 import FullBleedCard from './cards/FullBleedCard'
 import TimeLeft from './TimeLeft'
 import { buildCardImageCandidates } from '../lib/cardImages'
+import { mapDealToModalInput } from '../lib/modalInputs'
 import {
   formatStoreName,
   formatShortStoreName,
@@ -32,6 +33,7 @@ const DEAL_SKELETON_BOTTOM = (
 const DealCard = memo(function DealCard({
   deal,
   getGameActions,
+  onOpenGameDetail,
   loading = false,
 }) {
   const candidates = useMemo(
@@ -177,8 +179,15 @@ const DealCard = memo(function DealCard({
       testId="deal-card"
     >
       {/* Row D: Title, max 2 lines, grows upward */}
-      <h3 className="wr-title deal-card__title" title={deal.title} aria-label={deal.title}>
-        {displayTitle}
+      <h3 className="wr-title deal-card__title" title={deal.title}>
+        <button
+          type="button"
+          className="wr-card-open-btn"
+          onClick={(e) => onOpenGameDetail?.(mapDealToModalInput(deal), e.currentTarget)}
+          aria-label={`View details for ${deal.title || displayTitle}`}
+        >
+          {displayTitle}
+        </button>
       </h3>
 
       {/* Row C: Single non-wrapping meta line, fixed height */}

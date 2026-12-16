@@ -5,7 +5,7 @@ import {
   useDeals,
 } from '../lib/dealsData'
 
-export default function TopDeals({ getGameActions, onNavigate }) {
+export default function TopDeals({ getGameActions, onNavigate, onOpenGameDetail }) {
   const { deals, loading, error, reload } = useDeals()
   const topDeals = useMemo(() => selectTopDeals(deals, 10), [deals])
 
@@ -39,6 +39,7 @@ export default function TopDeals({ getGameActions, onNavigate }) {
               key={deal.itadId}
               deal={deal}
               getGameActions={getGameActions}
+              onOpenGameDetail={onOpenGameDetail}
             />
           ))}
 

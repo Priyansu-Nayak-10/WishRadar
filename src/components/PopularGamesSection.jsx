@@ -136,7 +136,8 @@ export const PopularGameCard = memo(function PopularGameCard({
       <h3 className="wr-title popular-game-card__title" title={game.name}>
         <button
           type="button"
-          className="popular-game-card__link popular-game-card__link-btn"
+          className="wr-card-open-btn popular-game-card__link popular-game-card__link-btn"
+          aria-label={`View details for ${game.name}`}
           onClick={(e) => {
             e.stopPropagation()
             openModalSafely(e.currentTarget)
