@@ -819,8 +819,15 @@
   transition: opacity 0.2s ease;
 }
 
-.sr-card:hover .sr-card__deal-cue {
+.sr-card:hover .sr-card__deal-cue,
+.sr-card:focus-visible .sr-card__deal-cue {
   opacity: 1;
+}
+
+@media (hover: none) {
+  .sr-card__deal-cue {
+    opacity: 1;
+  }
 }
 
 /* ─── Skeleton Parity ────────────────────────────────────────────────────── */

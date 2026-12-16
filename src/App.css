@@ -36,7 +36,7 @@ html {
 
 body {
   min-width: 320px;
-  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   overflow-x: hidden;
   color: var(--bright);
@@ -89,13 +89,13 @@ textarea:focus-visible {
 }
 
 #root {
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Global Toast Notification System */
 .app-toast {
   position: fixed;
-  bottom: 84px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   right: 24px;
   z-index: 1000;
   display: flex;
@@ -166,7 +166,7 @@ textarea:focus-visible {
 
 @media (max-width: 600px) {
   .app-toast {
-    bottom: calc(var(--bottom-nav-space, 112px) + 12px);
+    bottom: calc(var(--bottom-nav-space, 112px) + 12px + env(safe-area-inset-bottom, 0px));
     right: 14px;
     left: 14px;
     justify-content: space-between;
@@ -176,7 +176,7 @@ textarea:focus-visible {
 .app-shell {
   position: relative;
   z-index: 1;
-  min-height: 100vh;
+  min-height: 100dvh;
   padding-bottom: 0;
   background: transparent;
 }
@@ -332,7 +332,7 @@ textarea:focus-visible {
   position: fixed;
   z-index: 30;
   right: 50%;
-  bottom: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   display: flex;
   width: min(620px, calc(100% - 28px));
   padding: 7px;
@@ -409,7 +409,7 @@ textarea:focus-visible {
   }
 
   .bottom-nav {
-    bottom: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     border-radius: 17px;
   }
 }
@@ -4128,7 +4128,7 @@ body:has(.auth-redesign) .bottom-nav {
    Landing Page Styling (Electric Blue Theme)
    ========================================================================== */
 .wr-landing {
-  min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg);
   color: var(--text);
   display: flex;
@@ -4712,7 +4712,7 @@ body:has(.auth-redesign) .bottom-nav {
    ========================================================================== */
 .wr-auth-page {
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg);
   display: flex;
   align-items: center;
