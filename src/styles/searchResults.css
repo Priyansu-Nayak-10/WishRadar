@@ -537,24 +537,23 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  backdrop-filter: blur(8px);
   white-space: nowrap;
 }
 
 .sr-card__badge--edition {
-  background: rgba(22, 140, 255, 0.24);
+  background: rgba(10, 26, 56, 0.88);
   color: #BFDBFE;
   border: 1px solid rgba(58, 160, 255, 0.45);
 }
 
 .sr-card__badge--bundle {
-  background: rgba(154, 125, 255, 0.24);
+  background: rgba(28, 20, 56, 0.88);
   color: #DDD6FE;
   border: 1px solid rgba(154, 125, 255, 0.48);
 }
 
 .sr-card__badge--dlc {
-  background: rgba(148, 163, 184, 0.22);
+  background: rgba(18, 26, 42, 0.88);
   color: #E2E8F0;
   border: 1px solid rgba(148, 163, 184, 0.42);
 }
@@ -587,8 +586,7 @@
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  background: rgba(6, 11, 22, 0.78);
-  backdrop-filter: blur(8px);
+  background: rgba(6, 11, 22, 0.86);
   border: 1px solid rgba(232, 238, 248, 0.16);
   color: var(--text);
   display: inline-flex;
