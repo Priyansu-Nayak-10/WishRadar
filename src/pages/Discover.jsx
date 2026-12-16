@@ -1210,10 +1210,15 @@ export function HomeRedesign({
         )}
       </section>
 
-      <section className="home-promo-banner" style={matchedNewsPanelStyle} onClick={() => onNavigate('account')}>
+      <button
+        type="button"
+        className="home-promo-banner"
+        style={matchedNewsPanelStyle}
+        onClick={() => onNavigate('account')}
+      >
           {wishRadarArt.promo.src ? <img src={wishRadarArt.promo.src} alt={wishRadarArt.promo.alt} loading="lazy" /> : <span className="home-promo-radar" aria-hidden="true" />}
           <span><small>WISHRADAR ALERTS</small><strong>Connect Telegram, never miss a free game</strong><em>Connect Telegram</em></span>
-      </section>
+      </button>
     </div>
   )
 }
