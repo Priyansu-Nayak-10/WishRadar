@@ -861,7 +861,7 @@ export default function Wishlist({
           </div>
         </div>
 
-        <div id="wishlist-tabpanel" role="tabpanel" aria-labelledby="wishlist-tab">
+        <div id="wishlist-tabpanel" aria-label="Wishlist games">
           {games.length === 0 && syncing ? (
             <WishlistSkeleton />
           ) : safeGames.length === 0 ? (
