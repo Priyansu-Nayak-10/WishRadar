@@ -1139,6 +1139,7 @@ export default function App() {
                 wishlistCount={wishlist.length}
                 onNavigate={navigateTab}
                 onProfileUpdated={(updated) => setUserProfile(updated)}
+                onShowToast={showToast}
               />
             )}
             {(tab === 'signin' || tab === 'signup' || tab === 'forgot') && (

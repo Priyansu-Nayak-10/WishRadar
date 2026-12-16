@@ -23,6 +23,7 @@ export default function Account({
   wishlistCount = 0,
   onNavigate,
   onProfileUpdated,
+  onShowToast,
 }) {
   // Auth state for non-signed in
   const [mode, setMode] = useState('signin')
@@ -383,9 +384,11 @@ export default function Account({
       }
       setShowDeleteDialog(false)
       onNavigate?.('discover')
-      setTimeout(() => {
-        alert('Your account was deleted.')
-      }, 100)
+      if (typeof onShowToast === 'function') {
+        onShowToast('Your account was deleted.')
+      } else {
+        showToast('Your account was deleted.', 'info')
+      }
     } catch (err) {
       console.error('Account deletion error:', err)
       setShowDeleteDialog(false)
