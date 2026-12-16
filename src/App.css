@@ -5664,7 +5664,7 @@ body:has(.auth-redesign) .bottom-nav {
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1100px) {
   .wr-pwa-banner {
     bottom: 20px;
   }
