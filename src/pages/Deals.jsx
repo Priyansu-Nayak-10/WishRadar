@@ -493,6 +493,12 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
         </header>
 
         {/* Top Pick Hero */}
+        {loading && !searchQuery && safePage === 1 && (
+          <div className="dl-hero dl-hero--skeleton" aria-hidden="true">
+            <div className="dl-hero__art lr-skeleton" />
+            <div className="dl-hero__body" />
+          </div>
+        )}
         {!loading && !searchQuery && topPickDeals.length > 0 && safePage === 1 && (
           <DealsHeroCard
             deals={topPickDeals}
