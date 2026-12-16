@@ -238,7 +238,18 @@ const FreeCard = memo(function FreeCard({
         <button
           type="button"
           className="fn-card__title-btn"
-          onClick={() => onGameOpen?.(title)}
+          onClick={(e) =>
+            onGameOpen?.(
+              {
+                ...game,
+                title,
+                store,
+                image: game.image || game.thumbnail,
+                url: game.open_giveaway_url || game.url,
+              },
+              e.currentTarget
+            )
+          }
         >
           {title}
         </button>
@@ -384,7 +395,18 @@ const ComingSoonCard = memo(function ComingSoonCard({
         <button
           type="button"
           className="fn-card__title-btn"
-          onClick={() => onGameOpen?.(title)}
+          onClick={(e) =>
+            onGameOpen?.(
+              {
+                ...game,
+                title,
+                store: 'Epic Games',
+                image: game.image,
+                url: game.url,
+              },
+              e.currentTarget
+            )
+          }
         >
           {title}
         </button>
@@ -481,7 +503,18 @@ const AlwaysFreeCard = memo(function AlwaysFreeCard({
         <button
           type="button"
           className="fn-card__title-btn"
-          onClick={() => onGameOpen?.(game.title)}
+          onClick={(e) =>
+            onGameOpen?.(
+              {
+                ...game,
+                title: game.title,
+                image: game.thumbnail,
+                url: game.game_url || game.freetogame_profile_url,
+                isAlwaysFree: true,
+              },
+              e.currentTarget
+            )
+          }
         >
           {game.title}
         </button>

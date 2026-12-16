@@ -60,7 +60,6 @@ function RouteFallback() {
   )
 }
 
-const NOOP = () => {}
 
 const TABS = [
   { id: 'discover', label: 'Home' },
@@ -1076,7 +1075,7 @@ export default function App() {
                 onAvailabilityChange={setAvailableFreeGames}
                 activeTab={freeTab}
                 onTabChange={navigateFreeTab}
-                onGameOpen={NOOP}
+                onGameOpen={handleOpenGameDetail}
                 session={session}
                 onNavigate={navigateTab}
               />
