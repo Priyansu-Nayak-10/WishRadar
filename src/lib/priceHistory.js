@@ -212,16 +212,29 @@ export async function fetchGamePriceHistory(itadId, signal) {
     method: 'GET',
     signal,
   })
-  if (response.status === 404) {
-    return { status: 'no_history', points: [], historyLow: null, latestBestPrice: null }
+  const contentType = response.headers?.get?.('content-type') || ''
+  const isJson = contentType.toLowerCase().includes('application/json')
+
+  if (response.status === 404 && isJson) {
+    const data = await response.json().catch(() => null)
+    if (
+      data &&
+      (data.status === 'no_history' || data.status === 'unmatched' || Array.isArray(data.points))
+    ) {
+      return {
+        status: data.status === 'unmatched' ? 'unmatched' : 'no_history',
+        points: [],
+        historyLow: null,
+        latestBestPrice: null,
+      }
+    }
   }
   if (!response.ok) {
     const err = new Error(`Price history unavailable (${response.status})`)
     err.status = response.status
     throw err
   }
-  const contentType = response.headers?.get?.('content-type') || ''
-  if (!contentType.toLowerCase().includes('application/json')) {
+  if (!isJson) {
     throw new Error('Price history returned a non-JSON response')
   }
   const data = await response.json()

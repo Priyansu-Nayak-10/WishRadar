@@ -111,13 +111,43 @@ test('api/itad-search falls back to compact prefix query so spiderman finds Marv
   assert.equal(res.body.results[0].title, "Marvel's Spider-Man Remastered")
 })
 
-test('fetchGamePriceHistory treats 404 as no_history (no error throw) and PriceHistorySection renders neutral vs error states', async () => {
+test('fetchGamePriceHistory treats only API JSON 404 no_history as empty; HTML/non-JSON/missing-route 404s reject', async () => {
   const origFetch = globalThis.fetch
-  globalThis.fetch = async () => ({ ok: false, status: 404, headers: { get: () => 'application/json' } })
   try {
-    const res = await fetchGamePriceHistory('018d937f-6136-71e4-a7d4-088a2e8f58ad')
-    assert.equal(res.status, 'no_history')
-    assert.deepEqual(res.points, [])
+    // 1. API JSON 404 no_history -> neutral empty
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 404,
+      headers: { get: () => 'application/json' },
+      json: async () => ({ status: 'no_history', points: [] }),
+    })
+    const okEmpty = await fetchGamePriceHistory('018d937f-6136-71e4-a7d4-088a2e8f58ad')
+    assert.equal(okEmpty.status, 'no_history')
+    assert.deepEqual(okEmpty.points, [])
+
+    // 2. HTML/SPA fallback 404 -> throws for red error + Retry
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 404,
+      headers: { get: () => 'text/html; charset=utf-8' },
+      json: async () => { throw new Error('not json') },
+    })
+    await assert.rejects(
+      () => fetchGamePriceHistory('018d937f-6136-71e4-a7d4-088a2e8f58ad'),
+      /404/
+    )
+
+    // 3. Missing route JSON 404 without no_history/points shape -> throws
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 404,
+      headers: { get: () => 'application/json' },
+      json: async () => ({ error: 'Not found' }),
+    })
+    await assert.rejects(
+      () => fetchGamePriceHistory('018d937f-6136-71e4-a7d4-088a2e8f58ad'),
+      /404/
+    )
   } finally {
     globalThis.fetch = origFetch
   }
