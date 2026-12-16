@@ -16,9 +16,9 @@ const CACHE_TTL_MS = 30 * 60 * 1000
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000
 const RATE_LIMIT_MAX = 30
 const MAX_ITEMS_PER_REQUEST = 25
-
-const responseCache = new Map()
-const ipRateLimits = new Map()
+// Shared key budget is 1000 req / 5 min (200 req/min); 30 upstream calls/min caps this endpoint at 15%.
+const GLOBAL_UPSTREAM_LIMIT_PER_MIN = 30
+const GLOBAL_WINDOW_MS = 60 * 1000
 
 function getClientIp(req) {
   const forwarded = req.headers?.['x-forwarded-for']
@@ -28,44 +28,75 @@ function getClientIp(req) {
   return req.socket?.remoteAddress || 'unknown'
 }
 
-function isRateLimited(ip) {
-  const now = Date.now()
-  const entry = ipRateLimits.get(ip)
-  if (!entry || now - entry.start > RATE_LIMIT_WINDOW_MS) {
-    ipRateLimits.set(ip, { start: now, count: 1 })
-    return false
+function sendJson(res, status, cacheControl, body) {
+  if (typeof res?.setHeader === 'function') {
+    res.setHeader('Cache-Control', cacheControl)
   }
-  entry.count++
-  return entry.count > RATE_LIMIT_MAX
+  return res.status(status).json(body)
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST' && req.method !== 'GET') {
-    return res.status(405).json({ error: 'Method not allowed' })
-  }
+export function createItadPricesHandler({
+  nowFn = () => Date.now(),
+  getApiKey = () => process.env.ITAD_API_KEY,
+  createClientImpl = createItadClient,
+  fetchPricesImpl = fetchPrices,
+  resolveItadIdImpl = resolveItadId,
+} = {}) {
+  const responseCache = new Map()
+  const ipRateLimits = new Map()
+  let globalWindowStart = 0
+  let globalUpstreamCalls = 0
 
-  const apiKey = process.env.ITAD_API_KEY
-  if (!apiKey || !apiKey.trim()) {
-    return res.status(503).json({
-      error: 'ITAD_API_KEY is not configured on the server.',
-    })
-  }
-
-  const ip = getClientIp(req)
-  if (isRateLimited(ip)) {
-    return res.status(429).json({
-      error: 'Too many price lookup requests. Please try again in a few minutes.',
-    })
-  }
-
-  let body = req.body
-  if (typeof body === 'string') {
-    try {
-      body = JSON.parse(body)
-    } catch {
-      return res.status(400).json({ error: 'Invalid JSON body' })
+  function isRateLimited(ip, now) {
+    const entry = ipRateLimits.get(ip)
+    if (!entry || now - entry.start > RATE_LIMIT_WINDOW_MS) {
+      ipRateLimits.set(ip, { start: now, count: 1 })
+      return false
     }
+    entry.count++
+    return entry.count > RATE_LIMIT_MAX
   }
+
+  function consumeGlobalBudget(callsNeeded, now) {
+    if (!globalWindowStart || now - globalWindowStart >= GLOBAL_WINDOW_MS) {
+      globalWindowStart = now
+      globalUpstreamCalls = 0
+    }
+    if (globalUpstreamCalls + callsNeeded > GLOBAL_UPSTREAM_LIMIT_PER_MIN) {
+      return false
+    }
+    globalUpstreamCalls += callsNeeded
+    return true
+  }
+
+  return async function handler(req, res) {
+    if (req.method !== 'POST' && req.method !== 'GET') {
+      return sendJson(res, 405, 'no-store', { error: 'Method not allowed' })
+    }
+
+    const apiKey = getApiKey()
+    if (!apiKey || !String(apiKey).trim()) {
+      return sendJson(res, 503, 'no-store', {
+        error: 'ITAD_API_KEY is not configured on the server.',
+      })
+    }
+
+    const now = nowFn()
+    const ip = getClientIp(req)
+    if (isRateLimited(ip, now)) {
+      return sendJson(res, 429, 'no-store', {
+        error: 'Too many price lookup requests. Please try again in a few minutes.',
+      })
+    }
+
+    let body = req.body
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body)
+      } catch {
+        return sendJson(res, 400, 'no-store', { error: 'Invalid JSON body' })
+      }
+    }
 
   const rawIds = Array.isArray(body?.ids)
     ? body.ids
@@ -94,14 +125,16 @@ export default async function handler(req, res) {
     .filter((item) => item.id || item.title)
     .slice(0, MAX_ITEMS_PER_REQUEST)
 
-  if (items.length === 0) {
-    return res.status(200).json({ prices: {}, cachedAt: new Date().toISOString() })
-  }
+    if (items.length === 0) {
+      return sendJson(res, 200, 'public, s-maxage=300, stale-while-revalidate=600', {
+        prices: {},
+        cachedAt: new Date(now).toISOString(),
+      })
+    }
 
-  const now = Date.now()
-  const results = {}
-  const toResolve = []
-  const idsToFetch = []
+    const results = {}
+    const toResolve = []
+    const idsToFetch = []
 
   for (const item of items) {
     const cacheKey = item.id ? `id:${item.id}` : `title:${item.title.toLowerCase()}`
@@ -121,11 +154,20 @@ export default async function handler(req, res) {
     }
   }
 
-  try {
-    const client = createItadClient({ apiKey: apiKey.trim() })
+    if (toResolve.length > 0 || idsToFetch.length > 0) {
+      const callsNeeded = toResolve.length + 2
+      if (!consumeGlobalBudget(callsNeeded, now)) {
+        return sendJson(res, 503, 'no-store', {
+          error: 'Live prices are temporarily busy. Please try again in a minute.',
+        })
+      }
+    }
 
-    for (const entry of toResolve) {
-      const resolvedId = await resolveItadId(client, entry.title, entry.steamAppId)
+    try {
+      const client = createClientImpl({ apiKey: String(apiKey).trim() })
+
+      for (const entry of toResolve) {
+        const resolvedId = await resolveItadIdImpl(client, entry.title, entry.steamAppId)
       if (resolvedId) {
         idsToFetch.push({
           key: entry.key,
@@ -141,12 +183,12 @@ export default async function handler(req, res) {
       }
     }
 
-    if (idsToFetch.length > 0) {
-      const targetIds = idsToFetch.map((x) => x.itadId)
-      const [pricesRes, steamMapRes] = await Promise.allSettled([
-        fetchPrices(client, targetIds, null),
-        client.lookupShopGameIds(targetIds, 61),
-      ])
+      if (idsToFetch.length > 0) {
+        const targetIds = idsToFetch.map((x) => x.itadId)
+        const [pricesRes, steamMapRes] = await Promise.allSettled([
+          fetchPricesImpl(client, targetIds, null),
+          client.lookupShopGameIds(targetIds, 61),
+        ])
       const priceEntries = pricesRes.status === 'fulfilled' && Array.isArray(pricesRes.value)
         ? pricesRes.value
         : []
@@ -175,13 +217,17 @@ export default async function handler(req, res) {
       }
     }
 
-    return res.status(200).json({
-      prices: results,
-      cachedAt: new Date(now).toISOString(),
-    })
-  } catch (error) {
-    return res.status(502).json({
-      error: error?.message || 'Could not fetch live ITAD prices.',
-    })
+      return sendJson(res, 200, 'public, s-maxage=300, stale-while-revalidate=600', {
+        prices: results,
+        cachedAt: new Date(now).toISOString(),
+      })
+    } catch (error) {
+      console.error('[itad-prices] upstream lookup failed:', error?.message || 'unknown error')
+      return sendJson(res, 502, 'no-store', {
+        error: 'Upstream service unavailable.',
+      })
+    }
   }
 }
+
+export default createItadPricesHandler()
