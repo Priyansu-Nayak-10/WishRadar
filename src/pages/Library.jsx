@@ -419,8 +419,21 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
             {filteredGames.map((game) => (
               <LibraryCard key={game.title} game={game} onRemove={onRemove} />
             ))}
-            {/* UI-only placeholder: wiring deferred */}
-            <button type="button" className="lib-card lib-card--add">
+            <button
+              type="button"
+              className="lib-card lib-card--add"
+              onClick={() => {
+                const searchInput =
+                  typeof document !== 'undefined'
+                    ? document.querySelector('.shell-search input')
+                    : null
+                if (searchInput && typeof searchInput.focus === 'function') {
+                  searchInput.focus()
+                  return
+                }
+                onNavigate?.('discover')
+              }}
+            >
               <svg
                 width="28"
                 height="28"
