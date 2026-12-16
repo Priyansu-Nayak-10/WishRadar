@@ -39,7 +39,7 @@ const Wishlist = lazy(() => import('./pages/Wishlist'))
 const News = lazy(() => import('./pages/News'))
 const Account = lazy(() => import('./pages/Account'))
 const Library = lazy(() => import('./pages/Library'))
-const LandingPage = lazy(() => import('./pages/LandingPage'))
+import LandingPage from './pages/LandingPage'
 const AuthPage = lazy(() => import('./pages/AuthPage'))
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 const TermsOfService = lazy(() => import('./pages/TermsOfService'))
@@ -54,8 +54,6 @@ function RouteFallback() {
   return (
     <div className="lr-page-loader" role="status" aria-label="Loading page">
       {showSpinner && <div className="lr-page-loader__spinner" />}
-      <SwUpdateBanner />
-      <InstallAppBanner />
     </div>
   )
 }
@@ -258,19 +256,19 @@ export default function App() {
     }
   }, [])
 
-  // Static snapshot sources for offer resolution
-  const { deals } = useDeals()
+  // Static snapshot sources for offer resolution (skip on Landing/Auth pages)
+  const isAuthOrLanding = (tab === 'signin' || tab === 'signup' || tab === 'forgot') || (!session && tab === 'discover')
+  const { deals } = useDeals({ enabled: !isAuthOrLanding })
   const [staticFreeGames, setStaticFreeGames] = useState({ freeGames: [], alwaysFree: [] })
 
   useEffect(() => {
+    if (isAuthOrLanding) return undefined
     let cancelled = false
     async function loadSnapshots() {
       try {
         const [epicRes, alwaysRes] = await Promise.allSettled([
           loadSnapshot('epic-free-games'),
           loadSnapshot('always-free-games'),
-          loadSnapshot('gamerpower-free-games'),
-          loadSnapshot('gaming-news'),
         ])
         let freeList = []
         let alwaysList = []
@@ -291,7 +289,7 @@ export default function App() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [isAuthOrLanding])
 
   const modalSources = useMemo(() => ({
     freeGames: staticFreeGames.freeGames,
@@ -971,8 +969,6 @@ export default function App() {
       }
     }
   }
-
-  const isAuthOrLanding = (tab === 'signin' || tab === 'signup' || tab === 'forgot') || (!session && tab === 'discover')
 
   return (
     <div className={`app-shell ${isAuthOrLanding ? 'app-shell--clean' : ''}`}>

@@ -556,7 +556,7 @@ export async function fetchDealsData(forceRefresh = false) {
   return inFlightPromise
 }
 
-export function useDealsData() {
+export function useDealsData({ enabled = true } = {}) {
   const initial = memoryCache || readSessionCache()
   const [state, setState] = useState(() => ({
     deals: initial?.deals || [],
@@ -571,6 +571,7 @@ export function useDealsData() {
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
+    if (!enabled) return undefined
     let cancelled = false
 
     async function load() {
@@ -628,7 +629,7 @@ export function useDealsData() {
     return () => {
       cancelled = true
     }
-  }, [reloadKey])
+  }, [reloadKey, enabled])
 
   const reload = useCallback(() => {
     memoryCache = null
@@ -646,8 +647,8 @@ export function useDealsData() {
   }
 }
 
-export function useDeals({ subscribeToTime = false } = {}) {
-  const data = useDealsData()
+export function useDeals({ subscribeToTime = false, enabled = true } = {}) {
+  const data = useDealsData({ enabled })
   const now = useNow(subscribeToTime)
 
   const ageMs = data.generatedAt ? Math.max(0, now - Date.parse(data.generatedAt)) : 0

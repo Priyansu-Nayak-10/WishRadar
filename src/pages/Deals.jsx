@@ -50,7 +50,7 @@ const DEALS_SORT_OPTIONS = [
   { value: 'expiry', label: 'Ending soon' },
 ]
 
-function DealArtwork({ title, candidates, resetKey, className = 'dl-card__img' }) {
+function DealArtwork({ title, candidates, resetKey, className = 'dl-card__img', priority = false }) {
   const { currentCandidate, handleImageError } = useCardImage(candidates, resetKey)
   const fallback = getTitleFallbackStyle(title)
 
@@ -58,8 +58,9 @@ function DealArtwork({ title, candidates, resetKey, className = 'dl-card__img' }
     <img
       src={currentCandidate.src}
       alt={title}
-      loading="lazy"
-      decoding="async"
+      loading={priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+      fetchPriority={priority ? 'high' : undefined}
       referrerPolicy="no-referrer"
       className={className}
       onError={handleImageError}
@@ -139,6 +140,7 @@ const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions, 
           candidates={candidates}
           resetKey={`hero-${deal.itadId}|${deal.steamAppId || ''}`}
           className="dl-hero__img"
+          priority
         />
         <div className="dl-hero__fade" aria-hidden="true" />
         {cut > 0 && <span className="dl-hero__off">-{cut}%</span>}
@@ -491,6 +493,12 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
         </header>
 
         {/* Top Pick Hero */}
+        {loading && !searchQuery && safePage === 1 && (
+          <div className="dl-hero dl-hero--skeleton" aria-hidden="true">
+            <div className="dl-hero__art lr-skeleton" />
+            <div className="dl-hero__body" />
+          </div>
+        )}
         {!loading && !searchQuery && topPickDeals.length > 0 && safePage === 1 && (
           <DealsHeroCard
             deals={topPickDeals}
