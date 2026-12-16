@@ -1379,6 +1379,15 @@ export default function FreeNow({
         {/* TAB 2: FREE GAMES COMING NEXT */}
         {tab === 'coming' && (
           <div ref={comingSectionRef}>
+            {error && (
+              <div className="fn-error" role="alert" style={{ marginBottom: 20 }}>
+                <p>{error}</p>
+                <button type="button" onClick={loadData} className="fn-reset-btn">
+                  Retry
+                </button>
+              </div>
+            )}
+
             {loading && comingGames.length === 0 ? (
               <div className="fn-grid" aria-busy="true">
                 {Array.from({ length: FREE_PAGE_SIZE }).map((_, i) => (
@@ -1408,10 +1417,13 @@ export default function FreeNow({
                 />
               </>
             ) : (
-              <div className="fn-empty">
-                <h3>No upcoming giveaways confirmed</h3>
-                <p>Epic Games announces upcoming free games weekly. Check back on Thursday!</p>
-              </div>
+              !loading &&
+              !error && (
+                <div className="fn-empty">
+                  <h3>No upcoming giveaways confirmed</h3>
+                  <p>Epic Games announces upcoming free games weekly. Check back on Thursday!</p>
+                </div>
+              )
             )}
           </div>
         )}
@@ -1561,6 +1573,15 @@ export default function FreeNow({
               )}
             </div>
 
+            {error && (
+              <div className="fn-error" role="alert" style={{ marginTop: 20 }}>
+                <p>{error}</p>
+                <button type="button" onClick={loadData} className="fn-reset-btn">
+                  Retry
+                </button>
+              </div>
+            )}
+
             {loading && alwaysGames.length === 0 ? (
               <div className="fn-grid" aria-busy="true" style={{ marginTop: 20 }}>
                 {Array.from({ length: FREE_PAGE_SIZE }).map((_, i) => (
@@ -1589,17 +1610,20 @@ export default function FreeNow({
                 />
               </>
             ) : (
-              <div className="fn-empty" style={{ marginTop: 20 }}>
-                <h3>
-                  {alwaysSearch.trim()
-                    ? `No games match '${alwaysSearch.trim()}'`
-                    : 'No always-free games found'}
-                </h3>
-                <p>Try adjusting your search, genre, or platform filters.</p>
-                <button type="button" className="fn-reset-btn" onClick={resetAlwaysFilters}>
-                  Reset filters
-                </button>
-              </div>
+              !loading &&
+              !error && (
+                <div className="fn-empty" style={{ marginTop: 20 }}>
+                  <h3>
+                    {alwaysSearch.trim()
+                      ? `No games match '${alwaysSearch.trim()}'`
+                      : 'No always-free games found'}
+                  </h3>
+                  <p>Try adjusting your search, genre, or platform filters.</p>
+                  <button type="button" className="fn-reset-btn" onClick={resetAlwaysFilters}>
+                    Reset filters
+                  </button>
+                </div>
+              )
             )}
           </div>
         )}
