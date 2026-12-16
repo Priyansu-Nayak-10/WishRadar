@@ -22,6 +22,13 @@ function getClientIp(req) {
   return req.socket?.remoteAddress || 'unknown'
 }
 
+function sendJson(res, status, cacheControl, body) {
+  if (typeof res?.setHeader === 'function') {
+    res.setHeader('Cache-Control', cacheControl)
+  }
+  return res.status(status).json(body)
+}
+
 function parseGameParams(rawParams) {
   if (!rawParams || typeof rawParams !== 'object' || Array.isArray(rawParams)) return null
 
@@ -59,12 +66,12 @@ export function createRawgHandler({
 
   return async function rawgHandler(req, res) {
     if (req.method !== 'POST') {
-      return res.status(405).json({ error: 'Method not allowed' })
+      return sendJson(res, 405, 'no-store', { error: 'Method not allowed' })
     }
 
     const apiKey = String(getApiKey() || '').trim()
     if (!apiKey) {
-      return res.status(503).json({ error: 'Game discovery is temporarily unavailable.' })
+      return sendJson(res, 503, 'no-store', { error: 'Game discovery is temporarily unavailable.' })
     }
 
     const now = nowFn()
@@ -75,28 +82,28 @@ export function createRawgHandler({
     } else {
       limit.count += 1
       if (limit.count > RATE_LIMIT_MAX) {
-        return res.status(429).json({ error: 'Too many game lookup requests. Please try again later.' })
+        return sendJson(res, 429, 'no-store', { error: 'Too many game lookup requests. Please try again later.' })
       }
     }
 
     let body = req.body
     const rawBody = typeof body === 'string' ? body : JSON.stringify(body ?? null)
     if (Buffer.byteLength(rawBody || '', 'utf8') > MAX_REQUEST_BODY_BYTES) {
-      return res.status(413).json({ error: 'Request is too large.' })
+      return sendJson(res, 413, 'no-store', { error: 'Request is too large.' })
     }
 
     if (typeof body === 'string') {
       try {
         body = JSON.parse(body)
       } catch {
-        return res.status(400).json({ error: 'Invalid request body.' })
+        return sendJson(res, 400, 'no-store', { error: 'Invalid request body.' })
       }
     }
 
     let endpoint
     if (body?.resource === 'games') {
       const params = parseGameParams(body.params)
-      if (!params) return res.status(400).json({ error: 'Invalid game lookup parameters.' })
+      if (!params) return sendJson(res, 400, 'no-store', { error: 'Invalid game lookup parameters.' })
       endpoint = `${RAWG_API_BASE}/games?${params.toString()}`
     } else if (
       body?.resource === 'game-stores' &&
@@ -105,7 +112,7 @@ export function createRawgHandler({
     ) {
       endpoint = `${RAWG_API_BASE}/games/${body.gameId || body.params.gameId}/stores`
     } else {
-      return res.status(400).json({ error: 'Invalid game lookup request.' })
+      return sendJson(res, 400, 'no-store', { error: 'Invalid game lookup request.' })
     }
 
     const url = new URL(endpoint)
@@ -114,15 +121,17 @@ export function createRawgHandler({
     try {
       const upstream = await fetchImpl(url, { signal: AbortSignal.timeout(8000) })
       if (!upstream.ok) {
-        return res.status(upstream.status === 429 ? 429 : 502).json({
+        console.error('[rawg] upstream request failed:', upstream.status)
+        return sendJson(res, upstream.status === 429 ? 429 : 502, 'no-store', {
           error: 'Game discovery is temporarily unavailable.',
         })
       }
 
       const data = await upstream.json()
-      return res.status(200).json(data)
-    } catch {
-      return res.status(502).json({ error: 'Game discovery is temporarily unavailable.' })
+      return sendJson(res, 200, 'public, s-maxage=3600, stale-while-revalidate=86400', data)
+    } catch (err) {
+      console.error('[rawg] upstream request error:', err?.message || 'unknown error')
+      return sendJson(res, 502, 'no-store', { error: 'Game discovery is temporarily unavailable.' })
     }
   }
 }
