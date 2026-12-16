@@ -5,6 +5,16 @@ import './styles/designSystem.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 
+// Load Google Fonts non-blockingly so initial CSSOM/LCP is never delayed by fonts.googleapis.com
+if (typeof document !== 'undefined' && !document.querySelector('link[data-wr-fonts]')) {
+  const fontLink = document.createElement('link')
+  fontLink.rel = 'stylesheet'
+  fontLink.dataset.wrFonts = '1'
+  fontLink.href =
+    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap'
+  document.head.appendChild(fontLink)
+}
+
 if (
   import.meta.env.PROD &&
   typeof window !== 'undefined' &&
