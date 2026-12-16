@@ -84,4 +84,16 @@ describe('Group 2 fixes regression checks', () => {
     )
     assert.ok(html.includes('lib-card--add'))
   })
+
+  it('AuthPage signup shows one legal note with target="_blank" Terms/Privacy links and hides it on signin', async () => {
+    const { default: AuthPage } = await viteServer.ssrLoadModule('/src/pages/AuthPage.jsx')
+    const signupHtml = renderToString(React.createElement(AuthPage, { initialMode: 'signup' }))
+    const signinHtml = renderToString(React.createElement(AuthPage, { initialMode: 'signin' }))
+    assert.equal((signupHtml.match(/wr-auth-terms-note/g) || []).length, 1)
+    assert.ok(signupHtml.includes('Terms of Service'))
+    assert.ok(signupHtml.includes('Privacy Policy'))
+    assert.ok(signupHtml.includes('target="_blank"'))
+    assert.ok(signupHtml.includes('rel="noopener noreferrer"'))
+    assert.equal(signinHtml.includes('wr-auth-terms-note'), false)
+  })
 })

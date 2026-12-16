@@ -649,28 +649,25 @@ export default function Account({
 
           {mode === 'signup' && (
             <p className="auth-terms-note" style={{ fontSize: '0.78rem', color: '#94a3b8', textAlign: 'center', margin: '4px 0 0' }}>
-              By continuing you agree to the{' '}
+              By creating an account you agree to our{' '}
               <a
                 href="/terms"
-                onClick={(e) => {
-                  e.preventDefault()
-                  onNavigate ? onNavigate('terms') : (window.location.href = '/terms')
-                }}
+                target="_blank"
+                rel="noopener noreferrer"
                 style={{ color: '#38bdf8', textDecoration: 'underline' }}
               >
-                Terms
+                Terms of Service
               </a>{' '}
               and{' '}
               <a
                 href="/privacy"
-                onClick={(e) => {
-                  e.preventDefault()
-                  onNavigate ? onNavigate('privacy') : (window.location.href = '/privacy')
-                }}
+                target="_blank"
+                rel="noopener noreferrer"
                 style={{ color: '#38bdf8', textDecoration: 'underline' }}
               >
                 Privacy Policy
-              </a>.
+              </a>
+              .
             </p>
           )}
 

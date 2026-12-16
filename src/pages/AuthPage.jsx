@@ -322,58 +322,6 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                   </svg>
                   <span>Facebook sign-in (coming soon)</span>
                 </button>
-
-                <p className="wr-auth-terms-note">
-                  By continuing you confirm you are 18 or older and agree to the{' '}
-                  <a
-                    href="/terms"
-                    className="wr-auth-terms-link"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      if (onNavigate) {
-                        onNavigate('terms')
-                      } else {
-                        window.location.href = '/terms'
-                      }
-                    }}
-                  >
-                    Terms
-                  </a>{' '}
-                  and{' '}
-                  <a
-                    href="/privacy"
-                    className="wr-auth-terms-link"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      if (onNavigate) {
-                        onNavigate('privacy')
-                      } else {
-                        window.location.href = '/privacy'
-                      }
-                    }}
-                  >
-                    Privacy Policy
-                  </a>.
-                  {mode === 'signup' && (
-                    <>
-                      {' '}Read our{' '}
-                      <a
-                        href="/data-deletion"
-                        className="wr-auth-terms-link"
-                        onClick={(e) => {
-                          e.preventDefault()
-                          if (onNavigate) {
-                            onNavigate('data-deletion')
-                          } else {
-                            window.location.href = '/data-deletion'
-                          }
-                        }}
-                      >
-                        Data Deletion page
-                      </a>.
-                    </>
-                  )}
-                </p>
               </div>
             )}
 
@@ -531,51 +479,25 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
 
               {mode === 'signup' && (
                 <p className="wr-auth-terms-note">
-                  By continuing you confirm you are 18 or older and agree to the{' '}
+                  By creating an account you agree to our{' '}
                   <a
                     href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="wr-auth-terms-link"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      if (onNavigate) {
-                        onNavigate('terms')
-                      } else {
-                        window.location.href = '/terms'
-                      }
-                    }}
                   >
-                    Terms
+                    Terms of Service
                   </a>{' '}
                   and{' '}
                   <a
                     href="/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="wr-auth-terms-link"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      if (onNavigate) {
-                        onNavigate('privacy')
-                      } else {
-                        window.location.href = '/privacy'
-                      }
-                    }}
                   >
                     Privacy Policy
-                  </a>.
-                  {' '}Read our{' '}
-                  <a
-                    href="/data-deletion"
-                    className="wr-auth-terms-link"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      if (onNavigate) {
-                        onNavigate('data-deletion')
-                      } else {
-                        window.location.href = '/data-deletion'
-                      }
-                    }}
-                  >
-                    Data Deletion page
-                  </a>.
+                  </a>
+                  .
                 </p>
               )}
             </form>
