@@ -212,6 +212,9 @@ export async function fetchGamePriceHistory(itadId, signal) {
     method: 'GET',
     signal,
   })
+  if (response.status === 404) {
+    return { status: 'no_history', points: [], historyLow: null, latestBestPrice: null }
+  }
   if (!response.ok) {
     const err = new Error(`Price history unavailable (${response.status})`)
     err.status = response.status

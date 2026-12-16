@@ -68,6 +68,7 @@ import {
   rankAndFilter,
 } from './searchRank.js'
 import { normalizeRawgStore } from './rawgStores.js'
+import { getSearchMatchRank, normalizeSearchText } from './searchNormalize.js'
 
 const itadSearchMemoryCache = new Map()
 const gameStoresMemoryCache = new Map()
@@ -76,7 +77,7 @@ const gameStoresMemoryCache = new Map()
  * Searches the ITAD-backed /api/itad-search endpoint with sessionStorage & memory caching.
  */
 export async function fetchItadSearch(rawQuery, { limit = 20, signal } = {}) {
-  const norm = normalizeQuery(rawQuery)
+  const norm = normalizeSearchText(rawQuery)
   if (!norm || norm.length < 2) return []
 
   const cacheKey = `wishradar_itad_search_${norm.toLowerCase()}__${limit}`
@@ -235,13 +236,16 @@ async function rawgSearch(query, category, signal, isVariant = false) {
  * category: 'All' | 'PC' | 'PlayStation' | 'Xbox'
  */
 export async function searchGamesMulti(rawQuery, category = 'All', signal) {
-  const norm = normalizeQuery(rawQuery)
+  const norm = normalizeSearchText(rawQuery)
   if (!norm || norm.length < 2) return []
 
   // Primary: ITAD-backed search (returns every edition, bundle, DLC, and per-store prices)
   try {
-    const itadResults = await fetchItadSearch(norm, { limit: 20, signal })
-    return await enrichItadResultsWithRawg(itadResults, norm, category, signal)
+    const itadResults = await fetchItadSearch(rawQuery, { limit: 20, signal })
+    const enriched = await enrichItadResultsWithRawg(itadResults, norm, category, signal)
+    return [...enriched].sort(
+      (a, b) => getSearchMatchRank(a.title || a.name, rawQuery) - getSearchMatchRank(b.title || b.name, rawQuery)
+    )
   } catch (err) {
     if (err?.name === 'AbortError') throw err
   }

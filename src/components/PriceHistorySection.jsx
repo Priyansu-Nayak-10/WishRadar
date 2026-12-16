@@ -128,7 +128,7 @@ export default function PriceHistorySection({
             <span>
               {unmatched
                 ? 'Price history unavailable — no store match found.'
-                : 'No recorded price history yet.'}
+                : 'No price history available yet.'}
             </span>
           </p>
         </div>

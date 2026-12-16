@@ -26,12 +26,13 @@ describe('Search experience (HeaderSearch, Full-Bleed GameCard, batching)', () =
     if (viteServer) await viteServer.close()
   })
 
-  it('HeaderSearch renders no dropdowns or suggestion panels', async () => {
+  it('HeaderSearch renders combobox input and keeps listbox closed initially', async () => {
     const { default: HeaderSearch } = await viteServer.ssrLoadModule('/src/components/HeaderSearch.jsx')
     const html = renderToString(React.createElement(HeaderSearch, { submittedQuery: 'GTA' }))
     assert.ok(!html.includes('<select'))
-    assert.ok(!html.includes('listbox'))
-    assert.ok(!html.includes('combobox'))
+    assert.ok(!html.includes('role="listbox"'))
+    assert.ok(html.includes('role="combobox"'))
+    assert.ok(html.includes('aria-expanded="false"'))
     assert.ok(html.includes('Clear search'))
   })
 
