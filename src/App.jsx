@@ -1111,7 +1111,11 @@ export default function App() {
               />
             )}
             {tab === 'deals' && (
-              <Deals getGameActions={saveActions} onNavigate={navigateTab} />
+              <Deals
+                getGameActions={saveActions}
+                onNavigate={navigateTab}
+                onOpenGameDetail={handleOpenGameDetail}
+              />
             )}
             {tab === 'sales' && (
               <SalesPage onNavigate={navigateTab} />
@@ -1123,6 +1127,7 @@ export default function App() {
                 onAdd={(game) => toggleSavedGame('library', game)}
                 onRemove={(title) => toggleSavedGame('library', { title })}
                 onNavigate={navigateTab}
+                onOpenGameDetail={handleOpenGameDetail}
               />
             )}
             {tab === 'wishlist' && (
@@ -1134,6 +1139,7 @@ export default function App() {
                 freeGames={availableFreeGames}
                 session={session}
                 onNavigate={navigateTab}
+                onOpenGameDetail={handleOpenGameDetail}
               />
             )}
             {tab === 'news' && <News />}

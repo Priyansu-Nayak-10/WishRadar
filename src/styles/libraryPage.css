@@ -237,6 +237,7 @@
 }
 
 .lib-card {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
@@ -245,6 +246,12 @@
   flex-direction: column;
   min-width: 0;
   transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.lib-card:has(.wr-card-open-btn:focus-visible) {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+  border-color: var(--accent);
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -7,6 +7,7 @@ import SafeImage from '../components/SafeImage'
 import { SkeletonBlock } from '../components/Skeleton'
 import CustomSelect from '../components/CustomSelect'
 import { buildCardImageCandidates } from '../lib/cardImages'
+import { mapSavedGameToModalInput } from '../lib/modalInputs'
 import {
   BellIcon,
   TrashIcon,
@@ -152,6 +153,7 @@ function WishlistCard({
   now,
   onRemove,
   onUpdate,
+  onOpenGameDetail,
 }) {
   const isAlertsOn = game.notify !== false
   const isOnSale = cardState === 'sale'
@@ -266,7 +268,24 @@ function WishlistCard({
       className={`wl-fullbleed-card ${isMutedArt ? 'wl-fullbleed-card--muted' : ''}`.trim()}
     >
       <h3 className="wr-title wl-fullbleed__title" title={game.title}>
-        {game.title}
+        <button
+          type="button"
+          className="wr-card-open-btn"
+          onClick={(e) =>
+            onOpenGameDetail?.(
+              mapSavedGameToModalInput(game, {
+                deal,
+                steamAppId: resolvedSteamAppId,
+                image: primaryImage,
+                source: 'wishlist',
+              }),
+              e.currentTarget
+            )
+          }
+          aria-label={`View details for ${game.title}`}
+        >
+          {game.title}
+        </button>
       </h3>
 
       <div className="wl-fullbleed__meta">
@@ -447,6 +466,7 @@ export default function Wishlist({
   freeGames = [],
   session,
   onNavigate,
+  onOpenGameDetail,
 }) {
   const [telegramConnected, setTelegramConnected] = useState(false)
   const [epicCurrent, setEpicCurrent] = useState([])
@@ -970,6 +990,7 @@ export default function Wishlist({
                         now={now}
                         onRemove={removeGame}
                         onUpdate={updateGame}
+                        onOpenGameDetail={onOpenGameDetail}
                       />
                     ))}
                   </div>
@@ -997,6 +1018,7 @@ export default function Wishlist({
                         now={now}
                         onRemove={removeGame}
                         onUpdate={updateGame}
+                        onOpenGameDetail={onOpenGameDetail}
                       />
                     ))}
                   </div>

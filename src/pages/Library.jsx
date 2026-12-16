@@ -8,6 +8,7 @@ import {
   getTitleFallbackStyle,
   useCardImage,
 } from '../lib/cardImages'
+import { mapSavedGameToModalInput } from '../lib/modalInputs'
 import {
   SearchIcon,
   LibraryIcon,
@@ -63,7 +64,7 @@ function getSourcePresentation(source) {
   return { label: source, variant: 'manual' }
 }
 
-const LibraryCard = memo(function LibraryCard({ game, onRemove }) {
+const LibraryCard = memo(function LibraryCard({ game, onRemove, onOpenGameDetail }) {
   const imageCandidates = useMemo(
     () =>
       buildCardImageCandidates({
@@ -124,7 +125,19 @@ const LibraryCard = memo(function LibraryCard({ game, onRemove }) {
 
       <div className="lib-card__info">
         <h3 className="lib-card__title" title={game.title}>
-          {game.title}
+          <button
+            type="button"
+            className="wr-card-open-btn lib-card__title-btn"
+            onClick={(e) =>
+              onOpenGameDetail?.(
+                mapSavedGameToModalInput(game, { source: 'library' }),
+                e.currentTarget
+              )
+            }
+            aria-label={`View details for ${game.title}`}
+          >
+            {game.title}
+          </button>
         </h3>
         <span className={`lib-source-pill lib-source-pill--${sourceInfo.variant}`}>
           {sourceInfo.label}
@@ -174,7 +187,7 @@ function LibrarySkeleton() {
   )
 }
 
-export default function Library({ games = [], syncing = false, onAdd, onRemove, onNavigate }) {
+export default function Library({ games = [], syncing = false, onAdd, onRemove, onNavigate, onOpenGameDetail }) {
   const [searchTerm, setSearchTerm] = useState('')
   const [activePlatform, setActivePlatform] = useState('All')
   const [sortBy, setSortBy] = useState('recent') // 'recent' | 'az' | 'za'
@@ -417,7 +430,12 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
         ) : (
           <div className="lib-grid">
             {filteredGames.map((game) => (
-              <LibraryCard key={game.title} game={game} onRemove={onRemove} />
+              <LibraryCard
+                key={game.title}
+                game={game}
+                onRemove={onRemove}
+                onOpenGameDetail={onOpenGameDetail}
+              />
             ))}
             <button
               type="button"

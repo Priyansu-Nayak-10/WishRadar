@@ -91,16 +91,6 @@ const SearchResultCard = memo(function SearchResultCard({
     <article
       className="sr-card"
       data-testid="search-result-card"
-      role="button"
-      tabIndex={0}
-      aria-label={title}
-      onClick={(e) => onOpen?.(e.currentTarget)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onOpen?.(e.currentTarget)
-        }
-      }}
     >
       <div className="sr-card__media">
         {activeSrc ? (
@@ -189,7 +179,14 @@ const SearchResultCard = memo(function SearchResultCard({
       <div className="sr-card__body">
         <div className="sr-card__info">
           <h3 className="sr-card__title" title={title}>
-            {title}
+            <button
+              type="button"
+              className="wr-card-open-btn sr-card__title-btn"
+              onClick={(e) => onOpen?.(e.currentTarget)}
+              aria-label={`View details for ${title}`}
+            >
+              {title}
+            </button>
           </h3>
 
           <div className="sr-card__meta">

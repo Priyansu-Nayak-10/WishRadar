@@ -9,6 +9,7 @@ import { fetchRawgGames } from '../lib/discoverApi.js'
 import { loadSnapshot } from '../lib/snapshots.js'
 import { cleanTitle, dedupeKey, filterUpcomingGiveaways, formatStartsIn } from '../lib/freeGames.js'
 import { formatDealPrice, matchDealForGame } from '../lib/dealsData.js'
+import { mapComingSoonToModalInput } from '../lib/modalInputs.js'
 import {
   HeartIcon,
   CalendarIcon,
@@ -120,6 +121,7 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
   deals = [],
   now,
   getGameActions,
+  onOpenGameDetail,
   loading = false,
 }) {
   const isGiveaway = item?.type === 'giveaway'
@@ -218,14 +220,23 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
       }
     >
       <h3 className="wr-title coming-game-card__title" title={title}>
-        <a
-          href={openUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="coming-game-card__link"
+        <button
+          type="button"
+          className="wr-card-open-btn coming-game-card__link"
+          onClick={(e) =>
+            onOpenGameDetail?.(
+              mapComingSoonToModalInput(item, {
+                isGiveaway,
+                releaseLabel: releaseChip?.title || releaseChip?.label || null,
+                dealMatch,
+              }),
+              e.currentTarget
+            )
+          }
+          aria-label={`View details for ${title}`}
         >
           {title}
-        </a>
+        </button>
       </h3>
 
       {(countdownText || (dealMatch && Number(dealMatch.cut) > 0)) && (
@@ -260,6 +271,7 @@ export default function ComingSoonSection({
   freeGames = [],
   getGameActions = () => ({ owned: false, wishlisted: false, onToggleWishlist: () => {}, onToggleOwned: () => {} }),
   onNavigate = () => {},
+  onOpenGameDetail,
 }) {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
@@ -458,6 +470,7 @@ export default function ComingSoonSection({
               deals={deals}
               now={now}
               getGameActions={getGameActions}
+              onOpenGameDetail={onOpenGameDetail}
             />
           ))}
         </div>
