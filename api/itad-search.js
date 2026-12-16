@@ -4,6 +4,12 @@ import {
   fetchPrices,
 } from '../scripts/lib/itad.mjs'
 import { mapItadSearchResult } from '../src/lib/itadSearch.js'
+import {
+  compactSearchText,
+  getSearchMatchRank,
+  matchesSearchText,
+  normalizeSearchText,
+} from '../src/lib/searchNormalize.js'
 
 const CACHE_TTL_MS = 30 * 60 * 1000
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000
@@ -83,7 +89,9 @@ export function createItadSearchHandler({
     ? Math.min(Math.max(Math.round(rawLimit), 1), MAX_LIMIT)
     : DEFAULT_LIMIT
 
-    if (rawQuery.length < 2) {
+    const normQuery = normalizeSearchText(rawQuery)
+    const compactQuery = compactSearchText(rawQuery)
+    if (normQuery.length < 2 && compactQuery.length < 2) {
       return sendJson(res, 200, 'public, s-maxage=300, stale-while-revalidate=600', {
         query: rawQuery,
         results: [],
@@ -91,7 +99,7 @@ export function createItadSearchHandler({
       })
     }
 
-    const cacheKey = `${rawQuery.toLowerCase()}__${limit}`
+    const cacheKey = `${normQuery || compactQuery}__${limit}`
     const cached = responseCache.get(cacheKey)
     if (cached && now - cached.time < CACHE_TTL_MS) {
       return sendJson(res, 200, 'public, s-maxage=300, stale-while-revalidate=600', {
@@ -105,11 +113,32 @@ export function createItadSearchHandler({
     try {
       const client = createClientImpl({ apiKey: String(apiKey).trim(), maxRequests: 10, delayMs: 50 })
 
-    // 1. Search ITAD by title (1 request)
-    const rawItems = await client.searchGames(rawQuery, limit)
-    const validItems = Array.isArray(rawItems)
-      ? rawItems.filter((item) => item && item.id && item.title).slice(0, limit)
-      : []
+      // 1. Search ITAD by normalized title, with compact-token fallback (e.g. "spiderman" -> "spide")
+      const primaryItems = await client.searchGames(normQuery || rawQuery, limit)
+      let validItems = Array.isArray(primaryItems)
+        ? primaryItems.filter((item) => item && item.id && item.title)
+        : []
+
+      const hasMatchingItem = validItems.some((item) => matchesSearchText(item.title, rawQuery))
+      if (!hasMatchingItem && compactQuery.length >= 5) {
+        const fallbackQuery = compactQuery.slice(0, 5)
+        const fallbackRaw = await client.searchGames(fallbackQuery, MAX_LIMIT)
+        const fallbackMatched = (Array.isArray(fallbackRaw) ? fallbackRaw : []).filter(
+          (item) => item && item.id && item.title && matchesSearchText(item.title, rawQuery)
+        )
+        if (fallbackMatched.length > 0) {
+          const seenIds = new Set()
+          validItems = [...fallbackMatched, ...validItems].filter((item) => {
+            if (seenIds.has(item.id)) return false
+            seenIds.add(item.id)
+            return true
+          })
+        }
+      }
+
+      validItems = validItems
+        .sort((a, b) => getSearchMatchRank(a.title, rawQuery) - getSearchMatchRank(b.title, rawQuery))
+        .slice(0, limit)
 
       if (validItems.length === 0) {
         responseCache.set(cacheKey, { time: now, results: [] })

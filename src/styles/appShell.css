@@ -154,6 +154,132 @@
   background: var(--accent-fill-hover);
 }
 
+.shell-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  max-height: min(56dvh, 380px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.shell-search-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.shell-search-option:hover,
+.shell-search-option.is-active {
+  background: var(--surface-2);
+}
+
+.shell-search-option:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: -2px;
+}
+
+.shell-search-option__thumb {
+  width: 48px;
+  height: 32px;
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #0A1224;
+}
+
+.shell-search-option__thumb--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.shell-search-option__copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shell-search-option__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shell-search-option__store {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shell-search-option__price {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.shell-search-option__price.is-free {
+  color: var(--c-free);
+}
+
+.shell-search-option__cut {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--badge-discount-bg);
+  color: var(--badge-discount-text);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.shell-search-status {
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.shell-search-status--warn {
+  color: var(--warning);
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+
 .shell-actions {
   display: flex;
   align-items: center;

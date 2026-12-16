@@ -992,6 +992,9 @@ export default function App() {
                 submittedCategory={submittedCategory}
                 onSearchSubmit={executeShellSearch}
                 onSelectGame={handleOpenGameDetail}
+                freeGames={availableFreeGames}
+                wishlist={wishlist}
+                library={ownedGames}
               />
               <div className="shell-actions">
                 <LibraryHeaderButton
