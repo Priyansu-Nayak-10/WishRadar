@@ -5620,7 +5620,7 @@ body:has(.auth-redesign) .bottom-nav {
   border-radius: 8px;
   padding: 6px 12px;
   min-height: 32px;
-  background: #168cff;
+  background: var(--accent-fill);
   color: #ffffff;
   font-size: 12px;
   font-weight: 600;
@@ -5630,7 +5630,7 @@ body:has(.auth-redesign) .bottom-nav {
 
 .wr-pwa-banner__btn:hover,
 .wr-sw-update__btn:hover {
-  background: #2b97ff;
+  background: var(--accent-fill-hover);
 }
 
 .wr-pwa-banner__close {
