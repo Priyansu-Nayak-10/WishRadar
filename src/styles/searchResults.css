@@ -583,6 +583,7 @@
 }
 
 .sr-card__action-btn {
+  position: relative;
   width: 32px;
   height: 32px;
   border-radius: 999px;
@@ -595,6 +596,18 @@
   justify-content: center;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (pointer: coarse), (max-width: 768px) {
+  .sr-card__actions {
+    gap: 10px;
+  }
+
+  .sr-card__action-btn::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
 }
 
 .sr-card__action-btn--wish:hover:not(:disabled) {

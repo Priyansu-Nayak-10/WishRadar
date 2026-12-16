@@ -5651,6 +5651,19 @@ body:has(.auth-redesign) .bottom-nav {
   background: rgba(148, 163, 184, 0.14);
 }
 
+@media (pointer: coarse), (max-width: 768px) {
+  .wr-pwa-banner__btn,
+  .wr-sw-update__btn {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+
+  .wr-pwa-banner__close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 @media (min-width: 768px) {
   .wr-pwa-banner {
     bottom: 20px;
