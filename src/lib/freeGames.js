@@ -515,7 +515,7 @@ export function dedupe(items = [], { log = false } = {}) {
       }
     }
 
-    if (log) {
+    if (log && import.meta.env?.DEV) {
       console.log(`[freeGames:dedupe] Kept "${chosen.title}" (${reason}), merged/dropped "${dropped.title}"`)
     }
 

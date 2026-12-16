@@ -337,7 +337,9 @@ export default function App() {
 
     if (duplicates.length > 0) {
       const cleanWishlist = wishlist.filter((g) => !ownedKeys.has(titleKey(g?.title || g?.name)))
-      console.log(`[WishRadar] Cleaned ${duplicates.length} duplicate game(s) from wishlist (owned wins).`)
+      if (import.meta.env?.DEV) {
+        console.log(`[WishRadar] Cleaned ${duplicates.length} duplicate game(s) from wishlist (owned wins).`)
+      }
       setWishlist(cleanWishlist)
 
       if (session && supabase) {
@@ -433,7 +435,9 @@ export default function App() {
           const mergedWishlist = rawMergedWishlist.filter((g) => !libKeys.has(titleKey(g?.title || g?.name)))
           const dupsRemoved = rawMergedWishlist.length - mergedWishlist.length
           if (dupsRemoved > 0) {
-            console.log(`[WishRadar] Cleaned ${dupsRemoved} duplicate game(s) during initial cloud sync (owned wins).`)
+            if (import.meta.env?.DEV) {
+              console.log(`[WishRadar] Cleaned ${dupsRemoved} duplicate game(s) during initial cloud sync (owned wins).`)
+            }
           }
 
           if (!cancelled) {
@@ -481,7 +485,9 @@ export default function App() {
           const cloudWishlist = rawCloudWishlist.filter((g) => !libKeys.has(titleKey(g?.title || g?.name)))
           const dupsRemoved = rawCloudWishlist.length - cloudWishlist.length
           if (dupsRemoved > 0) {
-            console.log(`[WishRadar] Cleaned ${dupsRemoved} duplicate game(s) during cloud sync (owned wins).`)
+            if (import.meta.env?.DEV) {
+              console.log(`[WishRadar] Cleaned ${dupsRemoved} duplicate game(s) during cloud sync (owned wins).`)
+            }
             // Clean Supabase wishlist duplicate rows in background
             queueMicrotask(async () => {
               const dups = rawCloudWishlist.filter((g) => libKeys.has(titleKey(g?.title || g?.name)))
