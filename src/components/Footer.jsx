@@ -1,7 +1,8 @@
 import { BrandLogo } from './BrandLogo'
+import PlatformIcons from './PlatformIcons'
 
 export default function Footer({ onNavigate, onNavigateFreeTab }) {
-  function handleInternalClick(event, destination, _subTab) {
+  function handleInternalClick(event, destination) {
     event.preventDefault()
     if (destination === 'telegram') {
       onNavigate?.('account')
@@ -31,7 +32,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
     <footer className="app-footer">
       <div className="footer-inner">
         <div className="footer-grid">
-          {/* Column 1: Brand */}
+          {/* Column 1: Brand, Platforms & Live Radar Status */}
           <div className="footer-col footer-col--brand">
             <a
               href="/"
@@ -44,11 +45,34 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
             <p className="footer-tagline">
               Free games, PC deals and alerts for PC, PlayStation and Xbox players.
             </p>
+
+            <div className="footer-platforms" aria-label="Supported platforms">
+              <span className="footer-platform-pill">
+                <PlatformIcons platforms={['PC']} size={12} maxIcons={1} />
+                <span>PC</span>
+              </span>
+              <span className="footer-platform-pill">
+                <PlatformIcons platforms={['PlayStation']} size={12} maxIcons={1} />
+                <span>PlayStation</span>
+              </span>
+              <span className="footer-platform-pill">
+                <PlatformIcons platforms={['Xbox']} size={12} maxIcons={1} />
+                <span>Xbox</span>
+              </span>
+            </div>
+
+            <div className="footer-radar-status">
+              <span className="footer-radar-dot" aria-hidden="true" />
+              <span>RADAR ONLINE · 11 STORES TRACKED</span>
+            </div>
           </div>
 
           {/* Column 2: Explore */}
           <div className="footer-col">
-            <h4 className="footer-heading">Explore</h4>
+            <h4 className="footer-heading">
+              <span className="footer-heading__dot footer-heading__dot--blue" aria-hidden="true" />
+              <span>Explore</span>
+            </h4>
             <ul className="footer-links">
               <li>
                 <a
@@ -56,7 +80,8 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link"
                   onClick={(e) => handleInternalClick(e, 'discover')}
                 >
-                  Home
+                  <span className="footer-link__bar" aria-hidden="true" />
+                  <span>Home</span>
                 </a>
               </li>
               <li>
@@ -65,7 +90,9 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link"
                   onClick={(e) => handleInternalClick(e, 'free')}
                 >
-                  Free now
+                  <span className="footer-link__bar" aria-hidden="true" />
+                  <span>Free now</span>
+                  <span className="footer-live-badge">LIVE</span>
                 </a>
               </li>
               <li>
@@ -74,7 +101,8 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link"
                   onClick={(e) => handleInternalClick(e, 'deals')}
                 >
-                  Deals
+                  <span className="footer-link__bar" aria-hidden="true" />
+                  <span>Deals</span>
                 </a>
               </li>
               <li>
@@ -83,7 +111,8 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link"
                   onClick={(e) => handleInternalClick(e, 'sales')}
                 >
-                  Sale calendar
+                  <span className="footer-link__bar" aria-hidden="true" />
+                  <span>Sale calendar</span>
                 </a>
               </li>
               <li>
@@ -92,7 +121,8 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link"
                   onClick={(e) => handleInternalClick(e, 'upcoming')}
                 >
-                  Coming Next
+                  <span className="footer-link__bar" aria-hidden="true" />
+                  <span>Coming Next</span>
                 </a>
               </li>
               <li>
@@ -101,15 +131,29 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link"
                   onClick={(e) => handleInternalClick(e, 'wishlist')}
                 >
-                  Wishlist
+                  <span className="footer-link__bar" aria-hidden="true" />
+                  <span>Wishlist</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/news"
+                  className="footer-link"
+                  onClick={(e) => handleInternalClick(e, 'news')}
+                >
+                  <span className="footer-link__bar" aria-hidden="true" />
+                  <span>News</span>
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Account */}
+          {/* Column 3: Account & Telegram Bot CTA */}
           <div className="footer-col">
-            <h4 className="footer-heading">Account</h4>
+            <h4 className="footer-heading">
+              <span className="footer-heading__dot footer-heading__dot--violet" aria-hidden="true" />
+              <span>Account</span>
+            </h4>
             <ul className="footer-links">
               <li>
                 <a
@@ -117,7 +161,8 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link"
                   onClick={(e) => handleInternalClick(e, 'account')}
                 >
-                  Account
+                  <span className="footer-link__bar" aria-hidden="true" />
+                  <span>Account</span>
                 </a>
               </li>
               <li>
@@ -126,24 +171,34 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   className="footer-link"
                   onClick={(e) => handleInternalClick(e, 'library')}
                 >
-                  Library
+                  <span className="footer-link__bar" aria-hidden="true" />
+                  <span>Library</span>
                 </a>
               </li>
-              <li>
+              <li className="footer-telegram-item">
                 <a
                   href="/account#telegram-settings"
-                  className="footer-link"
+                  className="footer-telegram-cta"
                   onClick={(e) => handleInternalClick(e, 'telegram')}
                 >
-                  Telegram alerts
+                  <svg className="footer-telegram-cta__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+                  </svg>
+                  <span className="footer-telegram-cta__copy">
+                    <strong>Telegram alerts</strong>
+                    <small>Instant deal bot ↗</small>
+                  </span>
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Data credits */}
+          {/* Column 4: Data credits & News feeds */}
           <div className="footer-col">
-            <h4 className="footer-heading">Data credits</h4>
+            <h4 className="footer-heading">
+              <span className="footer-heading__dot footer-heading__dot--free" aria-hidden="true" />
+              <span>Data credits</span>
+            </h4>
             <ul className="footer-links footer-credits">
               <li>
                 <a
@@ -152,7 +207,8 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   rel="noopener noreferrer"
                   className="footer-link footer-link--ext"
                 >
-                  RAWG
+                  <span>RAWG</span>
+                  <span className="footer-link__ext-arrow" aria-hidden="true">↗</span>
                 </a>
               </li>
               <li>
@@ -162,7 +218,8 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   rel="noopener noreferrer"
                   className="footer-link footer-link--ext"
                 >
-                  GamerPower
+                  <span>GamerPower</span>
+                  <span className="footer-link__ext-arrow" aria-hidden="true">↗</span>
                 </a>
               </li>
               <li>
@@ -172,7 +229,8 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   rel="noopener noreferrer"
                   className="footer-link footer-link--ext"
                 >
-                  Prices from IsThereAnyDeal
+                  <span>Prices from IsThereAnyDeal</span>
+                  <span className="footer-link__ext-arrow" aria-hidden="true">↗</span>
                 </a>
               </li>
               <li>
@@ -182,43 +240,41 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
                   rel="noopener noreferrer"
                   className="footer-link footer-link--ext"
                 >
-                  FreeToGame
+                  <span>FreeToGame</span>
+                  <span className="footer-link__ext-arrow" aria-hidden="true">↗</span>
                 </a>
               </li>
-              <li className="footer-news-credits">
-                <span className="footer-sublabel">News:</span>
+            </ul>
+
+            <div className="footer-news-block">
+              <span className="footer-sublabel">News feeds</span>
+              <div className="footer-news-chips">
                 <a
                   href="https://www.ign.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="footer-link footer-link--ext"
+                  className="footer-news-chip footer-news-chip--ign"
                 >
                   IGN
                 </a>
-                <span className="footer-sep" aria-hidden="true">
-                  {'\u00b7'}
-                </span>
                 <a
                   href="https://www.pcgamer.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="footer-link footer-link--ext"
+                  className="footer-news-chip footer-news-chip--pcg"
                 >
                   PC Gamer
                 </a>
-                <span className="footer-sep" aria-hidden="true">
-                  {'\u00b7'}
-                </span>
                 <a
                   href="https://www.gamespot.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="footer-link footer-link--ext"
+                  className="footer-news-chip footer-news-chip--gs"
                 >
                   GameSpot
                 </a>
-              </li>
-            </ul>
+              </div>
+            </div>
           </div>
         </div>
 
