@@ -34,7 +34,7 @@ export default function FreeGameChip() {
         // loadSnapshot returns cached value if available within TTL (10m)
         const [epicRes, gamerPowerRes] = await Promise.allSettled([
           loadSnapshot('epic-free-games'),
-          loadSnapshot('gamerpower-giveaways'),
+          loadSnapshot('gamerpower-free-games'),
         ])
 
         const candidates = []
@@ -51,8 +51,8 @@ export default function FreeGameChip() {
           }
         }
 
-        if (gamerPowerRes.status === 'fulfilled' && Array.isArray(gamerPowerRes.value?.giveaways)) {
-          for (const item of gamerPowerRes.value.giveaways) {
+        if (gamerPowerRes.status === 'fulfilled' && Array.isArray(gamerPowerRes.value?.games)) {
+          for (const item of gamerPowerRes.value.games) {
             const endMs = parseEndDate(item.end_date || item.endDate)
             if (endMs && endMs > Date.now()) {
               candidates.push({
