@@ -22,50 +22,6 @@
   --home-hero-height: 420px;
   font-family: Inter, 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   text-rendering: optimizeLegibility;
-
-  /* Electric Blue Design System Tokens */
-  --bg: #060B16;
-  --bg-elevated: #0A1224;
-  --surface: #0E1626;
-  --surface-2: #121C30;
-  --border: #1B2A44;
-  --border-strong: #26406B;
-  --text: #E8EEF8;
-  --text-muted: #8A97AD;
-  --accent: #168CFF;
-  --accent-hover: #3AA0FF;
-  --accent-fill: #0B6FD6;
-  --accent-fill-hover: #1280F0;
-  --accent-soft: rgba(22, 140, 255, 0.14);
-  --accent-glow: 0 0 0 1px rgba(22, 140, 255, 0.55), 0 0 18px rgba(22, 140, 255, 0.30);
-  --success: #86EF4A;
-  --warning: #FBBF24;
-  --danger: #F87171;
-
-  /* Record / Lowest Ever Badge Tokens */
-  --badge-record-bg: #FBBF24;
-  --badge-record-text: #1A1203;
-  --badge-record-border: #FFD866;
-
-  /* Discount Badge Tokens */
-  --badge-discount-bg: var(--success);
-  --badge-discount-text: #0F2A05;
-
-  /* Urgent Countdown Tokens */
-  --urgent-bg: #DC2626;
-  --urgent-text: #FFFFFF;
-  --urgent-text-on-dark: #FF6B6B;
-
-  /* Aliases for backwards compatibility */
-  --ink: var(--bg);
-  --panel: var(--surface);
-  --panel-raised: var(--surface-2);
-  --line: var(--border);
-  --muted: var(--text-muted);
-  --bright: var(--text);
-  --lime: var(--accent);
-  --lime-soft: var(--accent-soft);
-  --cyan: var(--accent-hover);
 }
 
 * {
