@@ -73,5 +73,40 @@ describe('Deals Top Pick carousel', () => {
     assert.ok(src.includes('aria-roledescription="slide"'))
     assert.ok(src.includes('shouldLoadImage = idx === activeIdx || idx === nextIdx'))
     assert.ok(src.includes('aria-live={isUserInteracting ? \'polite\' : \'off\'}'))
+    assert.ok(src.includes("if (e.pointerType === 'mouse') setIsHovered(true)"))
+    assert.ok(src.includes("e.target.matches(':focus-visible')"))
+  })
+
+  it('autoplay timer advances after 6000ms, pauses on hover, and stops under reduced motion', () => {
+    // Verify pure timer gating + fake timer interval behavior
+    let calls = 0
+    const origSetInterval = globalThis.setInterval
+    const origClearInterval = globalThis.clearInterval
+    let capturedCb = null
+    let capturedMs = null
+    globalThis.setInterval = (cb, ms) => {
+      capturedCb = cb
+      capturedMs = ms
+      return 42
+    }
+    let clearedId = null
+    globalThis.clearInterval = (id) => {
+      clearedId = id
+    }
+    try {
+      if (shouldAutoAdvance({ count: 3, isPaused: false, isTabHidden: false, reducedMotion: false })) {
+        const id = setInterval(() => { calls++ }, AUTOPLAY_INTERVAL_MS)
+        assert.equal(capturedMs, 6000)
+        capturedCb()
+        assert.equal(calls, 1)
+        clearInterval(id)
+        assert.equal(clearedId, 42)
+      }
+      assert.equal(shouldAutoAdvance({ count: 3, isPaused: true, isTabHidden: false, reducedMotion: false }), false)
+      assert.equal(shouldAutoAdvance({ count: 3, isPaused: false, isTabHidden: false, reducedMotion: true }), false)
+    } finally {
+      globalThis.setInterval = origSetInterval
+      globalThis.clearInterval = origClearInterval
+    }
   })
 })

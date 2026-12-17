@@ -208,6 +208,9 @@ const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions, 
   )
 
   const handlePointerDown = useCallback((e) => {
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+      setIsTouching(true)
+    }
     if (count < 2) return
     if (e.button !== 0 && e.pointerType === 'mouse') return
     if (e.target.closest('button:not(.wr-card-open-btn), a')) return
@@ -252,6 +255,10 @@ const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions, 
 
   const finishDrag = useCallback(
     (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        setIsTouching(false)
+        setTimerResetKey((k) => k + 1)
+      }
       const st = dragStateRef.current
       if (!st.active || (e.pointerId != null && st.pointerId !== e.pointerId)) return
       const wasHorizontal = st.lockedAxis === 'x'
@@ -300,12 +307,16 @@ const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions, 
       aria-label="Top pick deals"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onTouchStart={() => setIsTouching(true)}
-      onTouchEnd={() => setIsTouching(false)}
-      onTouchCancel={() => setIsTouching(false)}
-      onFocusCapture={() => setIsFocused(true)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') setIsHovered(true)
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') setIsHovered(false)
+      }}
+      onFocusCapture={(e) => {
+        const isKb = typeof e.target?.matches === 'function' && e.target.matches(':focus-visible')
+        if (isKb) setIsFocused(true)
+      }}
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
           setIsFocused(false)
