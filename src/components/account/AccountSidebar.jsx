@@ -46,12 +46,12 @@ export default function AccountSidebar({
         </button>
       </div>
 
-      <div className="account-sidebar-divider" />
+      <div className="account-sidebar-divider account-sidebar-divider--desktop" />
 
-      {/* Sign Out Button */}
+      {/* Sign Out Button (Desktop sidebar; mobile renders below preferences before Danger Zone) */}
       <button
         type="button"
-        className="account-sidebar-signout"
+        className="account-sidebar-signout account-sidebar-signout--desktop"
         onClick={onSignOut}
         disabled={signingOut}
       >

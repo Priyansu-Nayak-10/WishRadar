@@ -188,6 +188,16 @@
   --card-badge-overlay-bg: rgba(8, 14, 27, 0.85);
 }
 
+@media (max-width: 640px) {
+  :root {
+    --text-page-title-mobile: 22px;
+    --text-section-title-mobile: 18px;
+    --text-card-title-mobile: 14.5px;
+    --text-price-mobile: 19px;
+    --text-chip-mobile: 12px;
+  }
+}
+
 .lr-button,
 .lr-chip,
 .lr-badge,

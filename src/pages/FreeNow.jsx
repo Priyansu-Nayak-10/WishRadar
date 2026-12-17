@@ -184,10 +184,7 @@ const FreeCard = memo(function FreeCard({
       testId="free-card"
       topRightCount={2}
       topLeft={
-        <>
-          <span className="wr-badge wr-badge--free">-100%</span>
-          <span className="wr-badge wr-badge--free">{secondaryBadge || 'FREE'}</span>
-        </>
+        <span className="wr-badge wr-badge--free">{secondaryBadge || 'FREE'}</span>
       }
       topRight={
         <>

@@ -169,14 +169,14 @@
   left: 10px;
   z-index: 3;
   pointer-events: none;
-  max-width: calc(100% - 104px);
+  max-width: calc(100% - 120px);
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: nowrap;
 }
 .wr-fullbleed-card__top-left--single {
-  max-width: calc(100% - 62px);
+  max-width: calc(100% - 70px);
 }
 .wr-fullbleed-card__top-left--full {
   max-width: calc(100% - 20px);
@@ -242,6 +242,43 @@
 .wr-fullbleed-card__bottom button:not(.wr-card-open-btn) {
   position: relative;
   z-index: 2;
+}
+
+@media (max-width: 640px) {
+  .wr-heading {
+    font-size: var(--text-page-title-mobile, 22px);
+    line-height: 1.15;
+  }
+
+  .wr-title {
+    font-size: var(--text-card-title-mobile, 14.5px);
+    line-height: 1.25;
+  }
+
+  .wr-price-sale {
+    font-size: var(--text-price-mobile, 19px);
+    line-height: 1.1;
+  }
+
+  .wr-badge,
+  .wr-fullbleed-card__top-left .wr-badge,
+  .wr-store-chip,
+  .wr-review-chip,
+  .wr-time-chip,
+  .wr-eyebrow,
+  .wr-count-pill {
+    font-size: var(--text-chip-mobile, 12px);
+  }
+
+  .wr-fullbleed-card__top-left .wr-badge:not(:first-child) {
+    display: none;
+  }
+}
+
+@container (max-width: 210px) {
+  .wr-fullbleed-card__top-left .wr-badge:not(:first-child) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

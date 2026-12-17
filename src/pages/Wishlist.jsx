@@ -205,10 +205,7 @@ function WishlistCard({
   const topLeftSlot = (
     <>
       {cardState === 'free' && (
-        <>
-          <span className="wr-badge wr-badge--free">-100%</span>
-          <span className="wr-badge wr-badge--free">Free</span>
-        </>
+        <span className="wr-badge wr-badge--free">FREE</span>
       )}
       {cardState === 'sale' && (() => {
         const isSaleApprox = Boolean(
@@ -412,10 +409,9 @@ function WishlistCard({
               <span className="wl-fullbleed__status">No active deal</span>
             )}
           </div>
-          <div className="wl-fullbleed__actions">
-            <span className="wr-cta wr-cta--secondary wr-cta--disabled" aria-disabled="true">
-              {isAlertsOn ? 'Alert active' : 'Waiting for deal'}
-            </span>
+          <div className="wl-fullbleed__alert-status" role="status">
+            <BellIcon active={isAlertsOn} size={13} aria-hidden="true" />
+            <span>{isAlertsOn ? 'Alert active' : 'Waiting for deal'}</span>
           </div>
         </>
       )}

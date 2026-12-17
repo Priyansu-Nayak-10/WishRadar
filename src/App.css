@@ -189,7 +189,7 @@ textarea:focus-visible {
   padding: 0 80px;
   overflow: visible;
   border-bottom: 1px solid var(--border);
-  background: rgba(6, 11, 22, 0.88);
+  background: rgba(6, 11, 22, 0.97);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -326,6 +326,12 @@ textarea:focus-visible {
   min-height: 85dvh;
   padding-top: 30px;
   padding-bottom: 0;
+}
+
+@media (max-width: 960px) {
+  .main-content {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 

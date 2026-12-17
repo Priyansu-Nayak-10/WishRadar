@@ -81,7 +81,80 @@
 @media (max-width: 960px) {
   .account-layout-grid {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 16px;
+  }
+
+  .account-sidebar-card {
+    position: static;
+    top: auto;
+  }
+
+  .account-sidebar-divider--desktop,
+  .account-sidebar-signout--desktop {
+    display: none;
+  }
+
+  .account-mobile-signout-wrap {
+    display: block;
+  }
+}
+
+.account-mobile-signout-wrap {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .account-page-container {
+    padding: 16px 0 24px;
+  }
+
+  .account-layout-grid,
+  .account-main-cards {
+    gap: 14px;
+  }
+
+  .account-sidebar-card,
+  .account-card {
+    padding: 18px 16px;
+    border-radius: 14px;
+  }
+
+  .account-sidebar-stats {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .account-stat-box {
+    height: 100%;
+    min-height: 76px;
+    justify-content: center;
+  }
+
+  .stat-label,
+  .account-sidebar-badge,
+  .platform-pill {
+    font-size: 12px;
+  }
+
+  .account-sidebar-signout,
+  .account-danger-btn,
+  .alert-chip,
+  .platform-pill {
+    min-height: 44px;
+  }
+
+  .segmented-control {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .segmented-item {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 8px 10px;
   }
 }
 
