@@ -1336,7 +1336,7 @@ export default function FreeNow({
               )}
             </MobileFilterSheet>
 
-            <div className="fn-toolbar">
+            <div className="fn-toolbar fn-toolbar--claim">
               <div className="fn-toolbar__top">
                 <div className="fn-toolbar__left">
                   <div className="fn-type-track" role="tablist" aria-label="Offer type">
