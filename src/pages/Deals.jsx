@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import '../styles/dealsPage.css'
 import DealCard from '../components/DealCard'
 import CustomSelect from '../components/CustomSelect'
+import CarouselDots from '../components/CarouselDots'
 import MobileFilterSheet, { MobileFilterBar } from '../components/MobileFilterSheet'
 import Pagination from '../components/Pagination'
 import {
@@ -17,9 +18,15 @@ import {
   StarIcon,
   HeartIcon,
   CheckIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
 } from '../components/icons'
+import {
+  AUTOPLAY_INTERVAL_MS,
+  DRAG_CLICK_THRESHOLD_PX,
+  isDragGesture,
+  resolveSwipeDelta,
+  shouldAutoAdvance,
+  wrapSlideIndex,
+} from '../lib/dealsCarousel'
 import { SlidersHorizontal } from 'lucide-react'
 import {
   MAX_PRICE_CAP,
@@ -93,178 +100,368 @@ function resolveDealActions(deal, resolvedStore, finalDealUrl, getGameActions) {
   })
 }
 
+function buildHeroCandidates(deal) {
+  if (!deal) return []
+  const list = []
+  const seen = new Set()
+  const push = (src, source) => {
+    if (!src || typeof src !== 'string') return
+    const t = src.trim()
+    if (!t || seen.has(t)) return
+    seen.add(t)
+    list.push({ src: t, source })
+  }
+  const appId = deal.steamAppId != null ? String(deal.steamAppId).trim() : ''
+  if (appId && appId !== '0' && appId !== 'null' && appId !== 'undefined') {
+    push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`, 'steam-header')
+    push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_hero.jpg`, 'steam-hero')
+  }
+  if (deal.image) push(deal.image, 'metadata-image')
+  for (const c of buildCardImageCandidates({ steamAppId: deal.steamAppId, image: deal.image })) {
+    push(c.src, c.source)
+  }
+  return list
+}
+
 const DealsHeroCard = memo(function DealsHeroCard({ deals = [], getGameActions, onOpenGameDetail }) {
   const [heroIndex, setHeroIndex] = useState(0)
-  const safeDeals = Array.isArray(deals) ? deals : []
+  const [dragOffset, setDragOffset] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
+  const [isHovered, setIsHovered] = useState(false)
+  const [isFocused, setIsFocused] = useState(false)
+  const [isTouching, setIsTouching] = useState(false)
+  const [isTabHidden, setIsTabHidden] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
+  const [timerResetKey, setTimerResetKey] = useState(0)
+
+  const suppressClickRef = useRef(false)
+  const dragStateRef = useRef({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    startTime: 0,
+    lockedAxis: null,
+    dx: 0,
+  })
+
+  const safeDeals = useMemo(
+    () => (Array.isArray(deals) ? deals.filter((d) => d && d.itadId) : []),
+    [deals]
+  )
   const count = safeDeals.length
-  const activeIdx = count > 0 ? heroIndex % count : 0
-  const deal = safeDeals[activeIdx] || null
+  const activeIdx = wrapSlideIndex(heroIndex, count)
+  const nextIdx = wrapSlideIndex(activeIdx + 1, count)
+  const activeDeal = safeDeals[activeIdx] || null
 
-  const candidates = useMemo(() => {
-    if (!deal) return []
-    const list = []
-    const seen = new Set()
-    const push = (src, source) => {
-      if (!src || typeof src !== 'string') return
-      const t = src.trim()
-      if (!t || seen.has(t)) return
-      seen.add(t)
-      list.push({ src: t, source })
-    }
-    const appId = deal.steamAppId != null ? String(deal.steamAppId).trim() : ''
-    if (appId && appId !== '0' && appId !== 'null' && appId !== 'undefined') {
-      push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`, 'steam-header')
-      push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/library_hero.jpg`, 'steam-hero')
-    }
-    if (deal.image) push(deal.image, 'metadata-image')
-    for (const c of buildCardImageCandidates({ steamAppId: deal.steamAppId, image: deal.image })) {
-      push(c.src, c.source)
-    }
-    return list
-  }, [deal])
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    if (!mq) return undefined
+    const update = () => setReducedMotion(Boolean(mq.matches))
+    update()
+    mq.addEventListener?.('change', update)
+    return () => mq.removeEventListener?.('change', update)
+  }, [])
 
-  if (!deal || !deal.itadId) return null
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined
+    const onVis = () => setIsTabHidden(document.visibilityState === 'hidden')
+    onVis()
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [])
 
-  const resolvedStore = formatStoreName(deal.shop?.name || 'PC Store')
-  const shortStore = formatShortStoreName(deal.shop?.name || 'PC Store')
-  const salePrice = Number(deal.price || 0)
-  const regularPrice = Number(deal.regular || 0)
-  const cut = Math.round(Number(deal.cut || 0))
-  const expiryLabel = formatShortDealTime(deal.expiry)
-  const displayTitle = formatDealTitle(deal.title) || deal.title || 'Game'
-  const finalDealUrl = deal.directUrl || deal.url || '#'
-  const actions = resolveDealActions(deal, resolvedStore, finalDealUrl, getGameActions)
+  const isPaused = isHovered || isFocused || isTouching || isDragging
+
+  useEffect(() => {
+    if (!shouldAutoAdvance({ count, isPaused, isTabHidden, reducedMotion })) {
+      return undefined
+    }
+    const id = window.setInterval(() => {
+      setHeroIndex((prev) => wrapSlideIndex(prev + 1, count))
+    }, AUTOPLAY_INTERVAL_MS)
+    return () => window.clearInterval(id)
+  }, [count, isPaused, isTabHidden, reducedMotion, timerResetKey])
+
+  const goToSlide = useCallback(
+    (nextIndex) => {
+      if (count <= 0) return
+      setHeroIndex(wrapSlideIndex(nextIndex, count))
+      setTimerResetKey((k) => k + 1)
+    },
+    [count]
+  )
+
+  const handleKeyDown = useCallback(
+    (e) => {
+      if (count < 2) return
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault()
+        goToSlide(activeIdx - 1)
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault()
+        goToSlide(activeIdx + 1)
+      }
+    },
+    [count, activeIdx, goToSlide]
+  )
+
+  const handlePointerDown = useCallback((e) => {
+    if (count < 2) return
+    if (e.button !== 0 && e.pointerType === 'mouse') return
+    if (e.target.closest('button:not(.wr-card-open-btn), a')) return
+
+    suppressClickRef.current = false
+    dragStateRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: Date.now(),
+      lockedAxis: null,
+      dx: 0,
+    }
+  }, [count])
+
+  const handlePointerMove = useCallback((e) => {
+    const st = dragStateRef.current
+    if (!st.active || st.pointerId !== e.pointerId) return
+    const dx = e.clientX - st.startX
+    const dy = e.clientY - st.startY
+
+    if (!st.lockedAxis) {
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) >= DRAG_CLICK_THRESHOLD_PX) {
+        st.active = false
+        setIsDragging(false)
+        setDragOffset(0)
+        return
+      }
+      if (isDragGesture(dx)) {
+        st.lockedAxis = 'x'
+        suppressClickRef.current = true
+        setIsDragging(true)
+      } else {
+        return
+      }
+    }
+
+    st.dx = dx
+    setDragOffset(dx)
+  }, [])
+
+  const finishDrag = useCallback(
+    (e) => {
+      const st = dragStateRef.current
+      if (!st.active || (e.pointerId != null && st.pointerId !== e.pointerId)) return
+      const wasHorizontal = st.lockedAxis === 'x'
+      const dx = st.dx
+      const elapsed = Math.max(1, Date.now() - st.startTime)
+      st.active = false
+      st.lockedAxis = null
+      st.dx = 0
+      setIsDragging(false)
+      setDragOffset(0)
+
+      if (wasHorizontal) {
+        const delta = resolveSwipeDelta({
+          deltaX: dx,
+          velocityX: dx / elapsed,
+        })
+        if (delta !== 0) {
+          goToSlide(activeIdx + delta)
+        }
+        window.setTimeout(() => {
+          suppressClickRef.current = false
+        }, 0)
+      }
+    },
+    [activeIdx, goToSlide]
+  )
+
+  const handleClickCapture = useCallback((e) => {
+    if (suppressClickRef.current) {
+      e.preventDefault()
+      e.stopPropagation()
+      suppressClickRef.current = false
+    }
+  }, [])
+
+  if (!activeDeal) return null
+
+  const activeTitle = formatDealTitle(activeDeal.title) || activeDeal.title || 'Game'
+  const isUserInteracting = isHovered || isFocused || isTouching || isDragging
 
   return (
-    <article className="dl-hero" aria-label="Featured Top Pick Deal">
-      <div className="dl-hero__art">
-        <DealArtwork
-          title={displayTitle}
-          candidates={candidates}
-          resetKey={`hero-${deal.itadId}|${deal.steamAppId || ''}`}
-          className="dl-hero__img"
-          priority
-        />
-        <div className="dl-hero__fade" aria-hidden="true" />
-        {cut > 0 && <span className="dl-hero__off">-{cut}%</span>}
+    <section
+      className="dl-hero"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Top pick deals"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={() => setIsTouching(true)}
+      onTouchEnd={() => setIsTouching(false)}
+      onTouchCancel={() => setIsTouching(false)}
+      onFocusCapture={() => setIsFocused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setIsFocused(false)
+        }
+      }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
+      onClickCapture={handleClickCapture}
+    >
+      <div
+        className={`dl-hero__track ${isDragging ? 'is-dragging' : ''}`}
+        style={{
+          transform: `translate3d(calc(-${activeIdx * 100}% + ${dragOffset}px), 0, 0)`,
+        }}
+      >
+        {safeDeals.map((deal, idx) => {
+          const isSlideActive = idx === activeIdx
+          const shouldLoadImage = idx === activeIdx || idx === nextIdx
+          const resolvedStore = formatStoreName(deal.shop?.name || 'PC Store')
+          const shortStore = formatShortStoreName(deal.shop?.name || 'PC Store')
+          const salePrice = Number(deal.price || 0)
+          const regularPrice = Number(deal.regular || 0)
+          const cut = Math.round(Number(deal.cut || 0))
+          const expiryLabel = formatShortDealTime(deal.expiry)
+          const displayTitle = formatDealTitle(deal.title) || deal.title || 'Game'
+          const finalDealUrl = deal.directUrl || deal.url || '#'
+          const actions = resolveDealActions(deal, resolvedStore, finalDealUrl, getGameActions)
+          const candidates = shouldLoadImage ? buildHeroCandidates(deal) : []
 
-        {count > 1 && (
-          <div className="dl-hero__nav">
-            <button
-              type="button"
-              className="dl-hero__arrow"
-              onClick={() => setHeroIndex((i) => (i - 1 + count) % count)}
-              aria-label="Previous top pick"
+          return (
+            <article
+              key={deal.itadId}
+              className="dl-hero__slide"
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${idx + 1} of ${count}`}
+              aria-hidden={!isSlideActive}
             >
-              <ChevronLeftIcon size={16} />
-            </button>
-            <button
-              type="button"
-              className="dl-hero__arrow"
-              onClick={() => setHeroIndex((i) => (i + 1) % count)}
-              aria-label="Next top pick"
-            >
-              <ChevronRightIcon size={16} />
-            </button>
-            <div className="dl-hero__dots" role="tablist" aria-label="Top pick slides">
-              {safeDeals.map((d, idx) => (
-                <button
-                  key={d.itadId || idx}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === activeIdx}
-                  aria-label={`Top pick ${idx + 1}`}
-                  className={`dl-hero__dot ${idx === activeIdx ? 'is-active' : ''}`}
-                  onClick={() => setHeroIndex(idx)}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+              <div className="dl-hero__art">
+                {shouldLoadImage && (
+                  <DealArtwork
+                    title={displayTitle}
+                    candidates={candidates}
+                    resetKey={`hero-${deal.itadId}|${deal.steamAppId || ''}`}
+                    className="dl-hero__img"
+                    priority={idx === 0}
+                  />
+                )}
+                <div className="dl-hero__fade" aria-hidden="true" />
+                {cut > 0 && <span className="dl-hero__off">-{cut}%</span>}
+              </div>
+
+              <div className="dl-hero__body">
+                <div className="dl-hero__kicker">
+                  <StarIcon size={13} color="#FFC53D" fill="#FFC53D" aria-hidden="true" />
+                  <span>TOP PICK · EDITORS’ CHOICE</span>
+                </div>
+
+                <h2 className="dl-hero__title" title={displayTitle}>
+                  <button
+                    type="button"
+                    tabIndex={isSlideActive ? 0 : -1}
+                    className="wr-card-open-btn dl-hero__title-btn"
+                    onClick={(e) => onOpenGameDetail?.(mapDealToModalInput(deal), e.currentTarget)}
+                    aria-label={`View details for ${displayTitle}`}
+                  >
+                    {displayTitle}
+                  </button>
+                </h2>
+
+                <div className="dl-mt" style={{ fontSize: 13 }}>
+                  <span className="dl-st">{shortStore}</span>
+                  {deal.reviewPercent != null && (
+                    <span className="dl-rt">★ {deal.reviewPercent}%</span>
+                  )}
+                  {expiryLabel && (
+                    <span className="dl-tm" style={{ marginLeft: 0 }}>
+                      {expiryLabel}
+                    </span>
+                  )}
+                </div>
+
+                <div className="dl-hero__price">
+                  <b>{formatDealPrice(salePrice)}</b>
+                  {regularPrice > salePrice && <s>{formatDealPrice(regularPrice)}</s>}
+                </div>
+
+                <div className="dl-ac">
+                  <a
+                    href={finalDealUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={isSlideActive ? 0 : -1}
+                    className="dl-gd dl-hero__cta"
+                    onClick={(e) => {
+                      if (!finalDealUrl || finalDealUrl === '#') e.preventDefault()
+                    }}
+                  >
+                    Get deal on {shortStore}
+                  </a>
+                  <button
+                    type="button"
+                    tabIndex={isSlideActive ? 0 : -1}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      if (!actions.owned) actions.onToggleWishlist()
+                    }}
+                    disabled={actions.owned}
+                    className={`dl-ib dl-hero__ib ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-disabled' : ''}`}
+                    aria-pressed={Boolean(actions.wishlisted)}
+                    aria-label={
+                      actions.owned
+                        ? `${deal.title} is in your library`
+                        : actions.wishlisted
+                          ? `Remove ${deal.title} from wishlist`
+                          : `Add ${deal.title} to wishlist`
+                    }
+                  >
+                    <HeartIcon size={20} active={actions.wishlisted} />
+                  </button>
+                  <button
+                    type="button"
+                    tabIndex={isSlideActive ? 0 : -1}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      actions.onToggleOwned()
+                    }}
+                    className={`dl-ib dl-hero__ib dl-ib--owned ${actions.owned ? 'is-on' : ''}`}
+                    aria-pressed={Boolean(actions.owned)}
+                    aria-label={actions.owned ? `Remove ${deal.title} from owned` : `Mark ${deal.title} as owned`}
+                  >
+                    <CheckIcon size={20} strokeWidth={2.4} />
+                  </button>
+                </div>
+              </div>
+            </article>
+          )
+        })}
       </div>
 
-      <div className="dl-hero__body">
-        <div className="dl-hero__kicker">
-          <StarIcon size={13} color="#FFC53D" fill="#FFC53D" aria-hidden="true" />
-          <span>TOP PICK · EDITORS’ CHOICE</span>
-        </div>
+      <CarouselDots
+        slides={safeDeals}
+        activeIndex={activeIdx}
+        onSelect={goToSlide}
+        centered
+        ariaLabel="Top pick slides"
+      />
 
-        <h2 className="dl-hero__title" title={displayTitle}>
-          <button
-            type="button"
-            className="wr-card-open-btn dl-hero__title-btn"
-            onClick={(e) => onOpenGameDetail?.(mapDealToModalInput(deal), e.currentTarget)}
-            aria-label={`View details for ${displayTitle}`}
-          >
-            {displayTitle}
-          </button>
-        </h2>
-
-        <div className="dl-mt" style={{ fontSize: 13 }}>
-          <span className="dl-st">{shortStore}</span>
-          {deal.reviewPercent != null && (
-            <span className="dl-rt">★ {deal.reviewPercent}%</span>
-          )}
-          {expiryLabel && (
-            <span className="dl-tm" style={{ marginLeft: 0 }}>
-              {expiryLabel}
-            </span>
-          )}
-        </div>
-
-        <div className="dl-hero__price">
-          <b>{formatDealPrice(salePrice)}</b>
-          {regularPrice > salePrice && <s>{formatDealPrice(regularPrice)}</s>}
-        </div>
-
-        <div className="dl-ac">
-          <a
-            href={finalDealUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="dl-gd dl-hero__cta"
-            onClick={(e) => {
-              if (!finalDealUrl || finalDealUrl === '#') e.preventDefault()
-            }}
-          >
-            Get deal on {shortStore}
-          </a>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              if (!actions.owned) actions.onToggleWishlist()
-            }}
-            disabled={actions.owned}
-            className={`dl-ib dl-hero__ib ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-disabled' : ''}`}
-            aria-pressed={Boolean(actions.wishlisted)}
-            aria-label={
-              actions.owned
-                ? `${deal.title} is in your library`
-                : actions.wishlisted
-                  ? `Remove ${deal.title} from wishlist`
-                  : `Add ${deal.title} to wishlist`
-            }
-          >
-            <HeartIcon size={20} active={actions.wishlisted} />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              actions.onToggleOwned()
-            }}
-            className={`dl-ib dl-hero__ib dl-ib--owned ${actions.owned ? 'is-on' : ''}`}
-            aria-pressed={Boolean(actions.owned)}
-            aria-label={actions.owned ? `Remove ${deal.title} from owned` : `Mark ${deal.title} as owned`}
-          >
-            <CheckIcon size={20} strokeWidth={2.4} />
-          </button>
-        </div>
+      <div className="sr-only" aria-live={isUserInteracting ? 'polite' : 'off'}>
+        Slide {activeIdx + 1} of {count}: {activeTitle}
       </div>
-    </article>
+    </section>
   )
 })
 

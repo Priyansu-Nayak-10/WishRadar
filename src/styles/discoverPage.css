@@ -293,68 +293,6 @@
   color: var(--accent-hover);
 }
 
-.home-hero-controls {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: 9999px;
-  background: var(--surface);
-}
-
-.home-hero-dot {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: auto;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 3px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  border-radius: 9999px;
-}
-
-.home-hero-dot:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.home-hero-dot__inner {
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--border-strong);
-  opacity: 0.6;
-  transition: width 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
-}
-
-.home-hero-dot:hover .home-hero-dot__inner {
-  opacity: 1;
-  background: var(--accent-hover);
-}
-
-.home-hero-dot.is-active .home-hero-dot__inner {
-  width: 18px;
-  height: 6px;
-  background: var(--accent);
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-hero-dot__inner {
-    transition: none;
-  }
-}
-
 .home-hero-skeleton {
   height: 100%;
   min-height: var(--home-hero-height);
@@ -1302,22 +1240,6 @@ button.popular-game-card__link-btn {
     margin: 10px auto 12px;
     gap: 4px;
     padding: 4px 8px;
-  }
-
-  .home-hero-dot {
-    min-width: 20px;
-    height: 20px;
-    padding: 0 2px;
-  }
-
-  .home-hero-dot__inner {
-    width: 5px;
-    height: 5px;
-  }
-
-  .home-hero-dot.is-active .home-hero-dot__inner {
-    width: 14px;
-    height: 5px;
   }
 
   .home-feature-side {

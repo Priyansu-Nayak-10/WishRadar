@@ -28,6 +28,7 @@ import ComingSoonSection from '../components/ComingSoonSection'
 import SaleBanner from '../components/SaleBanner'
 import SafeImage from '../components/SafeImage'
 import TimeLeft from '../components/TimeLeft'
+import CarouselDots from '../components/CarouselDots'
 import SearchResultCard from '../components/SearchResultCard'
 import {
   FreeGamesListSkeleton,
@@ -1028,25 +1029,12 @@ export function HomeRedesign({
                 })}
               </div>
 
-              <div className="home-hero-controls" role="tablist" aria-label="Featured slides">
-                {heroSlides.map((slide, index) => {
-                  const isActive = normalizeActiveDotIndex(heroIndex, heroSlides.length) === index
-                  return (
-                    <button
-                      type="button"
-                      key={slide.id}
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-current={isActive ? 'true' : undefined}
-                      aria-label={`Go to slide ${index + 1}: ${slide.title}`}
-                      className={`home-hero-dot ${isActive ? 'is-active' : ''}`}
-                      onClick={() => goToHero(index)}
-                    >
-                      <span className="home-hero-dot__inner" aria-hidden="true" />
-                    </button>
-                  )
-                })}
-              </div>
+              <CarouselDots
+                slides={heroSlides}
+                activeIndex={normalizeActiveDotIndex(heroIndex, heroSlides.length)}
+                onSelect={(index) => goToHero(index)}
+                ariaLabel="Featured slides"
+              />
 
               <div className="sr-only" aria-live={isPaused ? 'polite' : 'off'}>
                 Slide {normalizeActiveDotIndex(heroIndex, heroSlides.length) + 1} of {heroSlides.length}: {heroSlides[normalizeActiveDotIndex(heroIndex, heroSlides.length)]?.title}
