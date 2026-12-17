@@ -14,6 +14,7 @@
     "fetch:snapshots": "node scripts/fetchDataSnapshots.mjs",
     "send:telegram-alerts": "node scripts/sendTelegramAlerts.mjs",
     "alerts:dry": "node scripts/telegramAlertsDryRun.mjs",
+    "test:telegram": "node --env-file=.env.local scripts/test-telegram.mjs",
     "check:launch": "node scripts/checkLaunchReady.mjs"
   },
   "dependencies": {

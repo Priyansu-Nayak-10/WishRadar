@@ -12,7 +12,9 @@ export function getTelegramBotUsername(customEnvValue) {
   const envVal =
     typeof customEnvValue !== 'undefined'
       ? customEnvValue
-      : import.meta.env?.VITE_TELEGRAM_BOT_USERNAME
+      : (import.meta.env?.VITE_TELEGRAM_BOT_USERNAME ??
+         import.meta.env?.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ??
+         (typeof process !== 'undefined' ? process.env?.TELEGRAM_BOT_USERNAME : undefined))
 
   if (typeof envVal !== 'string') {
     return DEFAULT_BOT_USERNAME
