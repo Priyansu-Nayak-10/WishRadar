@@ -293,6 +293,13 @@
   color: var(--accent-hover);
 }
 
+.home-hero .home-hero-controls {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 3;
+}
+
 .home-hero-skeleton {
   height: 100%;
   min-height: var(--home-hero-height);
@@ -1234,7 +1241,7 @@ button.popular-game-card__link-btn {
     font-size: 15px;
   }
 
-  .home-hero-controls {
+  .home-hero .home-hero-controls {
     position: static;
     align-self: center;
     margin: 10px auto 12px;

@@ -1,9 +1,6 @@
 /* Shared Carousel Pagination Dots (extracted from Home hero carousel) */
 
 .home-hero-controls {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
   z-index: 4;
   display: flex;
   align-items: center;
@@ -15,6 +12,7 @@
 }
 
 .home-hero-controls--centered {
+  position: absolute;
   left: 50%;
   right: auto;
   bottom: 12px;
