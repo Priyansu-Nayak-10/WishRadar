@@ -5,6 +5,11 @@ import './styles/designSystem.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 
+// Start Deals snapshot fetch in parallel with lazy Deals chunk when landing directly on /deals
+if (typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/deals') {
+  import('./lib/dealsData.js').then((m) => m.fetchDealsData().catch(() => {}))
+}
+
 // Load Google Fonts non-blockingly so initial CSSOM/LCP is never delayed by fonts.googleapis.com
 if (typeof document !== 'undefined' && !document.querySelector('link[data-wr-fonts]')) {
   const fontLink = document.createElement('link')
