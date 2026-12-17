@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import '../styles/freeNowPage.css'
 import FullBleedCard from '../components/cards/FullBleedCard.jsx'
 import CustomSelect from '../components/CustomSelect.jsx'
+import MobileFilterSheet, { MobileFilterBar } from '../components/MobileFilterSheet.jsx'
 import Pagination from '../components/Pagination.jsx'
 import TimeLeft from '../components/TimeLeft.jsx'
 import { SkeletonBlock } from '../components/Skeleton.jsx'
@@ -631,6 +632,10 @@ export default function FreeNow({
   }, [activeTab])
 
   const now = useNow()
+  const [mobileClaimSheetOpen, setMobileClaimSheetOpen] = useState(false)
+  const mobileClaimFilterBtnRef = useRef(null)
+  const [mobileAlwaysSheetOpen, setMobileAlwaysSheetOpen] = useState(false)
+  const mobileAlwaysFilterBtnRef = useRef(null)
 
   // Sync URL query params
   const syncUrlParams = useCallback(
@@ -1239,6 +1244,98 @@ export default function FreeNow({
         {/* TAB 1: CLAIM NOW */}
         {tab === 'claim' && (
           <div ref={claimSectionRef}>
+            <MobileFilterBar
+              activeKey={store}
+              filterCount={
+                (claimType !== 'games' ? 1 : 0) +
+                (sort !== 'ending' ? 1 : 0) +
+                (showOwned ? 1 : 0)
+              }
+              onOpenFilters={() => setMobileClaimSheetOpen(true)}
+              triggerRef={mobileClaimFilterBtnRef}
+              ariaLabel="Free game store filters"
+              chips={visibleStoreChips.map((chip) => (
+                <button
+                  key={chip.value}
+                  type="button"
+                  className={`fn-chip ${store === chip.value ? 'is-active' : ''}`}
+                  onClick={() => handleStoreSelect(chip.value)}
+                  aria-pressed={store === chip.value}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            />
+
+            <MobileFilterSheet
+              open={mobileClaimSheetOpen}
+              onClose={() => setMobileClaimSheetOpen(false)}
+              onReset={() => {
+                setClaimType('games')
+                handleStoreSelect('all')
+                handleSortSelect('ending')
+                setShowOwned(false)
+                syncUrlParams({ claimType: 'games', store: 'all', sort: 'ending' })
+              }}
+              resultCountLabel={`Show ${filteredClaimGames.length} ${filteredClaimGames.length === 1 ? 'result' : 'results'}`}
+              title="Filter & Sort Free Games"
+              triggerRef={mobileClaimFilterBtnRef}
+            >
+              <div className="mfs-group">
+                <span className="mfs-group__label">Offer type</span>
+                <div className="mfs-chips">
+                  {CLAIM_TYPE_TABS.map((t) => (
+                    <button
+                      key={t.value}
+                      type="button"
+                      className={`fn-chip ${claimType === t.value ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setClaimType(t.value)
+                        setStore('all')
+                        syncUrlParams({ claimType: t.value, store: 'all' })
+                      }}
+                      aria-pressed={claimType === t.value}
+                    >
+                      {t.label} ({typeCounts[t.value]})
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mfs-group">
+                <span className="mfs-group__label">Sort by</span>
+                <div className="mfs-chips">
+                  {SORT_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className={`fn-chip ${sort === opt.value ? 'is-active' : ''}`}
+                      onClick={() => handleSortSelect(opt.value)}
+                      aria-pressed={sort === opt.value}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {hiddenOwnedCount > 0 && (
+                <div className="mfs-group">
+                  <span className="mfs-group__label">Library</span>
+                  <div className="mfs-chips">
+                    <button
+                      type="button"
+                      className={`fn-chip ${showOwned ? 'is-active' : ''}`}
+                      onClick={() => setShowOwned(!showOwned)}
+                      aria-pressed={showOwned}
+                    >
+                      {showOwned ? `Showing ${hiddenOwnedCount} owned` : `Show ${hiddenOwnedCount} owned`}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </MobileFilterSheet>
+
             <div className="fn-toolbar">
               <div className="fn-toolbar__top">
                 <div className="fn-toolbar__left">
@@ -1449,7 +1546,7 @@ export default function FreeNow({
                     type="text"
                     value={alwaysSearchInput}
                     onChange={(e) => setAlwaysSearchInput(e.target.value)}
-                    placeholder={`Search ${alwaysGames.length || 416} free games`}
+                    placeholder={`Search ${visibleAlwaysGames.length || 416} free games`}
                     aria-label="Search always-free games"
                   />
                   {alwaysSearchInput && (
@@ -1469,7 +1566,7 @@ export default function FreeNow({
                   )}
                 </div>
 
-                <div className="fn-sort">
+                <div className="fn-sort fn-always-desktop-select">
                   <CustomSelect
                     options={alwaysGenresList}
                     value={alwaysGenre}
@@ -1482,7 +1579,7 @@ export default function FreeNow({
                   />
                 </div>
 
-                <div className="fn-sort">
+                <div className="fn-sort fn-always-desktop-select">
                   <CustomSelect
                     options={ALWAYS_PLATFORM_OPTIONS}
                     value={alwaysPlatform}
@@ -1495,7 +1592,7 @@ export default function FreeNow({
                   />
                 </div>
 
-                <div className="fn-sort">
+                <div className="fn-sort fn-always-desktop-select">
                   <CustomSelect
                     options={ALWAYS_SORT_OPTIONS}
                     value={alwaysSort}
@@ -1508,12 +1605,84 @@ export default function FreeNow({
                     }}
                   />
                 </div>
-
-                <span className="fn-always-count" aria-live="polite">
-                  {filteredAlwaysGames.length}{' '}
-                  {filteredAlwaysGames.length === 1 ? 'game' : 'games'}
-                </span>
               </div>
+
+              <MobileFilterBar
+                activeKey={alwaysPlatform}
+                filterCount={
+                  (alwaysGenre !== 'all' ? 1 : 0) +
+                  (alwaysSort !== 'newest' ? 1 : 0)
+                }
+                onOpenFilters={() => setMobileAlwaysSheetOpen(true)}
+                triggerRef={mobileAlwaysFilterBtnRef}
+                ariaLabel="Always free platform filters"
+                chips={ALWAYS_PLATFORM_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={`fn-chip ${alwaysPlatform === opt.value ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setAlwaysPlatform(opt.value)
+                      setAlwaysPage(1)
+                      syncUrlParams({ alwaysPlatform: opt.value, alwaysPage: 1 })
+                    }}
+                    aria-pressed={alwaysPlatform === opt.value}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              />
+
+              <MobileFilterSheet
+                open={mobileAlwaysSheetOpen}
+                onClose={() => setMobileAlwaysSheetOpen(false)}
+                onReset={resetAlwaysFilters}
+                resultCountLabel={`Show ${filteredAlwaysGames.length} ${filteredAlwaysGames.length === 1 ? 'game' : 'games'}`}
+                title="Filter & Sort Always Free"
+                triggerRef={mobileAlwaysFilterBtnRef}
+              >
+                <div className="mfs-group">
+                  <span className="mfs-group__label">Sort by</span>
+                  <div className="mfs-chips">
+                    {ALWAYS_SORT_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`fn-chip ${alwaysSort === opt.value ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setAlwaysSort(opt.value)
+                          setAlwaysPage(1)
+                          syncUrlParams({ alwaysSort: opt.value, alwaysPage: 1 })
+                        }}
+                        aria-pressed={alwaysSort === opt.value}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mfs-group">
+                  <span className="mfs-group__label">Genre</span>
+                  <div className="mfs-chips">
+                    {alwaysGenresList.map((g) => (
+                      <button
+                        key={g.value}
+                        type="button"
+                        className={`fn-chip ${alwaysGenre === g.value ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setAlwaysGenre(g.value)
+                          setAlwaysPage(1)
+                          syncUrlParams({ alwaysGenre: g.value, alwaysPage: 1 })
+                        }}
+                        aria-pressed={alwaysGenre === g.value}
+                      >
+                        {g.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </MobileFilterSheet>
 
               {hasAlwaysFilters && (
                 <div className="fn-active-filters" aria-label="Active filters">

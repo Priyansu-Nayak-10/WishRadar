@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useState, useRef, useCallback } from 'react'
 import '../styles/dealsPage.css'
 import DealCard from '../components/DealCard'
 import CustomSelect from '../components/CustomSelect'
+import MobileFilterSheet, { MobileFilterBar } from '../components/MobileFilterSheet'
 import Pagination from '../components/Pagination'
 import {
   buildCardImageCandidates,
@@ -284,6 +285,8 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
   const [maxPrice, setMaxPrice] = useState(initialParams.maxPrice)
   const [page, setPage] = useState(initialParams.page)
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false)
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const mobileFilterBtnRef = useRef(null)
 
   const {
     deals: allDeals,
@@ -507,7 +510,176 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
           />
         )}
 
-        {/* Filters Panel */}
+        {/* Mobile Filter Strip + Bottom Sheet (<= 640px) */}
+        <MobileFilterBar
+          activeKey={store || 'all'}
+          filterCount={moreFilterCount + (sort !== 'deals' ? 1 : 0)}
+          onOpenFilters={() => setMobileFiltersOpen(true)}
+          triggerRef={mobileFilterBtnRef}
+          ariaLabel="Deal store filters"
+          chips={
+            <>
+              <button
+                type="button"
+                className={`dl-ch ${!store ? 'is-active' : ''}`}
+                onClick={() => {
+                  setStore('')
+                  setPage(1)
+                }}
+                aria-pressed={!store}
+              >
+                All stores
+              </button>
+              {storeChips.map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  className={`dl-ch ${store === chip.id ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setStore(store === chip.id ? '' : chip.id)
+                    setPage(1)
+                  }}
+                  aria-pressed={store === chip.id}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </>
+          }
+        />
+
+        <MobileFilterSheet
+          open={mobileFiltersOpen}
+          onClose={() => setMobileFiltersOpen(false)}
+          onReset={handleResetFilters}
+          resultCountLabel={`Show ${filteredDeals.length} ${filteredDeals.length === 1 ? 'deal' : 'deals'}`}
+          title="Filter & Sort Deals"
+          triggerRef={mobileFilterBtnRef}
+        >
+          <div className="mfs-group">
+            <span className="mfs-group__label">Sort by</span>
+            <div className="mfs-chips">
+              {DEALS_SORT_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={`dl-ch ${sort === opt.value ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setSort(opt.value)
+                    setPage(1)
+                  }}
+                  aria-pressed={sort === opt.value}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mfs-group">
+            <span className="mfs-group__label">Tier</span>
+            <div className="mfs-chips">
+              {[
+                { value: 'all', label: 'All' },
+                { value: 'aaa', label: 'AAA' },
+                { value: 'aa', label: 'AA' },
+                { value: 'indie', label: 'Indie' },
+              ].map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  className={`dl-ch ${tier === t.value ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setTier(t.value === 'all' ? 'all' : tier === t.value ? 'all' : t.value)
+                    setPage(1)
+                  }}
+                  aria-pressed={tier === t.value}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mfs-group">
+            <span className="mfs-group__label">Minimum discount</span>
+            <div className="mfs-chips">
+              {[
+                { value: '0', label: 'Any' },
+                { value: '25', label: '25%+' },
+                { value: '50', label: '50%+' },
+                { value: '75', label: '75%+' },
+              ].map((c) => (
+                <button
+                  key={c.value}
+                  type="button"
+                  className={`dl-ch ${minDiscount === c.value ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setMinDiscount(c.value === '0' ? '0' : minDiscount === c.value ? '0' : c.value)
+                    setPage(1)
+                  }}
+                  aria-pressed={minDiscount === c.value}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mfs-group">
+            <span className="mfs-group__label">Max price</span>
+            <div className="mfs-chips">
+              {PRICE_CAP_OPTIONS.map((opt) => {
+                const isActive =
+                  opt.value >= MAX_PRICE_CAP ? maxPrice >= MAX_PRICE_CAP : maxPrice === opt.value
+                return (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    className={`dl-ch ${isActive ? 'is-active' : ''}`}
+                    onClick={() => {
+                      setMaxPrice(opt.value)
+                      setPage(1)
+                    }}
+                    aria-pressed={isActive}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="mfs-group">
+            <span className="mfs-group__label">Highlights</span>
+            <div className="mfs-chips">
+              <button
+                type="button"
+                className={`dl-ch ${lowestOnly ? 'is-active' : ''}`}
+                onClick={() => {
+                  setLowestOnly(!lowestOnly)
+                  setPage(1)
+                }}
+                aria-pressed={lowestOnly}
+              >
+                Lowest ever
+              </button>
+              <button
+                type="button"
+                className={`dl-ch ${wellReviewed ? 'is-active' : ''}`}
+                onClick={() => {
+                  setWellReviewed(!wellReviewed)
+                  setPage(1)
+                }}
+                aria-pressed={wellReviewed}
+              >
+                Well reviewed
+              </button>
+            </div>
+          </div>
+        </MobileFilterSheet>
+
+        {/* Filters Panel (Desktop / Tablet) */}
         <div className="dl-filters" role="region" aria-label="Deal filters">
           <div className="dl-filters__row">
             <div className="dl-g">
