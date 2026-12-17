@@ -1,73 +1,50 @@
 {
-  "generatedAt": "2026-12-17T05:22:57.833Z",
+  "generatedAt": "2026-12-17T12:42:54.890Z",
   "sources": [
-    "Eurogamer",
-    "GameSpot",
     "PC Gamer",
-    "Rock Paper Shotgun",
+    "Eurogamer",
+    "IGN",
+    "GameSpot",
     "GamesRadar+",
+    "VGC",
+    "Rock Paper Shotgun",
     "Nintendo Everything",
     "Insider Gaming",
     "Pocket Gamer",
-    "IGN",
     "GamesIndustry.biz",
-    "VGC",
-    "Push Square",
     "Kotaku",
-    "Gematsu",
-    "Pure Xbox",
     "Polygon",
-    "Nintendo Life"
+    "Pure Xbox",
+    "Nintendo Life",
+    "Push Square",
+    "Gematsu"
   ],
   "articles": [
     {
-      "id": "34ecc33c4baf669f",
-      "title": "The Real Reason Out-Of-Touch Corporate Leaders Think AI Can Make GTA 6",
-      "link": "https://www.gamespot.com/articles/the-real-reason-out-of-touch-corporate-leaders-think-ai-can-make-gta-6/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-17T00:40:07.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/gta-6-image-4.jpg?w=300",
-      "summary": "If you've been wondering just how committed Epic Games CEO Tim Sweeney and COO Dan Vogel are to letting AI do all the work on Fortnite , we got some really…",
-      "platforms": [],
+      "id": "a8020ca0a56aadff",
+      "title": "How to find a Golden Fox in GTA 6",
+      "link": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-golden-fox/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-17T12:13:06.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/vPE7YkjMtcX63uPzcAgCPB-1920-80.jpg",
+      "summary": "For one of Bret's Target Deck hunting missions in GTA 6, you need to bag a Golden Fox",
+      "platforms": [
+        "PlayStation",
+        "Xbox"
+      ],
       "topicKey": "gta-6",
       "coverageCount": 11,
       "outlets": [
+        "IGN",
         "PC Gamer",
         "GameSpot",
         "Eurogamer",
         "VGC",
-        "Polygon",
+        "Rock Paper Shotgun",
         "GamesRadar+",
         "Kotaku",
         "Push Square",
-        "Pure Xbox",
         "Insider Gaming",
-        "GamesIndustry.biz"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "a90f87ad63aed612",
-      "title": "CD Projekt Red \"would have had to rewrite\" The Witcher 4's Aurelia if Lady Gaga didn't accept",
-      "link": "https://www.gamesradar.com/games/the-witcher/cd-projekt-red-would-have-had-to-rewrite-the-witcher-4s-aurelia-vanderhoff-if-lady-gaga-didnt-accept-because-the-villain-was-designed-around-her-persona/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-17T00:52:46.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/b8nyaGhHxxyrYLuenzgzej-1920-80.jpg",
-      "summary": "\"Lady Gaga is an extremely talented person, and she's even more picky\"",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "witcher-4",
-      "coverageCount": 5,
-      "outlets": [
-        "PC Gamer",
-        "Eurogamer",
-        "GamesRadar+",
-        "Nintendo Life",
         "GamesIndustry.biz"
       ],
       "topics": [
@@ -75,6 +52,64 @@
       ],
       "platformGroups": [
         "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "edf7760b91a3254c",
+      "title": "After being snubbed in The Witcher 3, CD Projekt Red is doing Iorveth justice and making him a key character in The Witcher 4",
+      "link": "https://www.eurogamer.net/the-witcher-4-iorveth-returns-cd-projekt-red",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-17T12:39:30.000Z",
+      "image": "https://assetsio.gnwcdn.com/Iorveth-witcher-4.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "Aside from Lady Gaga's reveal as Orellia , arguably the biggest The Witcher 4 news from The Game Awards 2026 was the return of Iorveth (Iorweth), the Elven…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "witcher-4",
+      "coverageCount": 4,
+      "outlets": [
+        "PC Gamer",
+        "Eurogamer",
+        "GamesRadar+",
+        "GamesIndustry.biz"
+      ],
+      "topics": [
+        "announcements",
+        "events"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "c54b7531c576b07a",
+      "title": "Path of Exile 2 fan wins race to get a 1.0 character to level 100 and sacrifice it",
+      "link": "https://www.gamesradar.com/games/action-rpg/after-4-days-path-of-exile-2-martyr-wins-race-to-get-a-1-0-character-to-level-100-and-sacrifice-them-so-everyone-else-in-the-rpg-gets-a-free-skill-point-legend-behavior/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-17T11:58:37.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/v9sMmG7w9nkb9jvfKRHoCi-1920-80.jpg",
+      "summary": "Even the Grinding Gear Games devs are impressed",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "path-of-exile-2",
+      "coverageCount": 4,
+      "outlets": [
+        "IGN",
+        "PC Gamer",
+        "Rock Paper Shotgun",
+        "GamesRadar+"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
       ],
       "stale": false
     },
@@ -110,29 +145,6 @@
       "stale": false
     },
     {
-      "id": "0d7168ab18257f2b",
-      "title": "Path of Exile 2 Hasn't Even Been Out for a Week, but Grinding Gear Games Is Already Supporting It With a Long List of Fixes",
-      "link": "https://www.ign.com/articles/path-of-exile-2-hasnt-even-been-out-for-a-week-but-grinding-gear-games-is-already-supporting-it-with-a-long-list-of-fixes",
-      "source": "IGN",
-      "publishedAt": "2026-12-16T22:34:19.000Z",
-      "image": "https://assets-prd.ignimgs.com/2026/11/06/paththumb-1794004255776.png",
-      "summary": "Path of Exile 2 finally had its full launch on December 11, and it was massive, hitting a peak of 682,000 players on Steam alone. But rather than rest on its…",
-      "platforms": [],
-      "topicKey": "path-of-exile-2",
-      "coverageCount": 4,
-      "outlets": [
-        "IGN",
-        "PC Gamer",
-        "Polygon",
-        "Rock Paper Shotgun"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
       "id": "7dabcdb95b7c7779",
       "title": "Marathon is getting a free 'Starter Edition' in early 2027",
       "link": "https://www.pcgamer.com/games/fps/marathon-is-getting-a-free-starter-edition-in-early-2027/",
@@ -157,37 +169,13 @@
       "stale": false
     },
     {
-      "id": "32d54f587d6e654c",
-      "title": "EA is merging with Saudi Arabia's Savvy Games Group to create Savvy Entertainment",
-      "link": "https://www.pcgamer.com/gaming-industry/ea-is-merging-with-saudi-arabias-savvy-games-group-to-create-savvy-entertainment/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-16T15:30:34.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/o9tP4wjvnzfaShCeWxMMZH-1920-80.jpg",
-      "summary": "EA CEO Andrew Wilson will oversee the new company.",
-      "platforms": [],
-      "topicKey": "arabias-ea-group-merging-saudi-savvy",
-      "coverageCount": 3,
-      "outlets": [
-        "PC Gamer",
-        "Kotaku",
-        "Push Square"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
       "id": "40a5f930231dce22",
       "title": "Sunsoft is Back: Retro Game Selection 3 announced for Nintendo Switch",
       "link": "https://nintendoeverything.com/sunsoft-is-back-retro-game-selection-3-announced-for-nintendo-switch/",
       "source": "Nintendo Everything",
       "publishedAt": "2026-12-17T01:07:20.000Z",
       "image": "https://nintendoeverything.com/wp-content/uploads/Sunsoft-is-Back-Retro-Game-Selection-3.webp",
-      "summary": "Sunsoft is Back: Retro Game Selection 3 is on the way to Nintendo Switch, Sunsoft revealead today. The package launches on March 25, 2027. Blaster Master…",
+      "summary": "Sunsoft is Back: Retro Game Selection 3 is on the way to Nintendo Switch, Sunsoft revealead today. The package launches on March 25, 2027. Metafight, Journey…",
       "platforms": [
         "Switch"
       ],
@@ -247,27 +235,6 @@
       ],
       "topics": [
         "industry-developers"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "51180fbd17771cbc",
-      "title": "World of Warcraft Forever's Hardcore Mode Launches February 4",
-      "link": "https://www.ign.com/articles/world-of-warcraft-forevers-hardcore-mode-launches-february-4",
-      "source": "IGN",
-      "publishedAt": "2026-12-16T18:45:07.000Z",
-      "image": "https://assets-prd.ignimgs.com/2026/11/05/rulesetsthumb-1793902309981.png",
-      "summary": "World of Warcraft Classic's Hardcore ruleset has been one of the most popular ways to play the game ever since it came out in 2023, especially among…",
-      "platforms": [],
-      "topicKey": "world-of-war-craft",
-      "coverageCount": 2,
-      "outlets": [
-        "IGN",
-        "Eurogamer"
-      ],
-      "topics": [
-        "upcoming-releases"
       ],
       "platformGroups": [],
       "stale": false
@@ -349,28 +316,24 @@
       "stale": false
     },
     {
-      "id": "1cce253be5dc2802",
-      "title": "Squadron 42 launches June 30, 2027",
-      "link": "https://www.gematsu.com/2026/12/squadron-42-launches-june-30-2027",
-      "source": "Gematsu",
-      "publishedAt": "2026-12-16T16:04:56.000Z",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Squad-42-Date_12-16-26.jpg",
-      "summary": "Squadron 42, the cinematic single-player science-fiction adventure game set in the Star Citizen universe, will …",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "2027-30-42-june-launches-squadron",
+      "id": "c3120cc2f73bd4ae",
+      "title": "EA Will Merge With Saudi Arabia’s PIF-Backed Savvy Games Group To Form Savvy Entertainment",
+      "link": "https://kotaku.com/ea-will-merge-with-saudi-arabias-pif-backed-savvy-games-group-to-form-savvy-entertainment-2001009907",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-16T14:34:50.000Z",
+      "image": "https://kotaku.com/app/uploads/2026/08/EA-logo-generic-red-1280x720.jpg",
+      "summary": "EA's Andrew Wilson to stay on as CEO",
+      "platforms": [],
+      "topicKey": "arabias-backed-ea-merge-pif-saudi",
       "coverageCount": 2,
       "outlets": [
-        "Gematsu",
-        "Insider Gaming"
+        "Kotaku",
+        "Push Square"
       ],
       "topics": [
-        "upcoming-releases"
+        "industry-developers"
       ],
-      "platformGroups": [
-        "pc"
-      ],
+      "platformGroups": [],
       "stale": false
     },
     {
@@ -402,27 +365,608 @@
       "stale": false
     },
     {
-      "id": "87bd8e49f4bcd6c2",
-      "title": "Until Dawn 2 isn't going to run at 60fps even on PS5 Pro, though it should at least look better",
-      "link": "https://www.eurogamer.net/until-dawn-2-frame-rate-graphics-modes-ps5-pro",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-16T11:23:40.000Z",
-      "image": "https://assetsio.gnwcdn.com/until-dawn-2-screen-chicken-1.jpeg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Until Dawn 2, the sequel to 2015's Until Dawn, is only going to run at 30fps, it seems - on both PlayStation 5 and PS5 Pro . The game's PlayStation Store page…",
+      "id": "4a786d6cf3d2eb7b",
+      "title": "The Long Dark 2's new fire system is a cut above most survival games, and I already adore it even though it's going to get me killed",
+      "link": "https://www.rockpapershotgun.com/the-long-dark-2s-new-fire-system-is-a-cut-above-most-survival-games-and-i-already-adore-it-even-though-its-going-to-get-me-killed",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-17T12:30:00.000Z",
+      "image": "https://assetsio.gnwcdn.com/Screenshot-2026-12-17-114459.png?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "The Long Dark developers Hinterland have released the first chunky in-game footage of their survival sim sequel, Blackfrost: The Long Dark 2. Echoing the…",
       "platforms": [
-        "PlayStation"
+        "PC"
       ],
-      "topicKey": "ps5-pro",
-      "coverageCount": 2,
+      "topicKey": "ark-2",
+      "coverageCount": 1,
       "outlets": [
-        "Eurogamer",
-        "Push Square"
+        "Rock Paper Shotgun"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "0c8ad94ec06d99f4",
+      "title": "Nothing in 2026 reignited my appreciation for play like the train acrobatics of Denshattack",
+      "link": "https://www.rockpapershotgun.com/nothing-in-2026-reignited-my-appreciation-for-play-like-the-train-acrobatics-of-denshattack",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-17T12:00:10.000Z",
+      "image": "https://assetsio.gnwcdn.com/Denshattack-Advent-Calendar-2026.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "This next door slides open sideways, perfectly timed to the second and with a strangely keen, almost affectionate sense of mechanical fidelity. Truly, this is…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "topicKey": "2026-appreciation-my-nothing-play-reignited",
+      "coverageCount": 1,
+      "outlets": [
+        "Rock Paper Shotgun"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "3c8eadfc651abe0f",
+      "title": "Free Play Days: Try These Xbox Games For Free (December 17-20)",
+      "link": "https://www.purexbox.com/news/2026/12/free-play-days-try-these-xbox-games-for-free-december-17-20",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-17T12:00:00.000Z",
+      "image": "https://images.purexbox.com/0284c58a226e1/large.jpg",
+      "summary": "Download and try these games for free this weekend. Welcome back to your Thursday roundup of Xbox Free Play Days titles! Well, well, well, it looks like a…",
+      "platforms": [
+        "Xbox"
+      ],
+      "topicKey": "days-december-free-play-try-xbox",
+      "coverageCount": 1,
+      "outlets": [
+        "Pure Xbox"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "7961a4ecb43baf44",
+      "title": "The 11 biggest games industry stories of 2026 | Year in Review",
+      "link": "https://www.gamesindustry.biz/the-11-biggest-games-industry-stories-of-2026-year-in-review",
+      "source": "GamesIndustry.biz",
+      "publishedAt": "2026-12-17T11:54:00.000Z",
+      "image": "https://assetsio.gnwcdn.com/collage_1ZV5UQH.png?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "GamesIndustry.biz looks back over an eventful 2026, which saw continued cutbacks at some of the world's biggest game companies, set against the blossoming of…",
+      "platforms": [],
+      "topicKey": "11-2026-biggest-industry-stories-year",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesIndustry.biz"
+      ],
+      "topics": [
+        "reviews",
+        "industry-developers"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "9f240ebc2b8f4758",
+      "title": "WoW: Forever's Permadeath Mode Gets a Release Date",
+      "link": "https://www.polygon.com/wow-forever-hardcore-release-date/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-17T11:32:24.000Z",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/wow_forever_forsaken_paladin_launchart.png",
+      "summary": "Blizzard announced that World of Warcraft: Forever's Hardcore Ruleset will go live in February",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "date-forevers-mode-permadeath-release-wow",
+      "coverageCount": 1,
+      "outlets": [
+        "Polygon"
+      ],
+      "topics": [
+        "upcoming-releases",
+        "announcements"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "af72f8cee64e3d06",
+      "title": "Over 160 devs at Hardspace: Shipbreaker makers Blackbird Interactive unionise to \"solidify and protect\" the studio's \"employee first ideals\"",
+      "link": "https://www.rockpapershotgun.com/over-160-devs-at-hardspace-shipbreaker-makers-blackbird-interactive-unionise-to-solidify-and-protect-the-studios-employee-first-ideals",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-17T11:31:20.000Z",
+      "image": "https://assetsio.gnwcdn.com/hardspace-shipbreaker-blackbird-take-full-ownership-01.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "More than 160 workers at Hardspace: Shipbreaker studio Blackbird Interactive have unionised with the CWA (Communications Workers of America) Canada, in a move…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "160-blackbird-devs-hardspace-makers-shipbreaker",
+      "coverageCount": 1,
+      "outlets": [
+        "Rock Paper Shotgun"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "31b5aeef44eac6f1",
+      "title": "Clair Obscur: Expedition 33 devs' next RPG goes \"to the moon,\" fans theorize after The Game Awards",
+      "link": "https://www.gamesradar.com/games/rpg/clair-obscur-expedition-33-devs-next-rpg-will-take-us-to-the-moon-fans-theorize-after-yet-another-lunar-reference-at-the-game-awards-from-sandfall/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-17T11:30:17.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/2gUrTiLK3Q2X63EWeTgPpA-1920-80.jpg",
+      "summary": "Could it be a sequel or something entirely new?",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "clair-obscur-expedition-33",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "events"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "178d0a440a7f5b0a",
+      "title": "GameMaker announces layoffs to provide a \"more sustainable future\" for its cross-platform engine",
+      "link": "https://www.gamesindustry.biz/gamemaker-announces-layoffs-to-provide-a-more-sustainable-future-for-its-cross-platform-engine",
+      "source": "GamesIndustry.biz",
+      "publishedAt": "2026-12-17T11:21:50.000Z",
+      "image": "https://assetsio.gnwcdn.com/capsule_616x353-(1).jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "Cross-platform game engine GameMaker has announced changes to its business model, resulting in an unspecified number of layoffs.",
+      "platforms": [],
+      "topicKey": "cross-future-gamemaker-layoffs-provide-sustainable",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesIndustry.biz"
+      ],
+      "topics": [
+        "announcements",
+        "industry-developers"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "7979a31710f89050",
+      "title": "All Sea of Sorrow DLC bosses in Silksong",
+      "link": "https://www.gamesradar.com/games/action/hollow-knight-silksong-sea-of-sorrow-bosses/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-17T11:16:04.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/CRCjiyCnktJF8ik6ozECr6-1920-80.jpg",
+      "summary": "All the boss fights in the Sea of Sorrow DLC for Silksong are laid out here.",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "topicKey": "hollow-knight-silksong",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "updates-patches"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "d94324711d138718",
+      "title": "The Lord of the Rings Is Coming to Fortnite, According to Leaks",
+      "link": "https://www.polygon.com/fortnite-the-lord-of-the-rings-lotr-collab-leak/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-17T11:08:45.000Z",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/image-4.png",
+      "summary": "Epic Games could bring Lord of the Rings, one of the most beloved fantasy worlds, to Fortnite this Winterfest.",
+      "platforms": [],
+      "topicKey": "fortnite",
+      "coverageCount": 1,
+      "outlets": [
+        "Polygon"
+      ],
+      "topics": [
+        "esports",
+        "upcoming-releases"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "44038aa16db54481",
+      "title": "11 Xbox Games Are Releasing Today, Plus The Final Additions To Xbox Game Pass in 2026 (December 17)",
+      "link": "https://www.purexbox.com/news/2026/12/11-xbox-games-are-releasing-today-plus-the-final-additions-to-xbox-game-pass-in-2026-december-17",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-17T11:01:00.000Z",
+      "image": "https://images.purexbox.com/3bfc6eec7517a/large.jpg",
+      "summary": "Microsoft also adds Six DLCs to Xbox Game Pass. Welcome back to your daily roundup of all new games releasing on Xbox! Today we've got a whole host of Xbox…",
+      "platforms": [
+        "Xbox"
+      ],
+      "topicKey": "11-final-plus-releasing-today-xbox",
+      "coverageCount": 1,
+      "outlets": [
+        "Pure Xbox"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "9b30617365a6fb9e",
+      "title": "New indie FPS Standard Procedures combines the grit of Rainbow Six with the physics-driven silliness of Big Walk",
+      "link": "https://www.rockpapershotgun.com/new-indie-fps-standard-procedures-combines-the-grit-of-rainbow-six-with-the-physics-driven-silliness-of-big-walk",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-17T11:00:00.000Z",
+      "image": "https://assetsio.gnwcdn.com/standard-procedures.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "I remember the first time I realised I could dual-wield claw hammers in Standard Procedures. \"HOO BOY,\" I bellowed, extending my fists and swinging them in…",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "combines-fps-grit-indie-procedures-standard",
+      "coverageCount": 1,
+      "outlets": [
+        "Rock Paper Shotgun"
+      ],
+      "topics": [
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "63c497a6552eb8d4",
+      "title": "World of Warcraft: Forever's raids have been made significantly easier after the vast majority of players couldn't handle them",
+      "link": "https://www.eurogamer.net/world-of-warcraft-forever-raids-nerfed",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-17T10:38:40.000Z",
+      "image": "https://assetsio.gnwcdn.com/world-of-warcraft-forever-dwarf-shaman-jpg.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "World of Warcraft: Forever's developers have introduced widespread nerfs across its new raids: the Barrow Deeps and Hyjal Summit. All bosses have had their…",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "world-of-war-craft",
+      "coverageCount": 1,
+      "outlets": [
+        "Eurogamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "d107de912c05e059",
+      "title": "The Next Two 'Trails' Remakes Have Been Announced",
+      "link": "https://www.nintendolife.com/news/2026/12/the-next-two-trails-remakes-have-been-announced",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-17T10:15:00.000Z",
+      "image": "https://images.nintendolife.com/6d3dbaecebae9/large.jpg",
+      "summary": "Falcom punch. At its recent shareholder meeting, Falcom president Toshihiro Kondo confirmed that the studio's 'Trails' remake series is being treated to…",
+      "platforms": [],
+      "topicKey": "next-remakes-trails-two",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Life"
+      ],
+      "topics": [
+        "announcements",
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "eb9f5a6b80b5d8f5",
+      "title": "Vampire Survivors announces Final Update that's not actually its final update because it's going to keep getting new stuff throughout 2027",
+      "link": "https://www.eurogamer.net/vampire-survivors-final-update-expansion-details",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-17T09:48:30.000Z",
+      "image": "https://assetsio.gnwcdn.com/vampire-survivors-final-update-trailer-grab-2.jpeg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "Vampire Survivors is embarking on the path to end its years of support, starting with one final expansion called Final Update. This is actually not the last…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch",
+        "Mobile"
+      ],
+      "topicKey": "actually-because-final-survivors-thats-vampire",
+      "coverageCount": 1,
+      "outlets": [
+        "Eurogamer"
+      ],
+      "topics": [
+        "updates-patches",
+        "announcements"
+      ],
+      "platformGroups": [
+        "pc",
+        "console",
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "d3fd222350d3a17b",
+      "title": "Nintendo Download – December 17, 2026 (Europe)",
+      "link": "https://nintendoeverything.com/nintendo-download-december-17-2026-europe/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-17T09:44:29.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/RollerCoaster-Tycoon-3-Complete-Edition-Sw-2.jpg",
+      "summary": "The latest European Nintendo Downloads for the week of December 17, 2026 are as follows: Switch 2 Retail Stardust: Wish of Witch Switch 2 Download Aeterna…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "17-2026-december-download-europe-nintendo",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Everything"
       ],
       "topics": [
         "gaming-tech"
       ],
       "platformGroups": [
         "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "a126f7a58e4ffbf1",
+      "title": "Halo Studios head Pierre Hintze departs, exec producer Damon Conn and director of operations Angela Hession appointed as co-heads",
+      "link": "https://www.gamesindustry.biz/pierre-hintze-exits-halo-studios-exec-producer-damon-conn-and-director-of-operations-angela-hession-appointed-as-co-heads",
+      "source": "GamesIndustry.biz",
+      "publishedAt": "2026-12-17T09:41:30.000Z",
+      "image": "https://assetsio.gnwcdn.com/Halo-Studios-Logo.png?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "Pierre Hintze is stepping down as head of Halo Studios , with executive producer Damon Conn and director of operations Angela Hession appointed as co-heads.",
+      "platforms": [
+        "Xbox"
+      ],
+      "topicKey": "departs-halo-head-hintze-pierre-studios",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesIndustry.biz"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "839e60a6b770e731",
+      "title": "5 new mobile games to try this week - December 17th, 2026",
+      "link": "https://www.pocketgamer.com/new-weekly-mobile-games/december-17th-2026/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-17T09:00:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-33822-1796799582/games-of-the-week-dec-17-2026.jpg",
+      "summary": "Who doesn't love new games? We certainly do - there's just something about the exhilaration of a new title you can't wait to dive into, as the loading screen…",
+      "platforms": [
+        "Mobile"
+      ],
+      "topicKey": "17th-2026-december-mobile-try-week",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "4307e61de9d3f05c",
+      "title": "Daily free Monopoly Go dice links (December 2026)",
+      "link": "https://www.pocketgamer.com/monopoly-go/free-dice/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-17T07:55:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-35270-1681285191/monopoly-go-ios-android-launch-cover.jpg",
+      "summary": "To quickly upgrade your board and collect tons of money, it's safe to say you need A LOT of dice. We are updating a list of free dice links for Monopoly Go…",
+      "platforms": [],
+      "topicKey": "daily-dice-free-go-links-monopoly",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "7e15e1631b26eca2",
+      "title": "Gungrave G.O.R.E: Blood Heat launches March 25, 2027",
+      "link": "https://www.gematsu.com/2026/12/gungrave-gore-blood-heat-launches-march-25-2027",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-17T07:11:14.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Gungrave-GORE-Date_12-17-26.jpg",
+      "summary": "Gungrave G.O.R.E: Blood Heat, the fully rebuilt version of Gungrave G.O.R.E, will launch for PlayStation …",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "25-blood-gungrave-heat-launches-march",
+      "coverageCount": 1,
+      "outlets": [
+        "Gematsu"
+      ],
+      "topics": [
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "f08f81245846cb8c",
+      "title": "Bingo Blitz free credits daily links (December 2026)",
+      "link": "https://www.pocketgamer.com/bingo-blitz/free-credits/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-17T07:01:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/ra-96137-1701168380/bingoblitz-artwork.jpg",
+      "summary": "There's a reason the simple and engaging game of Bingo has remained so popular throughout the years. This extends to mobile and other platforms, with the…",
+      "platforms": [],
+      "topicKey": "bingo-blitz-credits-daily-free-links",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "a21056e38e7db35c",
+      "title": "Solitaire Grand Harvest free coins - daily links (December 2026)",
+      "link": "https://www.pocketgamer.com/solitaire-grand-harvest/free-coins/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-17T06:48:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-36520-1720187095/solitaire-grand-harvest-in-game-screenshot.jpg",
+      "summary": "Do you want the latest free gifts, including free Coins in Solitaire Grand Harvest? I know firsthand how difficult it is to get your hands on some Coins…",
+      "platforms": [],
+      "topicKey": "coins-daily-free-grand-harvest-solitaire",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "6d0c08f0132934dd",
+      "title": "Today's Coin Master free spins & coins links (December 2026)",
+      "link": "https://www.pocketgamer.com/coin-master/free-spins/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-17T06:30:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-31930-1611427130/coin%20master%20ios%20android%20free%20spins.jpg",
+      "summary": "December 17th, 2026 - Updated links, added new ones With a player base of millions, this is a game that doesn't shy away from giving out free rewards! With…",
+      "platforms": [],
+      "topicKey": "coin-coins-free-master-spins-todays",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "c0f87c40494de7a5",
+      "title": "Your Switch 'Year In Review' For 2026 Will Arrive Next Month",
+      "link": "https://www.nintendolife.com/news/2026/12/your-switch-year-in-review-for-2026-will-arrive-next-month",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-17T05:45:00.000Z",
+      "image": "https://images.nintendolife.com/3e61520fcef36/large.jpg",
+      "summary": "\"Ready to relive your gaming year?\". If you're eager to see the amount of time you've played your Switch 1 & 2 this year, Nintendo has now shared an update…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "2026-arrive-next-review-switch-year",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Life"
+      ],
+      "topics": [
+        "updates-patches",
+        "reviews"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "9da853f93840309c",
+      "title": "One Piece Bounty Rush tier list - Ranking every character",
+      "link": "https://www.pocketgamer.com/one-piece-bounty-rush/tier-list/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-17T05:02:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/ra-95209-1691582583/pg-one-piece-bounty-rush-tier-list-header.jpg",
+      "summary": "Updated on December 17th, 2026 - Version: 95100 - Latest Additions: Holy Knight St. Gunko, The Pirate King's Left Arm Scopper Gaban With millions of fans…",
+      "platforms": [],
+      "topicKey": "bounty-list-one-piece-rush-tier",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
       ],
       "stale": false
     },
@@ -442,6 +986,69 @@
       ],
       "topics": [
         "announcements"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "924d08d9fcff06e7",
+      "title": "Trails beyond the Horizon 2 Plus Sky 3rd, Zero, and Azure Remakes Announced in Massive Moment for JRPG Series",
+      "link": "https://www.pushsquare.com/news/2026/12/trails-beyond-the-horizon-2-plus-sky-3rd-zero-and-azure-remakes-announced-in-massive-moment-for-jrpg-series",
+      "source": "Push Square",
+      "publishedAt": "2026-12-17T12:00:00.000Z",
+      "image": null,
+      "summary": "Falcom's on fire. Christmas has come early for Trails fans, as Falcom absolutely packed its annual shareholders meeting with big announcements. The developer…",
+      "platforms": [],
+      "topicKey": "3rd-beyond-horizon-plus-sky-trails",
+      "coverageCount": 1,
+      "outlets": [
+        "Push Square"
+      ],
+      "topics": [
+        "announcements",
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "437423d6d9c0c577",
+      "title": "Original Halo veteran joins Activision’s new Halo studio for franchise revival",
+      "link": "https://www.videogameschronicle.com/news/original-halo-veteran-joins-activisions-new-halo-studio-for-franchise-revival/",
+      "source": "VGC",
+      "publishedAt": "2026-12-17T11:50:30.000Z",
+      "image": null,
+      "summary": "Halo Studios has also seen a regime change",
+      "platforms": [],
+      "topicKey": "activisions-halo-joins-original-studio-veteran",
+      "coverageCount": 1,
+      "outlets": [
+        "VGC"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "a0ae079beb09a960",
+      "title": "NYT Connections Hints Today (#1285)—Answers for Thursday, December 17",
+      "link": "https://insider-gaming.com/nyt-connections-hints-solutions-december-17-1285/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-17T11:41:29.000Z",
+      "image": "https://insider-gaming.com/wp-content/uploads/2025/09/nyt-connections-today-answers.png",
+      "summary": "Welcome to another NYT Connections guide! In this handy walkthrough, you'll find the best NYT Connections hints, answers, and tips anywhere.",
+      "platforms": [],
+      "topicKey": "1285-answers-connections-hints-nyt-today",
+      "coverageCount": 1,
+      "outlets": [
+        "Insider Gaming"
+      ],
+      "topics": [
+        "news"
       ],
       "platformGroups": [],
       "stale": false
@@ -472,6 +1079,46 @@
         "pc",
         "console"
       ],
+      "stale": false
+    },
+    {
+      "id": "939d3e2483890bb6",
+      "title": "Tekken’s King gets a Nike sneaker collab with low-poly Air Max 1 trainers",
+      "link": "https://www.videogameschronicle.com/news/tekkens-king-gets-a-nike-sneaker-collab-with-low-poly-air-max-1-trainers/",
+      "source": "VGC",
+      "publishedAt": "2026-12-17T10:33:59.000Z",
+      "image": null,
+      "summary": "The Nike X King collection includes items themed to Tekken 3 and Tekken 8",
+      "platforms": [],
+      "topicKey": "collab-king-low-nike-sneaker-tekkens",
+      "coverageCount": 1,
+      "outlets": [
+        "VGC"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "9c9ac59eb187eae8",
+      "title": "Contexto Hints & Answer For December 17, 2026",
+      "link": "https://insider-gaming.com/contexto-hints-answer-for-december-17-2026/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-17T10:22:11.000Z",
+      "image": "https://insider-gaming.com/wp-content/uploads/2026/12/Contexto-Dec.-17.jpg",
+      "summary": "Are you stuck trying to guess today’s Contexto answer? Get today’s hints and full answer for December 17, 2026.",
+      "platforms": [],
+      "topicKey": "17-2026-answer-contexto-december-hints",
+      "coverageCount": 1,
+      "outlets": [
+        "Insider Gaming"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
       "stale": false
     },
     {
@@ -543,633 +1190,6 @@
       "platformGroups": [
         "console"
       ],
-      "stale": false
-    },
-    {
-      "id": "59ae2bfceeda248e",
-      "title": "Mega Man: Dual Override Sees The Return Of Eight Robot Masters",
-      "link": "https://www.nintendolife.com/news/2026/12/mega-man-dual-override-sees-the-return-of-eight-robot-masters",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-17T00:55:00.000Z",
-      "image": "https://images.nintendolife.com/fcd0f4a942a32/large.jpg",
-      "summary": "Can you predict the remaining six? Alongside the new Robot Masters in Mega Man: Dual Override , eight Robot Masters from past entries in the series will also…",
-      "platforms": [],
-      "topicKey": "dual-man-mega-override-return-sees",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Life"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "5001126698ec3c7c",
-      "title": "These $12 Roller Blade Style Caster Wheels Are a Big Upgrade For Your Gaming Chair",
-      "link": "https://www.ign.com/articles/roller-blade-style-gaming-chair-caster-wheels-deal-december-2026",
-      "source": "IGN",
-      "publishedAt": "2026-12-17T00:35:00.000Z",
-      "image": "https://assets-prd.ignimgs.com/2026/12/16/ollvancasters-1797461924293.jpg",
-      "summary": "Easy and affordable drop-in solution for your Secretlab, Razerm Herman Miller, Steelcase, and more",
-      "platforms": [],
-      "topicKey": "12-blade-caster-roller-style-wheels",
-      "coverageCount": 1,
-      "outlets": [
-        "IGN"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "3a34e333e347911b",
-      "title": "Blood of Dawnwalker director says it's crucial \"to not go too much into the darkness\"",
-      "link": "https://www.gamesradar.com/games/rpg/blood-of-dawnwalker-director-says-the-key-to-making-vampire-games-that-dont-suck-is-to-not-go-too-much-into-the-darkness-many-players-are-afraid-of-the-horrors/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-17T00:11:47.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/H247pQoc3FW6iDNZASGXKR-1920-80.jpg",
-      "summary": "\"To find the balance between it [is] the key to success here\"",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "blood-crucial-dawnwalker-director-go-much",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "updates-patches"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "797ad15807e27928",
-      "title": "The $1,399 MSI Claw 8 EX AI+ Intel Arc G3 Extreme Is the Most Powerful Handheld Gaming PC You Can Get",
-      "link": "https://www.ign.com/articles/msi-claw-8-ex-ai-intel-arc-g3-extreme-handheld-gaming-pc-december-2026",
-      "source": "IGN",
-      "publishedAt": "2026-12-16T23:35:00.000Z",
-      "image": "https://assets-prd.ignimgs.com/2026/12/16/msiclaw8blue-1797460548829.jpg",
-      "summary": "Intel's new Arc G3 Extreme APU is noticeablly better at gaming than AMD's Ryzen Z2 Extreme.",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "399-ai-claw-ex-intel-msi",
-      "coverageCount": 1,
-      "outlets": [
-        "IGN"
-      ],
-      "topics": [
-        "gaming-tech"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "18221a3803a46ece",
-      "title": "Veteran Halo cinematic director returns to lead the FPS franchise's story",
-      "link": "https://www.gamesradar.com/games/halo/veteran-halo-cinematic-director-returns-to-lead-the-fps-franchises-story-these-characters-are-dear-to-my-heart-and-i-know-they-still-have-stories-to-tell/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-16T23:01:28.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/hV5dV5UVveC42GyPXAFYK6-1920-80.jpg",
-      "summary": "CJ Cowan hasn't finished with the fight just yet",
-      "platforms": [],
-      "topicKey": "cinematic-director-halo-lead-returns-veteran",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "gaming-tech"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "af21f96306aea5c2",
-      "title": "Classic Halo Lead Is Now Helping Build Activision’s New Halo",
-      "link": "https://kotaku.com/classic-halo-lead-is-now-helping-build-activisions-new-halo-2001010042",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-16T23:00:36.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/06/Halo-Campaign-Evolved-official-artwork-Xbox.jpg",
-      "summary": "Meanwhile what remains of Halo Studios now has two new leaders as boss Pierre Hintze exits",
-      "platforms": [
-        "Xbox"
-      ],
-      "topicKey": "activisions-build-classic-halo-helping-lead",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "e9e3775cac88eef4",
-      "title": "Halo Studios Boss Pierre Hintze Exits Developer Amid Franchise Shake-Ups",
-      "link": "https://www.ign.com/articles/halo-studios-boss-pierre-hintze-exits-developer-amidst-franchise-shake-ups",
-      "source": "IGN",
-      "publishedAt": "2026-12-16T22:28:07.000Z",
-      "image": "https://assets-prd.ignimgs.com/2026/09/25/halooo-1790360640056.jpeg",
-      "summary": "Halo Studios boss Pierre Hintze has exited the company following big changes for the franchise.",
-      "platforms": [],
-      "topicKey": "boss-exits-halo-hintze-pierre-studios",
-      "coverageCount": 1,
-      "outlets": [
-        "IGN"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "6d721de0fa0856ae",
-      "title": "Activision's new Halo studio brings back an old Halo veteran to help 'shape the next Halo game'",
-      "link": "https://www.pcgamer.com/games/halo/activisions-new-halo-studio-brings-back-an-old-halo-veteran-to-help-shape-the-next-halo-game/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-16T22:24:36.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/SLGMFExnW498xQC6pKYE6L-1920-80.jpg",
-      "summary": "CJ Cowan worked on several early Halo games, and also held a key narrative role on Destiny and The Taken King.",
-      "platforms": [],
-      "topicKey": "activisions-back-brings-halo-old-studio",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "312a21fc9ae759db",
-      "title": "Mega Man: Dual Override launches April 23, 2027",
-      "link": "https://www.gematsu.com/2026/12/mega-man-dual-override-launches-april-23-2027",
-      "source": "Gematsu",
-      "publishedAt": "2026-12-16T22:11:50.000Z",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/MM-Dual-Override-Date_12-16-26.jpg",
-      "summary": "Mega Man: Dual Override will launch for PlayStation 5, Xbox Series, Switch 2, PlayStation 4, …",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch"
-      ],
-      "topicKey": "april-dual-launches-man-mega-override",
-      "coverageCount": 1,
-      "outlets": [
-        "Gematsu"
-      ],
-      "topics": [
-        "upcoming-releases",
-        "gaming-tech"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "a88095b641a583e0",
-      "title": "Silent Hill: Townfall's Jon McKellan on nailing 'that town' in a whole new way and painting the familiar \"in a different light\"",
-      "link": "https://www.gamesradar.com/games/silent-hill/silent-hill-townfalls-jon-mckellan-on-nailing-that-town-in-a-whole-new-way-and-painting-the-familiar-in-a-different-light/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-16T21:00:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/rAMvL9bdo5ZueahMPXoUE-1920-80.jpg",
-      "summary": "Year in Review 2026 | Townfall's writer/director discusses creating a new Silent Hill in more ways than one",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "silent-hill",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "reviews"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "328639d70f916271",
-      "title": "As Bungie tries to get Marathon back on track, the FPS is getting a Free Starter Edition",
-      "link": "https://www.gamesradar.com/games/fps/as-bungie-tries-to-get-marathon-back-on-track-the-fps-is-getting-a-free-starter-edition/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-16T20:51:08.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/LD3DZJn82A5UB7X8YAtTpf-1920-80.jpg",
-      "summary": "Marathon F2P is coming in March alongside its Evolved update",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "back-bungie-fps-marathon-track-tries",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "updates-patches",
-        "gaming-tech"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "9da464c9e750d912",
-      "title": "EU state aid rules now cover games, letting member states fund studios without Commission sign-off",
-      "link": "https://www.gamesindustry.biz/eu-state-aid-rules-now-cover-games-letting-member-states-fund-studios-without-commission-sign-off",
-      "source": "GamesIndustry.biz",
-      "publishedAt": "2026-12-16T20:48:20.000Z",
-      "image": "https://assetsio.gnwcdn.com/alexandre-lallemand-Pcs3mOL14Sk-unsplash.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "The European Commission has adopted new state aid rules that explicitly cover games for the first time, allowing EU member states to fund game development…",
-      "platforms": [],
-      "topicKey": "aid-cover-eu-letting-rules-state",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesIndustry.biz"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "05b6a702ea8ff59e",
-      "title": "The SteelSeries Arctis Gamebuds (Gaming Earbuds) Drops to the Lowest Price Ever",
-      "link": "https://www.ign.com/articles/steelseries-arctis-gamebuds-earbuds-deal-december-2026",
-      "source": "IGN",
-      "publishedAt": "2026-12-16T20:35:00.000Z",
-      "image": "https://assets-prd.ignimgs.com/2026/12/08/steelseriesarctisgamebuds-1796752989992.jpg",
-      "summary": "An excellent gift idea for a PS5, Xbox, or PC gamer who benefits from 360-degree spatial audio.",
-      "platforms": [],
-      "topicKey": "arctis-drops-earbuds-gamebuds-lowest-steelseries",
-      "coverageCount": 1,
-      "outlets": [
-        "IGN"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "6a470ebecf0ea710",
-      "title": "Halo 2 And 3 Veteran Returns To Franchise For Next Game As Halo Studios Boss Leaves",
-      "link": "https://www.gamespot.com/articles/halo-2-and-3-veteran-returns-to-franchise-for-next-game-as-halo-studios-boss-leaves/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-16T19:37:25.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/HaloGame.png?w=300",
-      "summary": "Following the announcement that Activision had brought on Methodical Games to make the next Halo game , it's now been confirmed that CJ Cowan, a Bungie…",
-      "platforms": [],
-      "topicKey": "franchise-halo-next-returns-studios-veteran",
-      "coverageCount": 1,
-      "outlets": [
-        "GameSpot"
-      ],
-      "topics": [
-        "announcements"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "fcfdef4f86556190",
-      "title": "One Video Game Console Actually Got A Price Cut In 2026",
-      "link": "https://kotaku.com/one-video-game-console-actually-got-a-price-cut-in-2026-2001009961",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-16T19:00:58.000Z",
-      "image": "https://kotaku.com/app/uploads/2024/06/81e3a4a3673632ea4eafff816d408f21-1280x720.jpg",
-      "summary": "The Playdate is finishing the year cheaper than it started",
-      "platforms": [],
-      "topicKey": "actually-console-cut-one-price-video",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "gaming-tech"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "9960511cc4312d69",
-      "title": "The Playdate is being restocked, relaunched and, unlike most hardware, reducing its price, while getting eight new games in 'Season Zero'",
-      "link": "https://www.rockpapershotgun.com/the-playdate-is-being-restocked-relaunched-and-unlike-most-hardware-reducing-its-price-while-getting-eight-new-games-in-season-zero",
-      "source": "Rock Paper Shotgun",
-      "publishedAt": "2026-12-16T19:00:00.000Z",
-      "image": "https://assetsio.gnwcdn.com/Playdate_UFCmPqb.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "I can't believe that I just wrote that the price of a piece of tech has lowered, but it's the truth. Crank-featuring handheld console Playdate creators Panic…",
-      "platforms": [],
-      "topicKey": "hardware-playdate-reducing-relaunched-restocked-unlike",
-      "coverageCount": 1,
-      "outlets": [
-        "Rock Paper Shotgun"
-      ],
-      "topics": [
-        "gaming-tech"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "e71df40796725ca7",
-      "title": "Marathon's Free Starter Edition launches next year and gives players an \"easy entry point,\" Bungie reveals",
-      "link": "https://www.eurogamer.net/marathon-free-starter-edition-reveal",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-16T18:56:30.000Z",
-      "image": "https://assetsio.gnwcdn.com/Marathon_N0UraGO.png?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Bungie has just announced Marathon's Free Starter Edition, which is an easy way for newcomers to dip their toes into the game. As Bungie tries to give its…",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "edition-free-launches-marathons-next-starter",
-      "coverageCount": 1,
-      "outlets": [
-        "Eurogamer"
-      ],
-      "topics": [
-        "upcoming-releases",
-        "announcements"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "2e45e27497f91d3e",
-      "title": "DokeV looks like Pixar's Grand Theft Auto in new gameplay trailer",
-      "link": "https://www.gamesradar.com/games/open-world/dokev-looks-like-pixars-grand-theft-auto-in-new-gameplay-trailer-but-im-starting-to-wonder-where-the-pokemon-influences-have-gone/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-16T18:47:11.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/eRVXHnmsss8nDJQdSUmgv4-1920-80.jpg",
-      "summary": "The \"creature-collecting open-world action-adventure game\" finally has some fresh footage to show",
-      "platforms": [],
-      "topicKey": "dokev-grand-like-looks-pixars-theft",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "announcements"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "2eaa97ffe992dab2",
-      "title": "The State Of PlayStation 5 In 2026",
-      "link": "https://kotaku.com/playstation-5-plus-2026-games-physical-discs-wolverine-2001009956",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-16T18:30:32.000Z",
-      "image": "https://kotaku.com/app/uploads/2020/12/rhgl4at4vj2ppqwqhbix-1280x720.jpg",
-      "summary": "Sony’s 2026 brought one of PlayStation’s biggest controversies, and yet, the train won’t stop",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "playstation-5",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "c235cee4153216de",
-      "title": "Big Walk's Jake Strasser on the making of PC Gamer's 2026 GOTY",
-      "link": "https://www.pcgamer.com/games/puzzle/big-walks-jake-strasser-on-the-making-of-pc-gamers-2026-goty/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-16T18:28:38.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/QHe3USurQBcto4JbZK8BUJ-1920-80.jpg",
-      "summary": "In which we learn the origin of the 'nubbins,' and a little bit about House House's plans for the future.",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "big-jake-making-pc-strasser-walks",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "c7d9e520e145c11f",
-      "title": "Pragmata has sold over 3 million copies so far, continuing Capcom's generational hot streak",
-      "link": "https://www.eurogamer.net/pragmata-sold-over-3-million-capcom",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-16T18:27:00.000Z",
-      "image": "https://assetsio.gnwcdn.com/20260528120351-01KSQ41K7ZKNVSKWSAHS6ZYS3X.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Capcom's generational hot streak reached a boiling point this year. Case in point, the publisher today announced that its action-adventure game Pragmata has…",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch"
-      ],
-      "topicKey": "continuing-copies-far-million-pragmata-sold",
-      "coverageCount": 1,
-      "outlets": [
-        "Eurogamer"
-      ],
-      "topics": [
-        "announcements",
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "7f7f09a0915655b6",
-      "title": "Castlevania: Belmont’s Curse 1.1.5 update out now, patch notes",
-      "link": "https://nintendoeverything.com/castlevania-belmonts-curse-1-1-5-update-out-now-patch-notes/",
-      "source": "Nintendo Everything",
-      "publishedAt": "2026-12-16T18:15:17.000Z",
-      "image": "https://nintendoeverything.com/wp-content/uploads/castlevania-4.jpg",
-      "summary": "Konami has just released a version 1.1.5 update for Castlevania: Belmont’s Curse on Nintendo Switch. In addition to several bug fixes, the update’s highlights…",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "belmonts-castlevania-curse-notes-patch",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Everything"
-      ],
-      "topics": [
-        "updates-patches",
-        "upcoming-releases"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "c221eeb68c0f1b70",
-      "title": "Review: 8BitDo GC Bluetooth Gamepad For Switch 1 & 2 - A Faithful Recreation With Some Annoying Quirks",
-      "link": "https://www.nintendolife.com/reviews/8bitdo-gc-bluetooth-gamepad-for-switch-1-and-2-a-faithful-recreation-with-some-annoying-quirks",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-16T18:00:00.000Z",
-      "image": "https://images.nintendolife.com/b21f17d967894/large.jpg",
-      "summary": "Dual functionality. After Nintendo released its official wireless GameCube pad for NSO, it seemed only a matter of time until third parties started to launch…",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "8bitdo-bluetooth-gamepad-gc-review-switch",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Life"
-      ],
-      "topics": [
-        "reviews"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "e447168a2e53dc9d",
-      "title": "Clash Royale set to reward players for tracking down AI bots with in-game rewards",
-      "link": "https://www.pocketgamer.com/clash-royale/snitch-to-get-rich-program/",
-      "source": "Pocket Gamer",
-      "publishedAt": "2026-12-16T17:40:00.000Z",
-      "image": "https://media.pocketgamer.com/artwork/na-26919-1797441957/clash-royale-snitch-keyart.jpg",
-      "summary": "In virtually every multiplayer game, bots are a problem. They upset the balance, take the attention away from regular players and are just a headache for…",
-      "platforms": [],
-      "topicKey": "clash-players-reward-royale-set-tracking",
-      "coverageCount": 1,
-      "outlets": [
-        "Pocket Gamer"
-      ],
-      "topics": [
-        "updates-patches"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "0f5f12b5b3601719",
-      "title": "More than 160 Blackbird Interactive workers unionize with CWA Canada",
-      "link": "https://www.gamesindustry.biz/more-than-160-blackbird-interactive-workers-unionize-with-cwa-canada",
-      "source": "GamesIndustry.biz",
-      "publishedAt": "2026-12-16T17:37:10.000Z",
-      "image": "https://assetsio.gnwcdn.com/blackbird.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "More than 160 workers at Hardspace: Shipbreaker developer Blackbird Interactive have unionized with CWA Canada.",
-      "platforms": [],
-      "topicKey": "160-blackbird-cwa-interactive-unionize-workers",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesIndustry.biz"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "8d30c42cf554d0f1",
-      "title": "Star Citizen spinoff Squadron 42 and its budget-inflating cast of famous faces finally has a release date, almost a decade and a half after it was first announced",
-      "link": "https://www.rockpapershotgun.com/star-citizen-spinoff-squadron-42-and-its-budget-inflating-cast-of-famous-faces-finally-has-a-release-date-almost-a-decade-and-a-half-after-it-was-first-announced",
-      "source": "Rock Paper Shotgun",
-      "publishedAt": "2026-12-16T17:30:00.000Z",
-      "image": "https://assetsio.gnwcdn.com/squadron-42_BFBpAcF.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Well, well, well would you look at that. Almost 15 years on after it was first announced, too many delays to count, and three years on after being confirmed…",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "42-budget-citizen-spinoff-squadron-star",
-      "coverageCount": 1,
-      "outlets": [
-        "Rock Paper Shotgun"
-      ],
-      "topics": [
-        "upcoming-releases",
-        "announcements"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "074365914fa702c3",
-      "title": "Saros star Rahul Kohli says harassment of minorities and women may stop him taking more game roles",
-      "link": "https://www.gamesindustry.biz/saros-star-rahul-kohli-says-harassment-of-minorities-and-women-may-stop-him-taking-more-game-roles",
-      "source": "GamesIndustry.biz",
-      "publishedAt": "2026-12-16T17:17:00.000Z",
-      "image": "https://assetsio.gnwcdn.com/29617d8e70b24ffa3f63508187fcc886f6696a69b413cdc5-3599938943.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Saros star Rahul Kohli has said harassment from parts of the gaming community could stop him taking on further video game roles.",
-      "platforms": [],
-      "topicKey": "harassment-kohli-minorities-rahul-saros-star",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesIndustry.biz"
-      ],
-      "topics": [
-        "industry-developers",
-        "community"
-      ],
-      "platformGroups": [],
       "stale": false
     }
   ]
