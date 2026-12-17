@@ -293,7 +293,7 @@
   color: var(--accent-hover);
 }
 
-.home-hero .home-hero-controls {
+.home-hero-wrap .home-hero-controls {
   position: absolute;
   right: 20px;
   bottom: 20px;
@@ -1241,7 +1241,7 @@ button.popular-game-card__link-btn {
     font-size: 15px;
   }
 
-  .home-hero .home-hero-controls {
+  .home-hero-wrap .home-hero-controls {
     position: static;
     display: flex;
     width: fit-content;
