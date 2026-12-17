@@ -13,6 +13,7 @@
     "fetch:epic": "node scripts/fetchEpicFreeGames.mjs",
     "fetch:snapshots": "node scripts/fetchDataSnapshots.mjs",
     "send:telegram-alerts": "node scripts/sendTelegramAlerts.mjs",
+    "send:telegram-alerts:dev": "node --env-file=.env.local scripts/sendTelegramAlerts.mjs --dev-only",
     "alerts:dry": "node scripts/telegramAlertsDryRun.mjs",
     "test:telegram": "node --env-file=.env.local scripts/test-telegram.mjs",
     "check:launch": "node scripts/checkLaunchReady.mjs"

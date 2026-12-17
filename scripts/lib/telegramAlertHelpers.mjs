@@ -784,3 +784,15 @@ export async function sendWithRetries({
     }
   }
 }
+
+export function selectBotTokenForUser(connection, { mainToken, devToken } = {}) {
+  const bot = connection?.telegram_bot === 'dev' ? 'dev' : 'main'
+  const token = bot === 'dev' ? (devToken || null) : (mainToken || null)
+  return { bot, token }
+}
+
+export function filterConnectionsForMode(connections, { devOnly = false } = {}) {
+  if (!Array.isArray(connections)) return []
+  if (!devOnly) return connections
+  return connections.filter((c) => c?.telegram_bot === 'dev')
+}

@@ -8,12 +8,14 @@ import {
   buildWindowsFromSnapshots,
   computeHoursLeft,
   createRateLimiter,
+  filterConnectionsForMode,
   hasAlreadySentAlert,
   isExpiredDeal,
   isOwnedTitle,
   normalizeOwnedTitle,
   resolveFreeGameWindowsWithFirstSeen,
   resolveWindowStart,
+  selectBotTokenForUser,
   sendPhotoOrText,
   sendWithRetries,
   shouldSendFreeGameForUser,
@@ -668,5 +670,49 @@ describe('telegramAlertHelpers', () => {
     assert.equal(res.status, 400)
     assert.equal(res.givenUp, true)
     assert.equal(inactiveChat, 'chat-400')
+  })
+
+  it('selects bot token per user without falling back from dev to main', () => {
+    assert.deepEqual(
+      selectBotTokenForUser(
+        { user_id: 'u1', telegram_bot: 'main' },
+        { mainToken: 'main-tok', devToken: 'dev-tok' }
+      ),
+      { bot: 'main', token: 'main-tok' }
+    )
+    assert.deepEqual(
+      selectBotTokenForUser(
+        { user_id: 'u2' },
+        { mainToken: 'main-tok', devToken: 'dev-tok' }
+      ),
+      { bot: 'main', token: 'main-tok' }
+    )
+    assert.deepEqual(
+      selectBotTokenForUser(
+        { user_id: 'u3', telegram_bot: 'dev' },
+        { mainToken: 'main-tok', devToken: 'dev-tok' }
+      ),
+      { bot: 'dev', token: 'dev-tok' }
+    )
+    assert.deepEqual(
+      selectBotTokenForUser(
+        { user_id: 'u3', telegram_bot: 'dev' },
+        { mainToken: 'main-tok', devToken: '' }
+      ),
+      { bot: 'dev', token: null }
+    )
+  })
+
+  it('filters connections to dev-only when --dev-only mode is enabled', () => {
+    const conns = [
+      { user_id: 'u1', telegram_bot: 'main' },
+      { user_id: 'u2', telegram_bot: 'dev' },
+      { user_id: 'u3' },
+    ]
+    assert.equal(filterConnectionsForMode(conns, { devOnly: false }).length, 3)
+    assert.deepEqual(
+      filterConnectionsForMode(conns, { devOnly: true }).map((c) => c.user_id),
+      ['u2']
+    )
   })
 })

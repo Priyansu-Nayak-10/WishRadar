@@ -1,13 +1,16 @@
 // @ts-nocheck
 import { createClient } from 'jsr:@supabase/supabase-js@2'
-import { processWebhookUpdate, verifyWebhookSecret } from './callbackHandler.mjs'
+import { processWebhookUpdate, resolveBotFromSecret } from './callbackHandler.mjs'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')
 const supabaseServiceKey =
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ||
   Deno.env.get('SUPABASE_SECRET_KEY')
 const telegramToken = Deno.env.get('TELEGRAM_BOT_TOKEN')
+const telegramDevToken = Deno.env.get('TELEGRAM_DEV_BOT_TOKEN')
 const webhookSecret = Deno.env.get('TELEGRAM_WEBHOOK_SECRET')
+const devWebhookSecret = Deno.env.get('TELEGRAM_DEV_WEBHOOK_SECRET')
+const adminChatId = Deno.env.get('ADMIN_TELEGRAM_CHAT_ID')
 
 const LINK_ATTEMPT_WINDOW_MS = 15 * 60 * 1000
 const MAX_LINK_ATTEMPTS = 8
@@ -30,17 +33,22 @@ function isLinkAttemptRateLimited(chatId: number, now = Date.now()) {
   return attempt.count > MAX_LINK_ATTEMPTS
 }
 
-async function telegram(method: string, body: Record<string, unknown>) {
-  if (!telegramToken) throw new Error('TELEGRAM_BOT_TOKEN is not configured')
+function createTelegramClient(bot: 'main' | 'dev') {
+  const token = bot === 'dev' ? telegramDevToken : telegramToken
+  const envName = bot === 'dev' ? 'TELEGRAM_DEV_BOT_TOKEN' : 'TELEGRAM_BOT_TOKEN'
 
-  const response = await fetch(`https://api.telegram.org/bot${telegramToken}/${method}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+  return async function telegram(method: string, body: Record<string, unknown>) {
+    if (!token) throw new Error(`${envName} is not configured`)
 
-  if (!response.ok) {
-    throw new Error(`Telegram ${method} failed (${response.status})`)
+    const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+
+    if (!response.ok) {
+      throw new Error(`Telegram ${method} failed (${response.status})`)
+    }
   }
 }
 
@@ -49,7 +57,12 @@ Deno.serve(async (request) => {
     return new Response('Method not allowed', { status: 405 })
   }
 
-  if (!verifyWebhookSecret(request.headers.get('X-Telegram-Bot-Api-Secret-Token'), webhookSecret)) {
+  const providedSecret = request.headers.get('X-Telegram-Bot-Api-Secret-Token')
+  const bot = resolveBotFromSecret(providedSecret, {
+    mainSecret: webhookSecret,
+    devSecret: devWebhookSecret,
+  })
+  if (!bot) {
     return new Response('Unauthorized', { status: 401 })
   }
 
@@ -73,22 +86,27 @@ Deno.serve(async (request) => {
     return new Response('Invalid JSON', { status: 400 })
   }
 
+  const telegram = createTelegramClient(bot)
+
   const outcome = await processWebhookUpdate({
-    providedSecret: request.headers.get('X-Telegram-Bot-Api-Secret-Token'),
-    expectedSecret: webhookSecret,
+    providedSecret,
+    mainSecret: webhookSecret,
+    devSecret: devWebhookSecret,
+    adminChatId,
     update,
     telegram,
-    consumeAction: async ({ token, chatId }) => {
+    consumeAction: async ({ token, chatId, bot: actionBot }) => {
       const { data, error } = await supabase.rpc('consume_telegram_alert_action', {
         p_token: token,
         p_chat_id: chatId,
+        p_telegram_bot: actionBot || 'main',
       })
       if (error || !Array.isArray(data) || data.length === 0) {
         return { status: 'unknown' }
       }
       return data[0]
     },
-    handleMessage: async (msgUpdate) => {
+    handleMessage: async (msgUpdate, { bot: msgBot }) => {
       const chat = msgUpdate.message?.chat
       const text = msgUpdate.message?.text?.trim() || ''
       const startMatch = text.match(/^\/start(?:@[\w]+)?(?:\s+(.+))?$/i)
@@ -113,10 +131,45 @@ Deno.serve(async (request) => {
         return
       }
 
+      if (msgBot === 'dev') {
+        const { data: linkRow, error: linkLookupError } = await supabase
+          .from('telegram_link_codes')
+          .select('user_id')
+          .eq('code', code)
+          .is('used_at', null)
+          .gt('expires_at', new Date().toISOString())
+          .maybeSingle()
+
+        if (linkLookupError) {
+          await telegram('sendMessage', {
+            chat_id: chat.id,
+            text: 'WishRadar could not verify this link. Please try again.',
+          })
+          return
+        }
+
+        if (linkRow?.user_id) {
+          const { data: adminRow, error: adminError } = await supabase
+            .from('admin_users')
+            .select('user_id')
+            .eq('user_id', linkRow.user_id)
+            .maybeSingle()
+
+          if (adminError || !adminRow) {
+            await telegram('sendMessage', {
+              chat_id: chat.id,
+              text: 'This bot is for testing only.',
+            })
+            return
+          }
+        }
+      }
+
       const { data: userId, error: linkError } = await supabase.rpc('consume_telegram_link_code', {
         p_code: code,
         p_chat_id: String(chat.id),
         p_username: chat.username || null,
+        p_telegram_bot: msgBot,
       })
 
       if (linkError) {

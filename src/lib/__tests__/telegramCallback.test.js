@@ -5,7 +5,11 @@ import {
   computeActionTokenExpiry,
   generateActionToken,
 } from '../../../scripts/lib/telegramAlertHelpers.mjs'
-import { processWebhookUpdate } from '../../../supabase/functions/telegram-link/callbackHandler.mjs'
+import {
+  isAllowedDevUpdate,
+  processWebhookUpdate,
+  resolveBotFromSecret,
+} from '../../../supabase/functions/telegram-link/callbackHandler.mjs'
 
 function createInMemoryCallbackEnv({
   tokens = [],
@@ -487,5 +491,67 @@ describe('Telegram alert action buttons & callback_query handler', () => {
       1
     )
     assert.equal(env.telegramCalls[1].method, 'editMessageCaption')
+  })
+
+  it('detects main vs dev bot from X-Telegram-Bot-Api-Secret-Token and rejects empty/unknown secrets', () => {
+    assert.equal(
+      resolveBotFromSecret('main-sec', { mainSecret: 'main-sec', devSecret: 'dev-sec' }),
+      'main'
+    )
+    assert.equal(
+      resolveBotFromSecret('dev-sec', { mainSecret: 'main-sec', devSecret: 'dev-sec' }),
+      'dev'
+    )
+    assert.equal(
+      resolveBotFromSecret('', { mainSecret: '', devSecret: 'dev-sec' }),
+      null
+    )
+    assert.equal(
+      resolveBotFromSecret(null, { mainSecret: 'main-sec', devSecret: '' }),
+      null
+    )
+    assert.equal(
+      resolveBotFromSecret('wrong', { mainSecret: 'main-sec', devSecret: 'dev-sec' }),
+      null
+    )
+  })
+
+  it('guards dev-bot updates to ADMIN_TELEGRAM_CHAT_ID only', async () => {
+    assert.equal(isAllowedDevUpdate({ message: { chat: { id: 999 } } }, '999'), true)
+    assert.equal(isAllowedDevUpdate({ message: { chat: { id: 111 } } }, '999'), false)
+    assert.equal(isAllowedDevUpdate({ message: { chat: { id: 999 } } }, ''), false)
+
+    const env = createInMemoryCallbackEnv()
+    let messageHandlerCalled = false
+    const ignored = await processWebhookUpdate({
+      providedSecret: 'dev-sec',
+      mainSecret: 'main-sec',
+      devSecret: 'dev-sec',
+      adminChatId: '999',
+      update: { message: { chat: { id: 111 }, text: '/start ABCD' } },
+      consumeAction: env.consumeAction,
+      telegram: env.telegram,
+      handleMessage: async () => {
+        messageHandlerCalled = true
+      },
+    })
+    assert.deepEqual(ignored, { status: 200, body: 'OK' })
+    assert.equal(messageHandlerCalled, false)
+    assert.equal(env.telegramCalls.length, 0)
+
+    const allowed = await processWebhookUpdate({
+      providedSecret: 'dev-sec',
+      mainSecret: 'main-sec',
+      devSecret: 'dev-sec',
+      adminChatId: '999',
+      update: { message: { chat: { id: 999 }, text: '/start ABCD' } },
+      consumeAction: env.consumeAction,
+      telegram: env.telegram,
+      handleMessage: async (_u, { bot }) => {
+        messageHandlerCalled = bot === 'dev'
+      },
+    })
+    assert.deepEqual(allowed, { status: 200, body: 'OK' })
+    assert.equal(messageHandlerCalled, true)
   })
 })

@@ -6,11 +6,13 @@
 const EXPECTED_DEV_BOT = 'WishRadar_Dev_bot'
 
 async function main() {
-  const token = String(process.env.TELEGRAM_BOT_TOKEN || '').trim()
+  const token = String(
+    process.env.TELEGRAM_DEV_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN || ''
+  ).trim()
   const chatId = String(process.env.TEST_CHAT_ID || '').trim()
 
   if (!token) {
-    console.error('Missing TELEGRAM_BOT_TOKEN in environment.')
+    console.error('Missing TELEGRAM_DEV_BOT_TOKEN / TELEGRAM_BOT_TOKEN in environment.')
     process.exit(1)
   }
   if (!chatId) {

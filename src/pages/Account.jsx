@@ -261,7 +261,21 @@ export default function Account({
       )
       if (error) throw error
 
-      setTelegramLink(botUrl(code))
+      let isAdmin = false
+      try {
+        const { data: adminRow, error: adminErr } = await supabase
+          .from('admin_users')
+          .select('user_id')
+          .eq('user_id', session.user.id)
+          .maybeSingle()
+        if (!adminErr && adminRow) {
+          isAdmin = true
+        }
+      } catch {
+        isAdmin = false
+      }
+
+      setTelegramLink(botUrl(code, undefined, { isAdmin }))
       showToast('One-time Telegram link created (expires in 15 min).', 'info')
     } catch (err) {
       showToast(err.message || 'Could not create Telegram link.', 'error')

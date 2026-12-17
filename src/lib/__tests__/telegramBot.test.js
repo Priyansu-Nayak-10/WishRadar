@@ -46,4 +46,17 @@ describe('telegramBot helper', () => {
       'https://t.me/WishRadar_bot?start=code%20with%20spaces'
     )
   })
+
+  it('routes admin users to the dev bot username and defaults to WishRadar_Dev_bot', () => {
+    assert.equal(getTelegramBotUsername(undefined, { isAdmin: true }), 'WishRadar_Dev_bot')
+    assert.equal(getTelegramBotUsername('', { isAdmin: true }), 'WishRadar_Dev_bot')
+    assert.equal(
+      botUrl('ABCD', undefined, { isAdmin: true }),
+      'https://t.me/WishRadar_Dev_bot?start=ABCD'
+    )
+    assert.equal(
+      botUrl('ABCD', '@Custom_Dev_bot', { isAdmin: true }),
+      'https://t.me/Custom_Dev_bot?start=ABCD'
+    )
+  })
 })

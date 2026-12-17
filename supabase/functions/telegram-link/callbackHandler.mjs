@@ -2,6 +2,31 @@ export function verifyWebhookSecret(providedSecret, expectedSecret) {
   return Boolean(expectedSecret && providedSecret && providedSecret === expectedSecret)
 }
 
+export function resolveBotFromSecret(providedSecret, { mainSecret, devSecret } = {}) {
+  if (!providedSecret) return null
+  if (mainSecret && providedSecret === mainSecret) return 'main'
+  if (devSecret && providedSecret === devSecret) return 'dev'
+  return null
+}
+
+export function getUpdateChatId(update) {
+  return (
+    update?.message?.chat?.id ??
+    update?.message?.from?.id ??
+    update?.callback_query?.message?.chat?.id ??
+    update?.callback_query?.from?.id ??
+    null
+  )
+}
+
+export function isAllowedDevUpdate(update, adminChatId) {
+  const expected = typeof adminChatId === 'string' ? adminChatId.trim() : String(adminChatId ?? '').trim()
+  if (!expected) return false
+  const chatId = getUpdateChatId(update)
+  if (chatId == null) return false
+  return String(chatId) === expected
+}
+
 export function parseAlertCallbackData(data) {
   if (typeof data !== 'string') return null
   const match = data.match(/^(c|n):([A-Za-z0-9_-]{16,48})$/)
@@ -16,6 +41,7 @@ export async function handleCallbackQuery({
   callbackQuery,
   consumeAction,
   telegram,
+  bot = 'main',
 }) {
   const callbackQueryId = callbackQuery?.id
   const chatId = callbackQuery?.message?.chat?.id ?? callbackQuery?.from?.id
@@ -40,6 +66,7 @@ export async function handleCallbackQuery({
   const outcome = await consumeAction({
     token: parsed.token,
     chatId: String(chatId),
+    bot,
   })
 
   if (!outcome || outcome.status === 'wrong_chat') {
@@ -102,13 +129,24 @@ export async function handleCallbackQuery({
 export async function processWebhookUpdate({
   providedSecret,
   expectedSecret,
+  mainSecret,
+  devSecret,
+  adminChatId,
   update,
   consumeAction,
   handleMessage,
   telegram,
 }) {
-  if (!verifyWebhookSecret(providedSecret, expectedSecret)) {
+  const bot = resolveBotFromSecret(providedSecret, {
+    mainSecret: mainSecret ?? expectedSecret,
+    devSecret,
+  })
+  if (!bot) {
     return { status: 401, body: 'Unauthorized' }
+  }
+
+  if (bot === 'dev' && !isAllowedDevUpdate(update, adminChatId)) {
+    return { status: 200, body: 'OK' }
   }
 
   if (update?.callback_query) {
@@ -116,12 +154,13 @@ export async function processWebhookUpdate({
       callbackQuery: update.callback_query,
       consumeAction,
       telegram,
+      bot,
     })
     return { status: 200, body: 'OK' }
   }
 
   if (handleMessage) {
-    await handleMessage(update)
+    await handleMessage(update, { bot })
   }
   return { status: 200, body: 'OK' }
 }

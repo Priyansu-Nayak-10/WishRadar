@@ -19,6 +19,7 @@ import {
   buildWindowsFromSnapshots,
   computeActionTokenExpiry,
   createRateLimiter,
+  filterConnectionsForMode,
   generateActionToken,
   hasAlreadySentAlert,
   isExpiredDeal,
@@ -28,6 +29,7 @@ import {
   normalizeTitle,
   resolveFreeGameWindowsWithFirstSeen,
   resolveWindowStart,
+  selectBotTokenForUser,
   sendPhotoOrText,
   sendWithRetries,
   shouldSendFreeGameForUser,
@@ -37,11 +39,13 @@ import {
 function getConfig() {
   return {
     DRY_RUN: process.env.DRY_RUN === '1' || process.argv.includes('--dry-run'),
+    DEV_ONLY: process.argv.includes('--dev-only'),
     SUPABASE_URL: process.env.SUPABASE_URL,
     SUPABASE_KEY:
       process.env.SUPABASE_SERVICE_ROLE_KEY ||
       process.env.SUPABASE_SECRET_KEY,
     TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
+    TELEGRAM_DEV_BOT_TOKEN: process.env.TELEGRAM_DEV_BOT_TOKEN,
     ITAD_API_KEY: process.env.ITAD_API_KEY,
   }
 }
@@ -108,12 +112,13 @@ async function loadJson(path) {
   return JSON.parse(await fs.readFile(path, 'utf8'))
 }
 
-async function rawTelegramPost(chatId, payload, rateLimiter) {
+async function rawTelegramPost(chatId, payload, rateLimiter, botToken) {
   const { TELEGRAM_BOT_TOKEN } = getConfig()
+  const activeToken = botToken || TELEGRAM_BOT_TOKEN
   const post = async (method, body) => {
     if (rateLimiter) await rateLimiter.wait(chatId)
     const response = await fetch(
-      `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`,
+      `https://api.telegram.org/bot${activeToken}/${method}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -153,18 +158,27 @@ async function rawTelegramPost(chatId, payload, rateLimiter) {
   })
 }
 
-async function markConnectionInactive(chatId, status) {
+async function markConnectionInactive(chatId, status, telegramBot = 'main') {
   const { DRY_RUN } = getConfig()
   if (DRY_RUN) return
   await supabase(
     'PATCH',
-    `telegram_connections?chat_id=eq.${encodeURIComponent(chatId)}`,
+    `telegram_connections?chat_id=eq.${encodeURIComponent(chatId)}&telegram_bot=eq.${encodeURIComponent(telegramBot)}`,
     { active: false, inactive_reason: `Telegram ${status}: connection rejected` },
     'return=minimal'
   )
 }
 
-async function deliverTelegramMessage({ chatId, kind, payload, dryRunLog, stats, rateLimiter }) {
+async function deliverTelegramMessage({
+  chatId,
+  kind,
+  payload,
+  dryRunLog,
+  stats,
+  rateLimiter,
+  botToken,
+  telegramBot = 'main',
+}) {
   const { DRY_RUN } = getConfig()
   if (DRY_RUN) {
     console.log(
@@ -178,21 +192,30 @@ async function deliverTelegramMessage({ chatId, kind, payload, dryRunLog, stats,
     return { ok: true }
   }
 
-  const res = await sendWithRetries({
-    sendFn: (targetChatId, targetPayload) => rawTelegramPost(targetChatId, targetPayload, rateLimiter),
-    chatId,
-    payload,
-    on403: (blockedChatId) => markConnectionInactive(blockedChatId, 403),
-    on400: (blockedChatId) => markConnectionInactive(blockedChatId, 400),
-  })
-  if (res.retried) stats.retried++
-  if (res.givenUp) {
-    stats.givenUp++
-    console.warn(
-      `[WARN] Gave up sending alert kind=${kind}: ${res.reason || `status=${res.status}`}`
-    )
+  try {
+    const res = await sendWithRetries({
+      sendFn: (targetChatId, targetPayload) =>
+        rawTelegramPost(targetChatId, targetPayload, rateLimiter, botToken),
+      chatId,
+      payload,
+      on403: (blockedChatId) => markConnectionInactive(blockedChatId, 403, telegramBot),
+      on400: (blockedChatId) => markConnectionInactive(blockedChatId, 400, telegramBot),
+    })
+    if (res.retried) stats.retried++
+    if (res.givenUp) {
+      stats.givenUp++
+      console.warn(
+        `[WARN] Gave up sending alert kind=${kind}: ${res.reason || `status=${res.status}`}`
+      )
+    }
+    return res
+  } catch (err) {
+    if (telegramBot === 'dev') {
+      console.warn(`[WARN] Dev-bot delivery error kind=${kind}: ${err?.message || err}`)
+      return { ok: false, reason: err?.message || 'Dev delivery error' }
+    }
+    throw err
   }
-  return res
 }
 
 async function loadPriceIdCache() {
@@ -305,12 +328,22 @@ async function evaluateItadForTitles(titles, idCacheMap, now) {
   return { dealByNormTitle, resolvedRows: resolvedRowsToSave, summary }
 }
 
-export async function runTelegramAlerts() {
-  const { DRY_RUN, SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT_TOKEN } = getConfig()
+export async function runTelegramAlerts(options = {}) {
+  const {
+    DRY_RUN,
+    DEV_ONLY: configDevOnly,
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    TELEGRAM_BOT_TOKEN,
+    TELEGRAM_DEV_BOT_TOKEN,
+  } = getConfig()
+  const DEV_ONLY = typeof options.devOnly === 'boolean' ? options.devOnly : configDevOnly
   if (!DRY_RUN) {
     requireEnv('SUPABASE_URL', SUPABASE_URL)
     requireEnv('SUPABASE_SERVICE_ROLE_KEY', SUPABASE_KEY)
-    requireEnv('TELEGRAM_BOT_TOKEN', TELEGRAM_BOT_TOKEN)
+    if (!DEV_ONLY) {
+      requireEnv('TELEGRAM_BOT_TOKEN', TELEGRAM_BOT_TOKEN)
+    }
   }
   const now = new Date()
 
@@ -392,7 +425,7 @@ export async function runTelegramAlerts() {
     updated_at: w.updated_at,
   }))
 
-  if (!DRY_RUN && dbWindows.length > 0) {
+  if (!DRY_RUN && !DEV_ONLY && dbWindows.length > 0) {
     console.log('SENDER_PHASE=upserting_free_game_windows')
     await supabase(
       'POST',
@@ -425,7 +458,8 @@ export async function runTelegramAlerts() {
   ) {
     throw new Error('Failed to read required alert state tables from Supabase')
   }
-  console.log(`SENDER_PHASE=settings_loaded settings=${settings.length} connections=${connections.length}`)
+  const activeConnections = filterConnectionsForMode(connections, { devOnly: DEV_ONLY })
+  console.log(`SENDER_PHASE=settings_loaded settings=${settings.length} connections=${activeConnections.length}`)
 
   const ownedTitlesByUser = new Map()
   for (const game of library) {
@@ -456,8 +490,16 @@ export async function runTelegramAlerts() {
 
   for (const setting of settings) {
     if (!setting.enabled) continue
-    const connection = connections.find((item) => item.user_id === setting.user_id)
+    const connection = activeConnections.find((item) => item.user_id === setting.user_id)
     if (!connection) continue
+    const { bot, token: userBotToken } = selectBotTokenForUser(connection, {
+      mainToken: TELEGRAM_BOT_TOKEN,
+      devToken: TELEGRAM_DEV_BOT_TOKEN,
+    })
+    if (!DRY_RUN && !userBotToken) {
+      console.warn(`[WARN] Missing bot token for user=${setting.user_id} (bot=${bot}); skipping`)
+      continue
+    }
     const ownedTitles = ownedTitlesByUser.get(setting.user_id) || new Set()
 
     for (const window of windows) {
@@ -544,6 +586,8 @@ export async function runTelegramAlerts() {
           dryRunLog,
           stats: deliveryStats,
           rateLimiter,
+          botToken: userBotToken,
+          telegramBot: bot,
         })
         if (!result.ok) continue
 
@@ -567,6 +611,10 @@ export async function runTelegramAlerts() {
             if (String(err?.message || '').includes('23505')) {
               console.warn(
                 `[WARN] Duplicate sent_alerts row skipped (23505) kind=${candidate.kind}`
+              )
+            } else if (bot === 'dev') {
+              console.warn(
+                `[WARN] Failed to record sent_alerts for dev user=${setting.user_id}: ${err?.message || err}`
               )
             } else {
               throw err
@@ -594,7 +642,7 @@ export async function runTelegramAlerts() {
 
   const activeUserIds = new Set(
     settings
-      .filter((s) => s.enabled && connections.some((c) => c.user_id === s.user_id))
+      .filter((s) => s.enabled && activeConnections.some((c) => c.user_id === s.user_id))
       .map((s) => s.user_id)
   )
 
@@ -616,15 +664,25 @@ export async function runTelegramAlerts() {
     idCacheMap,
     now
   )
-  await savePriceIdCache(resolvedRows)
+  if (!DEV_ONLY) {
+    await savePriceIdCache(resolvedRows)
+  }
 
   if (DRY_RUN) console.log(`DRY_RUN_LOOKUP_SUMMARY titles=${summary.length}`)
 
   let wishlistAlertsSent = 0
   for (const setting of settings) {
     if (!setting.enabled) continue
-    const connection = connections.find((item) => item.user_id === setting.user_id)
+    const connection = activeConnections.find((item) => item.user_id === setting.user_id)
     if (!connection) continue
+    const { bot, token: userBotToken } = selectBotTokenForUser(connection, {
+      mainToken: TELEGRAM_BOT_TOKEN,
+      devToken: TELEGRAM_DEV_BOT_TOKEN,
+    })
+    if (!DRY_RUN && !userBotToken) {
+      console.warn(`[WARN] Missing bot token for user=${setting.user_id} (bot=${bot}); skipping`)
+      continue
+    }
 
     const userWishlist = wishlistGamesByUser.get(setting.user_id) || []
     const ownedTitles = ownedTitlesByUser.get(setting.user_id) || new Set()
@@ -678,6 +736,8 @@ export async function runTelegramAlerts() {
             dryRunLog,
             stats: deliveryStats,
             rateLimiter,
+            botToken: userBotToken,
+            telegramBot: bot,
           })
           if (result.ok) {
             deliveryStats.sent++
@@ -728,7 +788,7 @@ export async function runTelegramAlerts() {
     `Processed wishlist deals, sent=${deliveryStats.sent} wishlistAlerts=${wishlistAlertsSent} retried=${deliveryStats.retried} givenUp=${deliveryStats.givenUp}`
   )
 
-  if (!DRY_RUN) {
+  if (!DRY_RUN && !DEV_ONLY) {
     try {
       await supabase(
         'DELETE',
