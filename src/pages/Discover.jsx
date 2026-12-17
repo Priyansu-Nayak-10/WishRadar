@@ -57,6 +57,7 @@ import {
   cleanTitle,
   formatTimeLeft,
   formatWorthInr,
+  isMetaQuestItem,
   isMobile,
   mergeFreeSources,
   normalizeStore,
@@ -521,6 +522,7 @@ export function HomeRedesign({
       // 2. Free game (or 4th deal fallback)
       const activeFreeGames = freeGames.filter((game) => {
         if (!game || typeof game !== 'object' || !game.title) return false
+        if (isMetaQuestItem(game)) return false
         const thumb = game.image || game.thumbnail
         return Boolean(thumb && thumb.trim())
       })
@@ -564,7 +566,7 @@ export function HomeRedesign({
 
       // 5. Upcoming release (or 4th/5th deal fallback)
       const validUpcoming = (Array.isArray(upcomingGames) ? upcomingGames : [])
-        .filter((game) => game && typeof game === 'object' && game.title && game.image && game.image.trim())
+        .filter((game) => game && typeof game === 'object' && !isMetaQuestItem(game) && game.title && game.image && game.image.trim())
         .sort((a, b) => {
           const timeA = a.startDate ? new Date(a.startDate).getTime() : Infinity
           const timeB = b.startDate ? new Date(b.startDate).getTime() : Infinity
@@ -1073,9 +1075,9 @@ export function HomeRedesign({
                 View all
               </button>
             </div>
-            {featuredFreeGames.length > 0 ? (
+            {featuredFreeGames.filter((g) => !isMetaQuestItem(g)).length > 0 ? (
               <div className="home-feature-free-list">
-                {featuredFreeGames.map((game, idx) => {
+                {featuredFreeGames.filter((g) => !isMetaQuestItem(g)).map((game, idx) => {
                     const rawTitle = game.title || game.name || 'Free Game'
                     const cleaned = cleanTitle(rawTitle) || 'Free Game'
                     const endDate = game.end_date || game.endDate || null

@@ -5,6 +5,8 @@ import {
   dedupeKey,
   freeGameMergeKey,
   isMobile,
+  isMetaQuestItem,
+  filterOutMetaQuest,
   normalizeStore,
   parseEndDate,
   isActive,
@@ -681,6 +683,30 @@ describe('freeGames helpers', () => {
     it('returns empty string for default state', () => {
       const qs = serializeFreeParams({ tab: 'claim', store: 'all', sort: 'ending' })
       assert.equal(qs, '')
+    })
+  })
+
+  describe('isMetaQuestItem & filterOutMetaQuest', () => {
+    it('matches Meta Quest and Oculus by store/platform case-insensitively without matching PC game titles', () => {
+      assert.equal(isMetaQuestItem({ title: 'VR Shooter', platforms: 'Meta Quest, PC' }), true)
+      assert.equal(isMetaQuestItem({ title: 'VR Lab', store: 'Oculus' }), true)
+      assert.equal(isMetaQuestItem({ title: 'Rift Game', platform: 'oculus rift' }), true)
+      assert.equal(isMetaQuestItem({ title: 'Dragon Quest XI', store: 'Steam', platform: 'PC' }), false)
+      assert.equal(isMetaQuestItem({ title: 'Titan Quest', platforms: 'Steam' }), false)
+    })
+
+    it('filters Meta Quest items from lists so counts reflect visible games', () => {
+      const list = [
+        { title: 'Portal', store: 'Steam' },
+        { title: 'Quest VR', platforms: 'Meta Quest' },
+        { title: 'Oculus Demo', shop: { name: 'Oculus' } },
+        { title: 'Dragon Quest', store: 'Epic' },
+      ]
+      const filtered = filterOutMetaQuest(list)
+      assert.deepEqual(
+        filtered.map((x) => x.title),
+        ['Portal', 'Dragon Quest']
+      )
     })
   })
 })

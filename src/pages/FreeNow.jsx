@@ -13,6 +13,8 @@ import {
   FREE_PAGE_SIZE,
   cleanTitle,
   isMobile,
+  isMetaQuestItem,
+  filterOutMetaQuest,
   normalizeStore,
   isActive,
   formatTimeLeft,
@@ -98,7 +100,6 @@ const STORE_CHIPS = [
   { label: 'itch.io', value: 'itch.io' },
   { label: 'IndieGala', value: 'indiegala' },
   { label: 'STOVE', value: 'stove' },
-  { label: 'Meta Quest', value: 'meta quest' },
 ]
 
 const SORT_OPTIONS = [
@@ -953,7 +954,7 @@ export default function FreeNow({
   }, [library])
 
   const activeClaimGames = useMemo(() => {
-    return games.filter((game) => isActive(game, now) && !isMobile(game))
+    return games.filter((game) => isActive(game, now) && !isMobile(game) && !isMetaQuestItem(game))
   }, [games, now])
 
   const endingTodayHighlight = useMemo(() => {
@@ -1033,7 +1034,9 @@ export default function FreeNow({
 
   // ─── Coming Next (Sorted by date, TBA last) & Pagination ────────────────────
   const sortedComingGames = useMemo(() => {
-    const filtered = filterUpcomingGiveaways(comingGames, { liveFreeGames: games, now })
+    const filtered = filterOutMetaQuest(
+      filterUpcomingGiveaways(comingGames, { liveFreeGames: games, now })
+    )
     return [...filtered].sort((a, b) => {
       const tsA = a.startDate ? Date.parse(a.startDate) : Infinity
       const tsB = b.startDate ? Date.parse(b.startDate) : Infinity
@@ -1055,17 +1058,22 @@ export default function FreeNow({
   }
 
   // ─── Always Free Search, Filters & Pagination ───────────────────────────────
-  const alwaysGenresList = useMemo(() => computeAlwaysFreeGenres(alwaysGames), [alwaysGames])
+  const visibleAlwaysGames = useMemo(() => filterOutMetaQuest(alwaysGames), [alwaysGames])
+
+  const alwaysGenresList = useMemo(
+    () => computeAlwaysFreeGenres(visibleAlwaysGames),
+    [visibleAlwaysGames]
+  )
 
   const filteredAlwaysGames = useMemo(
     () =>
-      filterAndSortAlwaysFree(alwaysGames, {
+      filterAndSortAlwaysFree(visibleAlwaysGames, {
         search: alwaysSearch,
         genre: alwaysGenre,
         platform: alwaysPlatform,
         sort: alwaysSort,
       }),
-    [alwaysGames, alwaysSearch, alwaysGenre, alwaysPlatform, alwaysSort]
+    [visibleAlwaysGames, alwaysSearch, alwaysGenre, alwaysPlatform, alwaysSort]
   )
 
   const pagedAlways = useMemo(

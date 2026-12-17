@@ -1,4 +1,5 @@
 import { formatDealPrice, formatDealTitle, formatShortStoreName } from './dealsData.js'
+import { isMetaQuestItem } from './freeGames.js'
 import {
   getSearchMatchRank,
   matchesSearchText,
@@ -95,7 +96,7 @@ export function mergeAndRankLiveResults(localResults = [], upstreamResults = [],
   const merged = new Map()
 
   const add = (item) => {
-    if (!item?.title) return
+    if (!item?.title || isMetaQuestItem(item) || isMetaQuestItem(item.raw)) return
     const key = item.itadId ? `id:${item.itadId}` : `t:${normalizeSearchText(item.title)}`
     const existing = merged.get(key)
     if (!existing) {

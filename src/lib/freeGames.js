@@ -24,6 +24,37 @@ export function cleanTitle(title) {
   return cleaned || title.trim()
 }
 
+const META_QUEST_STORE_RE = /\b(?:meta\s*quest|oculus(?:\s*rift)?)\b/i
+
+/**
+ * Returns true when an item belongs to Meta Quest / Oculus based on store or platform fields
+ * (never matches game titles so PC games like "Dragon Quest" are unaffected).
+ */
+export function isMetaQuestItem(item) {
+  if (!item || typeof item !== 'object') return false
+  const fields = [
+    item.store,
+    item.storeName,
+    typeof item.shop === 'string' ? item.shop : item.shop?.name,
+    item.platform,
+    Array.isArray(item.platforms) ? item.platforms.join(' ') : item.platforms,
+  ]
+  const haystack = fields.filter(Boolean).join(' ')
+  if (META_QUEST_STORE_RE.test(haystack)) return true
+  if (Array.isArray(item.stores) && item.stores.length > 0) {
+    const nonMeta = item.stores.filter(
+      (s) => !META_QUEST_STORE_RE.test(String(s?.store || s?.name || ''))
+    )
+    if (nonMeta.length === 0) return true
+  }
+  return false
+}
+
+export function filterOutMetaQuest(items) {
+  if (!Array.isArray(items)) return []
+  return items.filter((item) => !isMetaQuestItem(item))
+}
+
 export function isMobile(item) {
   if (!item || typeof item !== 'object') return false
   if (item.isMobile) return true
