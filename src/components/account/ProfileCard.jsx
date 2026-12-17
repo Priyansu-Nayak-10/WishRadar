@@ -91,10 +91,18 @@ export default function ProfileCard({
         </div>
 
         {/* Selected Avatar Info */}
-        <div className="selected-avatar-preview">
-          <Avatar avatarId={avatarId} size={56} />
+        <div
+          className="selected-avatar-preview"
+          style={{ '--avatar-accent': selectedAvatar.accent }}
+        >
+          <div className="selected-avatar-ring">
+            <Avatar avatarId={avatarId} size={56} />
+          </div>
           <div className="selected-avatar-text">
-            <strong>{selectedAvatar.label}</strong>
+            <div className="selected-avatar-heading">
+              <strong>{selectedAvatar.label}</strong>
+              <span className="preview-badge">Preview</span>
+            </div>
             <span>{selectedAvatar.tagline}</span>
           </div>
         </div>
@@ -115,6 +123,7 @@ export default function ProfileCard({
                 aria-checked={isSelected}
                 tabIndex={isSelected ? 0 : -1}
                 className={`avatar-option-btn ${isSelected ? 'is-selected' : ''}`}
+                style={{ '--tile-accent': avatar.accent }}
                 onClick={() => setAvatarId(avatar.id)}
                 title={`${avatar.label} — ${avatar.tagline}`}
               >

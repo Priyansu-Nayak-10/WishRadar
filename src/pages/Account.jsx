@@ -422,6 +422,7 @@ export default function Account({
             avatarId={profile.avatarId}
             libraryCount={libraryCount}
             wishlistCount={wishlistCount}
+            telegramConnection={telegramConnection}
             onSignOut={signOut}
             signingOut={loading}
             onNavigate={onNavigate}
@@ -429,6 +430,21 @@ export default function Account({
 
           {/* Right Column: Profile, Telegram, and Alert Preference Cards */}
           <main className="account-main-cards">
+            <header className="account-command-header">
+              <div>
+                <div className="account-kicker">
+                  <span className="account-kicker-dot" aria-hidden="true" />
+                  <span>COMMAND CENTER</span>
+                </div>
+                <h2 className="account-page-title">Account &amp; Radar Settings</h2>
+              </div>
+              <nav aria-label="Settings Sections" className="account-jump-nav">
+                <a href="#profile-card" className="account-jump-pill is-active">Profile</a>
+                <a href="#telegram-card" className="account-jump-pill">Telegram</a>
+                <a href="#alerts-card" className="account-jump-pill">Alerts</a>
+                <a href="#danger-card" className="account-jump-pill account-jump-pill--danger">Danger Zone</a>
+              </nav>
+            </header>
             {/* 1. Gamer Profile Card */}
             <ProfileCard
               initialDisplayName={profile.displayName}
@@ -477,7 +493,7 @@ export default function Account({
             </div>
 
             {/* 4. Danger Zone: Self-Serve Account Deletion Card */}
-            <div className="account-card account-card--danger">
+            <div className="account-card account-card--danger" id="danger-card">
               <div className="account-card__header">
                 <div>
                   <h3>Delete Account</h3>
