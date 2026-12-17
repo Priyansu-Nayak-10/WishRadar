@@ -60,6 +60,7 @@ export default function TermsOfService({ onNavigate }) {
               and game metadata are collected automatically from public third-party sources (including RAWG, IsThereAnyDeal, GamerPower,
               FreeToGame, Epic Games Store, and Steam). Prices and offers may expire, vary by currency/region, or change unexpectedly.
               <strong> Always verify the final price and conditions on the official store website before completing any purchase or claim.</strong>
+              {' '}Some store links may be affiliate links. We may earn a commission at no extra cost to you.
             </p>
           </section>
 

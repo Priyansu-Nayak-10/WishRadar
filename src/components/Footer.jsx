@@ -309,7 +309,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
             {'\u00a9'} 2026 WishRadar
           </span>
           <p className="footer-disclaimer">
-            Not affiliated with Steam, Epic Games, Sony or Microsoft. Prices and offers can change, so check the store before buying.
+            Not affiliated with Steam, Epic Games, Sony or Microsoft. Prices and offers can change, so check the store before buying. Some store links may be affiliate links. We may earn a commission at no extra cost to you.
             {' '}Icons: Simple Icons via react-icons/si (CC0 1.0), Font Awesome Free via react-icons/fa6 (CC BY 4.0), Bootstrap Icons via react-icons/bs (MIT).
           </p>
         </div>
