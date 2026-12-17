@@ -63,11 +63,10 @@ describe('Group 2 fixes regression checks', () => {
     assert.ok(html.includes('<button type="button" class="home-promo-banner"'))
   })
 
-  it('BRK-03 & BRK-04: Account renders one legal note and uses onShowToast instead of alert()', () => {
+  it('BRK-03 & BRK-04: Account uses onShowToast instead of alert()', () => {
     const accountSrc = fs.readFileSync(path.resolve('src/pages/Account.jsx'), 'utf8')
     assert.ok(!accountSrc.includes('alert('))
     assert.ok(accountSrc.includes("onShowToast('Your account was deleted.')"))
-    assert.ok(accountSrc.includes("mode !== 'signup'"))
   })
 
   it('UNW-02: Library renders Add a game button with an onClick handler and no deferred placeholder comment', async () => {

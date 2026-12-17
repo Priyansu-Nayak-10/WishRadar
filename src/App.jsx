@@ -734,14 +734,15 @@ export default function App() {
     setOwnedGames([])
     setWishlist([])
     setUserProfile(null)
-    if (!supabase) return
-    await supabase.auth.signOut()
+    if (supabase) {
+      await supabase.auth.signOut()
+    }
+    navigateTab('signin')
   }
 
   async function handleShellSignOut() {
     setAccountMenuOpen(false)
     await signOut()
-    navigateTab('account')
   }
 
   function gameIsSaved(games, title) {
@@ -1161,7 +1162,7 @@ export default function App() {
               />
             )}
             {tab === 'news' && <News />}
-            {tab === 'account' && (
+            {tab === 'account' && session && (
               <Account
                 session={session}
                 onSignOut={signOut}
@@ -1172,9 +1173,9 @@ export default function App() {
                 onShowToast={showToast}
               />
             )}
-            {(tab === 'signin' || tab === 'signup' || tab === 'forgot') && (
+            {(tab === 'signin' || tab === 'signup' || tab === 'forgot' || (tab === 'account' && !session)) && (
               <AuthPage
-                initialMode={tab}
+                initialMode={tab === 'account' ? 'signin' : tab}
                 onAuthSuccess={(newSession) => {
                   setSession(newSession)
                   navigateTab('discover')
