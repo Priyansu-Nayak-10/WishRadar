@@ -1243,6 +1243,8 @@ button.popular-game-card__link-btn {
 
   .home-hero .home-hero-controls {
     position: static;
+    display: flex;
+    width: fit-content;
     align-self: center;
     margin: 10px auto 12px;
     gap: 4px;
