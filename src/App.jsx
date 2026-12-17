@@ -130,8 +130,27 @@ function toDatabaseRow(game, listType, userId) {
   }
 }
 
+const KNOWN_ROUTE_TABS = new Set([
+  'discover', 'free', 'deals', 'sales', 'library', 'wishlist', 'news', 'account',
+  'search', 'signin', 'signup', 'forgot', 'privacy', 'terms', 'data-deletion',
+])
+
+function resolveInitialRouteTab() {
+  if (typeof window === 'undefined') return 'discover'
+  const pathTab = window.location.pathname.replace(/^\/+|\/+$/g, '')
+  const rawHash = window.location.hash.split('&')[0].replace(/^#\/?/, '').split('=')[0]
+  const hashTab = rawHash.replace(/^\/+|\/+$/g, '')
+  const route = pathTab || hashTab || 'discover'
+  if (route === 'coming' || route === 'always') return 'free'
+  if (route === 'wishlist') {
+    const urlParams = new URLSearchParams(window.location.search)
+    if (urlParams.get('tab') === 'owned' || rawHash === 'owned') return 'library'
+  }
+  return KNOWN_ROUTE_TABS.has(route) ? route : 'notfound'
+}
+
 export default function App() {
-  const [tab, setTab] = useState('discover')
+  const [tab, setTab] = useState(() => resolveInitialRouteTab())
   const [ownedGames, setOwnedGames] = useLocalStorage('wishradar_library', [])
   const [wishlist, setWishlist] = useLocalStorage('wishradar_wishlist', [])
   const [availableFreeGames, setAvailableFreeGames] = useState([])
