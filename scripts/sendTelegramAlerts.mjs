@@ -459,7 +459,20 @@ export async function runTelegramAlerts(options = {}) {
     throw new Error('Failed to read required alert state tables from Supabase')
   }
   const activeConnections = filterConnectionsForMode(connections, { devOnly: DEV_ONLY })
-  console.log(`SENDER_PHASE=settings_loaded settings=${settings.length} connections=${activeConnections.length}`)
+  const settingsByUser = new Map(settings.map((item) => [item.user_id, item]))
+  const effectiveSettings = activeConnections.map((connection) => {
+    const existing = settingsByUser.get(connection.user_id)
+    if (existing) return existing
+    return {
+      user_id: connection.user_id,
+      enabled: true,
+      mode: 'all',
+      platforms: [],
+      ending_hours: 6,
+      alert_sensitivity: 'good',
+    }
+  })
+  console.log(`SENDER_PHASE=settings_loaded settings=${settings.length} effective=${effectiveSettings.length} connections=${activeConnections.length}`)
 
   const ownedTitlesByUser = new Map()
   for (const game of library) {
@@ -488,7 +501,7 @@ export async function runTelegramAlerts(options = {}) {
 
   const sentInRun = new Set()
 
-  for (const setting of settings) {
+  for (const setting of effectiveSettings) {
     if (!setting.enabled) continue
     const connection = activeConnections.find((item) => item.user_id === setting.user_id)
     if (!connection) continue
@@ -641,7 +654,7 @@ export async function runTelegramAlerts(options = {}) {
   console.log('SENDER_PHASE=evaluating_wishlist_deals')
 
   const activeUserIds = new Set(
-    settings
+    effectiveSettings
       .filter((s) => s.enabled && activeConnections.some((c) => c.user_id === s.user_id))
       .map((s) => s.user_id)
   )
@@ -650,7 +663,7 @@ export async function runTelegramAlerts(options = {}) {
   for (const game of wishlistRows) {
     if (!activeUserIds.has(game.user_id)) continue
     const userOwned = ownedTitlesByUser.get(game.user_id) || new Set()
-    const setting = settings.find((item) => item.user_id === game.user_id)
+    const setting = effectiveSettings.find((item) => item.user_id === game.user_id)
     if (!shouldSendWishlistDealForUser({ setting, game, ownedTitles: userOwned })) continue
     if (isConsoleGame(game.platform)) continue
     const norm = normalizeTitle(game.normalized_title || game.title)
@@ -671,7 +684,7 @@ export async function runTelegramAlerts(options = {}) {
   if (DRY_RUN) console.log(`DRY_RUN_LOOKUP_SUMMARY titles=${summary.length}`)
 
   let wishlistAlertsSent = 0
-  for (const setting of settings) {
+  for (const setting of effectiveSettings) {
     if (!setting.enabled) continue
     const connection = activeConnections.find((item) => item.user_id === setting.user_id)
     if (!connection) continue

@@ -545,4 +545,51 @@ describe('sendTelegramAlerts two-run persistence proof', () => {
     assert.equal(db.telegram_alert_actions.some((t) => t.token === 'expiredtoken1234567890'), false)
     assert.equal(db.telegram_alert_actions.some((t) => t.token === 'freshtoken123456789012'), true)
   })
+
+  it('uses default settings for active connections missing a notification_settings row and still respects skip_first_alert', async () => {
+    const { telegramSent } = await runSenderOnce({
+      initialDb: {
+        notification_settings: [],
+        saved_games: [],
+        sent_alerts: [],
+        telegram_connections: [
+          {
+            user_id: 'user-default',
+            chat_id: '999001',
+            active: true,
+            telegram_bot: 'main',
+          },
+        ],
+        free_game_windows: [
+          {
+            game_key: 'title:rulebound',
+            title: 'Rulebound',
+            normalized_title: 'rulebound',
+            platform: 'PC, itch.io',
+            source: 'GamerPower',
+            start_at: '2026-12-14T00:00:00.000Z',
+            end_at: '2026-12-31T23:59:00.000Z',
+            skip_first_alert: true,
+            updated_at: '2026-12-14T00:00:00.000Z',
+          },
+          {
+            game_key: 'title:freshdrop',
+            title: 'Fresh Drop',
+            normalized_title: 'freshdrop',
+            platform: 'PC',
+            source: 'GamerPower',
+            start_at: '2026-12-14T00:00:00.000Z',
+            end_at: '2026-12-20T00:00:00.000Z',
+            skip_first_alert: false,
+            updated_at: '2026-12-14T00:00:00.000Z',
+          },
+        ],
+      },
+      nowMs: Date.parse('2026-12-14T06:00:00.000Z'),
+    })
+
+    const ruleboundAlerts = telegramSent.filter((m) => m.caption.includes('Rulebound'))
+    assert.equal(ruleboundAlerts.length, 0)
+    assert.ok(telegramSent.length > 0)
+  })
 })
