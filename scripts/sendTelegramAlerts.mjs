@@ -92,6 +92,7 @@ async function supabase(method, path, body, prefer) {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
   })
   if (!response.ok) {
     const detail = await response.text()
@@ -113,8 +114,10 @@ async function loadJson(path) {
 }
 
 async function rawTelegramPost(chatId, payload, rateLimiter, botToken) {
-  const { TELEGRAM_BOT_TOKEN } = getConfig()
-  const activeToken = botToken || TELEGRAM_BOT_TOKEN
+  if (!botToken) {
+    throw new Error('Missing bot token for Telegram delivery')
+  }
+  const activeToken = botToken
   const post = async (method, body) => {
     if (rateLimiter) await rateLimiter.wait(chatId)
     const response = await fetch(
@@ -123,6 +126,7 @@ async function rawTelegramPost(chatId, payload, rateLimiter, botToken) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
+        signal: AbortSignal.timeout(15000),
       }
     )
     let data = null
@@ -143,6 +147,7 @@ async function rawTelegramPost(chatId, payload, rateLimiter, botToken) {
     return {
       status: response.status,
       ok: response.ok && data?.ok !== false,
+      description: typeof data?.description === 'string' ? data.description.slice(0, 200) : '',
     }
   }
 
@@ -158,13 +163,16 @@ async function rawTelegramPost(chatId, payload, rateLimiter, botToken) {
   })
 }
 
-async function markConnectionInactive(chatId, status, telegramBot = 'main') {
+async function markConnectionInactive(chatId, status, telegramBot = 'main', detail = '') {
   const { DRY_RUN } = getConfig()
   if (DRY_RUN) return
+  const reason = detail
+    ? `Telegram ${status}: ${String(detail).slice(0, 120)}`
+    : `Telegram ${status}: connection rejected`
   await supabase(
     'PATCH',
     `telegram_connections?chat_id=eq.${encodeURIComponent(chatId)}&telegram_bot=eq.${encodeURIComponent(telegramBot)}`,
-    { active: false, inactive_reason: `Telegram ${status}: connection rejected` },
+    { active: false, inactive_reason: reason },
     'return=minimal'
   )
 }
@@ -199,7 +207,7 @@ async function deliverTelegramMessage({
       chatId,
       payload,
       on403: (blockedChatId) => markConnectionInactive(blockedChatId, 403, telegramBot),
-      on400: (blockedChatId) => markConnectionInactive(blockedChatId, 400, telegramBot),
+      on400: (blockedChatId, desc) => markConnectionInactive(blockedChatId, 400, telegramBot, desc),
     })
     if (res.retried) stats.retried++
     if (res.givenUp) {

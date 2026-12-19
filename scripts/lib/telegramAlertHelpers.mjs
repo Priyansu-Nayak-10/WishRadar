@@ -689,6 +689,27 @@ export function createRateLimiter({
   }
 }
 
+export const PERMANENT_400_PATTERNS = [
+  'chat not found',
+  'user is deactivated',
+  'bot was blocked by the user',
+  "bot can't initiate conversation",
+]
+
+export function isPermanentTelegram400(description = '') {
+  const lower = String(description || '').toLowerCase()
+  if (!lower) return false
+  return PERMANENT_400_PATTERNS.some((pattern) => lower.includes(pattern))
+}
+
+function sanitizeTelegramReason(value) {
+  return String(value || '')
+    .replace(/bot\d+:[A-Za-z0-9_-]+/g, 'bot[REDACTED]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 200)
+}
+
 export async function sendWithRetries({
   sendFn,
   chatId,
@@ -728,20 +749,29 @@ export async function sendWithRetries({
       }
 
       if (res.status === 400) {
-        if (on400) {
+        const desc = sanitizeTelegramReason(res.description)
+        const permanent = isPermanentTelegram400(desc)
+        if (permanent && on400) {
           try {
-            await on400(chatId)
+            await on400(chatId, desc)
           } catch {
             return {
               ok: false,
               status: 400,
               retried,
               givenUp: true,
-              reason: 'HTTP 400; connection deactivation failed',
+              reason: `HTTP 400 (${desc}); connection deactivation failed`,
             }
           }
         }
-        return { ok: false, status: 400, retried, givenUp: true, reason: 'HTTP 400' }
+        return {
+          ok: false,
+          status: 400,
+          retried,
+          givenUp: true,
+          permanent,
+          reason: desc ? `HTTP 400: ${desc}` : 'HTTP 400',
+        }
       }
 
       if (res.status === 429) {
