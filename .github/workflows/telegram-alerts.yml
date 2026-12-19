@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   send-alerts:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -39,10 +39,15 @@ jobs:
           SUPABASE_URL_PRESENT: ${{ secrets.SUPABASE_URL != '' }}
           SUPABASE_SECRET_KEY_PRESENT: ${{ secrets.SUPABASE_SECRET_KEY != '' }}
           TELEGRAM_BOT_TOKEN_PRESENT: ${{ secrets.TELEGRAM_BOT_TOKEN != '' }}
+          TELEGRAM_DEV_BOT_TOKEN_PRESENT: ${{ secrets.TELEGRAM_DEV_BOT_TOKEN != '' }}
         run: |
           echo "SUPABASE_URL present=$SUPABASE_URL_PRESENT"
           echo "SUPABASE_SECRET_KEY present=$SUPABASE_SECRET_KEY_PRESENT"
           echo "TELEGRAM_BOT_TOKEN present=$TELEGRAM_BOT_TOKEN_PRESENT"
+          echo "TELEGRAM_DEV_BOT_TOKEN present=$TELEGRAM_DEV_BOT_TOKEN_PRESENT"
+          if [ "$TELEGRAM_DEV_BOT_TOKEN_PRESENT" != "true" ]; then
+            echo "::warning::TELEGRAM_DEV_BOT_TOKEN is missing; dev-bot admin alerts will be skipped."
+          fi
           test "$SUPABASE_URL_PRESENT" = "true"
           test "$SUPABASE_SECRET_KEY_PRESENT" = "true"
           test "$TELEGRAM_BOT_TOKEN_PRESENT" = "true"
@@ -66,6 +71,11 @@ jobs:
           check_table saved_games
           check_table free_game_windows
           check_table sent_alerts
+          check_table telegram_alert_actions
+          check_table dismissed_free_alerts
+          check_table game_price_ids
+          check_table job_health
+          check_table admin_users
 
       - name: Send due Telegram alerts
         env:
