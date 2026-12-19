@@ -1,6 +1,14 @@
 import { useState } from 'react'
 import ConfirmDialog from './ConfirmDialog.jsx'
 import { SkeletonBlock } from '../Skeleton.jsx'
+import { DEFAULT_BOT_USERNAME, DEFAULT_DEV_BOT_USERNAME } from '../../lib/telegramBot.js'
+
+function resolveBotHandle(connection, telegramLink = '') {
+  if (connection?.telegram_bot === 'dev') return `@${DEFAULT_DEV_BOT_USERNAME}`
+  if (connection?.telegram_bot === 'main') return `@${DEFAULT_BOT_USERNAME}`
+  const match = String(telegramLink || '').match(/t\.me\/([^/?]+)/i)
+  return match ? `@${match[1]}` : ''
+}
 
 export default function TelegramCard({
   connection,
@@ -12,6 +20,8 @@ export default function TelegramCard({
   onRetry,
 }) {
   const [showConfirmDisconnect, setShowConfirmDisconnect] = useState(false)
+  const isPaused = Boolean(connection && connection.active === false)
+  const botHandle = resolveBotHandle(connection, telegramLink)
 
   return (
     <div className="account-card" id="telegram-card">
@@ -40,6 +50,51 @@ export default function TelegramCard({
               Retry
             </button>
           </div>
+        ) : isPaused ? (
+          <div className="telegram-connected-box">
+            <div className="telegram-connected-indicator telegram-connected-indicator--paused" role="status">
+              <span className="live-dot live-dot--amber" aria-hidden="true" />
+              <div>
+                <p className="telegram-connected-text">
+                  Alerts paused for <strong>@{connection.username || 'your Telegram account'}</strong>
+                  {botHandle ? <> via <strong>{botHandle}</strong></> : null}
+                </p>
+                <span className="telegram-connected-hint">
+                  {connection.inactive_reason
+                    ? `Reason: ${connection.inactive_reason}. Reconnect to resume alerts.`
+                    : 'Telegram stopped accepting messages. Reconnect to resume alerts.'}
+                </span>
+              </div>
+            </div>
+            <div className="telegram-action-row">
+              <button
+                type="button"
+                className="lr-button lr-button--primary"
+                onClick={onConnect}
+                disabled={loading}
+              >
+                Reconnect Telegram
+              </button>
+              {telegramLink && (
+                <a
+                  className="telegram-link-btn"
+                  href={telegramLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open {botHandle || 'Telegram Bot'} &rarr;
+                </a>
+              )}
+              <button
+                type="button"
+                className="account-disconnect-btn"
+                onClick={() => setShowConfirmDisconnect(true)}
+                disabled={loading}
+              >
+                Disconnect Telegram
+              </button>
+            </div>
+          </div>
         ) : connection ? (
           <div className="telegram-connected-box">
             <div className="telegram-connected-indicator">
@@ -47,6 +102,7 @@ export default function TelegramCard({
               <div>
                 <p className="telegram-connected-text">
                   Connected to <strong>@{connection.username || 'your Telegram account'}</strong>
+                  {botHandle ? <> via <strong>{botHandle}</strong></> : null}
                 </p>
                 <span className="telegram-connected-hint">You will receive instant alerts based on your preferences below.</span>
               </div>
@@ -96,7 +152,7 @@ export default function TelegramCard({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Open Telegram Bot &rarr;
+                  Open {botHandle || 'Telegram Bot'} &rarr;
                 </a>
               )}
             </div>

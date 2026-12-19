@@ -614,12 +614,27 @@
   padding: 16px;
 }
 
+.telegram-connected-indicator--paused {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.08);
+}
+
 .live-dot--green {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: #10b981;
   box-shadow: 0 0 8px #10b981;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.live-dot--amber {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
   margin-top: 5px;
   flex-shrink: 0;
 }

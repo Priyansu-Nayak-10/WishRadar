@@ -530,11 +530,11 @@ export default function Wishlist({
 
     supabase
       .from('telegram_connections')
-      .select('user_id')
+      .select('user_id, active')
       .eq('user_id', session.user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (!cancelled) setTelegramConnected(Boolean(data))
+        if (!cancelled) setTelegramConnected(Boolean(data && data.active !== false))
       })
       .catch(() => {
         if (!cancelled) setTelegramConnected(false)
@@ -576,8 +576,8 @@ export default function Wishlist({
           },
           { onConflict: 'user_id' }
         )
-        .catch((err) => {
-          console.error('Could not save alert sensitivity:', err.message)
+        .then(({ error }) => {
+          if (error) console.error('Could not save alert sensitivity:', error.message)
         })
     }
   }
