@@ -6,9 +6,12 @@ import {
   generateActionToken,
 } from '../../../scripts/lib/telegramAlertHelpers.mjs'
 import {
+  handleBotMessage,
   isAllowedDevUpdate,
+  isDuplicateChatError,
   processWebhookUpdate,
   resolveBotFromSecret,
+  timingSafeEqual,
 } from '../../../supabase/functions/telegram-link/callbackHandler.mjs'
 
 function createInMemoryCallbackEnv({
@@ -553,5 +556,95 @@ describe('Telegram alert action buttons & callback_query handler', () => {
     })
     assert.deepEqual(allowed, { status: 200, body: 'OK' })
     assert.equal(messageHandlerCalled, true)
+  })
+
+  it('uses timing-safe equality and detects duplicate chat errors', () => {
+    assert.equal(timingSafeEqual('secret-abc', 'secret-abc'), true)
+    assert.equal(timingSafeEqual('secret-abc', 'secret-abd'), false)
+    assert.equal(timingSafeEqual('short', 'longer-secret'), false)
+    assert.equal(timingSafeEqual('', ''), false)
+    assert.equal(isDuplicateChatError({ code: '23505' }), true)
+    assert.equal(isDuplicateChatError({ message: 'duplicate key value violates unique constraint' }), true)
+    assert.equal(isDuplicateChatError({ message: 'network error' }), false)
+  })
+
+  it('handles /help and /stop commands on both bots', async () => {
+    const replies = []
+    const deactivated = []
+    const telegram = async (_method, body) => { replies.push(body.text) }
+    const deactivateConnection = async (arg) => {
+      deactivated.push(arg)
+      return { error: null }
+    }
+
+    const helpRes = await handleBotMessage({
+      update: { message: { chat: { id: 123 }, text: '/help' } },
+      bot: 'main',
+      telegram,
+      deactivateConnection,
+    })
+    assert.equal(helpRes.status, 'help')
+    assert.ok(replies[0].includes('/stop'))
+
+    const stopRes = await handleBotMessage({
+      update: { message: { chat: { id: 123 }, text: '/stop' } },
+      bot: 'dev',
+      telegram,
+      deactivateConnection,
+    })
+    assert.equal(stopRes.status, 'stopped')
+    assert.deepEqual(deactivated, [{ chatId: '123', bot: 'dev' }])
+    assert.ok(replies[1].includes('Alerts paused'))
+  })
+
+  it('rejects admin codes on main bot without consuming the code and explains duplicate chat (23505)', async () => {
+    const code = 'ABCDEF0123456789ABCDEF0123456789'
+    let consumed = false
+    const replies = []
+    const telegram = async (_method, body) => { replies.push(body.text) }
+
+    const adminOnMain = await handleBotMessage({
+      update: { message: { chat: { id: 555 }, text: `/start ${code}` } },
+      bot: 'main',
+      telegram,
+      lookupLinkCodeOwner: async () => ({ userId: 'admin-1', error: null }),
+      isAdminUser: async () => ({ isAdmin: true, error: null }),
+      consumeLinkCode: async () => {
+        consumed = true
+        return { userId: 'admin-1', error: null }
+      },
+    })
+    assert.equal(adminOnMain.status, 'rejected_admin_main')
+    assert.equal(consumed, false)
+    assert.equal(replies[0], 'This is an admin account. Please connect through the developer bot.')
+
+    const normalOnDev = await handleBotMessage({
+      update: { message: { chat: { id: 555 }, text: `/start ${code}` } },
+      bot: 'dev',
+      telegram,
+      lookupLinkCodeOwner: async () => ({ userId: 'user-1', error: null }),
+      isAdminUser: async () => ({ isAdmin: false, error: null }),
+      consumeLinkCode: async () => {
+        consumed = true
+        return { userId: 'user-1', error: null }
+      },
+    })
+    assert.equal(normalOnDev.status, 'rejected_non_admin_dev')
+    assert.equal(consumed, false)
+    assert.equal(replies[1], 'This bot is for testing only.')
+
+    const dup = await handleBotMessage({
+      update: { message: { chat: { id: 555 }, text: `/start ${code}` } },
+      bot: 'main',
+      telegram,
+      lookupLinkCodeOwner: async () => ({ userId: 'user-2', error: null }),
+      isAdminUser: async () => ({ isAdmin: false, error: null }),
+      consumeLinkCode: async () => ({
+        userId: null,
+        error: { code: '23505', message: 'duplicate key value' },
+      }),
+    })
+    assert.equal(dup.status, 'duplicate_chat')
+    assert.equal(replies[2], 'This Telegram chat is already linked to another WishRadar account.')
   })
 })
