@@ -1,6 +1,6 @@
 import { describe, it, mock } from 'node:test'
 import assert from 'node:assert/strict'
-import { runTelegramAlerts } from '../../../scripts/sendTelegramAlerts.mjs'
+import { runTelegramAlerts, supabaseSelectAll } from '../../../scripts/sendTelegramAlerts.mjs'
 
 function createFakeEnvAndFetch(db, { failOn = {} } = {}) {
   const telegramSent = []
@@ -591,5 +591,31 @@ describe('sendTelegramAlerts two-run persistence proof', () => {
     const ruleboundAlerts = telegramSent.filter((m) => m.caption.includes('Rulebound'))
     assert.equal(ruleboundAlerts.length, 0)
     assert.ok(telegramSent.length > 0)
+  })
+
+  it('paginates stably across 3 pages using unique ordering column', async () => {
+    const requestedPaths = []
+    const dataset = Array.from({ length: 5 }, (_, i) => ({ id: `row-${i + 1}` }))
+
+    const result = await supabaseSelectAll('sent_alerts?select=*', {
+      orderBy: 'id',
+      pageSize: 2,
+      fetchPage: async (pagePath) => {
+        requestedPaths.push(pagePath)
+        const offsetMatch = pagePath.match(/offset=(\d+)/)
+        const limitMatch = pagePath.match(/limit=(\d+)/)
+        const offset = Number(offsetMatch[1])
+        const limit = Number(limitMatch[1])
+        return dataset.slice(offset, offset + limit)
+      },
+    })
+
+    assert.equal(requestedPaths.length, 3)
+    assert.deepEqual(requestedPaths, [
+      'sent_alerts?select=*&order=id.asc&limit=2&offset=0',
+      'sent_alerts?select=*&order=id.asc&limit=2&offset=2',
+      'sent_alerts?select=*&order=id.asc&limit=2&offset=4',
+    ])
+    assert.deepEqual(result, dataset)
   })
 })

@@ -108,6 +108,31 @@ async function supabase(method, path, body, prefer) {
   }
 }
 
+const SUPABASE_PAGE_SIZE = 1000
+
+export async function supabaseSelectAll(path, { orderBy, pageSize = SUPABASE_PAGE_SIZE, fetchPage } = {}) {
+  const loader = fetchPage || ((pagePath) => supabase('GET', pagePath))
+  const allRows = []
+  let offset = 0
+  const sep = path.includes('?') ? '&' : '?'
+  const orderParam = orderBy ? `order=${encodeURIComponent(orderBy)}.asc&` : ''
+
+  while (true) {
+    const pagePath = `${path}${sep}${orderParam}limit=${pageSize}&offset=${offset}`
+    const rows = await loader(pagePath)
+    if (!Array.isArray(rows)) {
+      return rows
+    }
+    allRows.push(...rows)
+    if (rows.length < pageSize) {
+      break
+    }
+    offset += pageSize
+  }
+
+  return allRows
+}
+
 async function loadJson(path) {
   const fs = await import('node:fs/promises')
   return JSON.parse(await fs.readFile(path, 'utf8'))
@@ -230,7 +255,9 @@ async function loadPriceIdCache() {
   const { SUPABASE_URL, SUPABASE_KEY } = getConfig()
   if (!SUPABASE_URL || !SUPABASE_KEY) return new Map()
   try {
-    const rows = await supabase('GET', 'game_price_ids?select=*')
+    const rows = await supabaseSelectAll('game_price_ids?select=*', {
+      orderBy: 'normalized_title',
+    })
     const map = new Map()
     for (const row of rows || []) {
       map.set(row.normalized_title, row)
@@ -410,7 +437,10 @@ export async function runTelegramAlerts(options = {}) {
   const rawWindows = buildWindowsFromSnapshots({ epic, gamerPower, now })
   const existingWindows = DRY_RUN
     ? []
-    : await supabase('GET', 'free_game_windows?select=game_key,start_at,end_at,updated_at,skip_first_alert')
+    : await supabaseSelectAll(
+        'free_game_windows?select=game_key,start_at,end_at,updated_at,skip_first_alert',
+        { orderBy: 'game_key' }
+      )
   if (!DRY_RUN && !Array.isArray(existingWindows)) {
     throw new Error('Failed to read free_game_windows: unexpected response')
   }
@@ -448,12 +478,12 @@ export async function runTelegramAlerts(options = {}) {
   const rateLimiter = createRateLimiter({ perChatMs: 1100, minGlobalGapMs: 50 })
 
   const [settings, connections, library, wishlistRows, sentAlerts, dismissedRows, idCacheMap] = await Promise.all([
-    supabase('GET', 'notification_settings?select=*'),
-    supabase('GET', 'telegram_connections?select=*&active=eq.true'),
-    supabase('GET', 'saved_games?select=user_id,title,normalized_title,platform,list_type&list_type=eq.library'),
-    supabase('GET', 'saved_games?select=id,user_id,title,normalized_title,platform,image,notify,last_alerted_at,last_alerted_discount,last_alerted_price,alert_count_this_week,alert_week_start&list_type=eq.wishlist'),
-    supabase('GET', 'sent_alerts?select=*'),
-    supabase('GET', 'dismissed_free_alerts?select=user_id,game_key,window_start'),
+    supabaseSelectAll('notification_settings?select=*', { orderBy: 'user_id' }),
+    supabaseSelectAll('telegram_connections?select=*&active=eq.true', { orderBy: 'id' }),
+    supabaseSelectAll('saved_games?select=user_id,title,normalized_title,platform,list_type&list_type=eq.library', { orderBy: 'id' }),
+    supabaseSelectAll('saved_games?select=id,user_id,title,normalized_title,platform,image,notify,last_alerted_at,last_alerted_discount,last_alerted_price,alert_count_this_week,alert_week_start&list_type=eq.wishlist', { orderBy: 'id' }),
+    supabaseSelectAll('sent_alerts?select=*', { orderBy: 'id' }),
+    supabaseSelectAll('dismissed_free_alerts?select=user_id,game_key,window_start', { orderBy: 'id' }),
     loadPriceIdCache(),
   ])
   if (
