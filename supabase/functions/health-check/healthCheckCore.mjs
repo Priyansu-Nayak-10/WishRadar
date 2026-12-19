@@ -1,6 +1,29 @@
 export const STALE_THRESHOLD_MS = 2 * 60 * 60 * 1000
 export const REMINDER_INTERVAL_MS = 24 * 60 * 60 * 1000
 
+export function timingSafeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false
+  const encoder = new TextEncoder()
+  const bytesA = encoder.encode(a)
+  const bytesB = encoder.encode(b)
+  const maxLen = Math.max(bytesA.length, bytesB.length)
+  let diff = bytesA.length ^ bytesB.length
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (bytesA[i] || 0) ^ (bytesB[i] || 0)
+  }
+  return diff === 0 && bytesA.length > 0
+}
+
+export function selectHealthCheckToken({ devToken, mainToken } = {}) {
+  if (devToken && String(devToken).trim()) {
+    return { token: String(devToken).trim(), bot: 'dev', usedFallback: false }
+  }
+  if (mainToken && String(mainToken).trim()) {
+    return { token: String(mainToken).trim(), bot: 'main', usedFallback: true }
+  }
+  return { token: null, bot: null, usedFallback: false }
+}
+
 export function formatIstTimestamp(isoOrDate) {
   const date = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate)
   if (Number.isNaN(date.getTime())) return 'Unknown'
@@ -53,7 +76,7 @@ export async function runHealthCheck({
   sendTelegram,
   now = new Date(),
 }) {
-  if (!expectedSecret || !providedSecret || providedSecret !== expectedSecret) {
+  if (!expectedSecret || !providedSecret || !timingSafeEqual(providedSecret, expectedSecret)) {
     return { status: 401, body: { error: 'Unauthorized' } }
   }
 
