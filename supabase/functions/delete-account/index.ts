@@ -6,11 +6,14 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
  * prior to removing the auth.users record.
  */
 export const USER_TABLES_TO_DELETE = [
+  'telegram_alert_actions',
+  'dismissed_free_alerts',
   'telegram_link_codes',
   'telegram_connections',
   'notification_settings',
   'sent_alerts',
   'saved_games',
+  'admin_users',
   'profiles',
 ]
 
