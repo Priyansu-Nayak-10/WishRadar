@@ -134,11 +134,36 @@ export async function runDigests({ now = new Date() } = {}) {
     throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY')
   }
 
-  const [settings, connections, freeWindows, wishlistRows, topDeals] = await Promise.all([
-    supabaseSelectAll('notification_settings?select=*&digest_mode=neq.off', {
+  const settings = await supabaseSelectAll(
+    'notification_settings?select=*&digest_mode=neq.off',
+    {
       orderBy: 'user_id',
       fetchPage: (p) => supabaseRequest('GET', p),
-    }),
+    }
+  )
+
+  const dueSettings = settings.filter(
+    (setting) =>
+      digestDue(
+        now,
+        setting.timezone,
+        setting.digest_hour,
+        setting.digest_weekday,
+        setting.digest_mode,
+        setting.digest_last_sent_at
+      ) &&
+      !(
+        setting.quiet_enabled &&
+        isInQuietHours(now, setting.timezone, setting.quiet_start, setting.quiet_end)
+      )
+  )
+
+  if (dueSettings.length === 0) {
+    console.log(`DIGEST_SUMMARY sent=0 skipped=${settings.length} (none due)`)
+    return { sent: 0, skipped: settings.length }
+  }
+
+  const [connections, freeWindows, wishlistRows, topDeals] = await Promise.all([
     supabaseSelectAll('telegram_connections?select=*&active=eq.true', {
       orderBy: 'id',
       fetchPage: (p) => supabaseRequest('GET', p),
@@ -161,30 +186,11 @@ export async function runDigests({ now = new Date() } = {}) {
   const rateLimiter = createRateLimiter({ perChatMs: 1100, minGlobalGapMs: 50 })
 
   let sent = 0
-  let skipped = 0
+  let skipped = settings.length - dueSettings.length
 
-  for (const setting of settings) {
+  for (const setting of dueSettings) {
     const conn = connByUser.get(setting.user_id)
-    if (!conn) continue
-
-    if (
-      !digestDue(
-        now,
-        setting.timezone,
-        setting.digest_hour,
-        setting.digest_weekday,
-        setting.digest_mode,
-        setting.digest_last_sent_at
-      )
-    ) {
-      skipped++
-      continue
-    }
-
-    if (
-      setting.quiet_enabled &&
-      isInQuietHours(now, setting.timezone, setting.quiet_start, setting.quiet_end)
-    ) {
+    if (!conn) {
       skipped++
       continue
     }
