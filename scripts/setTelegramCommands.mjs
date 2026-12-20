@@ -1,19 +1,22 @@
 import { pathToFileURL } from 'node:url'
 
 export const USER_COMMANDS = [
-  { command: 'start', description: 'Connect or check link status' },
-  { command: 'status', description: 'Account & alert settings' },
+  { command: 'start', description: 'Connect or welcome back' },
   { command: 'deals', description: 'Latest top game deals' },
   { command: 'free', description: 'Current free games' },
+  { command: 'search', description: 'Search games & add to wishlist' },
   { command: 'wishlist', description: 'Your wishlisted games' },
   { command: 'library', description: 'Your claimed library' },
-  { command: 'search', description: 'Search games & add to wishlist' },
   { command: 'alerts', description: 'Toggle alert preferences' },
   { command: 'quiet', description: 'Configure quiet hours & timezone' },
   { command: 'digest', description: 'Configure daily/weekly digest' },
+  { command: 'status', description: 'Account & alert settings' },
+  { command: 'stop', description: 'Pause alerts for this chat' },
+  { command: 'help', description: 'Show available commands' },
 ]
 
 export const DEV_COMMANDS = [
+  { command: 'start', description: 'Open developer console' },
   { command: 'status', description: 'System health & webhook status' },
   { command: 'testfree', description: 'Send [TEST] free game alert' },
   { command: 'testdeal', description: 'Send [TEST] deal alert' },
@@ -21,6 +24,7 @@ export const DEV_COMMANDS = [
   { command: 'jobs', description: 'Job health & age' },
   { command: 'logs', description: 'Last 10 error_log entries' },
   { command: 'queue', description: 'Dry-run preview of next alerts' },
+  { command: 'help', description: 'Show developer commands' },
 ]
 
 export function buildSetMyCommandsPayloads({ adminChatId } = {}) {

@@ -4,25 +4,13 @@ import {
   paginateItems,
   truncateTelegramText,
 } from '../../_shared/telegramPrefs.mjs'
+import {
+  buildConnectRequiredMessage,
+  buildUserHelpMessage,
+} from './messages.mjs'
 
-export const USER_CONNECT_FIRST_TEXT =
-  'Connect your WishRadar account first at https://wishradar.vercel.app/account, then try again.'
-
-export const USER_HELP_TEXT = [
-  '<b>WishRadar Commands</b>',
-  '/start - Connect or check link status',
-  '/status - Account &amp; alert settings',
-  '/free - Current free games',
-  '/deals - Latest top deals',
-  '/wishlist - Your wishlisted games',
-  '/library - Your claimed library',
-  '/search &lt;query&gt; - Search &amp; add to wishlist',
-  '/alerts - Toggle alert settings',
-  '/quiet - Configure quiet hours &amp; timezone',
-  '/digest - Configure daily/weekly digest',
-  '/stop - Pause alerts',
-  '/help - Show this help',
-].join('\n')
+export const USER_CONNECT_FIRST_TEXT = buildConnectRequiredMessage().text
+export const USER_HELP_TEXT = buildUserHelpMessage({ linked: true }).text
 
 function formatRemaining(endAt, now = new Date()) {
   if (!endAt) return ''
@@ -201,29 +189,22 @@ export function renderSearchResults(query, results = []) {
 
 export async function handleUserCommand({ text, chatId, store, now = new Date() }) {
   const cmdMatch = String(text || '').trim().match(/^\/([a-z0-9_]+)(?:@[\w]+)?(?:\s+(.*))?$/i)
-  if (!cmdMatch) return null
+  if (!cmdMatch) {
+    return { text: 'Not sure what you meant — send /help to see available commands.', parseMode: 'HTML' }
+  }
   const cmd = cmdMatch[1].toLowerCase()
   const arg = (cmdMatch[2] || '').trim()
 
-  const knownUserCmds = new Set([
-    'status', 'deals', 'free', 'wishlist', 'library', 'search', 'alerts', 'quiet', 'digest',
-  ])
-  if (!knownUserCmds.has(cmd)) {
-    return { text: USER_HELP_TEXT, parseMode: 'HTML' }
-  }
-
+  const publicCmds = new Set(['deals', 'free', 'search'])
+  const personalCmds = new Set(['status', 'wishlist', 'library', 'alerts', 'quiet', 'digest'])
   const conn = await store.getConnectionByChat(chatId, 'main')
-  if (!conn) {
-    return { text: USER_CONNECT_FIRST_TEXT }
-  }
-  const userId = conn.user_id
 
-  if (cmd === 'status') {
-    const [email, settings] = await Promise.all([
-      store.getUserEmail(userId),
-      store.getSettings(userId),
-    ])
-    return { text: renderStatusMessage({ email, connection: conn, settings }), parseMode: 'HTML' }
+  if (cmd === 'help') {
+    return buildUserHelpMessage({ linked: Boolean(conn && conn.active !== false) })
+  }
+
+  if (!publicCmds.has(cmd) && !personalCmds.has(cmd)) {
+    return buildUserHelpMessage({ linked: Boolean(conn && conn.active !== false) })
   }
 
   if (cmd === 'free') {
@@ -255,6 +236,28 @@ export async function handleUserCommand({ text, chatId, store, now = new Date() 
     return { ...rendered, parseMode: 'HTML' }
   }
 
+  if (cmd === 'search') {
+    if (!arg) {
+      return { text: 'Usage: /search &lt;game name&gt;', parseMode: 'HTML' }
+    }
+    const results = await store.searchGames(arg)
+    const rendered = renderSearchResults(arg, results)
+    return { ...rendered, parseMode: 'HTML' }
+  }
+
+  if (!conn) {
+    return buildConnectRequiredMessage()
+  }
+  const userId = conn.user_id
+
+  if (cmd === 'status') {
+    const [email, settings] = await Promise.all([
+      store.getUserEmail(userId),
+      store.getSettings(userId),
+    ])
+    return { text: renderStatusMessage({ email, connection: conn, settings }), parseMode: 'HTML' }
+  }
+
   if (cmd === 'wishlist' || cmd === 'library') {
     const listType = cmd
     const rows = await store.getSavedGames(userId, listType)
@@ -268,15 +271,6 @@ export async function handleUserCommand({ text, chatId, store, now = new Date() 
         return `<b>${escapeTelegramHtml(g.title)}</b>${plat}`
       },
     })
-    return { ...rendered, parseMode: 'HTML' }
-  }
-
-  if (cmd === 'search') {
-    if (!arg) {
-      return { text: 'Usage: /search &lt;game name&gt;', parseMode: 'HTML' }
-    }
-    const results = await store.searchGames(arg)
-    const rendered = renderSearchResults(arg, results)
     return { ...rendered, parseMode: 'HTML' }
   }
 
@@ -309,11 +303,17 @@ export async function handleUserCommand({ text, chatId, store, now = new Date() 
     return { ...rendered, parseMode: 'HTML' }
   }
 
-  return { text: USER_HELP_TEXT, parseMode: 'HTML' }
+  return buildUserHelpMessage({ linked: Boolean(conn && conn.active !== false) })
 }
 
 export async function handleUserCallback({ data, chatId, store, now = new Date() }) {
   if (typeof data !== 'string') return null
+
+  if (data === 'cmd:free' || data === 'cmd:deals' || data === 'cmd:alerts') {
+    const cmdText = `/${data.slice(4)}`
+    const reply = await handleUserCommand({ text: cmdText, chatId, store, now })
+    return reply ? { answerText: '', send: reply } : { answerText: '' }
+  }
 
   // Snooze buttons on free-game alerts: s1:<token>, s3:<token>, s7:<token>
   const snoozeMatch = data.match(/^s(1|3|7):([A-Za-z0-9_-]{16,48})$/)
@@ -341,15 +341,9 @@ export async function handleUserCallback({ data, chatId, store, now = new Date()
     }
   }
 
-  const conn = await store.getConnectionByChat(chatId, 'main')
-  if (!conn) {
-    return { answerText: 'Please connect your WishRadar account first.' }
-  }
-  const userId = conn.user_id
-
-  const pageMatch = data.match(/^(f|d|w|l):p:(\d{1,4})$/)
-  if (pageMatch) {
-    const [, kind, pageStr] = pageMatch
+  const publicPageMatch = data.match(/^(f|d):p:(\d{1,4})$/)
+  if (publicPageMatch) {
+    const [, kind, pageStr] = publicPageMatch
     const page = Number(pageStr)
     if (kind === 'f') {
       const games = await store.getActiveFreeGames(now)
@@ -365,18 +359,28 @@ export async function handleUserCallback({ data, chatId, store, now = new Date()
       })
       return { answerText: '', edit: { ...rendered, parseMode: 'HTML' } }
     }
-    if (kind === 'd') {
-      const deals = await store.getTopDeals()
-      const rendered = renderPagedGamesList({
-        title: 'Top Deals',
-        items: deals,
-        page,
-        prefix: 'd:p',
-        formatter: (d) =>
-          `<b>${escapeTelegramHtml(d.title)}</b> — ₹${Math.round(Number(d.price || 0))} (-${Math.round(Number(d.cut || 0))}%)`,
-      })
-      return { answerText: '', edit: { ...rendered, parseMode: 'HTML' } }
-    }
+    const deals = await store.getTopDeals()
+    const rendered = renderPagedGamesList({
+      title: 'Top Deals',
+      items: deals,
+      page,
+      prefix: 'd:p',
+      formatter: (d) =>
+        `<b>${escapeTelegramHtml(d.title)}</b> — ₹${Math.round(Number(d.price || 0))} (-${Math.round(Number(d.cut || 0))}%)`,
+    })
+    return { answerText: '', edit: { ...rendered, parseMode: 'HTML' } }
+  }
+
+  const conn = await store.getConnectionByChat(chatId, 'main')
+  if (!conn) {
+    return { answerText: 'Please connect your WishRadar account first.' }
+  }
+  const userId = conn.user_id
+
+  const pageMatch = data.match(/^(w|l):p:(\d{1,4})$/)
+  if (pageMatch) {
+    const [, kind, pageStr] = pageMatch
+    const page = Number(pageStr)
     const listType = kind === 'w' ? 'wishlist' : 'library'
     const rows = await store.getSavedGames(userId, listType)
     const rendered = renderPagedGamesList({

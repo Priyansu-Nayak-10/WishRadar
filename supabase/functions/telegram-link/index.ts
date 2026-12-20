@@ -393,6 +393,15 @@ Deno.serve(async (request) => {
     },
     handleUserCallbackFn: ({ data, chatId }) =>
       handleUserCallback({ data, chatId, store: userStore }),
+    handleDevCallbackFn: ({ text }) =>
+      handleDevCommand({ text, store: devStore }),
+    onUnauthorizedDevAttempt: () =>
+      logError({
+        supabaseUrl,
+        serviceKey: supabaseServiceKey,
+        job: 'telegram-link',
+        message: 'Unauthorized dev-bot update ignored',
+      }),
     handleMessage: async (msgUpdate, { bot: msgBot }) => {
       await handleBotMessage({
         update: msgUpdate,

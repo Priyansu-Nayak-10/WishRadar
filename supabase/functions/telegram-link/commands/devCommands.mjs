@@ -1,15 +1,11 @@
 import { escapeTelegramHtml, truncateTelegramText } from '../../_shared/telegramPrefs.mjs'
+import {
+  buildDevConsoleMessage,
+  buildDevHelpMessage,
+  formatLiveJobStatusLine,
+} from './messages.mjs'
 
-export const DEV_HELP_TEXT = [
-  '<b>WishRadar Dev Commands</b>',
-  '/status - Job health, 24h errors &amp; webhook config',
-  '/testfree - Send hardcoded [TEST] free alert',
-  '/testdeal - Send hardcoded [TEST] deal alert',
-  '/stats - Users, connections &amp; sent_alerts summary',
-  '/jobs - Detailed job_health status',
-  '/logs - Last 10 error_log rows',
-  '/queue - Dry-run preview of next alert run',
-].join('\n')
+export const DEV_HELP_TEXT = buildDevHelpMessage().text
 
 function formatAge(iso, now = new Date()) {
   if (!iso) return 'never'
@@ -23,8 +19,23 @@ function formatAge(iso, now = new Date()) {
 
 export async function handleDevCommand({ text, store, now = new Date() }) {
   const cmdMatch = String(text || '').trim().match(/^\/([a-z0-9_]+)(?:@[\w]+)?(?:\s+(.*))?$/i)
-  if (!cmdMatch) return null
+  if (!cmdMatch) return buildDevHelpMessage()
   const cmd = cmdMatch[1].toLowerCase()
+
+  if (cmd === 'start') {
+    let statusLine = 'status unavailable'
+    try {
+      const jobs = await store.getJobHealth()
+      statusLine = formatLiveJobStatusLine(jobs, now)
+    } catch {
+      statusLine = 'status unavailable'
+    }
+    return buildDevConsoleMessage(statusLine)
+  }
+
+  if (cmd === 'help') {
+    return buildDevHelpMessage()
+  }
 
   if (cmd === 'status') {
     const [jobs, errorCount24h] = await Promise.all([
@@ -137,5 +148,5 @@ export async function handleDevCommand({ text, store, now = new Date() }) {
     return { text: truncateTelegramText(lines.join('\n')), parseMode: 'HTML' }
   }
 
-  return { text: DEV_HELP_TEXT, parseMode: 'HTML' }
+  return buildDevHelpMessage()
 }

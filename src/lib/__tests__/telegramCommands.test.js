@@ -34,6 +34,15 @@ import {
   USER_CONNECT_FIRST_TEXT,
   USER_HELP_TEXT,
 } from '../../../supabase/functions/telegram-link/commands/userCommands.mjs'
+import {
+  buildDevConsoleMessage,
+  buildUserConnectedMessage,
+  buildUserLinkFailedMessage,
+  buildUserWelcomeBackMessage,
+  buildUserWelcomeMessage,
+  CONNECT_ACCOUNT_URL,
+  formatLiveJobStatusLine,
+} from '../../../supabase/functions/telegram-link/commands/messages.mjs'
 import { handleDevCommand } from '../../../supabase/functions/telegram-link/commands/devCommands.mjs'
 
 describe('Telegram quiet hours, snooze, digest & command sets', () => {
@@ -191,13 +200,24 @@ describe('Telegram quiet hours, snooze, digest & command sets', () => {
     })
     assert.equal(userOnDevCmd.text, USER_HELP_TEXT)
 
-    // Unlinked user gets connect-first message on user commands
+    // Unlinked user gets connect-first message on personal commands, but /free works unlinked
     const unlinked = await handleUserCommand({
       text: '/wishlist',
       chatId: '222',
       store: { getConnectionByChat: async () => null },
     })
     assert.equal(unlinked.text, USER_CONNECT_FIRST_TEXT)
+    assert.equal(unlinked.replyMarkup.inline_keyboard[0][0].url, CONNECT_ACCOUNT_URL)
+
+    const unlinkedFree = await handleUserCommand({
+      text: '/free',
+      chatId: '222',
+      store: {
+        getConnectionByChat: async () => null,
+        getActiveFreeGames: async () => [{ title: 'Free Indie', end_at: '2026-12-25T00:00:00.000Z' }],
+      },
+    })
+    assert.ok(unlinkedFree.text.includes('Free Indie'))
   })
 
   it('dev /testfree and /testdeal never touch sent_alerts, alert_snoozes, or telegram_alert_actions', async () => {
@@ -270,14 +290,93 @@ describe('Telegram quiet hours, snooze, digest & command sets', () => {
 
   it('setup script helpers build exact command lists and webhook URLs without leaking secrets', () => {
     const payloads = buildSetMyCommandsPayloads({ adminChatId: '999' })
-    assert.equal(USER_COMMANDS.length, 10)
-    assert.equal(DEV_COMMANDS.length, 7)
+    assert.equal(USER_COMMANDS.length, 12)
+    assert.equal(DEV_COMMANDS.length, 9)
+    assert.equal(USER_COMMANDS.some((c) => c.command === 'testfree'), false)
     assert.equal(payloads.dev.scope.type, 'chat')
     assert.equal(payloads.dev.scope.chat_id, '999')
     assert.equal(
       resolveWebhookUrl({ projectRef: 'vaxxjwllizbdxueppnqa' }),
       'https://vaxxjwllizbdxueppnqa.supabase.co/functions/v1/telegram-link'
     )
+  })
+
+  it('welcome, linked, invalid/expired token, HTML escaping, dev console & unauthorized logging', async () => {
+    // 1. HTML escaping of user name in connected & welcome back
+    const connected = buildUserConnectedMessage('<script>Bob & Co</script>')
+    assert.ok(connected.text.includes('&lt;script&gt;Bob &amp; Co&lt;/script&gt;'))
+    assert.equal(connected.parseMode, 'HTML')
+
+    const wb = buildUserWelcomeBackMessage('<b>Alice</b>')
+    assert.ok(wb.text.includes('&lt;b&gt;Alice&lt;/b&gt;'))
+    assert.deepEqual(
+      wb.replyMarkup.inline_keyboard[0].map((b) => b.callback_data),
+      ['cmd:free', 'cmd:deals', 'cmd:alerts']
+    )
+
+    // 2. Invalid and expired link tokens return Link failed + Connect button
+    const invalidReplies = []
+    const invalidRes = await handleBotMessage({
+      update: { message: { chat: { id: 101 }, text: '/start bad-token' } },
+      bot: 'main',
+      telegram: async (_m, body) => { invalidReplies.push(body) },
+    })
+    assert.equal(invalidRes.status, 'invalid_code')
+    assert.equal(invalidReplies[0].text, buildUserLinkFailedMessage().text)
+    assert.equal(invalidReplies[0].reply_markup.inline_keyboard[0][0].url, CONNECT_ACCOUNT_URL)
+
+    const expiredReplies = []
+    const expiredRes = await handleBotMessage({
+      update: { message: { chat: { id: 101 }, text: '/start ABCDEF0123456789ABCDEF0123456789' } },
+      bot: 'main',
+      telegram: async (_m, body) => { expiredReplies.push(body) },
+      consumeLinkCode: async () => ({ userId: null, error: null }),
+    })
+    assert.equal(expiredRes.status, 'expired_or_invalid')
+    assert.equal(expiredReplies[0].text, buildUserLinkFailedMessage().text)
+
+    // 3. Unlinked /start sends full welcome with Connect button
+    assert.equal(
+      buildUserWelcomeMessage().replyMarkup.inline_keyboard[0][0].url,
+      CONNECT_ACCOUNT_URL
+    )
+
+    // 4. Dev status line: healthy, failing, lookup error
+    const now = new Date('2026-12-20T12:00:00.000Z')
+    assert.ok(
+      formatLiveJobStatusLine([{ job_name: 'telegram-alerts', last_success_at: '2026-12-20T11:45:00.000Z' }], now)
+        .includes('🟢 all jobs healthy')
+    )
+    assert.ok(
+      formatLiveJobStatusLine([{ job_name: 'snapshot-update', failing_since: '2026-12-20T09:00:00.000Z' }], now)
+        .includes('🔴 snapshot-update (failing)')
+    )
+    const devErrConsole = await handleDevCommand({
+      text: '/start',
+      store: { getJobHealth: async () => { throw new Error('db down') } },
+      now,
+    })
+    assert.ok(devErrConsole.text.includes('status unavailable'))
+    assert.deepEqual(
+      devErrConsole.replyMarkup.inline_keyboard[0].map((b) => b.callback_data),
+      ['dev:status', 'dev:jobs', 'dev:logs']
+    )
+
+    // 5. Unauthorized dev attempt: silent 200 OK + logs to error_log hook
+    let loggedUnauthorized = false
+    const unauthReplies = []
+    const unauthOutcome = await processWebhookUpdate({
+      providedSecret: 'dev-sec',
+      mainSecret: 'main-sec',
+      devSecret: 'dev-sec',
+      adminChatId: '999',
+      update: { message: { chat: { id: 444 }, text: '/start' } },
+      telegram: async (_m, body) => { unauthReplies.push(body) },
+      onUnauthorizedDevAttempt: async () => { loggedUnauthorized = true },
+    })
+    assert.deepEqual(unauthOutcome, { status: 200, body: 'OK' })
+    assert.equal(unauthReplies.length, 0)
+    assert.equal(loggedUnauthorized, true)
   })
 
   it('router delegates non-/start commands to dev/user command handlers', async () => {
