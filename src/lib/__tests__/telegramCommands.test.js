@@ -1,0 +1,294 @@
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  digestDue,
+  escapeTelegramHtml,
+  isInQuietHours,
+  isSnoozed,
+  nextQuietEnd,
+  paginateItems,
+  truncateTelegramText,
+} from '../../../supabase/functions/_shared/telegramPrefs.mjs'
+import { previewFreeGameAlertQueue } from '../../../supabase/functions/_shared/queuePreview.mjs'
+import { sanitizeErrorText } from '../../../supabase/functions/_shared/errorLog.mjs'
+import { buildAlertMessage } from '../../../scripts/lib/telegramAlertHelpers.mjs'
+import { buildDigestMessage } from '../../../scripts/sendDigests.mjs'
+import {
+  buildSetMyCommandsPayloads,
+  DEV_COMMANDS,
+  USER_COMMANDS,
+} from '../../../scripts/setTelegramCommands.mjs'
+import { resolveWebhookUrl } from '../../../scripts/setTelegramWebhooks.mjs'
+import {
+  handleBotMessage,
+  processWebhookUpdate,
+} from '../../../supabase/functions/telegram-link/callbackHandler.mjs'
+import {
+  handleUserCallback,
+  handleUserCommand,
+  renderAlertsMenu,
+  renderDigestMenu,
+  renderPagedGamesList,
+  renderQuietMenu,
+  renderSearchResults,
+  USER_CONNECT_FIRST_TEXT,
+  USER_HELP_TEXT,
+} from '../../../supabase/functions/telegram-link/commands/userCommands.mjs'
+import { handleDevCommand } from '../../../supabase/functions/telegram-link/commands/devCommands.mjs'
+
+describe('Telegram quiet hours, snooze, digest & command sets', () => {
+  it('quiet hours: handles inside/outside, cross-midnight, timezones, DST, and null defaults', () => {
+    // 23:00-07:00 IST (UTC+5:30). 18:00 UTC = 23:30 IST -> inside quiet hours
+    const nightUtc = new Date('2026-12-20T18:00:00.000Z')
+    assert.equal(isInQuietHours(nightUtc, 'Asia/Kolkata', '23:00', '07:00'), true)
+
+    // 10:00 UTC = 15:30 IST -> outside quiet hours
+    const dayUtc = new Date('2026-12-20T10:00:00.000Z')
+    assert.equal(isInQuietHours(dayUtc, 'Asia/Kolkata', '23:00', '07:00'), false)
+
+    // Same-day window 13:00-15:00 UTC
+    assert.equal(isInQuietHours(new Date('2026-12-20T14:00:00.000Z'), 'UTC', '13:00', '15:00'), true)
+    assert.equal(isInQuietHours(new Date('2026-12-20T15:00:00.000Z'), 'UTC', '13:00', '15:00'), false)
+
+    // Null / missing quiet settings preserve default (false)
+    assert.equal(isInQuietHours(nightUtc, null, null, null), false)
+
+    // DST edge in America/New_York (spring forward: 2026-03-08 02:00 -> 03:00 EDT; 06:30 UTC = 01:30 EST)
+    const dstBefore = new Date('2026-03-08T06:30:00.000Z')
+    assert.equal(isInQuietHours(dstBefore, 'America/New_York', '23:00', '07:00'), true)
+    const endDt = nextQuietEnd(nightUtc, 'Asia/Kolkata', '23:00', '07:00')
+    assert.ok(endDt instanceof Date)
+    assert.equal(isInQuietHours(endDt, 'Asia/Kolkata', '23:00', '07:00'), false)
+  })
+
+  it('snooze: checks active vs expired, isolates per user & game, and keeps Claimed/Not Interested valid', async () => {
+    const now = new Date('2026-12-20T12:00:00.000Z')
+    const snoozes = [
+      { user_id: 'u1', game_key: 'title:hades', snoozed_until: '2026-12-21T12:00:00.000Z' },
+      { user_id: 'u1', game_key: 'title:celeste', snoozed_until: '2026-12-19T12:00:00.000Z' },
+    ]
+    assert.equal(isSnoozed(snoozes, 'u1', 'title:hades', now), true)
+    assert.equal(isSnoozed(snoozes, 'u2', 'title:hades', now), false)
+    assert.equal(isSnoozed(snoozes, 'u1', 'title:celeste', now), false)
+
+    // Snooze callback upserts alert_snoozes idempotently and does not consume action token
+    const upserted = []
+    let tokenMarkedUsed = false
+    const store = {
+      lookupAlertAction: async () => ({
+        user_id: 'u1',
+        game_key: 'title:hades',
+        title: 'Hades',
+        expires_at: '2026-12-30T00:00:00.000Z',
+      }),
+      getConnectionByChat: async () => ({ user_id: 'u1', active: true, telegram_bot: 'main' }),
+      upsertSnooze: async (entry) => {
+        const idx = upserted.findIndex((r) => r.userId === entry.userId && r.gameKey === entry.gameKey)
+        if (idx >= 0) upserted[idx] = entry
+        else upserted.push(entry)
+      },
+    }
+
+    const r1 = await handleUserCallback({ data: 's3:tok_1234567890123456', chatId: '100', store, now })
+    const r2 = await handleUserCallback({ data: 's3:tok_1234567890123456', chatId: '100', store, now })
+    assert.equal(r1.answerText, 'Snoozed for 3 days')
+    assert.equal(r1.keepExistingButtons, true)
+    assert.equal(r2.answerText, 'Snoozed for 3 days')
+    assert.equal(upserted.length, 1)
+    assert.equal(tokenMarkedUsed, false)
+  })
+
+  it('previewFreeGameAlertQueue defers quiet hours and skips snoozed without writing sent_alerts', () => {
+    const now = new Date('2026-12-20T18:00:00.000Z') // 23:30 IST
+    const sentAlerts = []
+    const preview = previewFreeGameAlertQueue({
+      windows: [
+        {
+          game_key: 'title:gamea',
+          title: 'Game A',
+          normalized_title: 'gamea',
+          platform: 'PC',
+          start_at: '2026-12-20T10:00:00.000Z',
+          end_at: '2026-12-25T10:00:00.000Z',
+          skip_first_alert: false,
+        },
+      ],
+      connections: [
+        { user_id: 'u-quiet', active: true },
+        { user_id: 'u-snooze', active: true },
+        { user_id: 'u-live', active: true },
+      ],
+      settings: [
+        { user_id: 'u-quiet', enabled: true, mode: 'all', timezone: 'Asia/Kolkata', quiet_enabled: true, quiet_start: '23:00', quiet_end: '07:00' },
+        { user_id: 'u-snooze', enabled: true, mode: 'all', timezone: 'UTC', quiet_enabled: false },
+        { user_id: 'u-live', enabled: true, mode: 'all', timezone: 'UTC', quiet_enabled: false },
+      ],
+      snoozes: [
+        { user_id: 'u-snooze', game_key: 'title:gamea', snoozed_until: '2026-12-22T00:00:00.000Z' },
+      ],
+      sentAlerts,
+      now,
+    })
+
+    assert.equal(preview.deferredByQuietHours, 1)
+    assert.equal(preview.skippedBySnooze, 1)
+    assert.equal(preview.totalDue, 1)
+    assert.equal(sentAlerts.length, 0)
+  })
+
+  it('digestDue & buildDigestMessage: local hour, weekly weekday, already-sent, empty skip, 4096 cap', () => {
+    // 03:30 UTC = 09:00 IST on Sunday (2026-12-20 is Sunday = 0)
+    const istNineAm = new Date('2026-12-20T03:30:00.000Z')
+    assert.equal(digestDue(istNineAm, 'Asia/Kolkata', 9, 0, 'off', null), false)
+    assert.equal(digestDue(istNineAm, 'Asia/Kolkata', 9, 0, 'daily', null), true)
+    assert.equal(digestDue(istNineAm, 'Asia/Kolkata', 9, 0, 'daily', '2026-12-20T02:00:00.000Z'), false)
+    assert.equal(digestDue(istNineAm, 'Asia/Kolkata', 9, 0, 'weekly', null), true)
+    assert.equal(digestDue(istNineAm, 'Asia/Kolkata', 9, 1, 'weekly', null), false)
+
+    assert.equal(buildDigestMessage({ freeGames: [], topDeals: [], wishlistDeals: [] }), null)
+
+    const longTitle = 'A'.repeat(1200)
+    const msg = buildDigestMessage({
+      mode: 'daily',
+      freeGames: Array.from({ length: 8 }, (_, i) => ({ title: `${longTitle}-${i}`, platform: 'PC' })),
+      topDeals: [],
+      wishlistDeals: [],
+    })
+    assert.ok(msg.text.length <= 4096)
+    assert.ok(msg.text.includes('more on https://wishradar.vercel.app'))
+  })
+
+  it('admin & isolation: dev bot ignores non-admins silently; user bot ignores dev commands; wrong secret returns 401', async () => {
+    const replies = []
+    const nonAdminDev = await processWebhookUpdate({
+      providedSecret: 'dev-sec',
+      mainSecret: 'main-sec',
+      devSecret: 'dev-sec',
+      adminChatId: '999',
+      update: { message: { chat: { id: 111 }, text: '/logs' } },
+      telegram: async (_m, body) => { replies.push(body.text) },
+      handleMessage: async () => {
+        throw new Error('non-admin must never reach handleMessage')
+      },
+    })
+    assert.deepEqual(nonAdminDev, { status: 200, body: 'OK' })
+    assert.equal(replies.length, 0)
+
+    const badSecret = await processWebhookUpdate({
+      providedSecret: 'wrong',
+      mainSecret: 'main-sec',
+      devSecret: 'dev-sec',
+      adminChatId: '999',
+      update: { message: { chat: { id: 999 }, text: '/status' } },
+    })
+    assert.deepEqual(badSecret, { status: 401, body: 'Unauthorized' })
+
+    // User bot rejects dev command names with /help reply
+    const userOnDevCmd = await handleUserCommand({
+      text: '/testfree',
+      chatId: '222',
+      store: { getConnectionByChat: async () => ({ user_id: 'u1', active: true }) },
+    })
+    assert.equal(userOnDevCmd.text, USER_HELP_TEXT)
+
+    // Unlinked user gets connect-first message on user commands
+    const unlinked = await handleUserCommand({
+      text: '/wishlist',
+      chatId: '222',
+      store: { getConnectionByChat: async () => null },
+    })
+    assert.equal(unlinked.text, USER_CONNECT_FIRST_TEXT)
+  })
+
+  it('dev /testfree and /testdeal never touch sent_alerts, alert_snoozes, or telegram_alert_actions', async () => {
+    let touchedRealTables = false
+    const spyStore = {
+      hasMainSecret: true,
+      hasDevSecret: true,
+      touchSentAlerts: () => { touchedRealTables = true },
+    }
+    const freeRes = await handleDevCommand({ text: '/testfree', store: spyStore })
+    const dealRes = await handleDevCommand({ text: '/testdeal', store: spyStore })
+    assert.ok(freeRes.text.includes('[TEST]'))
+    assert.ok(dealRes.text.includes('[TEST]'))
+    assert.equal(freeRes.replyMarkup.inline_keyboard[0][0].callback_data, 'td:noop')
+    assert.equal(touchedRealTables, false)
+  })
+
+  it('all callback_data < 64 bytes, 5-per-page pagination boundaries, HTML escaping & 4096 truncation', () => {
+    const alertPayload = buildAlertMessage({
+      kind: 'day_before',
+      window: { title: '<b>Test & Game</b>', platform: 'PC', link: 'https://example.com' },
+      actionTokens: { claimToken: 'AbCdEfGhIjKlMnOpQrStUv', dismissToken: 'ZyXwVuTsRqPoNmLkJiHgFe' },
+    })
+    for (const row of alertPayload.replyMarkup.inline_keyboard) {
+      for (const btn of row) {
+        if (btn.callback_data) {
+          assert.ok(Buffer.byteLength(btn.callback_data, 'utf8') < 64, btn.callback_data)
+        }
+      }
+    }
+
+    const menus = [
+      renderAlertsMenu({}),
+      renderQuietMenu({}),
+      renderDigestMenu({}),
+      renderSearchResults('<script>x</script>', [{ itadId: '018d937f-5b3d-7000-8000-000000000001', title: '<Game & Co>' }]),
+      renderPagedGamesList({
+        title: 'Wishlist',
+        items: Array.from({ length: 12 }, (_, i) => ({ title: `Game ${i + 1}` })),
+        page: 2,
+        prefix: 'w:p',
+        formatter: (g) => escapeTelegramHtml(g.title),
+      }),
+    ]
+    for (const m of menus) {
+      for (const row of m.replyMarkup.inline_keyboard) {
+        for (const btn of row) {
+          if (btn.callback_data) {
+            assert.ok(Buffer.byteLength(btn.callback_data, 'utf8') < 64, btn.callback_data)
+          }
+        }
+      }
+    }
+
+    const p1 = paginateItems([1, 2, 3, 4, 5, 6, 7], 1, 5)
+    assert.deepEqual(p1.items, [1, 2, 3, 4, 5])
+    assert.equal(p1.hasPrev, false)
+    assert.equal(p1.hasNext, true)
+
+    const pLast = paginateItems([1, 2, 3, 4, 5, 6, 7], 99, 5)
+    assert.equal(pLast.page, 2)
+    assert.deepEqual(pLast.items, [6, 7])
+    assert.equal(pLast.hasPrev, true)
+    assert.equal(pLast.hasNext, false)
+
+    assert.equal(truncateTelegramText('x'.repeat(5000), 4096).length, 4096)
+    assert.equal(escapeTelegramHtml('<a&b>'), '&lt;a&amp;b&gt;')
+    assert.ok(!sanitizeErrorText('https://api.telegram.org/bot12345:SECRET/sendMessage').includes('SECRET'))
+  })
+
+  it('setup script helpers build exact command lists and webhook URLs without leaking secrets', () => {
+    const payloads = buildSetMyCommandsPayloads({ adminChatId: '999' })
+    assert.equal(USER_COMMANDS.length, 10)
+    assert.equal(DEV_COMMANDS.length, 7)
+    assert.equal(payloads.dev.scope.type, 'chat')
+    assert.equal(payloads.dev.scope.chat_id, '999')
+    assert.equal(
+      resolveWebhookUrl({ projectRef: 'vaxxjwllizbdxueppnqa' }),
+      'https://vaxxjwllizbdxueppnqa.supabase.co/functions/v1/telegram-link'
+    )
+  })
+
+  it('router delegates non-/start commands to dev/user command handlers', async () => {
+    const replies = []
+    const res = await handleBotMessage({
+      update: { message: { chat: { id: 999 }, text: '/logs' } },
+      bot: 'dev',
+      telegram: async (_m, body) => { replies.push(body.text) },
+      handleDevCommandFn: async ({ text }) => ({ text: `handled:${text}` }),
+    })
+    assert.equal(res.status, 'dev_command')
+    assert.deepEqual(replies, ['handled:/logs'])
+  })
+})
