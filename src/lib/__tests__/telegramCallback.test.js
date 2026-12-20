@@ -157,7 +157,7 @@ describe('Telegram alert action buttons & callback_query handler', () => {
       actionTokens: { claimToken, dismissToken },
     })
 
-    assert.equal(msg.replyMarkup.inline_keyboard.length, 2)
+    assert.equal(msg.replyMarkup.inline_keyboard.length, 3)
     assert.deepEqual(
       msg.replyMarkup.inline_keyboard[0].map((b) => b.text),
       ['Claim now', 'Open WishRadar']
@@ -165,6 +165,11 @@ describe('Telegram alert action buttons & callback_query handler', () => {
     assert.deepEqual(msg.replyMarkup.inline_keyboard[1], [
       { text: 'I claimed it', callback_data: `c:${claimToken}` },
       { text: 'Not interested', callback_data: `n:${dismissToken}` },
+    ])
+    assert.deepEqual(msg.replyMarkup.inline_keyboard[2], [
+      { text: 'Snooze 1d', callback_data: `s1:${claimToken}` },
+      { text: 'Snooze 3d', callback_data: `s3:${claimToken}` },
+      { text: 'Snooze 1w', callback_data: `s7:${claimToken}` },
     ])
 
     const expiry = computeActionTokenExpiry({
