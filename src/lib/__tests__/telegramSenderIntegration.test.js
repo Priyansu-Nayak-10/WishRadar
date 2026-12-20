@@ -8,6 +8,7 @@ function createFakeEnvAndFetch(db, { failOn = {} } = {}) {
   db.job_health = db.job_health || []
   db.dismissed_free_alerts = db.dismissed_free_alerts || []
   db.telegram_alert_actions = db.telegram_alert_actions || []
+  db.error_log = db.error_log || []
 
   const fakeFetch = async (url, options = {}) => {
     const urlStr = String(url)
@@ -123,6 +124,12 @@ function createFakeEnvAndFetch(db, { failOn = {} } = {}) {
         if (table === 'telegram_alert_actions') {
           for (const row of body) {
             db.telegram_alert_actions.push({ ...row })
+          }
+          return new Response(null, { status: 204 })
+        }
+        if (table === 'error_log') {
+          for (const row of body) {
+            db.error_log.push({ ...row })
           }
           return new Response(null, { status: 204 })
         }
@@ -617,5 +624,80 @@ describe('sendTelegramAlerts two-run persistence proof', () => {
       'sent_alerts?select=*&order=id.asc&limit=2&offset=4',
     ])
     assert.deepEqual(result, dataset)
+  })
+
+  it('quiet-hours expired check skips error_log for already-sent/dismissed windows and dedupes genuinely expired unsent logs', async () => {
+    const fs = await import('node:fs/promises')
+    const epicPath = new URL('../../../public/data/epic-free-games.json', import.meta.url)
+    const epicRaw = JSON.parse(await fs.readFile(epicPath, 'utf8'))
+    const sampleGame = epicRaw.current?.[0]
+    if (!sampleGame?.endDate) return
+
+    const endMs = Date.parse(sampleGame.endDate)
+    const nowMs = endMs + 60 * 60 * 1000 // 1h after Epic game expired
+    const startIso = new Date(sampleGame.startDate || endMs - 7 * 86400000).toISOString()
+    const slugKey = `title:${String(sampleGame.title).toLowerCase().replace(/[^a-z0-9]+/g, '')}`
+
+    // 1. Dismissed -> 0 error_log rows
+    const dismissedRun = await runSenderOnce({
+      initialDb: {
+        notification_settings: [
+          {
+            user_id: 'u-dis',
+            enabled: true,
+            mode: 'all',
+            timezone: 'UTC',
+            quiet_enabled: true,
+            quiet_start: '00:00',
+            quiet_end: '23:59',
+          },
+        ],
+        telegram_connections: [{ user_id: 'u-dis', chat_id: '101', active: true, telegram_bot: 'main' }],
+        saved_games: [],
+        sent_alerts: [],
+        dismissed_free_alerts: [{ user_id: 'u-dis', game_key: slugKey, window_start: startIso }],
+        free_game_windows: [],
+      },
+      nowMs,
+    })
+    const disExpiredLogs = dismissedRun.db.error_log.filter((e) => e.message.includes(slugKey))
+    assert.equal(disExpiredLogs.length, 0)
+
+    // 2. Two users with unsent expired window -> logs at most once per run
+    const unsentRun = await runSenderOnce({
+      initialDb: {
+        notification_settings: [
+          {
+            user_id: 'u-1',
+            enabled: true,
+            mode: 'all',
+            timezone: 'UTC',
+            quiet_enabled: true,
+            quiet_start: '00:00',
+            quiet_end: '23:59',
+          },
+          {
+            user_id: 'u-2',
+            enabled: true,
+            mode: 'all',
+            timezone: 'UTC',
+            quiet_enabled: true,
+            quiet_start: '00:00',
+            quiet_end: '23:59',
+          },
+        ],
+        telegram_connections: [
+          { user_id: 'u-1', chat_id: '101', active: true, telegram_bot: 'main' },
+          { user_id: 'u-2', chat_id: '102', active: true, telegram_bot: 'main' },
+        ],
+        saved_games: [],
+        sent_alerts: [],
+        dismissed_free_alerts: [],
+        free_game_windows: [],
+      },
+      nowMs,
+    })
+    const unsentExpiredLogs = unsentRun.db.error_log.filter((e) => e.message.includes(slugKey))
+    assert.equal(unsentExpiredLogs.length, 1)
   })
 })

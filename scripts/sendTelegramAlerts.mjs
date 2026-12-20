@@ -567,6 +567,7 @@ export async function runTelegramAlerts(options = {}) {
   const dismissedKeys = buildDismissedFreeAlertKeySet(dismissedRows)
 
   const sentInRun = new Set()
+  const loggedExpiredQuietGames = new Set()
 
   for (const setting of effectiveSettings) {
     if (!setting.enabled) continue
@@ -607,13 +608,32 @@ export async function runTelegramAlerts(options = {}) {
       if (snoozed) continue
 
       const end = window.end_at ? new Date(window.end_at) : null
+      const candidateAlerts = buildFreeGameAlertCandidates(window, setting.ending_hours)
       if (userInQuietHours && end && Number.isFinite(end.getTime()) && end.getTime() <= now.getTime()) {
-        await logSenderError(`Free game ${window.game_key} expired during quiet hours; skipped as expired`)
+        const windowStart = resolveWindowStart(window)
+        const isDismissed = isFreeAlertDismissed({
+          dismissedKeys,
+          userId: setting.user_id,
+          window,
+          windowStart,
+        })
+        const hasUnsentCandidate = candidateAlerts.some((c) => {
+          if (c.kind === 'day_before' && window.skipFirstAlert) return false
+          return !hasAlreadySentAlert({
+            sentKeys,
+            userId: setting.user_id,
+            window,
+            windowStart,
+            alertKind: c.kind,
+          })
+        })
+        if (!isDismissed && hasUnsentCandidate && !loggedExpiredQuietGames.has(window.game_key)) {
+          loggedExpiredQuietGames.add(window.game_key)
+          await logSenderError(`Free game ${window.game_key} expired during quiet hours; skipped as expired`)
+        }
         continue
       }
       if (userInQuietHours) continue
-
-      const candidateAlerts = buildFreeGameAlertCandidates(window, setting.ending_hours)
 
       for (const candidate of candidateAlerts) {
         if (candidate.kind === 'day_before' && window.skipFirstAlert) continue
