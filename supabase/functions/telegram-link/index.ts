@@ -1,10 +1,14 @@
 // @ts-nocheck
 import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { logError } from '../_shared/errorLog.mjs'
+import { previewFreeGameAlertQueue } from '../_shared/queuePreview.mjs'
 import {
   handleBotMessage,
   processWebhookUpdate,
   resolveBotFromSecret,
 } from './callbackHandler.mjs'
+import { handleDevCommand } from './commands/devCommands.mjs'
+import { handleUserCallback, handleUserCommand } from './commands/userCommands.mjs'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')
 const supabaseServiceKey =
@@ -15,10 +19,15 @@ const telegramDevToken = Deno.env.get('TELEGRAM_DEV_BOT_TOKEN')
 const webhookSecret = Deno.env.get('TELEGRAM_WEBHOOK_SECRET')
 const devWebhookSecret = Deno.env.get('TELEGRAM_DEV_WEBHOOK_SECRET')
 const adminChatId = Deno.env.get('ADMIN_TELEGRAM_CHAT_ID')
+const itadApiKey = Deno.env.get('ITAD_API_KEY')
 
 const LINK_ATTEMPT_WINDOW_MS = 15 * 60 * 1000
 const MAX_LINK_ATTEMPTS = 8
 const linkAttempts = new Map<number, { windowStartedAt: number; count: number }>()
+
+const CMD_WINDOW_MS = 60 * 1000
+const MAX_CMDS_PER_MIN = 20
+const cmdAttempts = new Map<number, { windowStartedAt: number; count: number; warned: boolean }>()
 
 function isLinkAttemptRateLimited(chatId: number, now = Date.now()) {
   for (const [id, attempt] of linkAttempts) {
@@ -35,6 +44,66 @@ function isLinkAttemptRateLimited(chatId: number, now = Date.now()) {
 
   attempt.count += 1
   return attempt.count > MAX_LINK_ATTEMPTS
+}
+
+function checkCommandRateLimit(chatId: number, now = Date.now()) {
+  for (const [id, entry] of cmdAttempts) {
+    if (now - entry.windowStartedAt >= CMD_WINDOW_MS) {
+      cmdAttempts.delete(id)
+    }
+  }
+  const entry = cmdAttempts.get(chatId)
+  if (!entry || now - entry.windowStartedAt >= CMD_WINDOW_MS) {
+    cmdAttempts.set(chatId, { windowStartedAt: now, count: 1, warned: false })
+    return { limited: false, shouldWarn: false }
+  }
+  entry.count += 1
+  if (entry.count <= MAX_CMDS_PER_MIN) {
+    return { limited: false, shouldWarn: false }
+  }
+  const shouldWarn = !entry.warned
+  entry.warned = true
+  return { limited: true, shouldWarn }
+}
+
+let cachedDealsSnapshot: { loadedAt: number; deals: any[] } = { loadedAt: 0, deals: [] }
+
+async function loadDealsSnapshot() {
+  if (Date.now() - cachedDealsSnapshot.loadedAt < 5 * 60 * 1000 && cachedDealsSnapshot.deals.length > 0) {
+    return cachedDealsSnapshot.deals
+  }
+  try {
+    const res = await fetch('https://wishradar.vercel.app/data/itad-deals.json', {
+      signal: AbortSignal.timeout(4000),
+    })
+    if (!res.ok) return cachedDealsSnapshot.deals
+    const data = await res.json()
+    const deals = Array.isArray(data?.deals) ? data.deals : Array.isArray(data) ? data : []
+    cachedDealsSnapshot = { loadedAt: Date.now(), deals }
+    return deals
+  } catch {
+    return cachedDealsSnapshot.deals
+  }
+}
+
+async function searchItadFallback(query: string) {
+  if (!itadApiKey || !itadApiKey.trim()) return []
+  try {
+    const searchUrl = new URL('https://api.isthereanydeal.com/games/search/v1')
+    searchUrl.searchParams.set('title', query)
+    searchUrl.searchParams.set('results', '5')
+    const res = await fetch(searchUrl.toString(), {
+      headers: { 'ITAD-API-Key': itadApiKey.trim(), Accept: 'application/json' },
+      signal: AbortSignal.timeout(4000),
+    })
+    if (!res.ok) return []
+    const items = await res.json()
+    return Array.isArray(items)
+      ? items.slice(0, 5).map((item) => ({ itadId: item.id, title: item.title }))
+      : []
+  } catch {
+    return []
+  }
 }
 
 function createTelegramClient(bot: 'main' | 'dev') {
@@ -55,11 +124,214 @@ function createTelegramClient(bot: 'main' | 'dev') {
       })
 
       if (!response.ok) {
-        console.warn(`[telegram-link] Telegram ${method} failed (${response.status})`)
+        const msg = `Telegram ${method} failed (${response.status}) on ${bot}`
+        console.warn(`[telegram-link] ${msg}`)
+        await logError({ supabaseUrl, serviceKey: supabaseServiceKey, job: 'telegram-link', message: msg })
       }
     } catch {
-      console.warn(`[telegram-link] Telegram ${method} network error`)
+      const msg = `Telegram ${method} network error on ${bot}`
+      console.warn(`[telegram-link] ${msg}`)
+      await logError({ supabaseUrl, serviceKey: supabaseServiceKey, job: 'telegram-link', message: msg })
     }
+  }
+}
+
+function buildUserStore(supabase: any) {
+  return {
+    getConnectionByChat: async (chatId: unknown, bot: string) => {
+      const { data } = await supabase
+        .from('telegram_connections')
+        .select('user_id, active, telegram_bot')
+        .eq('chat_id', String(chatId))
+        .eq('telegram_bot', bot)
+        .maybeSingle()
+      return data || null
+    },
+    getUserEmail: async (userId: string) => {
+      try {
+        const { data } = await supabase.auth.admin.getUserById(userId)
+        return data?.user?.email || null
+      } catch {
+        return null
+      }
+    },
+    getSettings: async (userId: string) => {
+      const { data } = await supabase
+        .from('notification_settings')
+        .select('*')
+        .eq('user_id', userId)
+        .maybeSingle()
+      return data || {}
+    },
+    upsertSettings: async (userId: string, patch: Record<string, unknown>) => {
+      const { data } = await supabase
+        .from('notification_settings')
+        .upsert(
+          { user_id: userId, ...patch, updated_at: new Date().toISOString() },
+          { onConflict: 'user_id' }
+        )
+        .select('*')
+        .single()
+      return data || patch
+    },
+    getActiveFreeGames: async (now: Date) => {
+      const { data } = await supabase
+        .from('free_game_windows')
+        .select('game_key, title, platform, source, end_at')
+        .gt('end_at', now.toISOString())
+        .order('end_at', { ascending: true })
+        .limit(50)
+      return data || []
+    },
+    getTopDeals: async () => {
+      const deals = await loadDealsSnapshot()
+      return deals.slice(0, 50)
+    },
+    getSavedGames: async (userId: string, listType: string) => {
+      const { data } = await supabase
+        .from('saved_games')
+        .select('title, platform')
+        .eq('user_id', userId)
+        .eq('list_type', listType)
+        .order('created_at', { ascending: false })
+        .limit(100)
+      return data || []
+    },
+    searchGames: async (query: string) => {
+      const q = query.trim().toLowerCase()
+      const deals = await loadDealsSnapshot()
+      const cached = deals
+        .filter((d) => String(d?.title || '').toLowerCase().includes(q))
+        .slice(0, 5)
+      if (cached.length > 0) return cached
+      return searchItadFallback(query)
+    },
+    findGameById: async (id: string) => {
+      const deals = await loadDealsSnapshot()
+      const hit = deals.find((d) => String(d?.itadId || d?.id) === id)
+      if (hit) return hit
+      if (!itadApiKey || !itadApiKey.trim()) return null
+      try {
+        const res = await fetch(
+          `https://api.isthereanydeal.com/games/info/v2?id=${encodeURIComponent(id)}`,
+          {
+            headers: { 'ITAD-API-Key': itadApiKey.trim(), Accept: 'application/json' },
+            signal: AbortSignal.timeout(4000),
+          }
+        )
+        if (!res.ok) return null
+        const info = await res.json()
+        return info?.title ? { itadId: id, title: info.title, image: info?.assets?.banner600 || null } : null
+      } catch {
+        return null
+      }
+    },
+    addToWishlist: async (userId: string, game: any) => {
+      await supabase.from('saved_games').upsert(
+        {
+          user_id: userId,
+          list_type: 'wishlist',
+          title: game.title,
+          platform: Array.isArray(game.platforms) ? game.platforms.join(', ') : (game.platform || 'PC'),
+          image: game.image || null,
+          source: 'telegram_search',
+          source_id: String(game.itadId || game.id || ''),
+        },
+        { onConflict: 'user_id,list_type,title_key', ignoreDuplicates: true }
+      )
+    },
+    lookupAlertAction: async (token: string) => {
+      const { data } = await supabase
+        .from('telegram_alert_actions')
+        .select('user_id, game_key, title, expires_at')
+        .eq('token', token)
+        .gt('expires_at', new Date().toISOString())
+        .maybeSingle()
+      return data || null
+    },
+    upsertSnooze: async ({ userId, gameKey, snoozedUntil }) => {
+      await supabase.from('alert_snoozes').upsert(
+        { user_id: userId, game_key: gameKey, snoozed_until: snoozedUntil },
+        { onConflict: 'user_id,game_key' }
+      )
+    },
+  }
+}
+
+function buildDevStore(supabase: any) {
+  return {
+    hasMainSecret: Boolean(webhookSecret),
+    hasDevSecret: Boolean(devWebhookSecret),
+    getJobHealth: async () => {
+      const { data } = await supabase
+        .from('job_health')
+        .select('job_name, last_success_at, failing_since, last_warned_at')
+        .order('job_name', { ascending: true })
+      return data || []
+    },
+    getErrorCount24h: async (now: Date) => {
+      const since = new Date(now.getTime() - 24 * 3600 * 1000).toISOString()
+      const { count } = await supabase
+        .from('error_log')
+        .select('id', { count: 'exact', head: true })
+        .gte('created_at', since)
+      return count || 0
+    },
+    getRecentErrors: async (limit = 10) => {
+      const { data } = await supabase
+        .from('error_log')
+        .select('job, message, created_at')
+        .order('created_at', { ascending: false })
+        .limit(limit)
+      return data || []
+    },
+    getStats: async (now: Date) => {
+      const since24h = new Date(now.getTime() - 24 * 3600 * 1000).toISOString()
+      const since7d = new Date(now.getTime() - 7 * 24 * 3600 * 1000).toISOString()
+      const [profilesRes, connsRes, sent24Res, sent7dRes] = await Promise.all([
+        supabase.from('profiles').select('id', { count: 'exact', head: true }),
+        supabase.from('telegram_connections').select('telegram_bot, active'),
+        supabase.from('sent_alerts').select('id', { count: 'exact', head: true }).gte('sent_at', since24h),
+        supabase.from('sent_alerts').select('alert_kind').gte('sent_at', since7d),
+      ])
+      const conns = connsRes.data || []
+      const byKind: Record<string, number> = {}
+      for (const row of sent7dRes.data || []) {
+        byKind[row.alert_kind] = (byKind[row.alert_kind] || 0) + 1
+      }
+      return {
+        users: profilesRes.count || 0,
+        totalConnections: conns.length,
+        activeMain: conns.filter((c) => c.telegram_bot === 'main' && c.active).length,
+        activeDev: conns.filter((c) => c.telegram_bot === 'dev' && c.active).length,
+        sent24h: sent24Res.count || 0,
+        sent7d: (sent7dRes.data || []).length,
+        byKind,
+      }
+    },
+    previewQueue: async (now: Date) => {
+      const [winRes, connRes, setRes, libRes, wishRes, sentRes, disRes, snzRes] = await Promise.all([
+        supabase.from('free_game_windows').select('game_key, title, normalized_title, platform, start_at, end_at, skip_first_alert'),
+        supabase.from('telegram_connections').select('user_id, active').eq('active', true),
+        supabase.from('notification_settings').select('user_id, enabled, mode, platforms, ending_hours, timezone, quiet_enabled, quiet_start, quiet_end'),
+        supabase.from('saved_games').select('user_id, title, normalized_title').eq('list_type', 'library'),
+        supabase.from('saved_games').select('user_id, title, normalized_title').eq('list_type', 'wishlist'),
+        supabase.from('sent_alerts').select('user_id, game_key, window_start, alert_kind'),
+        supabase.from('dismissed_free_alerts').select('user_id, game_key, window_start'),
+        supabase.from('alert_snoozes').select('user_id, game_key, snoozed_until'),
+      ])
+      return previewFreeGameAlertQueue({
+        windows: winRes.data || [],
+        connections: connRes.data || [],
+        settings: setRes.data || [],
+        library: libRes.data || [],
+        wishlist: wishRes.data || [],
+        sentAlerts: sentRes.data || [],
+        dismissedRows: disRes.data || [],
+        snoozes: snzRes.data || [],
+        now,
+      })
+    },
   }
 }
 
@@ -98,6 +370,8 @@ Deno.serve(async (request) => {
   }
 
   const telegram = createTelegramClient(bot)
+  const userStore = buildUserStore(supabase)
+  const devStore = buildDevStore(supabase)
 
   const outcome = await processWebhookUpdate({
     providedSecret,
@@ -117,12 +391,24 @@ Deno.serve(async (request) => {
       }
       return data[0]
     },
+    handleUserCallbackFn: ({ data, chatId }) =>
+      handleUserCallback({ data, chatId, store: userStore }),
     handleMessage: async (msgUpdate, { bot: msgBot }) => {
       await handleBotMessage({
         update: msgUpdate,
         bot: msgBot,
         telegram,
         isRateLimited: isLinkAttemptRateLimited,
+        isCommandRateLimited: (cid) => {
+          const { limited, shouldWarn } = checkCommandRateLimit(cid)
+          if (limited && shouldWarn) {
+            telegram('sendMessage', {
+              chat_id: cid,
+              text: 'Slow down — please wait a minute before sending more commands.',
+            })
+          }
+          return limited
+        },
         lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
           const { data, error } = await supabase
             .from('telegram_connections')
@@ -167,6 +453,10 @@ Deno.serve(async (request) => {
             .eq('telegram_bot', stopBot)
           return { error }
         },
+        handleUserCommandFn: ({ text, chatId }) =>
+          handleUserCommand({ text, chatId, store: userStore }),
+        handleDevCommandFn: ({ text }) =>
+          handleDevCommand({ text, store: devStore }),
       })
     },
   })

@@ -42,11 +42,14 @@ export async function handleBotMessage({
   bot = 'main',
   telegram,
   isRateLimited,
+  isCommandRateLimited,
   lookupConnectionStatus,
   lookupLinkCodeOwner,
   isAdminUser,
   consumeLinkCode,
   deactivateConnection,
+  handleUserCommandFn,
+  handleDevCommandFn,
 }) {
   const chat = update?.message?.chat
   const text = update?.message?.text?.trim() || ''
@@ -85,6 +88,39 @@ export async function handleBotMessage({
       text: 'Alerts paused for this chat. Reconnect anytime from https://wishradar.vercel.app/account.',
     })
     return { handled: true, status: 'stopped' }
+  }
+
+  const isStartCmd = /^\/start(?:@[\w]+)?(?:\s|$)/i.test(text)
+  if (!isStartCmd) {
+    if (isCommandRateLimited && isCommandRateLimited(chat.id)) {
+      return { handled: true, status: 'command_rate_limited' }
+    }
+    if (bot === 'dev' && handleDevCommandFn) {
+      const reply = await handleDevCommandFn({ text, chatId: chat.id })
+      if (reply?.text) {
+        await telegram('sendMessage', {
+          chat_id: chat.id,
+          text: reply.text,
+          ...(reply.parseMode ? { parse_mode: reply.parseMode } : {}),
+          ...(reply.replyMarkup ? { reply_markup: reply.replyMarkup } : {}),
+          disable_web_page_preview: true,
+        })
+        return { handled: true, status: 'dev_command' }
+      }
+    }
+    if (bot === 'main' && handleUserCommandFn) {
+      const reply = await handleUserCommandFn({ text, chatId: chat.id })
+      if (reply?.text) {
+        await telegram('sendMessage', {
+          chat_id: chat.id,
+          text: reply.text,
+          ...(reply.parseMode ? { parse_mode: reply.parseMode } : {}),
+          ...(reply.replyMarkup ? { reply_markup: reply.replyMarkup } : {}),
+          disable_web_page_preview: true,
+        })
+        return { handled: true, status: 'user_command' }
+      }
+    }
   }
 
   if (isRateLimited && isRateLimited(chat.id)) {
@@ -325,6 +361,7 @@ export async function processWebhookUpdate({
   adminChatId,
   update,
   consumeAction,
+  handleUserCallbackFn,
   handleMessage,
   telegram,
 }) {
@@ -341,6 +378,64 @@ export async function processWebhookUpdate({
   }
 
   if (update?.callback_query) {
+    const data = update.callback_query?.data
+    const callbackQueryId = update.callback_query?.id
+    const chatId = update.callback_query?.message?.chat?.id ?? update.callback_query?.from?.id
+    const messageId = update.callback_query?.message?.message_id
+    const hasCaption = typeof update.callback_query?.message?.caption === 'string'
+    const originalText =
+      update.callback_query?.message?.caption ?? update.callback_query?.message?.text ?? ''
+
+    if (bot === 'dev' && data === 'td:noop') {
+      if (callbackQueryId) {
+        await telegram('answerCallbackQuery', {
+          callback_query_id: callbackQueryId,
+          text: 'Test alert only — no data changed.',
+        }).catch(() => {})
+      }
+      return { status: 200, body: 'OK' }
+    }
+
+    if (bot === 'main' && handleUserCallbackFn && !parseAlertCallbackData(data)) {
+      const outcome = await handleUserCallbackFn({ data, chatId })
+      if (callbackQueryId) {
+        await telegram('answerCallbackQuery', {
+          callback_query_id: callbackQueryId,
+          ...(outcome?.answerText ? { text: outcome.answerText } : {}),
+        }).catch(() => {})
+      }
+      if (outcome?.edit && messageId != null && chatId != null) {
+        await telegram('editMessageText', {
+          chat_id: chatId,
+          message_id: messageId,
+          text: outcome.edit.text,
+          ...(outcome.edit.parseMode ? { parse_mode: outcome.edit.parseMode } : {}),
+          ...(outcome.edit.replyMarkup ? { reply_markup: outcome.edit.replyMarkup } : {}),
+          disable_web_page_preview: true,
+        }).catch(() => {})
+      } else if (outcome?.appendStatusLine && messageId != null && chatId != null) {
+        const limit = hasCaption ? 1024 : 4096
+        const suffix = `\n\n${outcome.appendStatusLine}`
+        const maxBase = Math.max(0, limit - suffix.length)
+        const base =
+          originalText.length > maxBase
+            ? `${originalText.slice(0, Math.max(0, maxBase - 1))}…`
+            : originalText
+        const updatedText = `${base}${suffix}`
+        const method = hasCaption ? 'editMessageCaption' : 'editMessageText'
+        const payload = hasCaption ? { caption: updatedText } : { text: updatedText }
+        await telegram(method, {
+          chat_id: chatId,
+          message_id: messageId,
+          ...payload,
+          ...(outcome.keepExistingButtons && update.callback_query?.message?.reply_markup
+            ? { reply_markup: update.callback_query.message.reply_markup }
+            : {}),
+        }).catch(() => {})
+      }
+      return { status: 200, body: 'OK' }
+    }
+
     await handleCallbackQuery({
       callbackQuery: update.callback_query,
       consumeAction,

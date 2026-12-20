@@ -448,7 +448,7 @@ function formatIstDateTime(value) {
   return `${part('day')} ${part('month')} ${part('year')}, ${part('hour')}:${part('minute')} ${part('dayPeriod').toUpperCase()} IST`
 }
 
-function formatTimeLeft(endAt, now) {
+export function formatTimeLeft(endAt, now) {
   const endMs = new Date(endAt).getTime()
   const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime()
   if (!Number.isFinite(endMs) || !Number.isFinite(nowMs) || endMs <= nowMs) return ''
@@ -618,6 +618,11 @@ export function buildAlertMessage(alert) {
     inlineKeyboard.push([
       { text: 'I claimed it', callback_data: `c:${alert.actionTokens.claimToken}` },
       { text: 'Not interested', callback_data: `n:${alert.actionTokens.dismissToken}` },
+    ])
+    inlineKeyboard.push([
+      { text: 'Snooze 1d', callback_data: `s1:${alert.actionTokens.claimToken}` },
+      { text: 'Snooze 3d', callback_data: `s3:${alert.actionTokens.claimToken}` },
+      { text: 'Snooze 1w', callback_data: `s7:${alert.actionTokens.claimToken}` },
     ])
   }
   const text = buildMessageText({
