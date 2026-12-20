@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { logError, pruneErrorLog } from '../_shared/errorLog.mjs'
 import { runHealthCheck, selectHealthCheckToken } from './healthCheckCore.mjs'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')
@@ -33,11 +34,23 @@ async function sendTelegramMessage({ chatId, text }: { chatId: string; text: str
       }),
     })
     if (!response.ok) {
+      await logError({
+        supabaseUrl,
+        serviceKey: supabaseServiceKey,
+        job: 'health-check',
+        message: `Telegram sendMessage failed (${response.status})`,
+      })
       return { ok: false, status: response.status }
     }
     const data = await response.json().catch(() => ({}))
     return { ok: data?.ok !== false }
   } catch {
+    await logError({
+      supabaseUrl,
+      serviceKey: supabaseServiceKey,
+      job: 'health-check',
+      message: 'Telegram sendMessage network error',
+    })
     return { ok: false }
   }
 }
@@ -74,6 +87,8 @@ Deno.serve(async (request) => {
     },
     sendTelegram: sendTelegramMessage,
   })
+
+  await pruneErrorLog({ supabaseUrl, serviceKey: supabaseServiceKey })
 
   return new Response(JSON.stringify(outcome.body), {
     status: outcome.status,
