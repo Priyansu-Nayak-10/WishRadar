@@ -107,13 +107,14 @@ export function renderAlertsMenu(settings = {}) {
 
 export function renderQuietMenu(settings = {}) {
   const enabled = Boolean(settings.quiet_enabled)
-  const start = String(settings.quiet_start || '23:00').slice(0, 5)
-  const end = String(settings.quiet_end || '07:00').slice(0, 5)
+  const start = settings.quiet_start ? String(settings.quiet_start).slice(0, 5) : ''
+  const end = settings.quiet_end ? String(settings.quiet_end).slice(0, 5) : ''
+  const windowText = start && end ? `${start} – ${end}` : 'Not set'
   const tz = settings.timezone || 'Asia/Kolkata'
   const text = [
     '<b>Quiet Hours</b>',
     `Status: ${enabled ? 'ON' : 'OFF'}`,
-    `Window: ${escapeTelegramHtml(start)} – ${escapeTelegramHtml(end)}`,
+    `Window: ${escapeTelegramHtml(windowText)}`,
     `Timezone: ${escapeTelegramHtml(tz)}`,
     '<i>Tip: send /quiet America/New_York to set any IANA timezone.</i>',
   ].join('\n')
@@ -400,7 +401,10 @@ export async function handleUserCallback({ data, chatId, store, now = new Date()
     if (!game) {
       return { answerText: 'Game details unavailable; try searching again.' }
     }
-    await store.addToWishlist(userId, game)
+    const added = await store.addToWishlist(userId, game)
+    if (added?.alreadyInLibrary) {
+      return { answerText: 'Already in your Library' }
+    }
     return { answerText: `Added "${String(game.title).slice(0, 40)}" to Wishlist` }
   }
 
@@ -424,7 +428,16 @@ export async function handleUserCallback({ data, chatId, store, now = new Date()
     }
     const current = (await store.getSettings(userId)) || {}
     let patch = null
-    if (data === 'qh:tog') patch = { quiet_enabled: !current.quiet_enabled }
+    if (data === 'qh:tog') {
+      const nextEnabled = !current.quiet_enabled
+      patch = nextEnabled
+        ? {
+            quiet_enabled: true,
+            quiet_start: current.quiet_start || '23:00',
+            quiet_end: current.quiet_end || '07:00',
+          }
+        : { quiet_enabled: false }
+    }
     else if (data === 'qh:p:22-07') patch = { quiet_enabled: true, quiet_start: '22:00', quiet_end: '07:00' }
     else if (data === 'qh:p:23-07') patch = { quiet_enabled: true, quiet_start: '23:00', quiet_end: '07:00' }
     else if (data === 'qh:p:00-08') patch = { quiet_enabled: true, quiet_start: '00:00', quiet_end: '08:00' }
