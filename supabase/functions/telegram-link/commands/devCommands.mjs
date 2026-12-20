@@ -133,11 +133,12 @@ export async function handleDevCommand({ text, store, now = new Date() }) {
   if (cmd === 'queue') {
     const preview = await store.previewQueue(now)
     const lines = [
-      '<b>Next Alert Queue (DRY RUN)</b>',
+      `<b>Next Alert Queue (DRY RUN)${preview.partial ? ' [partial]' : ''}</b>`,
       `Due free-game alerts: ${preview.totalDue}`,
       ...Object.entries(preview.byKind || {}).map(([k, v]) => `  - ${escapeTelegramHtml(k)}: ${v}`),
       `Deferred by quiet hours: ${preview.deferredByQuietHours}`,
       `Skipped by snooze: ${preview.skippedBySnooze}`,
+      '<i>Note: preview covers free-game alerts only.</i>',
     ]
     if (preview.examples?.length) {
       lines.push('', 'Examples:')
