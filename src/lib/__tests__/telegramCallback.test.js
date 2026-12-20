@@ -6,9 +6,12 @@ import {
   generateActionToken,
 } from '../../../scripts/lib/telegramAlertHelpers.mjs'
 import {
-  BARE_START_CONNECTED_TEXT,
-  BARE_START_PAUSED_TEXT,
-  BARE_START_UNLINKED_TEXT,
+  buildUserConnectedMessage,
+  buildUserPausedMessage,
+  buildUserWelcomeBackMessage,
+  buildUserWelcomeMessage,
+} from '../../../supabase/functions/telegram-link/commands/messages.mjs'
+import {
   handleBotMessage,
   isAllowedDevUpdate,
   isDuplicateChatError,
@@ -157,7 +160,7 @@ describe('Telegram alert action buttons & callback_query handler', () => {
       actionTokens: { claimToken, dismissToken },
     })
 
-    assert.equal(msg.replyMarkup.inline_keyboard.length, 2)
+    assert.equal(msg.replyMarkup.inline_keyboard.length, 3)
     assert.deepEqual(
       msg.replyMarkup.inline_keyboard[0].map((b) => b.text),
       ['Claim now', 'Open WishRadar']
@@ -165,6 +168,11 @@ describe('Telegram alert action buttons & callback_query handler', () => {
     assert.deepEqual(msg.replyMarkup.inline_keyboard[1], [
       { text: 'I claimed it', callback_data: `c:${claimToken}` },
       { text: 'Not interested', callback_data: `n:${dismissToken}` },
+    ])
+    assert.deepEqual(msg.replyMarkup.inline_keyboard[2], [
+      { text: 'Snooze 1d', callback_data: `s1:${claimToken}` },
+      { text: 'Snooze 3d', callback_data: `s3:${claimToken}` },
+      { text: 'Snooze 1w', callback_data: `s7:${claimToken}` },
     ])
 
     const expiry = computeActionTokenExpiry({
@@ -652,12 +660,12 @@ describe('Telegram alert action buttons & callback_query handler', () => {
   })
 
   for (const bot of ['main', 'dev']) {
-    it(`bare /start on ${bot} bot replies with connected text when active = true`, async () => {
+    it(`bare /start on ${bot} bot replies with welcome-back HTML when active = true`, async () => {
       const replies = []
       const res = await handleBotMessage({
-        update: { message: { chat: { id: 777 }, text: '/start' } },
+        update: { message: { chat: { id: 777, first_name: 'Alex' }, text: '/start' } },
         bot,
-        telegram: async (_method, body) => { replies.push(body.text) },
+        telegram: async (_method, body) => { replies.push(body) },
         lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
           assert.equal(chatId, '777')
           assert.equal(lookupBot, bot)
@@ -665,7 +673,8 @@ describe('Telegram alert action buttons & callback_query handler', () => {
         },
       })
       assert.equal(res.status, 'start_no_code')
-      assert.deepEqual(replies, [BARE_START_CONNECTED_TEXT])
+      assert.equal(replies[0].text, buildUserWelcomeBackMessage('Alex').text)
+      assert.equal(replies[0].parse_mode, 'HTML')
     })
 
     it(`bare /start on ${bot} bot replies with paused text when active = false`, async () => {
@@ -681,15 +690,15 @@ describe('Telegram alert action buttons & callback_query handler', () => {
         },
       })
       assert.equal(res.status, 'start_no_code')
-      assert.deepEqual(replies, [BARE_START_PAUSED_TEXT])
+      assert.deepEqual(replies, [buildUserPausedMessage().text])
     })
 
-    it(`bare /start on ${bot} bot replies with unlinked text when no row exists`, async () => {
+    it(`bare /start on ${bot} bot replies with welcome HTML when no row exists`, async () => {
       const replies = []
       const res = await handleBotMessage({
         update: { message: { chat: { id: 777 }, text: '/start' } },
         bot,
-        telegram: async (_method, body) => { replies.push(body.text) },
+        telegram: async (_method, body) => { replies.push(body) },
         lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
           assert.equal(chatId, '777')
           assert.equal(lookupBot, bot)
@@ -697,11 +706,12 @@ describe('Telegram alert action buttons & callback_query handler', () => {
         },
       })
       assert.equal(res.status, 'start_no_code')
-      assert.deepEqual(replies, [BARE_START_UNLINKED_TEXT])
+      assert.equal(replies[0].text, buildUserWelcomeMessage().text)
+      assert.equal(replies[0].parse_mode, 'HTML')
     })
   }
 
-  it('bare /start falls back to unlinked text on lookup error and webhook still returns 200', async () => {
+  it('bare /start falls back to welcome text on lookup error and webhook still returns 200', async () => {
     const replies = []
     const outcome = await processWebhookUpdate({
       providedSecret: 'main-sec',
@@ -723,7 +733,7 @@ describe('Telegram alert action buttons & callback_query handler', () => {
       },
     })
     assert.deepEqual(outcome, { status: 200, body: 'OK' })
-    assert.deepEqual(replies, [BARE_START_UNLINKED_TEXT])
+    assert.deepEqual(replies, [buildUserWelcomeMessage().text])
   })
 
   it('/start with a valid code still goes through the existing link flow', async () => {
@@ -733,7 +743,7 @@ describe('Telegram alert action buttons & callback_query handler', () => {
     const res = await handleBotMessage({
       update: { message: { chat: { id: 777, username: 'gamer' }, text: `/start ${code}` } },
       bot: 'main',
-      telegram: async (_method, body) => { replies.push(body.text) },
+      telegram: async (_method, body) => { replies.push(body) },
       lookupConnectionStatus: async () => {
         throw new Error('should not query connection status when code is present')
       },
@@ -751,10 +761,8 @@ describe('Telegram alert action buttons & callback_query handler', () => {
       username: 'gamer',
       bot: 'main',
     })
-    assert.equal(
-      replies[0],
-      'Telegram connected successfully to WishRadar. Free-game alerts are ready to be configured.'
-    )
+    assert.equal(replies[0].text, buildUserConnectedMessage('gamer').text)
+    assert.equal(replies[0].parse_mode, 'HTML')
   })
 
   it('bare /start filters by telegram_bot so a chat connected on main does not look connected on dev', async () => {
@@ -772,6 +780,6 @@ describe('Telegram alert action buttons & callback_query handler', () => {
       },
     })
     assert.equal(res.status, 'start_no_code')
-    assert.deepEqual(replies, [BARE_START_UNLINKED_TEXT])
+    assert.deepEqual(replies, [buildUserWelcomeMessage().text])
   })
 })

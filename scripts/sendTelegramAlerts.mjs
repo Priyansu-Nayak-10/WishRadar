@@ -1,4 +1,6 @@
 import { pathToFileURL } from 'node:url'
+import { logError, pruneErrorLog } from '../supabase/functions/_shared/errorLog.mjs'
+import { isInQuietHours, isSnoozed } from '../supabase/functions/_shared/telegramPrefs.mjs'
 import {
   shouldSendWishlistAlert,
   isConsoleGame,
@@ -251,6 +253,32 @@ async function deliverTelegramMessage({
   }
 }
 
+async function logSenderError(message) {
+  const { DRY_RUN, SUPABASE_URL, SUPABASE_KEY } = getConfig()
+  if (DRY_RUN || !SUPABASE_URL || !SUPABASE_KEY) return
+  await logError({
+    supabaseUrl: SUPABASE_URL,
+    serviceKey: SUPABASE_KEY,
+    job: 'telegram-alerts',
+    message,
+  })
+}
+
+async function loadAlertSnoozes() {
+  const { SUPABASE_URL, SUPABASE_KEY } = getConfig()
+  if (!SUPABASE_URL || !SUPABASE_KEY) return []
+  try {
+    const rows = await supabaseSelectAll('alert_snoozes?select=user_id,game_key,snoozed_until', {
+      orderBy: 'id',
+    })
+    return Array.isArray(rows) ? rows : []
+  } catch (err) {
+    console.warn('alert_snoozes unavailable (continuing without snooze filter):', err?.message || err)
+    await logSenderError(`alert_snoozes read failed: ${err?.message || err}`)
+    return []
+  }
+}
+
 async function loadPriceIdCache() {
   const { SUPABASE_URL, SUPABASE_KEY } = getConfig()
   if (!SUPABASE_URL || !SUPABASE_KEY) return new Map()
@@ -477,7 +505,7 @@ export async function runTelegramAlerts(options = {}) {
   const deliveryStats = { sent: 0, retried: 0, givenUp: 0 }
   const rateLimiter = createRateLimiter({ perChatMs: 1100, minGlobalGapMs: 50 })
 
-  const [settings, connections, library, wishlistRows, sentAlerts, dismissedRows, idCacheMap] = await Promise.all([
+  const [settings, connections, library, wishlistRows, sentAlerts, dismissedRows, idCacheMap, snoozeRows] = await Promise.all([
     supabaseSelectAll('notification_settings?select=*', { orderBy: 'user_id' }),
     supabaseSelectAll('telegram_connections?select=*&active=eq.true', { orderBy: 'id' }),
     supabaseSelectAll('saved_games?select=user_id,title,normalized_title,platform,list_type&list_type=eq.library', { orderBy: 'id' }),
@@ -485,6 +513,7 @@ export async function runTelegramAlerts(options = {}) {
     supabaseSelectAll('sent_alerts?select=*', { orderBy: 'id' }),
     supabaseSelectAll('dismissed_free_alerts?select=user_id,game_key,window_start', { orderBy: 'id' }),
     loadPriceIdCache(),
+    loadAlertSnoozes(),
   ])
   if (
     !Array.isArray(settings) ||
@@ -549,7 +578,18 @@ export async function runTelegramAlerts(options = {}) {
     })
     if (!DRY_RUN && !userBotToken) {
       console.warn(`[WARN] Missing bot token for user=${setting.user_id} (bot=${bot}); skipping`)
+      await logSenderError(`Missing bot token for bot=${bot}`)
       continue
+    }
+    let userInQuietHours = false
+    try {
+      userInQuietHours = Boolean(
+        setting.quiet_enabled &&
+        isInQuietHours(now, setting.timezone, setting.quiet_start, setting.quiet_end)
+      )
+    } catch (err) {
+      console.warn('[WARN] Quiet hours check failed (failing open):', err?.message || err)
+      await logSenderError(`Quiet hours check failed: ${err?.message || err}`)
     }
     const ownedTitles = ownedTitlesByUser.get(setting.user_id) || new Set()
 
@@ -557,7 +597,22 @@ export async function runTelegramAlerts(options = {}) {
       const wishedTitles = wishlistTitlesByUser.get(setting.user_id) || new Set()
       if (!shouldSendFreeGameForUser({ setting, window, ownedTitles, wishlistTitles: wishedTitles })) continue
 
+      let snoozed = false
+      try {
+        snoozed = isSnoozed(snoozeRows, setting.user_id, window.game_key, now)
+      } catch (err) {
+        console.warn('[WARN] Snooze check failed (failing open):', err?.message || err)
+        await logSenderError(`Snooze check failed: ${err?.message || err}`)
+      }
+      if (snoozed) continue
+
       const end = window.end_at ? new Date(window.end_at) : null
+      if (userInQuietHours && end && Number.isFinite(end.getTime()) && end.getTime() <= now.getTime()) {
+        await logSenderError(`Free game ${window.game_key} expired during quiet hours; skipped as expired`)
+        continue
+      }
+      if (userInQuietHours) continue
+
       const candidateAlerts = buildFreeGameAlertCandidates(window, setting.ending_hours)
 
       for (const candidate of candidateAlerts) {
@@ -736,6 +791,16 @@ export async function runTelegramAlerts(options = {}) {
     }
 
     const userWishlist = wishlistGamesByUser.get(setting.user_id) || []
+    let wishlistQuiet = false
+    try {
+      wishlistQuiet = Boolean(
+        setting.quiet_enabled &&
+        isInQuietHours(now, setting.timezone, setting.quiet_start, setting.quiet_end)
+      )
+    } catch {
+      wishlistQuiet = false
+    }
+    if (wishlistQuiet) continue
     const ownedTitles = ownedTitlesByUser.get(setting.user_id) || new Set()
     const sensitivity = setting.alert_sensitivity || 'good'
     const sentWishlistTitles = new Set()
@@ -809,7 +874,10 @@ export async function runTelegramAlerts(options = {}) {
                     alert_week_start: decision.isNewWeek ? now.toISOString() : row.alert_week_start,
                   },
                   'return=minimal'
-                ).catch((err) => console.error('Error updating saved game alert state:', err.message))
+                ).catch(async (err) => {
+                  console.error('Error updating saved game alert state:', err.message)
+                  await logSenderError(`Wishlist alert state update failed: ${err?.message || err}`)
+                })
               }
             }
           }
@@ -827,7 +895,10 @@ export async function runTelegramAlerts(options = {}) {
             last_alerted_price: null,
           },
           'return=minimal'
-        ).catch(() => {})
+        ).catch(async (err) => {
+          console.warn('[WARN] Failed to reset saved game alert state:', err?.message || err)
+          await logSenderError(`Wishlist alert reset failed: ${err?.message || err}`)
+        })
       }
     }
   }
@@ -849,7 +920,10 @@ export async function runTelegramAlerts(options = {}) {
       )
     } catch (err) {
       console.warn('[WARN] Failed to clean expired telegram_alert_actions:', err?.message || err)
+      await logSenderError(`Expired action token cleanup failed: ${err?.message || err}`)
     }
+
+    await pruneErrorLog({ supabaseUrl: SUPABASE_URL, serviceKey: SUPABASE_KEY, now })
 
     try {
       const finishedAt = new Date().toISOString()
@@ -865,6 +939,7 @@ export async function runTelegramAlerts(options = {}) {
       )
     } catch (err) {
       console.error('[WARN] Failed to record job_health for telegram-alerts:', err?.message || err)
+      await logSenderError(`job_health write failed: ${err?.message || err}`)
     }
   }
 }
