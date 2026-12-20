@@ -30,11 +30,19 @@ export function isDuplicateChatError(error) {
   return msg.includes('23505') || msg.includes('duplicate key')
 }
 
+export const BARE_START_CONNECTED_TEXT =
+  "You're already connected to WishRadar. Free-game alerts will arrive here. Send /stop to pause them or /help for commands."
+export const BARE_START_PAUSED_TEXT =
+  'Alerts are paused for this chat. Open WishRadar, choose Account, and select Reconnect Telegram to turn them back on.'
+export const BARE_START_UNLINKED_TEXT =
+  'Open WishRadar, choose Account, and select Connect Telegram to get a one-time link.'
+
 export async function handleBotMessage({
   update,
   bot = 'main',
   telegram,
   isRateLimited,
+  lookupConnectionStatus,
   lookupLinkCodeOwner,
   isAdminUser,
   consumeLinkCode,
@@ -85,9 +93,27 @@ export async function handleBotMessage({
 
   const startMatch = text.match(/^\/start(?:@[\w]+)?(?:\s+(.+))?$/i)
   if (!startMatch || !startMatch[1]) {
+    let replyText = BARE_START_UNLINKED_TEXT
+    if (lookupConnectionStatus) {
+      try {
+        const { connection, error } = await lookupConnectionStatus({
+          chatId: String(chat.id),
+          bot,
+        })
+        if (error) {
+          console.warn('[telegram-link] Connection status lookup failed on bare /start')
+        } else if (connection?.active === true) {
+          replyText = BARE_START_CONNECTED_TEXT
+        } else if (connection?.active === false) {
+          replyText = BARE_START_PAUSED_TEXT
+        }
+      } catch {
+        console.warn('[telegram-link] Connection status lookup threw on bare /start')
+      }
+    }
     await telegram('sendMessage', {
       chat_id: chat.id,
-      text: 'Open WishRadar, choose Account, and select Connect Telegram to get a one-time link.',
+      text: replyText,
     })
     return { handled: true, status: 'start_no_code' }
   }

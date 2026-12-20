@@ -123,6 +123,15 @@ Deno.serve(async (request) => {
         bot: msgBot,
         telegram,
         isRateLimited: isLinkAttemptRateLimited,
+        lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
+          const { data, error } = await supabase
+            .from('telegram_connections')
+            .select('active')
+            .eq('chat_id', chatId)
+            .eq('telegram_bot', lookupBot)
+            .maybeSingle()
+          return { connection: data || null, error }
+        },
         lookupLinkCodeOwner: async (code) => {
           const { data, error } = await supabase
             .from('telegram_link_codes')

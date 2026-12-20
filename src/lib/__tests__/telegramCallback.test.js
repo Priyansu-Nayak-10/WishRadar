@@ -6,6 +6,9 @@ import {
   generateActionToken,
 } from '../../../scripts/lib/telegramAlertHelpers.mjs'
 import {
+  BARE_START_CONNECTED_TEXT,
+  BARE_START_PAUSED_TEXT,
+  BARE_START_UNLINKED_TEXT,
   handleBotMessage,
   isAllowedDevUpdate,
   isDuplicateChatError,
@@ -646,5 +649,129 @@ describe('Telegram alert action buttons & callback_query handler', () => {
     })
     assert.equal(dup.status, 'duplicate_chat')
     assert.equal(replies[2], 'This Telegram chat is already linked to another WishRadar account.')
+  })
+
+  for (const bot of ['main', 'dev']) {
+    it(`bare /start on ${bot} bot replies with connected text when active = true`, async () => {
+      const replies = []
+      const res = await handleBotMessage({
+        update: { message: { chat: { id: 777 }, text: '/start' } },
+        bot,
+        telegram: async (_method, body) => { replies.push(body.text) },
+        lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
+          assert.equal(chatId, '777')
+          assert.equal(lookupBot, bot)
+          return { connection: { active: true }, error: null }
+        },
+      })
+      assert.equal(res.status, 'start_no_code')
+      assert.deepEqual(replies, [BARE_START_CONNECTED_TEXT])
+    })
+
+    it(`bare /start on ${bot} bot replies with paused text when active = false`, async () => {
+      const replies = []
+      const res = await handleBotMessage({
+        update: { message: { chat: { id: 777 }, text: '/start' } },
+        bot,
+        telegram: async (_method, body) => { replies.push(body.text) },
+        lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
+          assert.equal(chatId, '777')
+          assert.equal(lookupBot, bot)
+          return { connection: { active: false }, error: null }
+        },
+      })
+      assert.equal(res.status, 'start_no_code')
+      assert.deepEqual(replies, [BARE_START_PAUSED_TEXT])
+    })
+
+    it(`bare /start on ${bot} bot replies with unlinked text when no row exists`, async () => {
+      const replies = []
+      const res = await handleBotMessage({
+        update: { message: { chat: { id: 777 }, text: '/start' } },
+        bot,
+        telegram: async (_method, body) => { replies.push(body.text) },
+        lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
+          assert.equal(chatId, '777')
+          assert.equal(lookupBot, bot)
+          return { connection: null, error: null }
+        },
+      })
+      assert.equal(res.status, 'start_no_code')
+      assert.deepEqual(replies, [BARE_START_UNLINKED_TEXT])
+    })
+  }
+
+  it('bare /start falls back to unlinked text on lookup error and webhook still returns 200', async () => {
+    const replies = []
+    const outcome = await processWebhookUpdate({
+      providedSecret: 'main-sec',
+      mainSecret: 'main-sec',
+      devSecret: 'dev-sec',
+      adminChatId: '999',
+      update: { message: { chat: { id: 777 }, text: '/start' } },
+      telegram: async (_method, body) => { replies.push(body.text) },
+      handleMessage: async (msgUpdate, { bot }) => {
+        await handleBotMessage({
+          update: msgUpdate,
+          bot,
+          telegram: async (_method, body) => { replies.push(body.text) },
+          lookupConnectionStatus: async () => ({
+            connection: null,
+            error: { message: 'db timeout' },
+          }),
+        })
+      },
+    })
+    assert.deepEqual(outcome, { status: 200, body: 'OK' })
+    assert.deepEqual(replies, [BARE_START_UNLINKED_TEXT])
+  })
+
+  it('/start with a valid code still goes through the existing link flow', async () => {
+    const code = 'ABCDEF0123456789ABCDEF0123456789'
+    let consumedWith = null
+    const replies = []
+    const res = await handleBotMessage({
+      update: { message: { chat: { id: 777, username: 'gamer' }, text: `/start ${code}` } },
+      bot: 'main',
+      telegram: async (_method, body) => { replies.push(body.text) },
+      lookupConnectionStatus: async () => {
+        throw new Error('should not query connection status when code is present')
+      },
+      lookupLinkCodeOwner: async () => ({ userId: 'user-1', error: null }),
+      isAdminUser: async () => ({ isAdmin: false, error: null }),
+      consumeLinkCode: async (args) => {
+        consumedWith = args
+        return { userId: 'user-1', error: null }
+      },
+    })
+    assert.equal(res.status, 'connected')
+    assert.deepEqual(consumedWith, {
+      code,
+      chatId: '777',
+      username: 'gamer',
+      bot: 'main',
+    })
+    assert.equal(
+      replies[0],
+      'Telegram connected successfully to WishRadar. Free-game alerts are ready to be configured.'
+    )
+  })
+
+  it('bare /start filters by telegram_bot so a chat connected on main does not look connected on dev', async () => {
+    const connections = [{ chat_id: '777', telegram_bot: 'main', active: true }]
+    const replies = []
+    const res = await handleBotMessage({
+      update: { message: { chat: { id: 777 }, text: '/start' } },
+      bot: 'dev',
+      telegram: async (_method, body) => { replies.push(body.text) },
+      lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
+        const match = connections.find(
+          (c) => c.chat_id === chatId && c.telegram_bot === lookupBot
+        )
+        return { connection: match ? { active: match.active } : null, error: null }
+      },
+    })
+    assert.equal(res.status, 'start_no_code')
+    assert.deepEqual(replies, [BARE_START_UNLINKED_TEXT])
   })
 })
