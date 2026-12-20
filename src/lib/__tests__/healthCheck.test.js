@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {
   formatIstTimestamp,
   runHealthCheck,
+  selectHealthCheckToken,
+  timingSafeEqual,
 } from '../../../supabase/functions/health-check/healthCheckCore.mjs'
 
 function createInMemoryHealthEnv(initialRows = []) {
@@ -252,5 +254,22 @@ describe('health-check Edge Function core', () => {
     assert.equal(env.sentMessages.length, 2)
     assert.match(env.sentMessages[1].text, /RECOVERED: telegram-alerts/)
     assert.equal(env.rows[0].failing_since, null)
+  })
+
+  it('prefers TELEGRAM_DEV_BOT_TOKEN with main fallback flag and uses timing-safe secret equality', () => {
+    assert.deepEqual(
+      selectHealthCheckToken({ devToken: 'dev-tok', mainToken: 'main-tok' }),
+      { token: 'dev-tok', bot: 'dev', usedFallback: false }
+    )
+    assert.deepEqual(
+      selectHealthCheckToken({ devToken: '', mainToken: 'main-tok' }),
+      { token: 'main-tok', bot: 'main', usedFallback: true }
+    )
+    assert.deepEqual(
+      selectHealthCheckToken({ devToken: '', mainToken: '' }),
+      { token: null, bot: null, usedFallback: false }
+    )
+    assert.equal(timingSafeEqual('health-123', 'health-123'), true)
+    assert.equal(timingSafeEqual('health-123', 'health-124'), false)
   })
 })

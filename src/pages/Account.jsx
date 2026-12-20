@@ -181,7 +181,7 @@ export default function Account({
 
     supabase
       .from('telegram_connections')
-      .select('chat_id, username, connected_at')
+      .select('chat_id, username, connected_at, active, inactive_reason, telegram_bot')
       .eq('user_id', session.user.id)
       .maybeSingle()
       .then(({ data, error }) => {
@@ -199,6 +199,37 @@ export default function Account({
       cancelled = true
     }
   }, [session, reloadTrigger])
+
+  // Poll Telegram connection status briefly while a link code is pending
+  useEffect(() => {
+    if (!session || !supabase || !telegramLink) return
+    if (telegramConnection && telegramConnection.active !== false) return
+
+    let cancelled = false
+    const deadline = Date.now() + 15 * 60 * 1000
+    const interval = setInterval(async () => {
+      if (cancelled || Date.now() > deadline) {
+        clearInterval(interval)
+        return
+      }
+      if (typeof document !== 'undefined' && document.hidden) return
+      const { data, error } = await supabase
+        .from('telegram_connections')
+        .select('chat_id, username, connected_at, active, inactive_reason, telegram_bot')
+        .eq('user_id', session.user.id)
+        .maybeSingle()
+      if (cancelled || error || !data || data.active === false) return
+      setTelegramConnection(data)
+      setTelegramLink('')
+      showToast('Telegram connected!', 'success')
+      clearInterval(interval)
+    }, 3000)
+
+    return () => {
+      cancelled = true
+      clearInterval(interval)
+    }
+  }, [session, telegramLink, telegramConnection])
 
   // Save Gamer Profile
   async function handleSaveProfile({ displayName, avatarId }) {

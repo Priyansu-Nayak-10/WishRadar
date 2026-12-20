@@ -650,26 +650,64 @@ describe('telegramAlertHelpers', () => {
     assert.equal(blockedChat, 'chat-403')
   })
 
-  it('deactivates an invalid 400 chat without retrying', async () => {
+  it('deactivates only on allow-listed permanent 400 descriptions without retrying', async () => {
+    const permanentDescriptions = [
+      'Bad Request: chat not found',
+      'Bad Request: user is deactivated',
+      'Forbidden: bot was blocked by the user',
+      "Bad Request: bot can't initiate conversation with a user",
+    ]
+    for (const description of permanentDescriptions) {
+      let inactiveChat = null
+      let calls = 0
+      const res = await sendWithRetries({
+        chatId: 'chat-400',
+        payload: { text: 'safe' },
+        sleep: async () => {},
+        on400: async (id) => {
+          inactiveChat = id
+        },
+        sendFn: async () => {
+          calls++
+          return { status: 400, ok: false, description }
+        },
+      })
+
+      assert.equal(calls, 1)
+      assert.equal(res.status, 400)
+      assert.equal(res.givenUp, true)
+      assert.equal(res.permanent, true)
+      assert.equal(inactiveChat, 'chat-400')
+    }
+  })
+
+  it('does NOT deactivate a connection on non-permanent 400 errors (e.g. bad HTML) and sanitizes reason', async () => {
     let inactiveChat = null
     let calls = 0
     const res = await sendWithRetries({
-      chatId: 'chat-400',
-      payload: { text: 'safe' },
+      chatId: 'chat-400-html',
+      payload: { text: '<b>oops' },
       sleep: async () => {},
       on400: async (id) => {
         inactiveChat = id
       },
       sendFn: async () => {
         calls++
-        return { status: 400, ok: false }
+        return {
+          status: 400,
+          ok: false,
+          description: "Bad Request: can't parse entities via bot12345:SECRET_TOKEN",
+        }
       },
     })
 
     assert.equal(calls, 1)
     assert.equal(res.status, 400)
     assert.equal(res.givenUp, true)
-    assert.equal(inactiveChat, 'chat-400')
+    assert.equal(res.permanent, false)
+    assert.equal(inactiveChat, null)
+    assert.ok(!res.reason.includes('SECRET_TOKEN'))
+    assert.ok(res.reason.includes('[REDACTED]'))
   })
 
   it('selects bot token per user without falling back from dev to main', () => {

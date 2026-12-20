@@ -1,21 +1,29 @@
 // @ts-nocheck
 import { createClient } from 'jsr:@supabase/supabase-js@2'
-import { runHealthCheck } from './healthCheckCore.mjs'
+import { runHealthCheck, selectHealthCheckToken } from './healthCheckCore.mjs'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')
 const supabaseServiceKey =
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ||
   Deno.env.get('SUPABASE_SECRET_KEY')
+const telegramDevToken = Deno.env.get('TELEGRAM_DEV_BOT_TOKEN')
 const telegramToken = Deno.env.get('TELEGRAM_BOT_TOKEN')
 const adminChatId = Deno.env.get('ADMIN_TELEGRAM_CHAT_ID')
 const healthCheckSecret = Deno.env.get('HEALTH_CHECK_SECRET')
 
 async function sendTelegramMessage({ chatId, text }: { chatId: string; text: string }) {
-  if (!telegramToken) {
-    return { ok: false, error: 'TELEGRAM_BOT_TOKEN is not configured' }
+  const { token, usedFallback } = selectHealthCheckToken({
+    devToken: telegramDevToken,
+    mainToken: telegramToken,
+  })
+  if (!token) {
+    return { ok: false, error: 'Neither TELEGRAM_DEV_BOT_TOKEN nor TELEGRAM_BOT_TOKEN is configured' }
+  }
+  if (usedFallback) {
+    console.warn('[health-check] TELEGRAM_DEV_BOT_TOKEN is missing; falling back to TELEGRAM_BOT_TOKEN')
   }
   try {
-    const response = await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

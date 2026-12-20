@@ -92,6 +92,7 @@ async function supabase(method, path, body, prefer) {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
   })
   if (!response.ok) {
     const detail = await response.text()
@@ -107,14 +108,41 @@ async function supabase(method, path, body, prefer) {
   }
 }
 
+const SUPABASE_PAGE_SIZE = 1000
+
+export async function supabaseSelectAll(path, { orderBy, pageSize = SUPABASE_PAGE_SIZE, fetchPage } = {}) {
+  const loader = fetchPage || ((pagePath) => supabase('GET', pagePath))
+  const allRows = []
+  let offset = 0
+  const sep = path.includes('?') ? '&' : '?'
+  const orderParam = orderBy ? `order=${encodeURIComponent(orderBy)}.asc&` : ''
+
+  while (true) {
+    const pagePath = `${path}${sep}${orderParam}limit=${pageSize}&offset=${offset}`
+    const rows = await loader(pagePath)
+    if (!Array.isArray(rows)) {
+      return rows
+    }
+    allRows.push(...rows)
+    if (rows.length < pageSize) {
+      break
+    }
+    offset += pageSize
+  }
+
+  return allRows
+}
+
 async function loadJson(path) {
   const fs = await import('node:fs/promises')
   return JSON.parse(await fs.readFile(path, 'utf8'))
 }
 
 async function rawTelegramPost(chatId, payload, rateLimiter, botToken) {
-  const { TELEGRAM_BOT_TOKEN } = getConfig()
-  const activeToken = botToken || TELEGRAM_BOT_TOKEN
+  if (!botToken) {
+    throw new Error('Missing bot token for Telegram delivery')
+  }
+  const activeToken = botToken
   const post = async (method, body) => {
     if (rateLimiter) await rateLimiter.wait(chatId)
     const response = await fetch(
@@ -123,6 +151,7 @@ async function rawTelegramPost(chatId, payload, rateLimiter, botToken) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
+        signal: AbortSignal.timeout(15000),
       }
     )
     let data = null
@@ -143,6 +172,7 @@ async function rawTelegramPost(chatId, payload, rateLimiter, botToken) {
     return {
       status: response.status,
       ok: response.ok && data?.ok !== false,
+      description: typeof data?.description === 'string' ? data.description.slice(0, 200) : '',
     }
   }
 
@@ -158,13 +188,16 @@ async function rawTelegramPost(chatId, payload, rateLimiter, botToken) {
   })
 }
 
-async function markConnectionInactive(chatId, status, telegramBot = 'main') {
+async function markConnectionInactive(chatId, status, telegramBot = 'main', detail = '') {
   const { DRY_RUN } = getConfig()
   if (DRY_RUN) return
+  const reason = detail
+    ? `Telegram ${status}: ${String(detail).slice(0, 120)}`
+    : `Telegram ${status}: connection rejected`
   await supabase(
     'PATCH',
     `telegram_connections?chat_id=eq.${encodeURIComponent(chatId)}&telegram_bot=eq.${encodeURIComponent(telegramBot)}`,
-    { active: false, inactive_reason: `Telegram ${status}: connection rejected` },
+    { active: false, inactive_reason: reason },
     'return=minimal'
   )
 }
@@ -199,7 +232,7 @@ async function deliverTelegramMessage({
       chatId,
       payload,
       on403: (blockedChatId) => markConnectionInactive(blockedChatId, 403, telegramBot),
-      on400: (blockedChatId) => markConnectionInactive(blockedChatId, 400, telegramBot),
+      on400: (blockedChatId, desc) => markConnectionInactive(blockedChatId, 400, telegramBot, desc),
     })
     if (res.retried) stats.retried++
     if (res.givenUp) {
@@ -222,7 +255,9 @@ async function loadPriceIdCache() {
   const { SUPABASE_URL, SUPABASE_KEY } = getConfig()
   if (!SUPABASE_URL || !SUPABASE_KEY) return new Map()
   try {
-    const rows = await supabase('GET', 'game_price_ids?select=*')
+    const rows = await supabaseSelectAll('game_price_ids?select=*', {
+      orderBy: 'normalized_title',
+    })
     const map = new Map()
     for (const row of rows || []) {
       map.set(row.normalized_title, row)
@@ -402,7 +437,10 @@ export async function runTelegramAlerts(options = {}) {
   const rawWindows = buildWindowsFromSnapshots({ epic, gamerPower, now })
   const existingWindows = DRY_RUN
     ? []
-    : await supabase('GET', 'free_game_windows?select=game_key,start_at,end_at,updated_at,skip_first_alert')
+    : await supabaseSelectAll(
+        'free_game_windows?select=game_key,start_at,end_at,updated_at,skip_first_alert',
+        { orderBy: 'game_key' }
+      )
   if (!DRY_RUN && !Array.isArray(existingWindows)) {
     throw new Error('Failed to read free_game_windows: unexpected response')
   }
@@ -440,12 +478,12 @@ export async function runTelegramAlerts(options = {}) {
   const rateLimiter = createRateLimiter({ perChatMs: 1100, minGlobalGapMs: 50 })
 
   const [settings, connections, library, wishlistRows, sentAlerts, dismissedRows, idCacheMap] = await Promise.all([
-    supabase('GET', 'notification_settings?select=*'),
-    supabase('GET', 'telegram_connections?select=*&active=eq.true'),
-    supabase('GET', 'saved_games?select=user_id,title,normalized_title,platform,list_type&list_type=eq.library'),
-    supabase('GET', 'saved_games?select=id,user_id,title,normalized_title,platform,image,notify,last_alerted_at,last_alerted_discount,last_alerted_price,alert_count_this_week,alert_week_start&list_type=eq.wishlist'),
-    supabase('GET', 'sent_alerts?select=*'),
-    supabase('GET', 'dismissed_free_alerts?select=user_id,game_key,window_start'),
+    supabaseSelectAll('notification_settings?select=*', { orderBy: 'user_id' }),
+    supabaseSelectAll('telegram_connections?select=*&active=eq.true', { orderBy: 'id' }),
+    supabaseSelectAll('saved_games?select=user_id,title,normalized_title,platform,list_type&list_type=eq.library', { orderBy: 'id' }),
+    supabaseSelectAll('saved_games?select=id,user_id,title,normalized_title,platform,image,notify,last_alerted_at,last_alerted_discount,last_alerted_price,alert_count_this_week,alert_week_start&list_type=eq.wishlist', { orderBy: 'id' }),
+    supabaseSelectAll('sent_alerts?select=*', { orderBy: 'id' }),
+    supabaseSelectAll('dismissed_free_alerts?select=user_id,game_key,window_start', { orderBy: 'id' }),
     loadPriceIdCache(),
   ])
   if (
@@ -459,7 +497,20 @@ export async function runTelegramAlerts(options = {}) {
     throw new Error('Failed to read required alert state tables from Supabase')
   }
   const activeConnections = filterConnectionsForMode(connections, { devOnly: DEV_ONLY })
-  console.log(`SENDER_PHASE=settings_loaded settings=${settings.length} connections=${activeConnections.length}`)
+  const settingsByUser = new Map(settings.map((item) => [item.user_id, item]))
+  const effectiveSettings = activeConnections.map((connection) => {
+    const existing = settingsByUser.get(connection.user_id)
+    if (existing) return existing
+    return {
+      user_id: connection.user_id,
+      enabled: true,
+      mode: 'all',
+      platforms: [],
+      ending_hours: 6,
+      alert_sensitivity: 'good',
+    }
+  })
+  console.log(`SENDER_PHASE=settings_loaded settings=${settings.length} effective=${effectiveSettings.length} connections=${activeConnections.length}`)
 
   const ownedTitlesByUser = new Map()
   for (const game of library) {
@@ -488,7 +539,7 @@ export async function runTelegramAlerts(options = {}) {
 
   const sentInRun = new Set()
 
-  for (const setting of settings) {
+  for (const setting of effectiveSettings) {
     if (!setting.enabled) continue
     const connection = activeConnections.find((item) => item.user_id === setting.user_id)
     if (!connection) continue
@@ -641,7 +692,7 @@ export async function runTelegramAlerts(options = {}) {
   console.log('SENDER_PHASE=evaluating_wishlist_deals')
 
   const activeUserIds = new Set(
-    settings
+    effectiveSettings
       .filter((s) => s.enabled && activeConnections.some((c) => c.user_id === s.user_id))
       .map((s) => s.user_id)
   )
@@ -650,7 +701,7 @@ export async function runTelegramAlerts(options = {}) {
   for (const game of wishlistRows) {
     if (!activeUserIds.has(game.user_id)) continue
     const userOwned = ownedTitlesByUser.get(game.user_id) || new Set()
-    const setting = settings.find((item) => item.user_id === game.user_id)
+    const setting = effectiveSettings.find((item) => item.user_id === game.user_id)
     if (!shouldSendWishlistDealForUser({ setting, game, ownedTitles: userOwned })) continue
     if (isConsoleGame(game.platform)) continue
     const norm = normalizeTitle(game.normalized_title || game.title)
@@ -671,7 +722,7 @@ export async function runTelegramAlerts(options = {}) {
   if (DRY_RUN) console.log(`DRY_RUN_LOOKUP_SUMMARY titles=${summary.length}`)
 
   let wishlistAlertsSent = 0
-  for (const setting of settings) {
+  for (const setting of effectiveSettings) {
     if (!setting.enabled) continue
     const connection = activeConnections.find((item) => item.user_id === setting.user_id)
     if (!connection) continue

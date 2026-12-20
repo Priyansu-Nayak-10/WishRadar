@@ -1,12 +1,177 @@
+export function timingSafeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false
+  const encoder = new TextEncoder()
+  const bytesA = encoder.encode(a)
+  const bytesB = encoder.encode(b)
+  const maxLen = Math.max(bytesA.length, bytesB.length)
+  let diff = bytesA.length ^ bytesB.length
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (bytesA[i] || 0) ^ (bytesB[i] || 0)
+  }
+  return diff === 0 && bytesA.length > 0
+}
+
 export function verifyWebhookSecret(providedSecret, expectedSecret) {
-  return Boolean(expectedSecret && providedSecret && providedSecret === expectedSecret)
+  if (!expectedSecret || !providedSecret) return false
+  return timingSafeEqual(providedSecret, expectedSecret)
 }
 
 export function resolveBotFromSecret(providedSecret, { mainSecret, devSecret } = {}) {
   if (!providedSecret) return null
-  if (mainSecret && providedSecret === mainSecret) return 'main'
-  if (devSecret && providedSecret === devSecret) return 'dev'
+  if (mainSecret && timingSafeEqual(providedSecret, mainSecret)) return 'main'
+  if (devSecret && timingSafeEqual(providedSecret, devSecret)) return 'dev'
   return null
+}
+
+export function isDuplicateChatError(error) {
+  if (!error) return false
+  if (error.code === '23505') return true
+  const msg = String(error.message || error.details || '').toLowerCase()
+  return msg.includes('23505') || msg.includes('duplicate key')
+}
+
+export async function handleBotMessage({
+  update,
+  bot = 'main',
+  telegram,
+  isRateLimited,
+  lookupLinkCodeOwner,
+  isAdminUser,
+  consumeLinkCode,
+  deactivateConnection,
+}) {
+  const chat = update?.message?.chat
+  const text = update?.message?.text?.trim() || ''
+  if (!chat?.id) return { handled: false, status: 'no_chat' }
+
+  const helpMatch = text.match(/^\/help(?:@[\w]+)?$/i)
+  if (helpMatch) {
+    await telegram('sendMessage', {
+      chat_id: chat.id,
+      text: [
+        'WishRadar Bot Commands:',
+        '/start - Connect your Telegram account using a one-time link from Account settings',
+        '/stop - Pause alerts for this chat',
+        '/help - Show this help message',
+        '',
+        'Manage your settings at https://wishradar.vercel.app/account',
+      ].join('\n'),
+    })
+    return { handled: true, status: 'help' }
+  }
+
+  const stopMatch = text.match(/^\/stop(?:@[\w]+)?$/i)
+  if (stopMatch) {
+    const result = deactivateConnection
+      ? await deactivateConnection({ chatId: String(chat.id), bot })
+      : { error: null }
+    if (result?.error) {
+      await telegram('sendMessage', {
+        chat_id: chat.id,
+        text: 'Could not pause alerts right now. Please try again or disconnect from Account settings.',
+      })
+      return { handled: true, status: 'stop_error' }
+    }
+    await telegram('sendMessage', {
+      chat_id: chat.id,
+      text: 'Alerts paused for this chat. Reconnect anytime from https://wishradar.vercel.app/account.',
+    })
+    return { handled: true, status: 'stopped' }
+  }
+
+  if (isRateLimited && isRateLimited(chat.id)) {
+    return { handled: true, status: 'rate_limited' }
+  }
+
+  const startMatch = text.match(/^\/start(?:@[\w]+)?(?:\s+(.+))?$/i)
+  if (!startMatch || !startMatch[1]) {
+    await telegram('sendMessage', {
+      chat_id: chat.id,
+      text: 'Open WishRadar, choose Account, and select Connect Telegram to get a one-time link.',
+    })
+    return { handled: true, status: 'start_no_code' }
+  }
+
+  const code = startMatch[1].trim().toUpperCase()
+  if (!/^[A-F0-9]{32}$/.test(code)) {
+    await telegram('sendMessage', {
+      chat_id: chat.id,
+      text: 'This WishRadar link is invalid or expired. Create a new one in your Account page.',
+    })
+    return { handled: true, status: 'invalid_code' }
+  }
+
+  // Check role before consuming the link code so wrong-bot attempts never burn a valid code.
+  if (lookupLinkCodeOwner && isAdminUser) {
+    const { userId: ownerUserId, error: lookupError } = await lookupLinkCodeOwner(code)
+    if (lookupError) {
+      await telegram('sendMessage', {
+        chat_id: chat.id,
+        text: 'WishRadar could not verify this link. Please try again.',
+      })
+      return { handled: true, status: 'lookup_error' }
+    }
+    if (ownerUserId) {
+      const { isAdmin, error: adminError } = await isAdminUser(ownerUserId)
+      if (adminError) {
+        await telegram('sendMessage', {
+          chat_id: chat.id,
+          text: 'WishRadar could not verify this link. Please try again.',
+        })
+        return { handled: true, status: 'admin_check_error' }
+      }
+      if (bot === 'dev' && !isAdmin) {
+        await telegram('sendMessage', {
+          chat_id: chat.id,
+          text: 'This bot is for testing only.',
+        })
+        return { handled: true, status: 'rejected_non_admin_dev' }
+      }
+      if (bot === 'main' && isAdmin) {
+        await telegram('sendMessage', {
+          chat_id: chat.id,
+          text: 'This is an admin account. Please connect through the developer bot.',
+        })
+        return { handled: true, status: 'rejected_admin_main' }
+      }
+    }
+  }
+
+  const { userId, error: linkError } = await consumeLinkCode({
+    code,
+    chatId: String(chat.id),
+    username: chat.username || null,
+    bot,
+  })
+
+  if (linkError) {
+    if (isDuplicateChatError(linkError)) {
+      await telegram('sendMessage', {
+        chat_id: chat.id,
+        text: 'This Telegram chat is already linked to another WishRadar account.',
+      })
+      return { handled: true, status: 'duplicate_chat' }
+    }
+    await telegram('sendMessage', {
+      chat_id: chat.id,
+      text: 'WishRadar could not verify this link. Please try again.',
+    })
+    return { handled: true, status: 'link_error' }
+  }
+
+  if (!userId) {
+    await telegram('sendMessage', {
+      chat_id: chat.id,
+      text: 'This WishRadar link is invalid or expired. Create a new one in your Account page.',
+    })
+    return { handled: true, status: 'expired_or_invalid' }
+  }
+
+  await telegram('sendMessage', {
+    chat_id: chat.id,
+    text: 'Telegram connected successfully to WishRadar. Free-game alerts are ready to be configured.',
+  })
+  return { handled: true, status: 'connected' }
 }
 
 export function getUpdateChatId(update) {

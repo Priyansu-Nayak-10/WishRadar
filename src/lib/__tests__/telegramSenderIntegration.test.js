@@ -1,6 +1,6 @@
 import { describe, it, mock } from 'node:test'
 import assert from 'node:assert/strict'
-import { runTelegramAlerts } from '../../../scripts/sendTelegramAlerts.mjs'
+import { runTelegramAlerts, supabaseSelectAll } from '../../../scripts/sendTelegramAlerts.mjs'
 
 function createFakeEnvAndFetch(db, { failOn = {} } = {}) {
   const telegramSent = []
@@ -544,5 +544,78 @@ describe('sendTelegramAlerts two-run persistence proof', () => {
     assert.equal(ruleboundAlerts.length, 0)
     assert.equal(db.telegram_alert_actions.some((t) => t.token === 'expiredtoken1234567890'), false)
     assert.equal(db.telegram_alert_actions.some((t) => t.token === 'freshtoken123456789012'), true)
+  })
+
+  it('uses default settings for active connections missing a notification_settings row and still respects skip_first_alert', async () => {
+    const { telegramSent } = await runSenderOnce({
+      initialDb: {
+        notification_settings: [],
+        saved_games: [],
+        sent_alerts: [],
+        telegram_connections: [
+          {
+            user_id: 'user-default',
+            chat_id: '999001',
+            active: true,
+            telegram_bot: 'main',
+          },
+        ],
+        free_game_windows: [
+          {
+            game_key: 'title:rulebound',
+            title: 'Rulebound',
+            normalized_title: 'rulebound',
+            platform: 'PC, itch.io',
+            source: 'GamerPower',
+            start_at: '2026-12-14T00:00:00.000Z',
+            end_at: '2026-12-31T23:59:00.000Z',
+            skip_first_alert: true,
+            updated_at: '2026-12-14T00:00:00.000Z',
+          },
+          {
+            game_key: 'title:freshdrop',
+            title: 'Fresh Drop',
+            normalized_title: 'freshdrop',
+            platform: 'PC',
+            source: 'GamerPower',
+            start_at: '2026-12-14T00:00:00.000Z',
+            end_at: '2026-12-20T00:00:00.000Z',
+            skip_first_alert: false,
+            updated_at: '2026-12-14T00:00:00.000Z',
+          },
+        ],
+      },
+      nowMs: Date.parse('2026-12-14T06:00:00.000Z'),
+    })
+
+    const ruleboundAlerts = telegramSent.filter((m) => m.caption.includes('Rulebound'))
+    assert.equal(ruleboundAlerts.length, 0)
+    assert.ok(telegramSent.length > 0)
+  })
+
+  it('paginates stably across 3 pages using unique ordering column', async () => {
+    const requestedPaths = []
+    const dataset = Array.from({ length: 5 }, (_, i) => ({ id: `row-${i + 1}` }))
+
+    const result = await supabaseSelectAll('sent_alerts?select=*', {
+      orderBy: 'id',
+      pageSize: 2,
+      fetchPage: async (pagePath) => {
+        requestedPaths.push(pagePath)
+        const offsetMatch = pagePath.match(/offset=(\d+)/)
+        const limitMatch = pagePath.match(/limit=(\d+)/)
+        const offset = Number(offsetMatch[1])
+        const limit = Number(limitMatch[1])
+        return dataset.slice(offset, offset + limit)
+      },
+    })
+
+    assert.equal(requestedPaths.length, 3)
+    assert.deepEqual(requestedPaths, [
+      'sent_alerts?select=*&order=id.asc&limit=2&offset=0',
+      'sent_alerts?select=*&order=id.asc&limit=2&offset=2',
+      'sent_alerts?select=*&order=id.asc&limit=2&offset=4',
+    ])
+    assert.deepEqual(result, dataset)
   })
 })

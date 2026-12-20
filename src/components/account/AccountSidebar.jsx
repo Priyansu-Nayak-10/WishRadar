@@ -61,12 +61,14 @@ export default function AccountSidebar({
         </button>
       </div>
 
-      <div className={`account-sidebar-tg ${telegramConnection ? 'is-connected' : ''}`}>
-        <span className={`account-sidebar-tg-dot ${telegramConnection ? 'live-dot--green' : ''}`} aria-hidden="true" />
+      <div className={`account-sidebar-tg ${telegramConnection && telegramConnection.active !== false ? 'is-connected' : telegramConnection ? 'is-paused' : ''}`}>
+        <span className={`account-sidebar-tg-dot ${telegramConnection && telegramConnection.active !== false ? 'live-dot--green' : telegramConnection ? 'live-dot--amber' : ''}`} aria-hidden="true" />
         <span className="account-sidebar-tg-text">
-          {telegramConnection
-            ? `Telegram Active • @${telegramConnection.username || 'connected'}`
-            : 'Telegram Disconnected'}
+          {!telegramConnection
+            ? 'Telegram Disconnected'
+            : telegramConnection.active === false
+              ? 'Telegram Paused'
+              : `Telegram Active • @${telegramConnection.username || 'connected'}`}
         </span>
       </div>
 
