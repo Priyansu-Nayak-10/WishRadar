@@ -35,7 +35,6 @@ import {
   USER_HELP_TEXT,
 } from '../../../supabase/functions/telegram-link/commands/userCommands.mjs'
 import {
-  buildDevConsoleMessage,
   buildUserConnectedMessage,
   buildUserLinkFailedMessage,
   buildUserWelcomeBackMessage,
@@ -44,6 +43,11 @@ import {
   formatLiveJobStatusLine,
 } from '../../../supabase/functions/telegram-link/commands/messages.mjs'
 import { handleDevCommand } from '../../../supabase/functions/telegram-link/commands/devCommands.mjs'
+import {
+  createPerChatThrottle,
+  fetchPaginatedRows,
+  sendTelegramApiCall,
+} from '../../../supabase/functions/telegram-link/commands/webhookHelpers.mjs'
 
 describe('Telegram quiet hours, snooze, digest & command sets', () => {
   it('quiet hours: handles inside/outside, cross-midnight, timezones, DST, and null defaults', () => {
@@ -389,5 +393,117 @@ describe('Telegram quiet hours, snooze, digest & command sets', () => {
     })
     assert.equal(res.status, 'dev_command')
     assert.deepEqual(replies, ['handled:/logs'])
+  })
+
+  it('quiet toggle defaults 23:00-07:00 from null, keeps times when off, and renders Not set when null', async () => {
+    assert.ok(renderQuietMenu({}).text.includes('Window: Not set'))
+    let saved = { quiet_enabled: false, quiet_start: null, quiet_end: null, timezone: 'Asia/Kolkata' }
+    const store = {
+      getConnectionByChat: async () => ({ user_id: 'u1', active: true }),
+      getSettings: async () => saved,
+      upsertSettings: async (_uid, patch) => {
+        saved = { ...saved, ...patch }
+        return saved
+      },
+    }
+
+    const r1 = await handleUserCallback({ data: 'qh:tog', chatId: '100', store })
+    assert.equal(saved.quiet_enabled, true)
+    assert.equal(saved.quiet_start, '23:00')
+    assert.equal(saved.quiet_end, '07:00')
+    assert.ok(r1.edit.text.includes('23:00 – 07:00'))
+
+    const r2 = await handleUserCallback({ data: 'qh:tog', chatId: '100', store })
+    assert.equal(saved.quiet_enabled, false)
+    assert.equal(saved.quiet_start, '23:00')
+    assert.equal(saved.quiet_end, '07:00')
+    assert.ok(r2.edit.text.includes('Status: OFF'))
+
+    await handleUserCallback({ data: 'qh:tog', chatId: '100', store })
+    assert.equal(saved.quiet_enabled, true)
+  })
+
+  it('sendTelegramApiCall ignores 400 "message is not modified" without logging, and logs other errors', async () => {
+    const logged = []
+    const notMod = await sendTelegramApiCall({
+      token: 'tok',
+      method: 'editMessageText',
+      body: {},
+      logErrorFn: async (m) => { logged.push(m) },
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ ok: false, description: 'Bad Request: message is not modified' }), {
+          status: 400,
+        }),
+    })
+    assert.equal(notMod.ok, true)
+    assert.equal(notMod.notModified, true)
+    assert.equal(logged.length, 0)
+
+    const realErr = await sendTelegramApiCall({
+      token: 'tok',
+      method: 'sendMessage',
+      body: {},
+      logErrorFn: async (m) => { logged.push(m) },
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ ok: false, description: 'Forbidden' }), { status: 403 }),
+    })
+    assert.equal(realErr.ok, false)
+    assert.equal(logged.length, 1)
+  })
+
+  it('createPerChatThrottle logs once per chat per minute and prunes stale entries', () => {
+    const throttle = createPerChatThrottle({ windowMs: 60_000 })
+    assert.equal(throttle.shouldLog('chat-1', 1000), true)
+    assert.equal(throttle.shouldLog('chat-1', 2000), false)
+    assert.equal(throttle.shouldLog('chat-2', 2000), true)
+    assert.equal(throttle.size(), 2)
+    assert.equal(throttle.shouldLog('chat-1', 62_000), true)
+    assert.equal(throttle.size(), 1)
+  })
+
+  it('fetchPaginatedRows handles >1000 mocked rows and /queue reports [partial] + free-only note', async () => {
+    const all = Array.from({ length: 1200 }, (_, i) => ({ id: i + 1 }))
+    const res = await fetchPaginatedRows({
+      pageSize: 500,
+      maxPages: 10,
+      fetchRange: async (from, to) => all.slice(from, to + 1),
+    })
+    assert.equal(res.rows.length, 1200)
+    assert.equal(res.partial, false)
+
+    const capped = await fetchPaginatedRows({
+      pageSize: 500,
+      maxPages: 2,
+      fetchRange: async (from, to) => all.slice(from, to + 1),
+    })
+    assert.equal(capped.rows.length, 1000)
+    assert.equal(capped.partial, true)
+
+    const qReply = await handleDevCommand({
+      text: '/queue',
+      store: {
+        previewQueue: async () => ({
+          totalDue: 2,
+          byKind: { day_before: 2 },
+          deferredByQuietHours: 1,
+          skippedBySnooze: 0,
+          examples: ['Hades (day_before)'],
+          partial: true,
+        }),
+      },
+    })
+    assert.ok(qReply.text.includes('[partial]'))
+    assert.ok(qReply.text.includes('preview covers free-game alerts only'))
+  })
+
+  it('/search aw: replies "Already in your Library" when game is owned, and resolveWebhookUrl requires config', async () => {
+    const store = {
+      getConnectionByChat: async () => ({ user_id: 'u1', active: true }),
+      findGameById: async () => ({ itadId: 'id-1', title: 'Hades' }),
+      addToWishlist: async () => ({ alreadyInLibrary: true }),
+    }
+    const res = await handleUserCallback({ data: 'aw:id-1', chatId: '100', store })
+    assert.equal(res.answerText, 'Already in your Library')
+    assert.equal(resolveWebhookUrl({}), '')
   })
 })

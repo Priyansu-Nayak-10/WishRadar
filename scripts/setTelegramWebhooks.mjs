@@ -15,11 +15,14 @@ async function main() {
   const dryRun = process.argv.includes('--dry-run') || process.env.DRY_RUN === '1'
   const url = resolveWebhookUrl({
     supabaseUrl: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
-    projectRef: process.env.SUPABASE_PROJECT_REF || 'vaxxjwllizbdxueppnqa',
+    projectRef: process.env.SUPABASE_PROJECT_REF,
   })
 
   if (!url) {
-    throw new Error('Could not resolve telegram-link webhook URL')
+    console.error(
+      'Missing SUPABASE_PROJECT_REF (or SUPABASE_URL / VITE_SUPABASE_URL) to build the telegram-link webhook URL.'
+    )
+    process.exit(1)
   }
 
   const bots = [

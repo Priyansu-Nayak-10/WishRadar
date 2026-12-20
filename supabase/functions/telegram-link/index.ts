@@ -9,6 +9,11 @@ import {
 } from './callbackHandler.mjs'
 import { handleDevCommand } from './commands/devCommands.mjs'
 import { handleUserCallback, handleUserCommand } from './commands/userCommands.mjs'
+import {
+  createPerChatThrottle,
+  fetchPaginatedRows,
+  sendTelegramApiCall,
+} from './commands/webhookHelpers.mjs'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')
 const supabaseServiceKey =
@@ -28,6 +33,7 @@ const linkAttempts = new Map<number, { windowStartedAt: number; count: number }>
 const CMD_WINDOW_MS = 60 * 1000
 const MAX_CMDS_PER_MIN = 20
 const cmdAttempts = new Map<number, { windowStartedAt: number; count: number; warned: boolean }>()
+const unauthorizedDevLogThrottle = createPerChatThrottle({ windowMs: 60 * 1000 })
 
 function isLinkAttemptRateLimited(chatId: number, now = Date.now()) {
   for (const [id, attempt] of linkAttempts) {
@@ -115,24 +121,14 @@ function createTelegramClient(bot: 'main' | 'dev') {
       console.warn(`[telegram-link] ${envName} is not configured; skipping reply`)
       return
     }
-
-    try {
-      const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-
-      if (!response.ok) {
-        const msg = `Telegram ${method} failed (${response.status}) on ${bot}`
-        console.warn(`[telegram-link] ${msg}`)
-        await logError({ supabaseUrl, serviceKey: supabaseServiceKey, job: 'telegram-link', message: msg })
-      }
-    } catch {
-      const msg = `Telegram ${method} network error on ${bot}`
-      console.warn(`[telegram-link] ${msg}`)
-      await logError({ supabaseUrl, serviceKey: supabaseServiceKey, job: 'telegram-link', message: msg })
-    }
+    await sendTelegramApiCall({
+      token,
+      method,
+      body,
+      bot,
+      logErrorFn: (message: string) =>
+        logError({ supabaseUrl, serviceKey: supabaseServiceKey, job: 'telegram-link', message }),
+    })
   }
 }
 
@@ -227,6 +223,19 @@ function buildUserStore(supabase: any) {
       }
     },
     addToWishlist: async (userId: string, game: any) => {
+      const titleKey = String(game.title || '').trim().toLowerCase()
+      if (titleKey) {
+        const { data: ownedRow } = await supabase
+          .from('saved_games')
+          .select('id')
+          .eq('user_id', userId)
+          .eq('list_type', 'library')
+          .eq('title_key', titleKey)
+          .maybeSingle()
+        if (ownedRow) {
+          return { alreadyInLibrary: true }
+        }
+      }
       await supabase.from('saved_games').upsert(
         {
           user_id: userId,
@@ -239,6 +248,7 @@ function buildUserStore(supabase: any) {
         },
         { onConflict: 'user_id,list_type,title_key', ignoreDuplicates: true }
       )
+      return { alreadyInLibrary: false }
     },
     lookupAlertAction: async (token: string) => {
       const { data } = await supabase
@@ -288,49 +298,76 @@ function buildDevStore(supabase: any) {
     getStats: async (now: Date) => {
       const since24h = new Date(now.getTime() - 24 * 3600 * 1000).toISOString()
       const since7d = new Date(now.getTime() - 7 * 24 * 3600 * 1000).toISOString()
-      const [profilesRes, connsRes, sent24Res, sent7dRes] = await Promise.all([
+      const [
+        profilesRes,
+        totalConnRes,
+        activeMainRes,
+        activeDevRes,
+        sent24Res,
+        sent7dRes,
+        dayBeforeRes,
+        midWindowRes,
+        endingSoonRes,
+      ] = await Promise.all([
         supabase.from('profiles').select('id', { count: 'exact', head: true }),
-        supabase.from('telegram_connections').select('telegram_bot, active'),
+        supabase.from('telegram_connections').select('id', { count: 'exact', head: true }),
+        supabase.from('telegram_connections').select('id', { count: 'exact', head: true }).eq('telegram_bot', 'main').eq('active', true),
+        supabase.from('telegram_connections').select('id', { count: 'exact', head: true }).eq('telegram_bot', 'dev').eq('active', true),
         supabase.from('sent_alerts').select('id', { count: 'exact', head: true }).gte('sent_at', since24h),
-        supabase.from('sent_alerts').select('alert_kind').gte('sent_at', since7d),
+        supabase.from('sent_alerts').select('id', { count: 'exact', head: true }).gte('sent_at', since7d),
+        supabase.from('sent_alerts').select('id', { count: 'exact', head: true }).gte('sent_at', since7d).eq('alert_kind', 'day_before'),
+        supabase.from('sent_alerts').select('id', { count: 'exact', head: true }).gte('sent_at', since7d).eq('alert_kind', 'mid_window'),
+        supabase.from('sent_alerts').select('id', { count: 'exact', head: true }).gte('sent_at', since7d).eq('alert_kind', 'ending_soon'),
       ])
-      const conns = connsRes.data || []
       const byKind: Record<string, number> = {}
-      for (const row of sent7dRes.data || []) {
-        byKind[row.alert_kind] = (byKind[row.alert_kind] || 0) + 1
-      }
+      if (dayBeforeRes.count) byKind.day_before = dayBeforeRes.count
+      if (midWindowRes.count) byKind.mid_window = midWindowRes.count
+      if (endingSoonRes.count) byKind.ending_soon = endingSoonRes.count
       return {
         users: profilesRes.count || 0,
-        totalConnections: conns.length,
-        activeMain: conns.filter((c) => c.telegram_bot === 'main' && c.active).length,
-        activeDev: conns.filter((c) => c.telegram_bot === 'dev' && c.active).length,
+        totalConnections: totalConnRes.count || 0,
+        activeMain: activeMainRes.count || 0,
+        activeDev: activeDevRes.count || 0,
         sent24h: sent24Res.count || 0,
-        sent7d: (sent7dRes.data || []).length,
+        sent7d: sent7dRes.count || 0,
         byKind,
       }
     },
     previewQueue: async (now: Date) => {
+      const readAll = (buildQuery: () => any) =>
+        fetchPaginatedRows({
+          pageSize: 1000,
+          maxPages: 10,
+          fetchRange: async (from: number, to: number) => {
+            const { data } = await buildQuery().range(from, to)
+            return data || []
+          },
+        })
       const [winRes, connRes, setRes, libRes, wishRes, sentRes, disRes, snzRes] = await Promise.all([
-        supabase.from('free_game_windows').select('game_key, title, normalized_title, platform, start_at, end_at, skip_first_alert'),
-        supabase.from('telegram_connections').select('user_id, active').eq('active', true),
-        supabase.from('notification_settings').select('user_id, enabled, mode, platforms, ending_hours, timezone, quiet_enabled, quiet_start, quiet_end'),
-        supabase.from('saved_games').select('user_id, title, normalized_title').eq('list_type', 'library'),
-        supabase.from('saved_games').select('user_id, title, normalized_title').eq('list_type', 'wishlist'),
-        supabase.from('sent_alerts').select('user_id, game_key, window_start, alert_kind'),
-        supabase.from('dismissed_free_alerts').select('user_id, game_key, window_start'),
-        supabase.from('alert_snoozes').select('user_id, game_key, snoozed_until'),
+        readAll(() => supabase.from('free_game_windows').select('game_key, title, normalized_title, platform, start_at, end_at, skip_first_alert').order('game_key', { ascending: true })),
+        readAll(() => supabase.from('telegram_connections').select('user_id, active').eq('active', true).order('id', { ascending: true })),
+        readAll(() => supabase.from('notification_settings').select('user_id, enabled, mode, platforms, ending_hours, timezone, quiet_enabled, quiet_start, quiet_end').order('user_id', { ascending: true })),
+        readAll(() => supabase.from('saved_games').select('user_id, title, normalized_title').eq('list_type', 'library').order('id', { ascending: true })),
+        readAll(() => supabase.from('saved_games').select('user_id, title, normalized_title').eq('list_type', 'wishlist').order('id', { ascending: true })),
+        readAll(() => supabase.from('sent_alerts').select('user_id, game_key, window_start, alert_kind').order('id', { ascending: true })),
+        readAll(() => supabase.from('dismissed_free_alerts').select('user_id, game_key, window_start').order('id', { ascending: true })),
+        readAll(() => supabase.from('alert_snoozes').select('user_id, game_key, snoozed_until').order('id', { ascending: true })),
       ])
-      return previewFreeGameAlertQueue({
-        windows: winRes.data || [],
-        connections: connRes.data || [],
-        settings: setRes.data || [],
-        library: libRes.data || [],
-        wishlist: wishRes.data || [],
-        sentAlerts: sentRes.data || [],
-        dismissedRows: disRes.data || [],
-        snoozes: snzRes.data || [],
+      const preview = previewFreeGameAlertQueue({
+        windows: winRes.rows,
+        connections: connRes.rows,
+        settings: setRes.rows,
+        library: libRes.rows,
+        wishlist: wishRes.rows,
+        sentAlerts: sentRes.rows,
+        dismissedRows: disRes.rows,
+        snoozes: snzRes.rows,
         now,
       })
+      return {
+        ...preview,
+        partial: [winRes, connRes, setRes, libRes, wishRes, sentRes, disRes, snzRes].some((r) => r.partial),
+      }
     },
   }
 }
@@ -395,13 +432,21 @@ Deno.serve(async (request) => {
       handleUserCallback({ data, chatId, store: userStore }),
     handleDevCallbackFn: ({ text }) =>
       handleDevCommand({ text, store: devStore }),
-    onUnauthorizedDevAttempt: () =>
-      logError({
+    onUnauthorizedDevAttempt: ({ update: badUpdate }: { update: any }) => {
+      const chatKey =
+        badUpdate?.message?.chat?.id ??
+        badUpdate?.message?.from?.id ??
+        badUpdate?.callback_query?.message?.chat?.id ??
+        badUpdate?.callback_query?.from?.id ??
+        'unknown'
+      if (!unauthorizedDevLogThrottle.shouldLog(chatKey)) return
+      return logError({
         supabaseUrl,
         serviceKey: supabaseServiceKey,
         job: 'telegram-link',
         message: 'Unauthorized dev-bot update ignored',
-      }),
+      })
+    },
     handleMessage: async (msgUpdate, { bot: msgBot }) => {
       await handleBotMessage({
         update: msgUpdate,
