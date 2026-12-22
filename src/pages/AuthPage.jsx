@@ -19,7 +19,7 @@ function formatAuthError(err, fallback) {
   return fallback
 }
 
-export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBackToLanding, onNavigate }) {
+export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBackToLanding, onNavigate: _onNavigate }) {
   const [mode, setMode] = useState(initialMode) // 'signin' | 'signup' | 'forgot'
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')

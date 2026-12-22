@@ -20,7 +20,6 @@ import {
   sendWithRetries,
   shouldSendFreeGameForUser,
   shouldSendWishlistDealForUser,
-  shouldSkipMidWindowForRecentLateDayBefore,
 } from '../../../scripts/lib/telegramAlertHelpers.mjs'
 
 describe('telegramAlertHelpers', () => {

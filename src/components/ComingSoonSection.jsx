@@ -175,14 +175,6 @@ const ComingSoonCardItem = memo(function ComingSoonCardItem({
 
   const releaseChip = formatReleaseChip(item, new Date(now).getFullYear(), now)
 
-  const openUrl = isGiveaway
-    ? item.slug && !/^[0-9a-f-]{30,}$/i.test(item.slug)
-      ? `https://store.epicgames.com/p/${item.slug}`
-      : `https://store.epicgames.com/browse?q=${encodeURIComponent(title)}`
-    : item.slug
-      ? `https://rawg.io/games/${item.slug}`
-      : `https://rawg.io/games/${item.id}`
-
   return (
     <FullBleedCard
       title={title}
