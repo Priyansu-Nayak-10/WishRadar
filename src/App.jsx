@@ -340,7 +340,7 @@ export default function App() {
       setSession(nextSession)
     })
     return () => data.subscription.unsubscribe()
-  }, [])
+  }, [setOwnedGames, setWishlist])
 
   // Idempotent duplicate cleaner: if any game exists in both library and wishlist,
   // library (owned) wins. Remove the duplicate from wishlist locally and in Supabase.
@@ -379,7 +379,7 @@ export default function App() {
         })
       }
     }
-  }, [ownedGames, wishlist, session])
+  }, [ownedGames, wishlist, session, setWishlist])
 
   useEffect(() => {
     if (!session || !supabase) return undefined
@@ -765,7 +765,7 @@ export default function App() {
         toggleSavedGame('wishlist', game)
       },
     }
-  }, [ownedGames, wishlist, session])
+  }, [ownedGames, wishlist, session, setWishlist])
 
   function syncedSetter(listType, setLocalGames) {
     return (updater) => {

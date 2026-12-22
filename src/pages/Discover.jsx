@@ -606,7 +606,7 @@ export function HomeRedesign({
       }
       return []
     }
-  }, [deals, freeGames, upcomingGames, now])
+  }, [deals, freeGames, upcomingGames])
 
   const showHeroSkeleton = useDelayedLoading(dealsLoading, heroSlides.length > 0, 150)
 
