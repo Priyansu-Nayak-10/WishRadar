@@ -63,6 +63,9 @@ export default function GameDetailModal({
   const [historyRetryCount, setHistoryRetryCount] = useState(0)
   const [showAllStores, setShowAllStores] = useState(false)
   const [storeSort, setStoreSort] = useState('price-asc')
+  const [livePrice, setLivePrice] = useState(null)
+  const [livePriceLoading, setLivePriceLoading] = useState(false)
+  const [livePriceError, setLivePriceError] = useState(null)
 
   useEffect(() => {
     setActiveGame(game)
@@ -74,9 +77,6 @@ export default function GameDetailModal({
     setStoreSort('price-asc')
   }, [game])
 
-  const [livePrice, setLivePrice] = useState(null)
-  const [livePriceLoading, setLivePriceLoading] = useState(false)
-  const [livePriceError, setLivePriceError] = useState(null)
   const [otherEditions, setOtherEditions] = useState([])
   const [editionsLoading, setEditionsLoading] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
