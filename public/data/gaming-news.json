@@ -1,46 +1,121 @@
 {
-  "generatedAt": "2026-12-22T12:14:36.517Z",
+  "generatedAt": "2026-12-22T18:12:36.356Z",
   "sources": [
-    "Eurogamer",
-    "Nintendo Everything",
-    "Rock Paper Shotgun",
-    "Pocket Gamer",
-    "GameSpot",
-    "GamesIndustry.biz",
-    "GamesRadar+",
-    "IGN",
-    "Kotaku",
     "PC Gamer",
+    "IGN",
+    "GameSpot",
+    "VGC",
+    "Eurogamer",
+    "Rock Paper Shotgun",
+    "GamesRadar+",
+    "GamesIndustry.biz",
+    "Nintendo Everything",
+    "Pocket Gamer",
+    "Pure Xbox",
+    "Push Square",
+    "Insider Gaming",
+    "Kotaku",
     "Polygon",
-    "Insider Gaming"
+    "Gematsu",
+    "Nintendo Life"
   ],
   "articles": [
     {
-      "id": "c41506d447ca6f49",
-      "title": "GTA 6 Redeems the PS5's Most Neglected Hardware Three Years Later",
-      "link": "https://www.polygon.com/gta-6-performance-playstation-portal-streaming-cloud/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-22T12:00:18.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/10/image-24.png",
-      "summary": "If GTA 6 can justify the purchase of a PS5, then it might make a case for an overlooked Sony product even with alternatives like Steam Deck",
-      "platforms": [
-        "PlayStation"
-      ],
+      "id": "38488101fe05f30c",
+      "title": "On the Heels of GTA 6, Fable Picked the Perfect Moment To Return",
+      "link": "https://www.ign.com/articles/on-the-heels-of-gta-6-fable-picked-the-perfect-moment-to-return",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T18:00:00.000Z",
+      "image": "https://assets-prd.ignimgs.com/2026/12/15/lookback-lookforward-fable-blogroll-1797349002603.jpg",
+      "summary": "GTA 6 has made us rethink what open world games can be. 2027's Fable, with its ambitious approach to simulating an entire world of NPCs with likes and…",
+      "platforms": [],
       "topicKey": "gta-6",
-      "coverageCount": 8,
+      "coverageCount": 9,
       "outlets": [
         "IGN",
-        "PC Gamer",
         "GameSpot",
         "Eurogamer",
+        "VGC",
         "Polygon",
         "GamesRadar+",
         "Kotaku",
-        "Insider Gaming",
+        "Nintendo Life",
+        "Nintendo Everything",
         "GamesIndustry.biz"
       ],
       "topics": [
-        "gaming-tech"
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "6085163f1525618f",
+      "title": "The Legend of Zelda Movie Trailer: All the Characters, Enemies, and Locations From the Games We Spotted",
+      "link": "https://www.ign.com/articles/the-legend-of-zelda-movie-trailer-all-the-characters-enemies-and-locations-from-the-games-we-spotted",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T16:55:32.000Z",
+      "image": "https://assets-prd.ignimgs.com/2026/12/22/zelda-aghain-1797958121813.png",
+      "summary": "We finally have our first official The Legend of Zelda movie trailer, and with it a good look at the main characters in the film. Here are all the video game…",
+      "platforms": [],
+      "topicKey": "zelda",
+      "coverageCount": 5,
+      "outlets": [
+        "IGN",
+        "GamesRadar+",
+        "Kotaku",
+        "Push Square",
+        "Insider Gaming"
+      ],
+      "topics": [
+        "announcements"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "20f1bf4d5af8a7b3",
+      "title": "Nonlinearity is a big priority for the The Witcher 4's Kovir and Cintra arcs: 'Most of the things you won't have to do in [a] super special order'",
+      "link": "https://www.pcgamer.com/games/the-witcher/nonlinearity-is-a-big-priority-for-the-the-witcher-4s-kovir-and-cintra-arcs-most-of-the-things-you-wont-have-to-do-in-a-super-special-order/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-22T17:24:08.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/SLjr6ocsKG2sr7BGPYqXwA-1920-80.jpg",
+      "summary": "\"Both arcs are adding to each other in a very important way.\"",
+      "platforms": [],
+      "topicKey": "witcher-4",
+      "coverageCount": 3,
+      "outlets": [
+        "PC Gamer",
+        "GameSpot",
+        "GamesRadar+"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "9f51ad973e8d8ed3",
+      "title": "Metacritic Reveals \"The Worst Video Games Of 2026\"",
+      "link": "https://www.nintendolife.com/news/2026/12/metacritic-reveals-the-worst-video-games-of-2026",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-22T06:30:00.000Z",
+      "image": "https://images.nintendolife.com/f4a8efe8681d7/large.jpg",
+      "summary": "Did you play any of these games? It's that time of year when everyone announces their favourite games, and as usual, the review aggregate website Metacritic…",
+      "platforms": [],
+      "topicKey": "10-2026-according-metacritic-worst",
+      "coverageCount": 3,
+      "outlets": [
+        "Kotaku",
+        "Pure Xbox",
+        "Nintendo Life"
+      ],
+      "topics": [
+        "reviews",
+        "announcements"
       ],
       "platformGroups": [
         "console"
@@ -48,30 +123,27 @@
       "stale": false
     },
     {
-      "id": "385f2e4693e25eb6",
-      "title": "Bungie chief teases \"forever home for Guardians beyond Destiny 2,\" reports surprising Marathon boost",
-      "link": "https://www.gamesradar.com/games/destiny/bungie-chief-teases-forever-home-for-guardians-beyond-destiny-2-reports-highest-in-game-satisfaction-ever-for-marathon-after-pve-update/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-21T21:44:47.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/NYDrLbwGCaKmtKTvRuwqD-1920-80.jpg",
-      "summary": "\"Our engagement spike was stronger than what we thought it would be\"",
+      "id": "b88a19550079ef5a",
+      "title": "Armatus getting Nintendo Switch 2 physical release, pre-orders open",
+      "link": "https://nintendoeverything.com/armatus-getting-nintendo-switch-2-physical-release-pre-orders-open/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-22T16:04:23.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Armatus-physical-.jpg",
+      "summary": "Full cartridge releases are becoming rarer on Nintendo Switch 2, but when Armatus heads to the console in just a couple of weeks, you’ll be able to pick up a…",
       "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
+        "Switch"
       ],
-      "topicKey": "destiny-2",
-      "coverageCount": 3,
+      "topicKey": "nintendo-switch-2",
+      "coverageCount": 2,
       "outlets": [
-        "PC Gamer",
-        "Eurogamer",
-        "GamesRadar+"
+        "Nintendo Life",
+        "Nintendo Everything",
+        "Gematsu"
       ],
       "topics": [
-        "news"
+        "gaming-tech"
       ],
       "platformGroups": [
-        "pc",
         "console"
       ],
       "stale": false
@@ -102,28 +174,810 @@
       "stale": false
     },
     {
-      "id": "e1cd75e7a9c2feab",
-      "title": "\"You're reading more into this than is there\" - Epic prohibits gen-AI being trained on Fortnite, despite being all-in on the tech itself",
-      "link": "https://www.eurogamer.net/epic-games-update-terms-of-service-no-ai-training",
+      "id": "ca29e1107b1e9f8f",
+      "title": "Following Destiny 2's final update, the MMO FPS' mobile spin-off is shutting down next year",
+      "link": "https://www.eurogamer.net/destiny-mobile-spin-off-shutting-down",
       "source": "Eurogamer",
-      "publishedAt": "2026-12-22T11:07:10.000Z",
-      "image": "https://assetsio.gnwcdn.com/Fortnite-Chapter-7-Season-2-trailer.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Epic Games might be all-in on supporting generative AI tools and language models, but it doesn't want them trained on games it publishes. The company has…",
+      "publishedAt": "2026-12-21T19:00:20.000Z",
+      "image": "https://assetsio.gnwcdn.com/destiny-2-cayde-6-dead.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "Destiny: Rising is shutting down in the new year, publisher NetEase has announced. Together with Destiny 2's final update , the mobile game's closure probably…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "destiny-2",
+      "coverageCount": 2,
+      "outlets": [
+        "PC Gamer",
+        "Eurogamer"
+      ],
+      "topics": [
+        "updates-patches",
+        "announcements",
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "724267df5de86935",
+      "title": "Quote of the Day from Critical Role's Matt Mercer: \"BioWare radically informed me as a person\"",
+      "link": "https://www.gamesradar.com/games/rpg/quote-of-the-day-from-critical-roles-matt-mercer-bioware-radically-informed-me-as-a-person/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-22T18:00:00.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/GfcqhBZLk3fHjSUtqeNjUd-1920-80.jpg",
+      "summary": "Baldur's Gate and Mass Effect shaped Mercer's approach to world-building and character relationships",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "critical-day-matt-mercer-quote-roles",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "0ae79599cb2934b8",
+      "title": "\"We weren't sure what people would think\": Toem 2 is the surprise sequel for us and its developers",
+      "link": "https://www.gamesradar.com/games/adventure/i-dont-know-what-they-are-toem-2s-hero-might-just-be-another-weird-little-guy-but-im-just-glad-this-sequel-even-exists/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-22T18:00:00.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/eWqZ8NqQvX6Bixs8gLb9vA-1920-80.jpg",
+      "summary": "Year in Review 2026 | From photography to more photography, and that's a great thing",
       "platforms": [
         "PC",
         "PlayStation",
         "Xbox",
-        "Switch",
-        "Mobile"
+        "Switch"
       ],
-      "topicKey": "fortnite",
-      "coverageCount": 2,
+      "topicKey": "people-sure-surprise-think-toem-werent",
+      "coverageCount": 1,
       "outlets": [
-        "Eurogamer",
-        "Insider Gaming"
+        "GamesRadar+"
+      ],
+      "topics": [
+        "reviews"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "ed08a92f5f3b2945",
+      "title": "Feature: Here Are Our Games Of The Year 2026 - Nintendo Life Staff Picks",
+      "link": "https://www.nintendolife.com/features/here-are-our-games-of-the-year-2026-nintendo-life-staff-picks",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-22T18:00:00.000Z",
+      "image": "https://images.nintendolife.com/2cf7d8acbdb4c/large.jpg",
+      "summary": "Our personal picks for the best Switch (2) games this year. In terms of the sheer number of quality video games released, 2026 was a bumper year on Switch 2…",
+      "platforms": [],
+      "topicKey": "2026-feature-life-nintendo-staff-year",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Life"
+      ],
+      "topics": [
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "ead5c2f27b18248e",
+      "title": "Xbox CTO Explains What Caused The December 22nd Server Outage",
+      "link": "https://www.purexbox.com/news/2026/12/xbox-cto-explains-what-caused-the-december-22nd-server-outage",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-22T17:48:00.000Z",
+      "image": "https://images.purexbox.com/5a72209954de1/large.jpg",
+      "summary": "\"We’re taking a hard look at how we can prevent this\". Xbox servers are now officially back up and running again after a multi-hour outage earlier today, and…",
+      "platforms": [
+        "Xbox"
+      ],
+      "topicKey": "22nd-caused-cto-december-explains-xbox",
+      "coverageCount": 1,
+      "outlets": [
+        "Pure Xbox"
       ],
       "topics": [
         "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "851a89661e9bbf5b",
+      "title": "After cancelling its planned demo over AI cloning fears, Drunken Goddess Reflux sells more than 3 million copies in just 2 weeks",
+      "link": "https://www.pcgamer.com/games/strategy/after-cancelling-its-planned-demo-over-ai-cloning-fears-drunken-goddess-reflux-sells-more-than-3-million-copies-in-just-2-weeks/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-22T17:32:35.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/G85b2Jnz7HEX5JKQ75RkuD-1920-80.png",
+      "summary": "It all seems to have worked out for the best.",
+      "platforms": [],
+      "topicKey": "ai-cancelling-cloning-demo-fears-planned",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "b95be4336e738508",
+      "title": "Dev watches as streamer xQc plays their Steam demo live and immediately makes an AI clone of it",
+      "link": "https://www.gamesradar.com/games/what-if-i-stole-this-guys-game-i-would-feel-terrible-dev-watches-as-streamer-xqc-plays-their-steam-demo-live-and-immediately-makes-an-ai-clone-of-it/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-22T17:25:23.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/4RAqygh9VarQeJteXPpqKG-1920-80.jpg",
+      "summary": "It's not the first such incident either",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "dev-plays-steam-streamer-watches-xqc",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "53f87380526283da",
+      "title": "There is only one 4K gaming monitor deal under $200 I'd recommend right now",
+      "link": "https://www.pcgamer.com/hardware/gaming-monitors/there-is-only-one-4k-gaming-monitor-deal-under-usd200-id-recommend-right-now/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-22T17:23:01.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/8MVegHrkd7HDrJYrDNEZqm-1920-80.jpg",
+      "summary": "And it meets the cutoff by a single cent.",
+      "platforms": [],
+      "topicKey": "200-4k-deal-monitor-one-under",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "b80c786135c0e74b",
+      "title": "Poll: What Were The Best Xbox Game Pass Additions In 2026?",
+      "link": "https://www.purexbox.com/features/poll-what-were-the-best-xbox-game-pass-additions-in-2026",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-22T17:15:00.000Z",
+      "image": "https://images.purexbox.com/f5f0158568261/large.jpg",
+      "summary": "It's been another busy year for XGP! It's been another busy year for Xbox Game Pass in 2026! Countless amazing games have been added to the service over the…",
+      "platforms": [
+        "Xbox"
+      ],
+      "topicKey": "2026-additions-best-pass-poll-xbox",
+      "coverageCount": 1,
+      "outlets": [
+        "Pure Xbox"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "362484b336058566",
+      "title": "After a mission gone wrong, you must escape from an increasingly burning woods in the magical, crunchy roguelike Dez Mil (10,000)",
+      "link": "https://www.rockpapershotgun.com/after-a-mission-gone-wrong-you-must-escape-from-an-increasingly-burning-woods-in-the-magical-crunchy-roguelike-dez-mil-10000",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-22T17:14:20.000Z",
+      "image": "https://assetsio.gnwcdn.com/dez-mil-10000.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "There is a fear I have that the way I occasionally frame certain games comes across as derogatory because I liken them to something perhaps widely considered…",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "escape-gone-increasingly-mission-must-wrong",
+      "coverageCount": 1,
+      "outlets": [
+        "Rock Paper Shotgun"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "5d9bfdfeff05cd46",
+      "title": "Judge Lets Sony Off The Hook In PS5 Tariff Refund Lawsuit",
+      "link": "https://kotaku.com/judge-lets-sony-off-the-hook-in-ps5-tariff-refund-lawsuit-2001012253",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-22T17:00:46.000Z",
+      "image": "https://kotaku.com/app/uploads/2026/12/playstation-thoughtful.jpg",
+      "summary": "Sony will get to keep its extra dough",
+      "platforms": [
+        "PlayStation"
+      ],
+      "topicKey": "hook-judge-lets-ps5-sony-tariff",
+      "coverageCount": 1,
+      "outlets": [
+        "Kotaku"
+      ],
+      "topics": [
+        "controversies"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "4591b17ab0a2e87d",
+      "title": "Star Wars KOTOR Remake took the \"Baldur's Gate 3 approach\" to romance before dev swap, leaker claims",
+      "link": "https://www.gamesradar.com/games/rpg/star-wars-kotor-remake-took-the-baldurs-gate-3-approach-to-romance-before-changing-devs-leaker-claims-every-character-was-bisexual/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-22T16:52:51.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/UkLs4b5dpLTgtbGFPemhLE-1920-80.jpg",
+      "summary": "Aspyr apparently wanted all the game's romances to have depth",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "baldurs-gate-3",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "c254802b7186729a",
+      "title": "What free games are on Epic Games Store today (Dec. 22)?",
+      "link": "https://www.polygon.com/epic-games-store-free-games-december-2026-download/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-22T16:17:41.000Z",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/dungeon-clawler.jpg",
+      "summary": "The Epic Games Store is giving away a new free PC game each day until the end of the year.",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "22-dec-epic-free-store-today",
+      "coverageCount": 1,
+      "outlets": [
+        "Polygon"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "dd92f71873111fd7",
+      "title": "Long-running MMORPG Aion is shutting down in North America next year",
+      "link": "https://www.pcgamer.com/games/mmo/long-running-mmorpg-aion-is-shutting-down-in-north-america-next-year/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-22T16:04:34.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/9H5GEAmFenec3NQFjffz4N-1920-80.jpg",
+      "summary": "The MMO first debuted in the States way back in 2009.",
+      "platforms": [],
+      "topicKey": "aion-long-mmorpg-north-running-shutting",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "2ee50947d2588f4f",
+      "title": "GameSpot’s Top 10 Games of 2026",
+      "link": "https://www.gamespot.com/videos/gamespots-top-10-games-of-2026/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-22T16:00:00.000Z",
+      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/Gamespot_Best-of-2026_Article-Header_Top10_1-1_5aa349.jpg?w=300",
+      "summary": "Here's GameSpot's 10 best games of 2026, as told by the passionate people that love them so.",
+      "platforms": [],
+      "topicKey": "10-2026-gamespots-top",
+      "coverageCount": 1,
+      "outlets": [
+        "GameSpot"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "88d0e1802ee1bc54",
+      "title": "Modders making Crusader Kings 3's The Elder Scrolls total conversion mod announce split from series in protest of Paradox's gen AI use",
+      "link": "https://www.rockpapershotgun.com/modders-making-crusader-kings-3s-the-elder-scrolls-total-conversion-mod-announce-split-from-series-in-protest-of-paradoxs-gen-ai-use",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-22T15:43:30.000Z",
+      "image": "https://assetsio.gnwcdn.com/crusader-kings-3-by-god-alone-key-art.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "Following Paradox's admission to using generative AI tools across their games' development, the team behind Crusader Kings 3 's Elder Scrolls total conversion…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "elder-scrolls",
+      "coverageCount": 1,
+      "outlets": [
+        "Rock Paper Shotgun"
+      ],
+      "topics": [
+        "announcements",
+        "community"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "adf8e064859505f6",
+      "title": "Marathon Boss Says In-Game Metrics Show Players Are Happier Than Ever Following Addition Of PVE Update",
+      "link": "https://kotaku.com/marathon-boss-says-in-game-metrics-show-players-are-happier-than-ever-following-addition-of-pve-update-2001012190",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-22T15:30:10.000Z",
+      "image": "https://kotaku.com/app/uploads/2026/03/marathon-terminals-1280x720.jpg",
+      "summary": "The 'fun scores' are apparently looking very good after the Symbiosis update",
+      "platforms": [],
+      "topicKey": "boss-happier-marathon-metrics-players-show",
+      "coverageCount": 1,
+      "outlets": [
+        "Kotaku"
+      ],
+      "topics": [
+        "updates-patches"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "1d92859fb65f0e58",
+      "title": "'There Was Some Exploration' - DOOM Studio Head Responds To Perfect Dark Rumours",
+      "link": "https://www.purexbox.com/news/2026/12/there-was-some-exploration-doom-studio-head-responds-to-perfect-dark-rumours",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-22T15:30:00.000Z",
+      "image": "https://images.purexbox.com/878419aa703c8/large.jpg",
+      "summary": "It's apparently the kind of thing they do all the time. Back in July, it was reported that DOOM studio id Software had been interested in potentially working…",
+      "platforms": [],
+      "topicKey": "doom-exploration-head-perfect-responds-studio",
+      "coverageCount": 1,
+      "outlets": [
+        "Pure Xbox"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "f1e40d8145edab36",
+      "title": "Dragon Quest RPG: The Cursed Tree and the Chosen Isle Is Dragon Quest for Your Phone – Even with the Gacha",
+      "link": "https://www.ign.com/articles/dragon-quest-rpg-the-cursed-tree-and-the-chosen-isle-is-dragon-quest-for-your-phone-even-with-the-gacha",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T15:00:00.000Z",
+      "image": "https://assets-prd.ignimgs.com/2026/12/21/03-dqrpg-ss-1-1797886431099.jpg",
+      "summary": "Dragon Quest RPG The Cursed Tree and the Chosen Isle is shaping up to be a charming little RPG you can play on your phone, and something that feels very much…",
+      "platforms": [],
+      "topicKey": "chosen-cursed-dragon-quest-rpg-tree",
+      "coverageCount": 1,
+      "outlets": [
+        "IGN"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "e8ac94a646c02bde",
+      "title": "‘It Was Never a Plan to Update The Binding of Isaac,’ but 15 Years Later It Continues to Be One of Gaming’s Biggest, Most Important Roguelikes",
+      "link": "https://www.ign.com/articles/it-was-never-a-plan-to-update-the-binding-of-isaac-but-15-years-later-it-continues-to-be-one-of-gamings-biggest-most-important-roguelikes",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T15:00:00.000Z",
+      "image": "https://assets-prd.ignimgs.com/2026/12/17/binding-of-isaac-deck-1797507417126.jpg",
+      "summary": "Edmund McMillen never planned to update The Binding of Isaac, but after 15 years, a full remake, and numerous expansions, it's one of gaming's biggest, most…",
+      "platforms": [],
+      "topicKey": "15-binding-isaac-never-plan-years",
+      "coverageCount": 1,
+      "outlets": [
+        "IGN"
+      ],
+      "topics": [
+        "updates-patches"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "3b4aa64643dfa5f3",
+      "title": "BioShock creator says AI \"has no f***ng idea what fun is,\" so it can't replace human devs",
+      "link": "https://www.gamesradar.com/games/bioshock/bioshock-creator-says-ai-has-no-f-ng-idea-what-fun-is-so-it-cant-replace-human-devs-it-cant-experience-the-game/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-22T14:48:21.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/nsBqws2x7HnKkRo9Uj7T65-1920-80.jpg",
+      "summary": "Ken Levine still thinks the tech has some uses, but he doesn't want it to \"be human at all\"",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "ai-bioshock-creator-fun-idea-ng",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "395d1314bc52c424",
+      "title": "Ken Levine: The Big Interview to Close Out 2026 and Look Ahead to Judas in 2027",
+      "link": "https://www.ign.com/articles/ken-levine-the-big-interview-to-close-out-2026-and-look-ahead-to-judas-in-2027",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T14:30:00.000Z",
+      "image": "https://assets-prd.ignimgs.com/2026/12/21/kenlevine-neverescapingbioshock-blogroll-1797888355511.jpg",
+      "summary": "Last week, following a long-awaited update on Judas in the form of a new trailer that gave us a release year – 2027 – I spoke to its creator, game director…",
+      "platforms": [],
+      "topicKey": "2026-big-close-interview-ken-levine",
+      "coverageCount": 1,
+      "outlets": [
+        "IGN"
+      ],
+      "topics": [
+        "updates-patches",
+        "announcements"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "5c008e7e0e152509",
+      "title": "PlayStation socials delete nostalgic Christmas post after it's pointed out the incoming no-disk mandate has killed that experience for good",
+      "link": "https://www.pcgamer.com/gaming-industry/playstation-socials-delete-nostalgic-christmas-post-after-its-pointed-out-the-incoming-no-disk-mandate-has-killed-that-experience-for-good/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-22T14:29:12.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/PtwnLFKfjyUdppGfPnwpXY-1920-80.jpg",
+      "summary": "\"You're all completely out of touch.\"",
+      "platforms": [
+        "PlayStation"
+      ],
+      "topicKey": "christmas-delete-nostalgic-playstation-post-socials",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console",
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "fa4652a40d03d694",
+      "title": "\"We broke some bones to reset them\" - Marathon's Symbiosis update and move towards PvE resulted in \"highest in-game satisfaction ever\", Bungie says",
+      "link": "https://www.eurogamer.net/marathon-pve-bungie-data-player-sentiment-symbiosis-update",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-22T14:26:50.000Z",
+      "image": "https://assetsio.gnwcdn.com/marathon-shells-header.png?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "Marathon recently entered into a new era, and Bungie appears to have made the right call. The release of the game's massive Symbiosis update marked a new…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "bones-broke-marathons-reset-symbiosis-them",
+      "coverageCount": 1,
+      "outlets": [
+        "Eurogamer"
+      ],
+      "topics": [
+        "updates-patches"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "41a99a5493ec9af1",
+      "title": "Jumanji: Open World Review",
+      "link": "https://www.ign.com/articles/jumanji-open-world-review",
+      "source": "IGN",
+      "publishedAt": "2026-12-22T14:00:03.000Z",
+      "image": "https://assets-prd.ignimgs.com/2026/12/22/jumanji-thumb-1797948585715.jpg",
+      "summary": "Review: Jumani: Open World is the least fun of the recent trilogy. Bogged down by too much story and not enough laughs, it’s time to retire this game from the…",
+      "platforms": [],
+      "topicKey": "jumanji-open-review-world",
+      "coverageCount": 1,
+      "outlets": [
+        "IGN"
+      ],
+      "topics": [
+        "reviews"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "3598d5a53fe35734",
+      "title": "Guide: If Your Xbox Games Don't Work Offline, There's A Way To Change That In The Future",
+      "link": "https://www.purexbox.com/guides/if-your-xbox-games-dont-work-offline-theres-a-way-to-change-that-in-the-future",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-22T14:00:00.000Z",
+      "image": "https://images.purexbox.com/02925bcbe510d/large.jpg",
+      "summary": "Part of the \"Home Xbox\" feature. Today's major Xbox server outage has reminded many of us that if Xbox Live is down, there are situations where we can't…",
+      "platforms": [
+        "Xbox"
+      ],
+      "topicKey": "dont-guide-if-offline-work-xbox",
+      "coverageCount": 1,
+      "outlets": [
+        "Pure Xbox"
+      ],
+      "topics": [
+        "esports"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "03636edefdb8043c",
+      "title": "Ark Liberation sees Kemco and E-X-E Create bring a sci-fi JRPG to mobile as pre-registration opens",
+      "link": "https://www.pocketgamer.com/ark-liberation/now-in-pre-registration/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-22T14:00:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-38993-1797944922/ark-liberation-gameplay.jpg",
+      "summary": "By now, if you're a longtime reader, you'll be familiar with the name Kemco. The mobile publisher regularly brings pure, unadulterated JRPG fun to mobile…",
+      "platforms": [
+        "Mobile"
+      ],
+      "topicKey": "ark-bring-create-kemco-liberation-sees",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "1f7831371cf35e49",
+      "title": "Redditor builds $5 board that wakes their PC and TV with just the Steam Controller, and you can build it too",
+      "link": "https://www.pcgamer.com/hardware/controllers/redditor-builds-usd5-board-that-wakes-their-pc-and-tv-with-just-the-steam-controller-and-you-can-build-it-too/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-22T13:44:09.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/PPeUgPLyMSJCkf7eAxhwhZ-1920-80.jpg",
+      "summary": "Just $5 to steal one of the Steam Machine's sweetest features.",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "board-builds-pc-redditor-tv-wakes",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "737d5e461104cf53",
+      "title": "Pocket Noob brings the viral sensation to mobile in this virtual pet sim, out now",
+      "link": "https://www.pocketgamer.com/pocket-noob/out-now/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-22T13:42:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-38992-1797943039/pocket-noob-logo.jpg",
+      "summary": "With Christmas right around the corner, you might be forgiven for thinking the news was running a bit dry. But nothing could be further from the truth, as we…",
+      "platforms": [
+        "Mobile"
+      ],
+      "topicKey": "brings-mobile-noob-pocket-sensation-viral",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "a128c858b2b1c84a",
+      "title": "Rebuild civilisation in Wasteland Tycoon: New Hope, now in soft launch on Android",
+      "link": "https://www.pocketgamer.com/wasteland-tycoon-new-hope/soft-launch/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-22T13:38:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-38991-1797937140/wasteland-tycoon-new-hope-key-art.jpg",
+      "summary": "Having mastered the railways with its hit TrainStation series and, more recently, the American highways with Highway Heroes, Pixel Federation is giving…",
+      "platforms": [
+        "Mobile"
+      ],
+      "topicKey": "civilisation-hope-rebuild-soft-tycoon-wasteland",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "5835ad88f7218bff",
+      "title": "Delta Force's Cozy Winter update is no Christmas truce, but comes packed with rewards",
+      "link": "https://www.pocketgamer.com/delta-force-2025/cozy-winter-updates/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-22T13:27:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-35688-1797939698/delta-force-cozy-winter-update-art.png",
+      "summary": "Delta Force, the multiplayer tactical shooter from Level Infinite, is ditching the concept of a Christmas truce. Instead, there's even more festive action to…",
+      "platforms": [],
+      "topicKey": "christmas-cozy-delta-forces-truce-winter",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "updates-patches"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "96ff4862fb035e62",
+      "title": "Relaxing gem cutting game Abyssal Lapidary reminds me of Hardspace Shipbreaker, another game where you become expert in skills you'll never need in real life",
+      "link": "https://www.rockpapershotgun.com/relaxing-gem-cutting-game-abyssal-lapidary-reminds-me-of-hardspace-shipbreaker-another-game-where-you-become-expert-in-skills-youll-never-need-in-real-life",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-22T13:19:40.000Z",
+      "image": "https://assetsio.gnwcdn.com/abyssal-lapidary-uncover-stone.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "The ore seller has laid out five rocks for me to inspect, but I've only enough money to buy one. I'm hoping that they contain valuable gemstones I'll be able…",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "abyssal-cutting-gem-lapidary-relaxing-reminds",
+      "coverageCount": 1,
+      "outlets": [
+        "Rock Paper Shotgun"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "a20845b8194a6ae8",
+      "title": "Xbox Live Is Down Right Now, With Players Locked Out Of Their Accounts (Update: It’s Working Again)",
+      "link": "https://kotaku.com/xbox-live-is-down-along-with-most-of-microsoft-services-360-2001012157",
+      "source": "Kotaku",
+      "publishedAt": "2026-12-22T12:40:13.000Z",
+      "image": "https://kotaku.com/app/uploads/2026/12/xbox-red-ring3-1280x720.jpg",
+      "summary": "The issue might be slightly more serious than Microsoft is letting on",
+      "platforms": [
+        "Xbox"
+      ],
+      "topicKey": "accounts-live-locked-players-right-xbox",
+      "coverageCount": 1,
+      "outlets": [
+        "Kotaku"
+      ],
+      "topics": [
+        "updates-patches"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "2df99f4a40bbe5c5",
+      "title": "BioShock creator Ken Levine briefly consulted on the new remake, but says, \"There's always the risk of 'is it going to work?'\"",
+      "link": "https://www.eurogamer.net/ken-levine-bioshock-remake-consulted-2k",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-22T12:25:40.000Z",
+      "image": "https://assetsio.gnwcdn.com/bioshock-big-daddy.jpeg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "BioShock lead creator Ken Levine was apparently very briefly consulted about the BioShock Remake, he's revealed, despite no longer working on the franchise…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Mobile"
+      ],
+      "topicKey": "bioshock-briefly-consulted-creator-ken-levine",
+      "coverageCount": 1,
+      "outlets": [
+        "Eurogamer"
+      ],
+      "topics": [
+        "announcements"
       ],
       "platformGroups": [
         "pc",
@@ -134,22 +988,22 @@
     },
     {
       "id": "66d81ebe9a492399",
-      "title": "Xbox online services are down in widespread outage but Microsoft is \"working on the issue\"",
+      "title": "Xbox outage is now over for \"most players,\" Microsoft says \"sorry for the disruption\"",
       "link": "https://www.gamesradar.com/games/xbox-online-services-are-down-in-widespread-outage-but-microsoft-is-working-on-the-issue/",
       "source": "GamesRadar+",
       "publishedAt": "2026-12-22T12:11:08.000Z",
       "image": "https://cdn.mos.cms.futurecdn.net/SiT8s2CCXGSiGrq9BgWteL-1920-80.jpg",
-      "summary": "Players are locked out of major games at the minute",
+      "summary": "Services are now coming back online",
       "platforms": [
         "Xbox"
       ],
-      "topicKey": "microsoft-online-outage-services-widespread-xbox",
+      "topicKey": "disruption-microsoft-outage-players-sorry-xbox",
       "coverageCount": 1,
       "outlets": [
         "GamesRadar+"
       ],
       "topics": [
-        "esports"
+        "news"
       ],
       "platformGroups": [
         "console"
@@ -203,30 +1057,6 @@
       "stale": false
     },
     {
-      "id": "bd2c49c83857c634",
-      "title": "Steam fan turns actual valve into gift card for their brother's Christmas present: 'it quickly escalated'",
-      "link": "https://www.pcgamer.com/hardware/steam-fan-turns-actual-valve-into-gift-card-for-their-brothers-christmas-present-it-quickly-escalated/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-22T11:47:35.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/GMxEZkTgBiWqxWpdeuWULb-1920-80.jpg",
-      "summary": "My friends are lucky to get a bow on their presents.",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "actual-fan-gift-steam-turns-valve",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
       "id": "02c5fdafc7924385",
       "title": "Twitch Streamer xQc Accused Of Vibe-Coding Rip-Off Of Unreleased Indie Game After Playing Its Steam Demo",
       "link": "https://kotaku.com/twitch-streamer-xqc-accused-of-vibe-coding-rip-off-indie-game-steam-demo-2001012132",
@@ -247,55 +1077,6 @@
       ],
       "platformGroups": [
         "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "99cde3dd634bc688",
-      "title": "Doom developer confirms that it looked into making a Perfect Dark reboot: 'There was some exploration happening'",
-      "link": "https://www.pcgamer.com/games/fps/doom-developer-confirms-that-it-looked-into-making-a-perfect-dark-reboot-there-was-some-exploration-happening/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-22T11:37:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/LJj6e234EYXPyPmaufE6Lb-1920-80.jpg",
-      "summary": "\"We do that kind of stuff all the time.\"",
-      "platforms": [],
-      "topicKey": "confirms-developer-doom-looked-making-perfect",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "d1f64d18241ccc44",
-      "title": "Ex-Mass Effect 5 dev reveals early footage of BioWare's canceled sci-fi RPG",
-      "link": "https://www.gamesradar.com/games/mass-effect/ex-mass-effect-5-dev-reveals-early-footage-of-biowares-canceled-sci-fi-rpg-showing-combat-that-feels-like-gears-of-war-meets-spider-man/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-22T11:32:57.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/QcEcFVVmnHbQcgtUmWqnSS-1920-80.jpg",
-      "summary": "Two short prototype clips were posted and then taken down",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "dev-early-effect-ex-footage-mass",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "announcements"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
       ],
       "stale": false
     },
@@ -331,840 +1112,80 @@
       "stale": false
     },
     {
-      "id": "52c48f330a0d8925",
-      "title": "Japanese Industry Figures Choose Ocarina Of Time Over GTA6 As Game Of The Year",
-      "link": "https://kotaku.com/japanese-industry-award-zelda-ocarina-of-time-gta6-game-of-the-year-2001011830",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-22T11:00:29.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/12/Link-Ocarina-Of-Time-1280x720.jpeg",
-      "summary": "Famitsu' s yearly ballot of the Japanese games industry puts Rockstar's epic in second place",
-      "platforms": [],
-      "topicKey": "choose-figures-industry-japanese-ocarina-time",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "a11e16c653edabc5",
-      "title": "NetEase live-service title Destiny: Rising to \"cease operations\" in February 2027",
-      "link": "https://www.gamesindustry.biz/netease-live-service-title-destiny-rising-to-cease-operations-in-february-2027",
-      "source": "GamesIndustry.biz",
-      "publishedAt": "2026-12-22T11:00:00.000Z",
-      "image": "https://assetsio.gnwcdn.com/destiny-rising_V6LnbB9.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "NetEase's live-service mobile spin-off Destiny: Rising will \"cease operations\" on February 21, 2027.",
+      "id": "35d59c5c6c6fa9b7",
+      "title": "Xbox Live Servers Beginning To Recover As Support Team Issues Official Statement",
+      "link": "https://www.purexbox.com/news/2026/12/xbox-live-servers-beginning-to-recover-as-support-team-issues-official-statement",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-22T11:22:00.000Z",
+      "image": "https://images.purexbox.com/13c55da921582/large.jpg",
+      "summary": "\"Today's issue was caused by a syncing error in our servers\". If you're struggling to log into Xbox Live right now, you're not alone! We've noticed hundreds…",
       "platforms": [
-        "Mobile"
+        "Xbox"
       ],
-      "topicKey": "destiny-live-netease-rising-service-title",
+      "topicKey": "beginning-live-recover-servers-support-xbox",
       "coverageCount": 1,
       "outlets": [
-        "GamesIndustry.biz"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "7a78d8cc096184eb",
-      "title": "Alundra devs Matrix Corporation warn of \"firm action\" against the RPG's dodgy-looking Steam remaster, while confirming they weren't involved",
-      "link": "https://www.rockpapershotgun.com/alundra-devs-matrix-corporation-warn-of-firm-action-against-the-rpgs-dodgy-looking-steam-remaster-while-confirming-they-werent-involved",
-      "source": "Rock Paper Shotgun",
-      "publishedAt": "2026-12-22T10:35:20.000Z",
-      "image": "https://assetsio.gnwcdn.com/Alundra-Kaeru-Interactive-version.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "You know the saying: if it quacks like a duck, then it's probably a sloppily cobbled-together recompilation that's been poorly disguised as an authorised…",
-      "platforms": [
-        "PC",
-        "PlayStation"
-      ],
-      "topicKey": "alundra-corporation-devs-firm-matrix-warn",
-      "coverageCount": 1,
-      "outlets": [
-        "Rock Paper Shotgun"
+        "Pure Xbox"
       ],
       "topics": [
         "news"
       ],
       "platformGroups": [
-        "pc",
         "console"
       ],
       "stale": false
     },
     {
-      "id": "6f422e37e003d19b",
-      "title": "Person Who Used ChatGPT to Clone Indie Dev's Game in 20 Minutes Says He Wanted to Teach Him a Lesson for Being anti-AI",
-      "link": "https://www.ign.com/articles/person-who-used-chatgpt-to-clone-indie-devs-game-in-20-minutes-says-he-wanted-to-teach-him-a-lesson-for-being-anti-ai",
-      "source": "IGN",
-      "publishedAt": "2026-12-22T10:15:17.000Z",
-      "image": "https://assets-prd.ignimgs.com/2026/12/22/ss-f9729261adee14c66cbd95cb698854df1bd702ce-1920x1080-1797932074299.jpg",
-      "summary": "An indie developer has said they're quitting the industry after their game was cloned in just 20 minutes — the person responsible has now issued a statement…",
-      "platforms": [],
-      "topicKey": "chatgpt-clone-devs-indie-person-used",
-      "coverageCount": 1,
-      "outlets": [
-        "IGN"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "4bdb219992a5f449",
-      "title": "A stranger showing unexpected mercy in Marathon felt like a moment of brilliant rebellion in Bungie's otherwise brutal world",
-      "link": "https://www.eurogamer.net/marathon-best-of-2026",
+      "id": "e1cd75e7a9c2feab",
+      "title": "\"You're reading more into this than is there\" - Epic prohibits gen-AI being trained on Fortnite, despite being all-in on the tech itself",
+      "link": "https://www.eurogamer.net/epic-games-update-terms-of-service-no-ai-training",
       "source": "Eurogamer",
-      "publishedAt": "2026-12-22T10:00:00.000Z",
-      "image": "https://assetsio.gnwcdn.com/best-of-2026-header-marathon.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "As 2026 draws to a close, Eurogamer is celebrating another stellar year of releases with a look at some of our favourite video game moments from the last 12…",
+      "publishedAt": "2026-12-22T11:07:10.000Z",
+      "image": "https://assetsio.gnwcdn.com/Fortnite-Chapter-7-Season-2-trailer.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "Epic Games might be all-in on supporting generative AI tools and language models, but it doesn't want them trained on games it publishes. The company has…",
       "platforms": [
         "PC",
         "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "felt-marathon-mercy-showing-stranger-unexpected",
-      "coverageCount": 1,
-      "outlets": [
-        "Eurogamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "4307e61de9d3f05c",
-      "title": "Daily free Monopoly Go dice links (December 2026)",
-      "link": "https://www.pocketgamer.com/monopoly-go/free-dice/",
-      "source": "Pocket Gamer",
-      "publishedAt": "2026-12-22T07:55:00.000Z",
-      "image": "https://media.pocketgamer.com/artwork/na-35270-1681285191/monopoly-go-ios-android-launch-cover.jpg",
-      "summary": "To quickly upgrade your board and collect tons of money, it's safe to say you need A LOT of dice. We are updating a list of free dice links for Monopoly Go…",
-      "platforms": [],
-      "topicKey": "daily-dice-free-go-links-monopoly",
-      "coverageCount": 1,
-      "outlets": [
-        "Pocket Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "f08f81245846cb8c",
-      "title": "Bingo Blitz free credits daily links (December 2026)",
-      "link": "https://www.pocketgamer.com/bingo-blitz/free-credits/",
-      "source": "Pocket Gamer",
-      "publishedAt": "2026-12-22T07:01:00.000Z",
-      "image": "https://media.pocketgamer.com/artwork/ra-96137-1701168380/bingoblitz-artwork.jpg",
-      "summary": "There's a reason the simple and engaging game of Bingo has remained so popular throughout the years. This extends to mobile and other platforms, with the…",
-      "platforms": [],
-      "topicKey": "bingo-blitz-credits-daily-free-links",
-      "coverageCount": 1,
-      "outlets": [
-        "Pocket Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "a21056e38e7db35c",
-      "title": "Solitaire Grand Harvest free coins - daily links (December 2026)",
-      "link": "https://www.pocketgamer.com/solitaire-grand-harvest/free-coins/",
-      "source": "Pocket Gamer",
-      "publishedAt": "2026-12-22T06:48:00.000Z",
-      "image": "https://media.pocketgamer.com/artwork/na-36520-1720187095/solitaire-grand-harvest-in-game-screenshot.jpg",
-      "summary": "Do you want the latest free gifts, including free Coins in Solitaire Grand Harvest? I know firsthand how difficult it is to get your hands on some Coins…",
-      "platforms": [],
-      "topicKey": "coins-daily-free-grand-harvest-solitaire",
-      "coverageCount": 1,
-      "outlets": [
-        "Pocket Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "6d0c08f0132934dd",
-      "title": "Today's Coin Master free spins & coins links (December 2026)",
-      "link": "https://www.pocketgamer.com/coin-master/free-spins/",
-      "source": "Pocket Gamer",
-      "publishedAt": "2026-12-22T06:30:00.000Z",
-      "image": "https://media.pocketgamer.com/artwork/na-31930-1611427130/coin%20master%20ios%20android%20free%20spins.jpg",
-      "summary": "December 22nd, 2026 - Updated links, added new ones With a player base of millions, this is a game that doesn't shy away from giving out free rewards! With…",
-      "platforms": [],
-      "topicKey": "coin-coins-free-master-spins-todays",
-      "coverageCount": 1,
-      "outlets": [
-        "Pocket Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "16378f80a5868f95",
-      "title": "Sony Patent Suggests How PS6 Controller Could Achieve Negative Latency",
-      "link": "https://insider-gaming.com/sony-patent-ps6-negative-latency/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-22T12:04:00.000Z",
-      "image": "https://insider-gaming.com/wp-content/uploads/2026/12/PS5-DualSense-Prism.jpg",
-      "summary": "Sony recently filed a patent for a system that achieves negative latency by carrying out an intended input before the player performs it.",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "achieve-controller-patent-ps6-sony-suggests",
-      "coverageCount": 1,
-      "outlets": [
-        "Insider Gaming"
-      ],
-      "topics": [
-        "gaming-tech"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "f7b7dba229d9253a",
-      "title": "When Does Escape from Tarkov Season 2 Come Out? UNTAR Control Update, Explained",
-      "link": "https://insider-gaming.com/when-tarkov-season-2-comes-out-untar-control-explained/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-22T11:33:23.000Z",
-      "image": "https://insider-gaming.com/wp-content/uploads/2026/12/tarkov-untar-control.jpg",
-      "summary": "Escape from Tarkov's second season is called UNTAR Control and it's set to drop very soon. When will it be released? Find out here.",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "come-control-escape-season-tarkov-untar",
-      "coverageCount": 1,
-      "outlets": [
-        "Insider Gaming"
-      ],
-      "topics": [
-        "updates-patches"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "c98bd408952b6fa9",
-      "title": "List of all Nintendo Switch demos",
-      "link": "https://nintendoeverything.com/list-of-all-switch-demos/",
-      "source": "Nintendo Everything",
-      "publishedAt": "2026-12-22T04:00:39.000Z",
-      "image": "https://nintendoeverything.com/wp-content/uploads/Nintendo-Switch-demos.jpg",
-      "summary": "Thousands of games are currently available on Nintendo Switch, and there are a ton of demos out there for many of them. Not just Nintendo, but also…",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "demos-list-nintendo-switch",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Everything"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "fa9c0fba572479b2",
-      "title": "Arknights: Endfield’s major new update is the right amount of bonkers",
-      "link": "https://www.polygon.com/arknights-endfields-major-new-update-bonkers/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-22T04:00:18.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/arknights-endfield-2-0-chapter-preview-event-key-art.png",
-      "summary": "The 2.0 update adds tribe management, randomized combat stages and a tower-defense mode to an already crowded world.",
-      "platforms": [],
-      "topicKey": "amount-arknights-bonkers-endfields-major-right",
-      "coverageCount": 1,
-      "outlets": [
-        "Polygon"
-      ],
-      "topics": [
-        "esports",
-        "updates-patches"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "bfad68e9505c2fc9",
-      "title": "Preview: Arknights: Endfield’s 2.0 version is a treat for newcomers and veterans to the series alike",
-      "link": "https://www.pocketgamer.com/arknights-endfield/version-2-0-preview-event/",
-      "source": "Pocket Gamer",
-      "publishedAt": "2026-12-22T04:00:00.000Z",
-      "image": "https://media.pocketgamer.com/artwork/na-33994-1797870955/arknights-endfield-preview-event-keyphoto.jpg",
-      "summary": "As you may have noticed, a couple of weeks ago I was briefly absent from our news coverage. I mentioned I was in Los Angeles and got to see Wuthering Waves…",
-      "platforms": [],
-      "topicKey": "arknights-endfields-newcomers-preview-treat-version",
-      "coverageCount": 1,
-      "outlets": [
-        "Pocket Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "536132aa00e12b03",
-      "title": "Riot Games To Lead Sale of Dplus KIA LCK Slot Amid Unpaid Wages",
-      "link": "https://insider-gaming.com/dplus-kia-lck-slot-sale-missed-wages/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-22T11:09:21.000Z",
-      "image": "https://insider-gaming.com/wp-content/uploads/2026/07/Dplus-KIA-LCK-2026.jpg",
-      "summary": "Riot Games has confirmed that the LCK will lead the sale of Dplus KIA's LCK slot after months of missed payments by the organization.",
-      "platforms": [],
-      "topicKey": "dplus-kia-lck-lead-riot-sale",
-      "coverageCount": 1,
-      "outlets": [
-        "Insider Gaming"
-      ],
-      "topics": [
-        "announcements"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "4452a561f77c6c28",
-      "title": "Today's Mobile Legends: Bang Bang redeem codes (December 2026)",
-      "link": "https://www.pocketgamer.com/mobile-legends-bang-bang/redeem-codes/",
-      "source": "Pocket Gamer",
-      "publishedAt": "2026-12-22T02:55:00.000Z",
-      "image": "https://media.pocketgamer.com/artwork/na-32225-1606569916/mobile%20legends%20bang%20bang%20ios%20android%20nana.JPG",
-      "summary": "Updated on December 22nd, 2026 - Checked for new codes Do you like free in-game loot and useful freebies that don't require you to do pretty much anything to…",
-      "platforms": [
-        "Mobile"
-      ],
-      "topicKey": "bang-codes-legends-mobile-redeem-todays",
-      "coverageCount": 1,
-      "outlets": [
-        "Pocket Gamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "0b9371bc94d234b9",
-      "title": "Nezori gets Nintendo Switch release date, physical release included",
-      "link": "https://nintendoeverything.com/nezori-gets-nintendo-switch-release-date-physical-release-included/",
-      "source": "Nintendo Everything",
-      "publishedAt": "2026-12-22T01:06:50.000Z",
-      "image": "https://nintendoeverything.com/wp-content/uploads/Nezori-release-date-physical.jpg",
-      "summary": "After it was announced for Nintendo Switch almost a year ago, Nezori now has a release date. Look for it on January 14, 2027. Alongside the digital launch…",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "date-nezori-nintendo-physical-release-switch",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Everything"
-      ],
-      "topics": [
-        "upcoming-releases",
-        "announcements"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "5ee2366e50cc1621",
-      "title": "The Half-Life 3 subreddit has gone feral",
-      "link": "https://www.pcgamer.com/games/fps/the-half-life-3-subreddit-has-gone-feral/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-21T23:55:03.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/prm6jtF2SJvdAsXF59cJp-1920-80.png",
-      "summary": "After The Game Awards once again failed to deliver Half-Life news, r/HalfLife3 is speaking in tongues.",
-      "platforms": [],
-      "topicKey": "half-life",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "events"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "5f00c4b9227f9211",
-      "title": "Doom Maker Id Software Confirms It Explored Making A Perfect Dark Reboot",
-      "link": "https://kotaku.com/doom-maker-id-software-confirms-it-explored-making-a-perfect-dark-reboot-2001011804",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-21T23:45:02.000Z",
-      "image": "https://kotaku.com/app/uploads/2025/09/Perfect-Dark-1280x720.jpg",
-      "summary": "Turns out those rumors were sort of true, actually",
-      "platforms": [
-        "Xbox"
-      ],
-      "topicKey": "confirms-doom-explored-id-maker-software",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "ce4c68968eac8fe2",
-      "title": "PlayStation Deletes Christmas Tweet Referencing Physical Games As Backlash To Sony Killing Discs Shows No Signs Of Stopping",
-      "link": "https://kotaku.com/playstation-deletes-christmas-tweet-referencing-physical-games-as-backlash-to-sony-killing-discs-shows-no-signs-of-stopping-2001011797",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-21T23:19:03.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/12/discs-1280x699.jpg",
-      "summary": "Turns out people are still not happy about Sony's decision to end physical game production in 2028",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "christmas-deletes-physical-playstation-referencing-tweet",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "controversies"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "98dc1bf2226c1aba",
-      "title": "Fashion Mall Story releasing on Nintendo Switch 2 and Switch this week",
-      "link": "https://nintendoeverything.com/fashion-mall-story-releasing-on-nintendo-switch-2-and-switch-this-week/",
-      "source": "Nintendo Everything",
-      "publishedAt": "2026-12-21T23:00:33.000Z",
-      "image": "https://nintendoeverything.com/wp-content/uploads/Fashion-Mall-Story.jpg",
-      "summary": "Kairosoft is set to bring Fashion Mall Story to both Nintendo Switch 2 and Switch this week, according to a listing on the eShop. It’s due out on December 24…",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "nintendo-switch-2",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Everything"
-      ],
-      "topics": [
-        "gaming-tech"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "6b9b0e21f7cdbadd",
-      "title": "Final Fantasy X Is The Platonic Ideal Of A Final Fantasy Game",
-      "link": "https://kotaku.com/final-fantasy-x-is-the-platonic-ideal-of-a-final-fantasy-game-2001011743",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-21T22:20:45.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/12/ffx-event-018-1280x720.jpg",
-      "summary": "25 years later, it’s still Square Enix’s best",
-      "platforms": [],
-      "topicKey": "final-fantasy",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "ec9ef140bbe599ad",
-      "title": "Pokemon Go January 2027 Events: Raid Schedule, Spotlight Hours, Pokemon Debuts, And More",
-      "link": "https://www.gamespot.com/articles/pokemon-go-january-2027-events-raid-schedule-spotlight-hours-pokemon-debuts-and-more/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-21T21:44:01.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/PoGo-2027.jpg?w=300",
-      "summary": "Pokemon Go 's Daydream Destinations season rolls on in January with a new lineup of events to look forward to. The mobile game has a slew of big activities…",
-      "platforms": [],
-      "topicKey": "2027-events-go-january-pokemon-raid",
-      "coverageCount": 1,
-      "outlets": [
-        "GameSpot"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "ae479f5f071b472b",
-      "title": "Many Of 2026’s Best And Biggest Games Are On Sale On PS5 Right Now",
-      "link": "https://kotaku.com/many-of-2026s-best-and-biggest-games-are-on-sale-on-ps5-right-now-2001011749",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-21T21:30:32.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/12/PSN-sale-xmas-1280x720.jpg",
-      "summary": "The PSN Store's winter sale is live for everyone with deals on 007 First Light, Ace Combat 8, Blood of Dawnwalker, and Star Wars: Galactic Racer",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "2026s-best-biggest-many-ps5-sale",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "20c769f2c4cdaea7",
-      "title": "I'm a JRPG sicko, and Fire Emblem: Fortune's Weave is the most unfathomably large game I've played",
-      "link": "https://www.gamesradar.com/games/rpg/im-a-jrpg-sicko-and-fire-emblem-fortunes-weave-is-the-most-unfathomably-large-game-ive-ever-played/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-21T21:00:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/Mp3L5FxFJK9ShELwyXy3eY-1920-80.jpg",
-      "summary": "Year in Review 2026 | Fire Emblem: Fortune's Weave feels like a stunning culmination of the effort of Intelligent Systems' last 11 years of tactical RPGs",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "emblem-fire-fortunes-im-jrpg-sicko",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "reviews"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "7d10369c21dd8bde",
-      "title": "PlayStation Deletes Nostalgic Christmas Tweet After Backlash Over Physical Games",
-      "link": "https://www.ign.com/articles/playstation-deletes-nostalgic-christmas-tweet-after-backlash-over-physical-games",
-      "source": "IGN",
-      "publishedAt": "2026-12-21T20:44:01.000Z",
-      "image": "https://assets-prd.ignimgs.com/2026/12/01/ps5-game-deals-1796141922254.jpg",
-      "summary": "As the holiday season steams ahead, it's inevitable that brands are going to try and stoke nostalgia on social media posts. That's what the German PlayStation…",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "backlash-christmas-deletes-nostalgic-playstation-tweet",
-      "coverageCount": 1,
-      "outlets": [
-        "IGN"
-      ],
-      "topics": [
-        "controversies"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "58c921c5fd99486f",
-      "title": "Sony beats lawsuit seeking tariff refunds on PlayStation price increases",
-      "link": "https://www.pcgamer.com/games/sony-beats-lawsuit-seeking-tariff-refunds-on-playstation-price-increases/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-21T20:37:14.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/fCZpmmPcWnSpeCe86pnft8-1920-80.jpg",
-      "summary": "The judge on the case dismissed the complaint entirely, although he gave the plaintiffs 45 days to amend and refile.",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "beats-lawsuit-refunds-seeking-sony-tariff",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "controversies"
-      ],
-      "platformGroups": [
-        "console",
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "a30d75463fb63a95",
-      "title": "Doom studio head shoots down talk of a Fallout FPS, but confirms id Software once toyed with ideas for a new Perfect Dark game",
-      "link": "https://www.eurogamer.net/doom-studio-head-fallout-fps-perfect-dark",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-21T20:04:30.000Z",
-      "image": "https://assetsio.gnwcdn.com/close-up-of-Joanna-Dark-from-Perfect-Dark.jfif?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Beloved Doom and Quake developer id Software was heavily impacted by recent mass layoffs aimed at several Xbox-owned studios . There's been a lot of…",
-      "platforms": [
-        "PC",
         "Xbox",
-        "Switch"
+        "Switch",
+        "Mobile"
       ],
-      "topicKey": "fallout",
+      "topicKey": "fortnite",
       "coverageCount": 1,
       "outlets": [
         "Eurogamer"
-      ],
-      "topics": [
-        "gaming-tech",
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "ae002b11ce8f2865",
-      "title": "BioShock Creator Was Asked About Things He’d Fix In Remake, But He’s Not Very Involved",
-      "link": "https://www.gamespot.com/articles/bioshock-creator-was-asked-about-things-hed-fix-in-remake-but-hes-not-very-involved/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-21T19:52:50.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/bioshockremake.png?w=300",
-      "summary": "A BioShock remake was announced at The Game Awards , and one of the questions people had was if the franchise's creator, Ken Levine, is involved. He told IGN…",
-      "platforms": [],
-      "topicKey": "asked-bioshock-creator-fix-hed-things",
-      "coverageCount": 1,
-      "outlets": [
-        "GameSpot"
-      ],
-      "topics": [
-        "announcements",
-        "events"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "d995d28bdd4d196f",
-      "title": "A Lot Went Into Making Onimusha: Way Of The Sword Sound So Good",
-      "link": "https://www.gamespot.com/articles/a-lot-went-into-making-onimusha-way-of-the-sword-sound-so-good/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-21T19:18:01.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/08/onimusha.webp?w=300",
-      "summary": "Onimusha: Way of the Sword is a fantastic game, capturing a spot on GameSpot's top 10 list for 2026 and garnering plenty of acclaim around the industry. Much…",
-      "platforms": [],
-      "topicKey": "lot-making-onimusha-sword-way-went",
-      "coverageCount": 1,
-      "outlets": [
-        "GameSpot"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "a31fee1e1e329c1d",
-      "title": "A year full of AI, layoffs, and closures hasn't snuffed out the fire at the heart of PC gaming",
-      "link": "https://www.gamesradar.com/games/a-year-full-of-ai-layoffs-and-closures-hasnt-snuffed-out-the-fire-at-the-heart-of-pc-gaming/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-21T19:00:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/hPfRfh3gwaUZJyBqvG87f-1920-80.jpg",
-      "summary": "Year in Review 2026 | 2026 reminded me why I fell in love with PC gaming in the first place",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "ai-closures-full-hasnt-layoffs-year",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "reviews",
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "674cbe2a0344ace9",
-      "title": "Microsoft Getting Rid Of Dishonored Studio Didn’t Surprise BioShock Creator",
-      "link": "https://www.gamespot.com/articles/microsoft-getting-rid-of-dishonored-studio-didnt-surprise-bioshock-creator/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-21T18:57:56.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/dishonored.png?w=300",
-      "summary": "One of the biggest stories in gaming this year was the Xbox \"reset,\" which included mass layoffs, game cancellations, and studio divestitures. One studio that…",
-      "platforms": [],
-      "topicKey": "didnt-dishonored-getting-microsoft-rid-studio",
-      "coverageCount": 1,
-      "outlets": [
-        "GameSpot"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "1d4b3b4ec0d5183c",
-      "title": "\"Palworld fans want so much more content that they just want a new game at this point,\" lead says",
-      "link": "https://www.gamesradar.com/games/survival/palworld-fans-want-so-much-more-content-that-they-just-want-a-new-game-at-this-point-lead-says-and-pocketpair-is-thinking-about-our-next-big-thing/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-21T18:45:20.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/dLzVdrYHrfsZqiM5xJDJ73-1920-80.jpg",
-      "summary": "\"Is that going to be something Palworld, or is that going to be something not Palworld?\"",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "palworld",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
       ],
       "topics": [
         "news"
       ],
       "platformGroups": [
         "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "6152560532980ccb",
-      "title": "Mass Effect Universe gameplay continues to trickle out, two months after developer BioWare's demise",
-      "link": "https://www.eurogamer.net/mass-effect-universe-gameplay-leak",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-21T18:10:20.000Z",
-      "image": "https://assetsio.gnwcdn.com/Untitled-2_81p0NEm.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Mass Effect Universe may have been cancelled alongside the sudden shutdown of developer BioWare, but we're still being treated to brief, unfinished looks at…",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "continues-effect-gameplay-mass-trickle-universe",
-      "coverageCount": 1,
-      "outlets": [
-        "Eurogamer"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "0f807d63192a6588",
-      "title": "After being laid off by Xbox in 2024, Portal designer Kim Swift has founded a new studio",
-      "link": "https://www.pcgamer.com/gaming-industry/after-being-laid-off-by-xbox-in-2024-portal-designer-kim-swift-has-founded-a-new-studio/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-21T17:49:40.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/sBhdWNwskSVNzixNEqXPJP-1920-80.jpg",
-      "summary": "Larkspur Interactive will announce its debut title next year.",
-      "platforms": [
-        "Xbox"
-      ],
-      "topicKey": "2024-designer-kim-laid-portal-xbox",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "announcements",
-        "industry-developers"
-      ],
-      "platformGroups": [
         "console",
-        "pc"
+        "mobile"
       ],
       "stale": false
     },
     {
-      "id": "b041d5079a4d8f77",
-      "title": "Lo-fi train simulator Retro Rail: Japan! looks cosy, but really it's like playing curling with a 100-tonne rock",
-      "link": "https://www.rockpapershotgun.com/lo-fi-train-simulator-retro-rail-japan-looks-cosy-but-really-its-like-playing-curling-with-100-tonne-rock",
-      "source": "Rock Paper Shotgun",
-      "publishedAt": "2026-12-21T17:20:50.000Z",
-      "image": "https://assetsio.gnwcdn.com/retro-rail-japan-station-stop.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "To look at Retro Rail: Japan!, you might think this lo-fi train simulator would be a charming, cosy way of exploring the Japanese countryside. After all, with…",
+      "id": "f1e20e3f451115ac",
+      "title": "Xbox Employee Teases Exciting Plans For Console Updates In 2027",
+      "link": "https://www.purexbox.com/news/2026/12/xbox-employee-teases-exciting-plans-for-console-updates-in-2027",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-22T11:00:00.000Z",
+      "image": "https://images.purexbox.com/33d5eccadd8a5/large.jpg",
+      "summary": "No signs of slowing down. There's obviously been a lot of talk over the past year about how prolific Xbox has been in pushing out updates to the Xbox One…",
       "platforms": [
-        "PC"
+        "Xbox"
       ],
-      "topicKey": "fi-lo-rail-retro-simulator-train",
+      "topicKey": "console-employee-exciting-plans-teases-xbox",
       "coverageCount": 1,
       "outlets": [
-        "Rock Paper Shotgun"
+        "Pure Xbox"
       ],
       "topics": [
-        "news"
+        "gaming-tech"
       ],
       "platformGroups": [
-        "pc"
+        "console"
       ],
       "stale": false
     }
