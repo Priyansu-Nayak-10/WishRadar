@@ -154,6 +154,7 @@
   font-size: 14px;
   color: var(--text-secondary-ui);
   flex-wrap: wrap;
+  flex: 1 1 240px;
   min-width: 0;
 }
 
@@ -178,9 +179,13 @@
   font-weight: 700;
 }
 
-.fn-urgent-banner__cta {
-  flex: none;
-  width: 170px;
+.fn-cta.fn-urgent-banner__cta {
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  padding: 10px 22px;
+  margin-left: auto;
+  align-self: center;
 }
 
 /* Telegram Strip */
@@ -866,8 +871,9 @@
     margin-bottom: 10px;
   }
 
-  .fn-urgent-banner__cta {
+  .fn-cta.fn-urgent-banner__cta {
     width: 100%;
+    margin-left: 0;
   }
 
   .fn-tabs {
