@@ -11,6 +11,43 @@ export function resolveWebhookUrl({ supabaseUrl, projectRef } = {}) {
   return base ? `${base}/functions/v1/telegram-link` : ''
 }
 
+export function validateWebhookConfig({
+  mainToken,
+  mainSecret,
+  devToken,
+  devSecret,
+  mainUsername,
+  devUsername,
+} = {}) {
+  const errors = []
+  const warnings = []
+
+  const mToken = typeof mainToken === 'string' ? mainToken.trim() : ''
+  const mSecret = typeof mainSecret === 'string' ? mainSecret.trim() : ''
+  const dToken = typeof devToken === 'string' ? devToken.trim() : ''
+  const dSecret = typeof devSecret === 'string' ? devSecret.trim() : ''
+
+  if (!mToken) errors.push('TELEGRAM_BOT_TOKEN is missing.')
+  if (!mSecret) errors.push('TELEGRAM_WEBHOOK_SECRET is missing.')
+  if (mToken && dToken && mToken === dToken) {
+    errors.push('TELEGRAM_BOT_TOKEN and TELEGRAM_DEV_BOT_TOKEN must be distinct.')
+  }
+  if (mSecret && dSecret && mSecret === dSecret) {
+    errors.push('TELEGRAM_WEBHOOK_SECRET and TELEGRAM_DEV_WEBHOOK_SECRET must be distinct.')
+  }
+  if ((dToken && !dSecret) || (!dToken && dSecret)) {
+    warnings.push('Dev bot config is partial: set both TELEGRAM_DEV_BOT_TOKEN and TELEGRAM_DEV_WEBHOOK_SECRET.')
+  }
+
+  const normMain = typeof mainUsername === 'string' ? mainUsername.trim().replace(/^@+/, '').toLowerCase() : ''
+  const normDev = typeof devUsername === 'string' ? devUsername.trim().replace(/^@+/, '').toLowerCase() : 'wishradar_dev_bot'
+  if (normMain && (normMain === normDev || normMain === 'wishradar_dev_bot')) {
+    errors.push('Main bot username points to the dev bot.')
+  }
+
+  return { ok: errors.length === 0, errors, warnings }
+}
+
 async function main() {
   const dryRun = process.argv.includes('--dry-run') || process.env.DRY_RUN === '1'
   const url = resolveWebhookUrl({
@@ -24,6 +61,15 @@ async function main() {
     )
     process.exit(1)
   }
+
+  const validation = validateWebhookConfig({
+    mainToken: process.env.TELEGRAM_BOT_TOKEN,
+    mainSecret: process.env.TELEGRAM_WEBHOOK_SECRET,
+    devToken: process.env.TELEGRAM_DEV_BOT_TOKEN,
+    devSecret: process.env.TELEGRAM_DEV_WEBHOOK_SECRET,
+    mainUsername: process.env.VITE_TELEGRAM_BOT_USERNAME || process.env.TELEGRAM_BOT_USERNAME,
+    devUsername: process.env.VITE_TELEGRAM_DEV_BOT_USERNAME,
+  })
 
   const bots = [
     {
@@ -51,7 +97,18 @@ async function main() {
         })
       )
     }
+    for (const w of validation.warnings) console.warn(`[WARN] ${w}`)
+    if (!validation.ok) {
+      for (const e of validation.errors) console.error(`[ERROR] ${e}`)
+      process.exit(1)
+    }
     return
+  }
+
+  for (const w of validation.warnings) console.warn(`[WARN] ${w}`)
+  if (!validation.ok) {
+    for (const e of validation.errors) console.error(`[ERROR] ${e}`)
+    process.exit(1)
   }
 
   for (const b of bots) {
