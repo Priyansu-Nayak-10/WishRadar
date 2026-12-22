@@ -18,7 +18,7 @@ import {
   DEV_COMMANDS,
   USER_COMMANDS,
 } from '../../../scripts/setTelegramCommands.mjs'
-import { resolveWebhookUrl } from '../../../scripts/setTelegramWebhooks.mjs'
+import { resolveWebhookUrl, validateWebhookConfig } from '../../../scripts/setTelegramWebhooks.mjs'
 import {
   handleBotMessage,
   processWebhookUpdate,
@@ -505,5 +505,113 @@ describe('Telegram quiet hours, snooze, digest & command sets', () => {
     const res = await handleUserCallback({ data: 'aw:id-1', chatId: '100', store })
     assert.equal(res.answerText, 'Already in your Library')
     assert.equal(resolveWebhookUrl({}), '')
+  })
+
+  it('non-admin chat completes /start <code> via main webhook and gets nothing on dev commands', async () => {
+    const CODE = 'ABCDEF0123456789ABCDEF0123456789'
+    const db = {
+      linkCodes: [{ user_id: 'user-normal-1', code: CODE, used_at: null, expires_at: '2099-01-01T00:00:00.000Z' }],
+      adminUsers: [],
+      connections: [],
+    }
+    const replies = []
+    const telegram = async (method, body) => { replies.push({ method, body }) }
+
+    const linkOutcome = await processWebhookUpdate({
+      providedSecret: 'main-secret',
+      mainSecret: 'main-secret',
+      devSecret: 'dev-secret',
+      adminChatId: '999999',
+      update: { message: { chat: { id: 555111, username: 'alice', first_name: 'Alice' }, text: `/start ${CODE}` } },
+      telegram,
+      handleMessage: async (msgUpdate, { bot }) => {
+        await handleBotMessage({
+          update: msgUpdate,
+          bot,
+          telegram,
+          lookupLinkCodeOwner: async (c) => {
+            const row = db.linkCodes.find((r) => r.code === c && !r.used_at)
+            return { userId: row?.user_id || null, error: null }
+          },
+          isAdminUser: async (uid) => ({ isAdmin: db.adminUsers.includes(uid), error: null }),
+          consumeLinkCode: async ({ code, chatId, username, bot: codeBot }) => {
+            const row = db.linkCodes.find((r) => r.code === code && !r.used_at)
+            if (!row) return { userId: null, error: null }
+            row.used_at = '2026-12-22T00:00:00.000Z'
+            db.connections.push({ user_id: row.user_id, chat_id: chatId, username, active: true, telegram_bot: codeBot })
+            return { userId: row.user_id, error: null }
+          },
+          handleUserCommandFn: ({ text, chatId }) =>
+            handleUserCommand({
+              text,
+              chatId,
+              store: { getConnectionByChat: async (cid, b) => db.connections.find((c) => c.chat_id === String(cid) && c.telegram_bot === b) || null },
+            }),
+          handleDevCommandFn: async () => {
+            throw new Error('non-admin must never reach dev commands')
+          },
+        })
+      },
+    })
+
+    assert.deepEqual(linkOutcome, { status: 200, body: 'OK' })
+    assert.equal(db.connections.length, 1)
+    assert.equal(db.connections[0].user_id, 'user-normal-1')
+    assert.equal(db.connections[0].chat_id, '555111')
+    assert.equal(db.connections[0].active, true)
+    assert.equal(db.connections[0].telegram_bot, 'main')
+    assert.equal(replies.length, 1)
+    assert.ok(replies[0].body.text.includes('Account connected!'))
+
+    // Same non-admin chat sending a dev command to dev bot gets nothing (silent 200 OK)
+    const devReplies = []
+    const devOutcome = await processWebhookUpdate({
+      providedSecret: 'dev-secret',
+      mainSecret: 'main-secret',
+      devSecret: 'dev-secret',
+      adminChatId: '999999',
+      update: { message: { chat: { id: 555111, username: 'alice' }, text: '/logs' } },
+      telegram: async (method, body) => { devReplies.push({ method, body }) },
+      handleMessage: async () => {
+        throw new Error('non-admin must never reach dev handleMessage')
+      },
+    })
+    assert.deepEqual(devOutcome, { status: 200, body: 'OK' })
+    assert.equal(devReplies.length, 0)
+  })
+
+  it('validateWebhookConfig detects missing, equal, or mismatched secrets/usernames without leaking secrets', () => {
+    const equalSecrets = validateWebhookConfig({
+      mainToken: 'tok-main-secret-val',
+      mainSecret: 'same-secret-val',
+      devToken: 'tok-dev-secret-val',
+      devSecret: 'same-secret-val',
+    })
+    assert.equal(equalSecrets.ok, false)
+    assert.ok(equalSecrets.errors.some((e) => e.includes('TELEGRAM_WEBHOOK_SECRET')))
+    assert.ok(!JSON.stringify(equalSecrets).includes('same-secret-val'))
+
+    const missingMain = validateWebhookConfig({ devToken: 'tok-d', devSecret: 'sec-d' })
+    assert.equal(missingMain.ok, false)
+    assert.ok(missingMain.errors.some((e) => e.includes('TELEGRAM_BOT_TOKEN is missing')))
+    assert.ok(missingMain.errors.some((e) => e.includes('TELEGRAM_WEBHOOK_SECRET is missing')))
+
+    const devUsernameOnMain = validateWebhookConfig({
+      mainToken: 'tok-m',
+      mainSecret: 'sec-m',
+      mainUsername: '@WishRadar_Dev_bot',
+    })
+    assert.equal(devUsernameOnMain.ok, false)
+    assert.ok(devUsernameOnMain.errors.some((e) => e.includes('dev bot')))
+
+    const valid = validateWebhookConfig({
+      mainToken: 'tok-m',
+      mainSecret: 'sec-m',
+      devToken: 'tok-d',
+      devSecret: 'sec-d',
+      mainUsername: 'WishRadar_bot',
+    })
+    assert.equal(valid.ok, true)
+    assert.equal(valid.errors.length, 0)
   })
 })
