@@ -1,36 +1,39 @@
 {
-  "generatedAt": "2026-12-23T00:25:46.075Z",
+  "generatedAt": "2026-12-23T06:17:45.070Z",
   "sources": [
     "IGN",
-    "GameSpot",
     "PC Gamer",
+    "GameSpot",
+    "VGC",
     "Eurogamer",
     "Rock Paper Shotgun",
-    "VGC",
     "GamesRadar+",
     "Nintendo Everything",
     "Pocket Gamer",
-    "GamesIndustry.biz",
-    "Push Square",
     "Insider Gaming",
-    "Kotaku",
+    "Polygon",
+    "GamesIndustry.biz",
     "Gematsu",
-    "Pure Xbox",
+    "Kotaku",
     "Nintendo Life",
-    "Polygon"
+    "Push Square",
+    "Pure Xbox"
   ],
   "articles": [
     {
-      "id": "4f97a64e31e93b3d",
-      "title": "The 6 things we want most from GTA 6 Online",
-      "link": "https://www.pcgamer.com/games/grand-theft-auto/gta-6-online/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-23T00:18:56.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/BMnB7YBg5GGG7phGyXkC5a-1920-80.jpg",
-      "summary": "Like proximity chat, proper criminal networks, and absolutely zero flying motorcycles.",
-      "platforms": [],
+      "id": "e5b69b5f897a2273",
+      "title": "GTA 6 is \"a once in a generation title,\" says Fable creator Peter Molyneux: \"I am blown away\"",
+      "link": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-is-a-once-in-a-generation-title-says-fable-creator-peter-molyneux-i-am-blown-away/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-23T00:49:47.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/N6rB5F3mBGz4tn4FbYbZkF-1920-80.jpg",
+      "summary": "\"To make so many systems sing together and a world so fully realised is a massive achievement\"",
+      "platforms": [
+        "PlayStation",
+        "Xbox"
+      ],
       "topicKey": "gta-6",
-      "coverageCount": 10,
+      "coverageCount": 9,
       "outlets": [
         "IGN",
         "PC Gamer",
@@ -41,25 +44,24 @@
         "GamesRadar+",
         "Kotaku",
         "Nintendo Life",
-        "Nintendo Everything",
         "GamesIndustry.biz"
       ],
       "topics": [
         "news"
       ],
       "platformGroups": [
-        "pc"
+        "console"
       ],
       "stale": false
     },
     {
-      "id": "fedff7a5f8604cc9",
-      "title": "Japan's Top Industry Figures Vote Zelda: Ocarina Of Time As Their Favourite Game Of The Year",
-      "link": "https://www.nintendolife.com/news/2026/12/japans-top-industry-figures-vote-zelda-ocarina-of-time-as-their-favourite-game-of-the-year",
+      "id": "e545d8c6bf4586d7",
+      "title": "The Legend Of Zelda Series Has Now Sold Over 163 Million Copies Globally",
+      "link": "https://www.nintendolife.com/news/2026/12/the-legend-of-zelda-series-has-now-sold-over-163-million-copies-globally",
       "source": "Nintendo Life",
-      "publishedAt": "2026-12-22T18:45:00.000Z",
-      "image": "https://images.nintendolife.com/2ac7a44dc6ea0/large.jpg",
-      "summary": "About time this little game got some recognition. Japanese publication Famitsu has revealed its Game of the Year, as decided by a total of 186 industry…",
+      "publishedAt": "2026-12-23T00:55:00.000Z",
+      "image": "https://images.nintendolife.com/f58b1610acc60/large.jpg",
+      "summary": "That's a lot of rupees. Nintendo has finally released a trailer for The Legend of Zelda live-action movie, and while it said not to expect any game-related…",
       "platforms": [],
       "topicKey": "zelda",
       "coverageCount": 4,
@@ -98,6 +100,115 @@
       ],
       "platformGroups": [
         "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "305dbe5b559f663f",
+      "title": "Hollow Knight: Silksong's Second Free Expansion Teased, Arriving In 2027",
+      "link": "https://www.nintendolife.com/news/2026/12/hollow-knight-silksongs-second-free-expansion-teased-arriving-in-2027",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-23T05:30:00.000Z",
+      "image": "https://images.nintendolife.com/56b6a0d028c10/large.jpg",
+      "summary": "\"The sleeping blades have woken!\". Team Cherry might have only just released the Sea of Sorrow DLC for Hollow Knight: Silksong , but it's not done just yet…",
+      "platforms": [],
+      "topicKey": "hollow-knight-silksong",
+      "coverageCount": 2,
+      "outlets": [
+        "Nintendo Life",
+        "Gematsu"
+      ],
+      "topics": [
+        "updates-patches"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "a405572001cef63b",
+      "title": "Danganronpa 2×2 ‘Characters’ trailer",
+      "link": "https://www.gematsu.com/2026/12/danganronpa-2x2-characters-trailer",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-23T02:08:29.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Danganronpa-2x2-PV_12-22-26.jpg",
+      "summary": "Publisher Spike Chunsoft and developer Gemdrops have released a new trailer for Danganronpa 2×2 introducing …",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "topicKey": "characters-danganronpa-introduces",
+      "coverageCount": 2,
+      "outlets": [
+        "Nintendo Everything",
+        "Gematsu"
+      ],
+      "topics": [
+        "announcements",
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "44481142771ec84b",
+      "title": "Nintendo Switch Sports Resort Update Out Now For Switch 2 (Version 1.1.1)",
+      "link": "https://www.nintendolife.com/news/2026/12/nintendo-switch-sports-resort-update-out-now-for-switch-2-version-1-1-1",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-23T02:05:00.000Z",
+      "image": "https://images.nintendolife.com/1c68552e6f941/large.jpg",
+      "summary": "Multiple issues have been resolved. Nintendo Switch Sports Resort splashed onto the Switch 2 in October, and as ahead of the holiday celebrations, Nintendo…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "nintendo-switch-2",
+      "coverageCount": 2,
+      "outlets": [
+        "Nintendo Life",
+        "Nintendo Everything"
+      ],
+      "topics": [
+        "updates-patches",
+        "upcoming-releases",
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "cc33baef1c8fc8d9",
+      "title": "Story of Seasons: Grand Bazaar shipments and digital sales top one million",
+      "link": "https://www.gematsu.com/2026/12/story-of-seasons-grand-bazaar-shipments-and-digital-sales-top-one-million",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-23T01:11:25.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Story-Seasons-Grand-Bazaar-Sales_12-22-26.jpg",
+      "summary": "Total shipments and digital sales for Story of Seasons: Grand Bazaar have surpassed one million …",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "topicKey": "bazaar-grand-sales-seasons-story-surpass",
+      "coverageCount": 2,
+      "outlets": [
+        "Nintendo Everything",
+        "Gematsu"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
       ],
       "stale": false
     },
@@ -148,32 +259,6 @@
       "stale": false
     },
     {
-      "id": "b88a19550079ef5a",
-      "title": "Armatus getting Nintendo Switch 2 physical release, pre-orders open",
-      "link": "https://nintendoeverything.com/armatus-getting-nintendo-switch-2-physical-release-pre-orders-open/",
-      "source": "Nintendo Everything",
-      "publishedAt": "2026-12-22T16:04:23.000Z",
-      "image": "https://nintendoeverything.com/wp-content/uploads/Armatus-physical-.jpg",
-      "summary": "Full cartridge releases are becoming rarer on Nintendo Switch 2, but when Armatus heads to the console in just a couple of weeks, you’ll be able to pick up a…",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "nintendo-switch-2",
-      "coverageCount": 2,
-      "outlets": [
-        "Nintendo Life",
-        "Nintendo Everything",
-        "Gematsu"
-      ],
-      "topics": [
-        "gaming-tech"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
       "id": "956de61907511286",
       "title": "World of Warcraft: Forever review",
       "link": "https://www.eurogamer.net/world-of-warcraft-forever-review",
@@ -219,6 +304,246 @@
       ],
       "platformGroups": [
         "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "863069ca668b4728",
+      "title": "PlatinumGames suspends development on Project G.G.",
+      "link": "https://www.gematsu.com/2026/12/platinumgames-pauses-development-on-project-gg",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-23T06:09:53.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Project-GG-Paused_12-23-26.jpg",
+      "summary": "PlatinumGames has suspended development on Project G.G., its February 2020-announced hero game originally directed by …",
+      "platforms": [],
+      "topicKey": "development-platinumgames-project-suspends",
+      "coverageCount": 1,
+      "outlets": [
+        "Gematsu"
+      ],
+      "topics": [
+        "announcements"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "6a7e7d04290c02dd",
+      "title": "My favorite game this year is a timely reminder about the importance of human connection",
+      "link": "https://www.pcgamer.com/games/visual-novel/my-favorite-game-this-year-is-a-timely-reminder-about-the-importance-of-human-connection/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-23T03:49:40.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/anABNxiT9X5guE4PbU6SSk-1920-80.jpg",
+      "summary": "Art is an attempt to connect, and I'm thankful I answered Schrödinger's Call.",
+      "platforms": [],
+      "topicKey": "favorite-importance-my-reminder-timely-year",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "b683950e40342f5a",
+      "title": "Sonic Racing: CrossWorlds X Evangelion Year Two DLC Launches Next Month",
+      "link": "https://www.nintendolife.com/news/2026/12/sonic-racing-crossworlds-x-evangelion-year-two-dlc-launches-next-month",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-23T03:45:00.000Z",
+      "image": "https://images.nintendolife.com/f653836494c83/large.jpg",
+      "summary": "\"Drift through Tokyo-III\". Sonic Racing: CrossWorlds is already looking ahead to the new year with the announcement it will be releasing the \" Evangelion Pack…",
+      "platforms": [],
+      "topicKey": "crossworlds-evangelion-racing-sonic-two-year",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Life"
+      ],
+      "topics": [
+        "updates-patches",
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "44208552ce1313e2",
+      "title": "Pokémon Pokopia Updated To Version 3.0.1, Here Are The Full Patch Notes",
+      "link": "https://www.nintendolife.com/news/2026/12/pokemon-pokopia-updated-to-version-3-0-1-here-are-the-full-patch-notes",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-23T01:25:00.000Z",
+      "image": "https://images.nintendolife.com/4d272c2508f08/large.jpg",
+      "summary": "Following a major update earlier this month. Just weeks after the major game update for Pokémon Pokopia , a new patch has now been released for the Switch 2…",
+      "platforms": [],
+      "topicKey": "full-mon-pok-pokopia-updated-version",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Life"
+      ],
+      "topics": [
+        "esports",
+        "updates-patches",
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "a64965f717b24839",
+      "title": "Nintendo Switch Sports Resort 1.1.1 update out now, patch notes",
+      "link": "https://nintendoeverything.com/nintendo-switch-sports-resort-1-1-1-update-out-now-patch-notes/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-23T01:12:13.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Nintendo-Switch-Sports-Resort-1.1.1-update.jpg",
+      "summary": "A new version 1.1.1 is now going out for Nintendo Switch Sports Resort. This is generally about bug fixes, according to Nintendo. As part of that, the company…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "nintendo-notes-patch-resort-sports-switch",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Everything"
+      ],
+      "topics": [
+        "updates-patches",
+        "upcoming-releases"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "4d5c179c97c8f0d1",
+      "title": "Obsession Star Inde Navarrette Names Outlast and the Wolf Among Us as Her Most-Wanted Video Game Movies — and Luckily, One of Them Is Already Being Made",
+      "link": "https://www.ign.com/articles/obsession-star-inde-navarrette-names-outlast-and-the-wolf-among-us-as-her-most-wanted-video-game-movies-and-luckily-one-of-them-is-already-being-made",
+      "source": "IGN",
+      "publishedAt": "2026-12-23T01:06:53.000Z",
+      "image": "https://assets-prd.ignimgs.com/2026/12/23/inde-navarrette-outlast-1797987750048.jpg",
+      "summary": "With so many video games getting the Hollywood treatment lately, Inde Navarrette was asked about the games she’d most like to help bring to the big screen…",
+      "platforms": [],
+      "topicKey": "inde-names-navarrette-obsession-outlast-star",
+      "coverageCount": 1,
+      "outlets": [
+        "IGN"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "686576ee597b10ed",
+      "title": "Pokemon Pokopia 3.0.1 update out now, patch notes",
+      "link": "https://nintendoeverything.com/pokemon-pokopia-3-0-1-update-out-now-patch-notes/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-23T01:05:03.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Pokemon-Pokopia-3.0.1-update.jpg",
+      "summary": "Pokemon Pokopia players can now access the game’s latest update, which is version 3.0.1. It’s rolling out to all players on Nintendo Switch 2 now. A few…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "notes-patch-pokemon-pokopia",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Everything"
+      ],
+      "topics": [
+        "updates-patches",
+        "upcoming-releases",
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "979c4b04c3653ab3",
+      "title": "Sonic Racing: CrossWorlds reveals Evangelion DLC release date, new trailer",
+      "link": "https://nintendoeverything.com/sonic-racing-crossworlds-reveals-evangelion-dlc-release-date-new-trailer/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-23T00:49:31.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Sonic-Racing-CrossWorlds-Evangelion-DLC-release-date.jpg",
+      "summary": "SEGA just announced the final release date for the new Evangelion DLC in Sonic Racing: CrossWorlds. Nintendo Switch 2 and Switch owners can grab the pack…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "crossworlds-dlc-evangelion-racing-release-sonic",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Everything"
+      ],
+      "topics": [
+        "updates-patches",
+        "upcoming-releases",
+        "announcements"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "5dccd9d26bdae0f0",
+      "title": "Sonic Racing: CrossWorlds DLC ‘EVANGELION Pack’ launches January 13, 2027",
+      "link": "https://www.gematsu.com/2026/12/sonic-racing-crossworlds-dlc-evangelion-pack-launches-january-13-2027",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-23T00:29:55.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Sonic-Racing-Evangelion_12-22-26.jpg",
+      "summary": "Sonic Racing: CrossWorlds downloadable content “EVANGELION Pack” will launch on January 13, 2027, SEGA announced. It …",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "topicKey": "crossworlds-dlc-evangelion-pack-racing-sonic",
+      "coverageCount": 1,
+      "outlets": [
+        "Gematsu"
+      ],
+      "topics": [
+        "updates-patches",
+        "upcoming-releases",
+        "announcements"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "f6f369623f81ddbc",
+      "title": "Steam mini-hit Standard Procedures is a hostage negotiation FPS with floppy ragdolls",
+      "link": "https://www.pcgamer.com/games/fps/steam-mini-hit-standard-procedures-is-a-hostage-negotiation-fps-with-floppy-ragdolls/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-23T00:27:32.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/syQzkhrJx5P32ABh68zTLc-1920-80.jpg",
+      "summary": "The sort of casual FPS that's become far too rare.",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "hit-hostage-mini-procedures-standard-steam",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "pc"
       ],
       "stale": false
     },
@@ -517,50 +842,6 @@
       "stale": false
     },
     {
-      "id": "60e57c06047beb23",
-      "title": "Guide: 60+ Of The Best Switch 1 & 2 Games Discounted In Nintendo's 'Play The Hits' Sale (North America)",
-      "link": "https://www.nintendolife.com/guides/60plus-of-the-best-switch-1-and-2-games-discounted-in-nintendos-play-the-hits-sale-north-america",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-22T19:30:00.000Z",
-      "image": "https://images.nintendolife.com/aa4bfdf59ce96/large.jpg",
-      "summary": "Every game we scored 9/10 or higher. Hot off the back of Europe's ' Holiday Deals ' sale, Nintendo of America has introduced one of its own for those across…",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "60-best-discounted-guide-nintendos-switch",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Life"
-      ],
-      "topics": [
-        "reviews"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "bb61bb452f14f656",
-      "title": "CD Projekt Red Has a Multiversal Way of Acknowledging The Witcher 3's Endings",
-      "link": "https://www.ign.com/articles/cd-projekt-red-has-a-multiversal-way-of-acknowledging-the-witcher-3s-endings",
-      "source": "IGN",
-      "publishedAt": "2026-12-22T19:19:17.000Z",
-      "image": "https://assets-prd.ignimgs.com/2025/02/26/witcher4thumb-1740578941673.png",
-      "summary": "The Witcher 4 is still a ways off, but one of the biggest questions looming around the RPG is how it's going to handle its predecessor's multiple endings. CD…",
-      "platforms": [],
-      "topicKey": "acknowledging-cd-multiversal-projekt-red-way",
-      "coverageCount": 1,
-      "outlets": [
-        "IGN"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
       "id": "ab3caff7a0521ab1",
       "title": "The Best Video Game Characters Of 2026",
       "link": "https://kotaku.com/the-best-video-game-characters-of-2026-2001011732",
@@ -648,6 +929,33 @@
       "stale": false
     },
     {
+      "id": "92c1843a3223c070",
+      "title": "Stygian Onslaught 7.3 (December) Guide For Genshin Impact—Best Teams, Strategy, & More",
+      "link": "https://insider-gaming.com/genshin-impact-stygian-onslaught-7-3-december/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-23T02:45:41.000Z",
+      "image": "https://insider-gaming.com/wp-content/uploads/2026/12/Stygian-Onslaught-7.3-guide-December-Genshin-Impact.jpg",
+      "summary": "Here's a comprehensive guide on how you can complete the Stygian Onslaught 7.3 (December) cycle in Genshin Impact up to the Fearless mode.",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "december-genshin-guide-impact-onslaught-stygian",
+      "coverageCount": 1,
+      "outlets": [
+        "Insider Gaming"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
       "id": "3cb2a57e2577b325",
       "title": "You're all being too nice in Exodus' demo",
       "link": "https://www.pcgamer.com/games/rpg/youre-all-being-too-nice-in-exodus-demo/",
@@ -725,28 +1033,6 @@
       "stale": false
     },
     {
-      "id": "ed08a92f5f3b2945",
-      "title": "Feature: Here Are Our Games Of The Year 2026 - Nintendo Life Staff Picks",
-      "link": "https://www.nintendolife.com/features/here-are-our-games-of-the-year-2026-nintendo-life-staff-picks",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-22T18:00:00.000Z",
-      "image": "https://images.nintendolife.com/2cf7d8acbdb4c/large.jpg",
-      "summary": "Our personal picks for the best Switch (2) games this year. In terms of the sheer number of quality video games released, 2026 was a bumper year on Switch 2…",
-      "platforms": [],
-      "topicKey": "2026-feature-life-nintendo-staff-year",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Life"
-      ],
-      "topics": [
-        "gaming-tech"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
       "id": "0edf76652ee04267",
       "title": "Interview: Gryphline CEO Yifeng Huang on Arknights: Endfield's explosive 2.0 update",
       "link": "https://www.pocketgamer.com/arknights-endfield/yi-fan-gryphline-ceo-interview/",
@@ -791,28 +1077,6 @@
       ],
       "platformGroups": [
         "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "851a89661e9bbf5b",
-      "title": "After cancelling its planned demo over AI cloning fears, Drunken Goddess Reflux sells more than 3 million copies in just 2 weeks",
-      "link": "https://www.pcgamer.com/games/strategy/after-cancelling-its-planned-demo-over-ai-cloning-fears-drunken-goddess-reflux-sells-more-than-3-million-copies-in-just-2-weeks/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-22T17:32:35.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/G85b2Jnz7HEX5JKQ75RkuD-1920-80.png",
-      "summary": "It all seems to have worked out for the best.",
-      "platforms": [],
-      "topicKey": "ai-cancelling-cloning-demo-fears-planned",
-      "coverageCount": 1,
-      "outlets": [
-        "PC Gamer"
-      ],
-      "topics": [
-        "upcoming-releases"
-      ],
-      "platformGroups": [
-        "pc"
       ],
       "stale": false
     },
@@ -909,245 +1173,6 @@
       ],
       "platformGroups": [
         "pc"
-      ],
-      "stale": false
-    },
-    {
-      "id": "5d9bfdfeff05cd46",
-      "title": "Judge Lets Sony Off The Hook In $500 Million PS5 Tariff Refund Lawsuit",
-      "link": "https://kotaku.com/judge-lets-sony-off-the-hook-in-ps5-tariff-refund-lawsuit-2001012253",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-22T17:00:46.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/12/playstation-thoughtful.jpg",
-      "summary": "Sony will get to keep its extra dough",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "500-hook-judge-lets-million-sony",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "controversies"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "4591b17ab0a2e87d",
-      "title": "Star Wars KOTOR Remake took the \"Baldur's Gate 3 approach\" to romance before dev swap, leaker claims",
-      "link": "https://www.gamesradar.com/games/rpg/star-wars-kotor-remake-took-the-baldurs-gate-3-approach-to-romance-before-changing-devs-leaker-claims-every-character-was-bisexual/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-22T16:52:51.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/UkLs4b5dpLTgtbGFPemhLE-1920-80.jpg",
-      "summary": "Aspyr apparently wanted all the game's romances to have depth",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "baldurs-gate-3",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "ae7f3cc16a366d38",
-      "title": "Shanks Re-Signs With Anyone’s Legend for the LPL 2027",
-      "link": "https://insider-gaming.com/shanks-stays-anyones-legend-lpl-2027/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-22T23:18:20.000Z",
-      "image": "https://insider-gaming.com/wp-content/uploads/2026/12/55614636980_9fdfacc34d_k.jpg",
-      "summary": "Anyone's Legend have confirmed the contract extension of Chinese midlaner Shanks ahead of the 2027 LPL season",
-      "platforms": [],
-      "topicKey": "anyones-legend-lpl-re-shanks-signs",
-      "coverageCount": 1,
-      "outlets": [
-        "Insider Gaming"
-      ],
-      "topics": [
-        "announcements"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "2ee50947d2588f4f",
-      "title": "GameSpot’s Top 10 Games of 2026",
-      "link": "https://www.gamespot.com/videos/gamespots-top-10-games-of-2026/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-22T16:00:00.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/Gamespot_Best-of-2026_Article-Header_Top10_1-1_5aa349.jpg?w=300",
-      "summary": "Here's GameSpot's 10 best games of 2026, as told by the passionate people that love them so.",
-      "platforms": [],
-      "topicKey": "10-2026-gamespots-top",
-      "coverageCount": 1,
-      "outlets": [
-        "GameSpot"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "88d0e1802ee1bc54",
-      "title": "Modders making Crusader Kings 3's The Elder Scrolls total conversion mod announce split from series in protest of Paradox's gen AI use",
-      "link": "https://www.rockpapershotgun.com/modders-making-crusader-kings-3s-the-elder-scrolls-total-conversion-mod-announce-split-from-series-in-protest-of-paradoxs-gen-ai-use",
-      "source": "Rock Paper Shotgun",
-      "publishedAt": "2026-12-22T15:43:30.000Z",
-      "image": "https://assetsio.gnwcdn.com/crusader-kings-3-by-god-alone-key-art.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Following Paradox's admission to using generative AI tools across their games' development, the team behind Crusader Kings 3 's Elder Scrolls total conversion…",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "elder-scrolls",
-      "coverageCount": 1,
-      "outlets": [
-        "Rock Paper Shotgun"
-      ],
-      "topics": [
-        "announcements",
-        "community"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "adf8e064859505f6",
-      "title": "Marathon Boss Says In-Game Metrics Show Players Are Happier Than Ever Following Addition Of PVE Update",
-      "link": "https://kotaku.com/marathon-boss-says-in-game-metrics-show-players-are-happier-than-ever-following-addition-of-pve-update-2001012190",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-22T15:30:10.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/03/marathon-terminals-1280x720.jpg",
-      "summary": "The 'fun scores' are apparently looking very good after the Symbiosis update",
-      "platforms": [],
-      "topicKey": "boss-happier-marathon-metrics-players-show",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "updates-patches"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "1d92859fb65f0e58",
-      "title": "'There Was Some Exploration' - DOOM Studio Head Responds To Perfect Dark Rumours",
-      "link": "https://www.purexbox.com/news/2026/12/there-was-some-exploration-doom-studio-head-responds-to-perfect-dark-rumours",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-22T15:30:00.000Z",
-      "image": "https://images.purexbox.com/878419aa703c8/large.jpg",
-      "summary": "It's apparently the kind of thing they do all the time. Back in July, it was reported that DOOM studio id Software had been interested in potentially working…",
-      "platforms": [],
-      "topicKey": "doom-exploration-head-perfect-responds-studio",
-      "coverageCount": 1,
-      "outlets": [
-        "Pure Xbox"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "68368f1a1f364d44",
-      "title": "Best Mobile Games To Play With Friends Online",
-      "link": "https://insider-gaming.com/best-mobile-games-to-play-with-friends-online/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-22T22:39:52.000Z",
-      "image": "https://insider-gaming.com/wp-content/uploads/2026/12/image-54-1024x576.png",
-      "summary": "Are you looking for more mobile experiences that you can enjoy alongside your friends online? Here are the best games that do just that.",
-      "platforms": [
-        "Mobile"
-      ],
-      "topicKey": "best-friends-mobile-online-play",
-      "coverageCount": 1,
-      "outlets": [
-        "Insider Gaming"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "3b4aa64643dfa5f3",
-      "title": "BioShock creator says AI \"has no f***ng idea what fun is,\" so it can't replace human devs",
-      "link": "https://www.gamesradar.com/games/bioshock/bioshock-creator-says-ai-has-no-f-ng-idea-what-fun-is-so-it-cant-replace-human-devs-it-cant-experience-the-game/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-22T14:48:21.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/nsBqws2x7HnKkRo9Uj7T65-1920-80.jpg",
-      "summary": "Ken Levine still thinks the tech has some uses, but he doesn't want it to \"be human at all\"",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "ai-bioshock-creator-fun-idea-ng",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "fa4652a40d03d694",
-      "title": "\"We broke some bones to reset them\" - Marathon's Symbiosis update and move towards PvE resulted in \"highest in-game satisfaction ever\", Bungie says",
-      "link": "https://www.eurogamer.net/marathon-pve-bungie-data-player-sentiment-symbiosis-update",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-22T14:26:50.000Z",
-      "image": "https://assetsio.gnwcdn.com/marathon-shells-header.png?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Marathon recently entered into a new era, and Bungie appears to have made the right call. The release of the game's massive Symbiosis update marked a new…",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "bones-broke-marathons-reset-symbiosis-them",
-      "coverageCount": 1,
-      "outlets": [
-        "Eurogamer"
-      ],
-      "topics": [
-        "updates-patches"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
       ],
       "stale": false
     }
