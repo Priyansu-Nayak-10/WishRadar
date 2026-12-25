@@ -34,6 +34,11 @@ import { formatIndiaStorePrice, getIndiaStoreMeta } from '../lib/indiaStores'
 import { fetchWithTimeout, loadSnapshot } from '../lib/snapshots'
 import { useNow } from '../lib/nowStore'
 import { formatWorthInr, mergeFreeSources } from '../lib/freeGames'
+import {
+  buildNeededWishlistPriceItems,
+  fetchWishlistPricesInBatches,
+  isWishlistPriceChecked,
+} from '../lib/wishlistPrices'
 
 const WISHLIST_SORT_OPTIONS = [
   { value: 'best', label: 'Best deals first' },
@@ -48,8 +53,6 @@ const WISHLIST_SENSITIVITY_OPTIONS = [
 ]
 
 const ITAD_CACHE_KEY = 'wishradar_wishlist_itad_v1'
-const ITAD_ID_TTL_MS = 7 * 24 * 60 * 60 * 1000
-const ITAD_PRICE_TTL_MS = 30 * 60 * 1000
 
 const POPULAR_STARTER_GAMES = [
   {
@@ -150,6 +153,7 @@ function WishlistCard({
   freeGame,
   cardState,
   priceLoading,
+  priceChecked = true,
   alertSensitivity,
   now,
   onRemove,
@@ -405,8 +409,10 @@ function WishlistCard({
           <div className="wl-fullbleed__price">
             {priceLoading ? (
               <SkeletonBlock height="18px" width="75%" radius="6px" />
-            ) : (
+            ) : priceChecked ? (
               <span className="wl-fullbleed__status">No active deal</span>
+            ) : (
+              <span className="wl-fullbleed__status">Price check unavailable</span>
             )}
           </div>
           <div className="wl-fullbleed__alert-status" role="status">
@@ -611,87 +617,54 @@ export default function Wishlist({
     return null
   }
 
-  // Lazy batched ITAD lookup via serverless /api/itad-prices
+  const pcGameSignature = useMemo(
+    () =>
+      (Array.isArray(games) ? games : [])
+        .filter((g) => g?.title && !isConsoleGame(g.platform))
+        .map((g) => titleKey(g.title))
+        .filter(Boolean)
+        .sort()
+        .join('|'),
+    [games]
+  )
+
+  // Lazy sequential batched ITAD lookup via serverless /api/itad-prices (25 per batch)
   useEffect(() => {
     let cancelled = false
     const nowMs = Date.now()
-    const pcGames = games.filter((g) => g?.title && !isConsoleGame(g.platform))
-    if (pcGames.length === 0) return undefined
-
     const cache = readLocalItadCache()
-    const needed = []
-    for (const g of pcGames) {
-      const key = titleKey(g.title)
-      const entry = cache[key]
-      const idFresh = entry?.itadId && nowMs - (entry.resolvedAt || 0) < ITAD_ID_TTL_MS
-      const priceFresh = entry && nowMs - (entry.pricedAt || 0) < ITAD_PRICE_TTL_MS
-      if (!priceFresh) {
-        needed.push({
-          key,
-          title: g.title,
-          itadId: idFresh ? entry.itadId : null,
-        })
-      }
-    }
+    const needed = buildNeededWishlistPriceItems(games, cache, nowMs)
 
     if (needed.length === 0) return undefined
 
     const controller = new AbortController()
-    async function fetchBatch() {
+    async function fetchAllBatches() {
       setPricesLoading(true)
-      try {
-        const chunk = needed.slice(0, 25)
-        const ids = chunk.filter((x) => x.itadId).map((x) => x.itadId)
-        const titles = chunk.filter((x) => !x.itadId).map((x) => x.title)
-
-        const res = await fetchWithTimeout('/api/itad-prices', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ids, titles }),
-          signal: controller.signal,
-        })
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`)
-        }
-
-        const data = await res.json()
-        const returned = data?.prices || {}
-        const updatedCache = { ...readLocalItadCache() }
-        const stamp = Date.now()
-
-        for (const item of chunk) {
-          const payload = returned[item.itadId || item.title]
-          if (payload !== undefined) {
-            updatedCache[item.key] = {
-              itadId: payload.itadId || item.itadId || null,
-              deal: payload.deal || null,
-              resolvedAt: payload.itadId ? stamp : updatedCache[item.key]?.resolvedAt || stamp,
-              pricedAt: stamp,
-            }
+      const result = await fetchWishlistPricesInBatches({
+        needed,
+        initialCache: cache,
+        fetchImpl: fetchWithTimeout,
+        signal: controller.signal,
+        onBatchComplete: (updatedCache) => {
+          if (!cancelled) {
+            writeLocalItadCache(updatedCache)
+            setLivePrices(updatedCache)
           }
-        }
+        },
+      })
 
-        if (!cancelled) {
-          writeLocalItadCache(updatedCache)
-          setLivePrices(updatedCache)
-          setLiveUnavailable(false)
-        }
-      } catch {
-        if (!cancelled) {
-          setLiveUnavailable(true)
-        }
-      } finally {
-        if (!cancelled) setPricesLoading(false)
+      if (!cancelled && !result.aborted) {
+        setLiveUnavailable(Boolean(result.error || result.rateLimited))
+        setPricesLoading(false)
       }
     }
 
-    fetchBatch()
+    fetchAllBatches()
     return () => {
       cancelled = true
       controller.abort()
     }
-  }, [games])
+  }, [pcGameSignature])
 
   function getDealForGame(game) {
     if (!game?.title || isConsoleGame(game.platform)) return null
@@ -1019,21 +992,25 @@ export default function Wishlist({
                     </span>
                   </h2>
                   <div className="wl-grid" style={{ marginTop: 18 }}>
-                    {waitingEntries.map(({ game, deal, freeGame, cardState }) => (
-                      <WishlistCard
-                        key={titleKey(game.title) || game.sourceId || game.title}
-                        game={game}
-                        deal={deal}
-                        freeGame={freeGame}
-                        cardState={cardState}
-                        priceLoading={pricesLoading && !deal && !freeGame}
-                        alertSensitivity={alertSensitivity}
-                        now={now}
-                        onRemove={removeGame}
-                        onUpdate={updateGame}
-                        onOpenGameDetail={onOpenGameDetail}
-                      />
-                    ))}
+                    {waitingEntries.map(({ game, deal, freeGame, cardState }) => {
+                      const checked = isWishlistPriceChecked(game, livePrices, deal)
+                      return (
+                        <WishlistCard
+                          key={titleKey(game.title) || game.sourceId || game.title}
+                          game={game}
+                          deal={deal}
+                          freeGame={freeGame}
+                          cardState={cardState}
+                          priceLoading={pricesLoading && !deal && !freeGame && !checked}
+                          priceChecked={checked}
+                          alertSensitivity={alertSensitivity}
+                          now={now}
+                          onRemove={removeGame}
+                          onUpdate={updateGame}
+                          onOpenGameDetail={onOpenGameDetail}
+                        />
+                      )
+                    })}
                   </div>
                 </>
               )}
