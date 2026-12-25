@@ -3452,10 +3452,6 @@ body:has(.auth-redesign) .bottom-nav {
   .icon-heart.is-active {
     animation: heartPop 140ms ease-out;
   }
-
-  .icon-bell-active {
-    animation: none;
-  }
 }
 
 @keyframes heartPop {
@@ -3464,12 +3460,6 @@ body:has(.auth-redesign) .bottom-nav {
   }
 
   100% {
-    opacity: 1;
-  }
-}
-
-@keyframes bellWiggle {
-  0%, 100% {
     opacity: 1;
   }
 }
@@ -3706,34 +3696,6 @@ body:has(.auth-redesign) .bottom-nav {
   }
 }
 
-@keyframes modalScaleIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes modalScaleOut {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
-.game-modal-backdrop.is-closing {
-  animation: modalFadeOut 140ms ease-out forwards;
-}
-
-.game-modal-dialog.is-closing {
-  animation: modalScaleOut 140ms ease-out forwards;
-}
-
 @keyframes pageEnter {
   from {
     opacity: 0;
@@ -3758,15 +3720,12 @@ body:has(.auth-redesign) .bottom-nav {
   }
 }
 
-.deals-grid-redesign>.deal-card-redesign,
 .free-grid>.free-card,
 .popular-games-section__row>.popular-game-card,
 .coming-soon-section__row>.coming-game-card {
   animation: cardFadeIn 160ms ease-out;
 }
 
-.deals-grid-redesign>.deal-card-redesign:nth-child(n + 5),
-.free-grid--always>.free-card:nth-child(n + 5),
 .dl-grid>*:nth-child(n + 6),
 .fn-grid>*:nth-child(n + 6) {
   content-visibility: auto;

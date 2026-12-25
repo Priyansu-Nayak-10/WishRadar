@@ -67,11 +67,9 @@ import {
   dedupeGames,
   rankAndFilter,
 } from './searchRank.js'
-import { normalizeRawgStore } from './rawgStores.js'
 import { getSearchMatchRank, normalizeSearchText } from './searchNormalize.js'
 
 const itadSearchMemoryCache = new Map()
-const gameStoresMemoryCache = new Map()
 
 /**
  * Searches the ITAD-backed /api/itad-search endpoint with sessionStorage & memory caching.
@@ -167,28 +165,6 @@ export async function enrichItadResultsWithRawg(itadResults = [], rawQuery = '',
   }
 }
 
-
-/**
- * Fetch available stores for a specific game, normalized with store names & URLs.
- */
-export async function fetchGameStores(gameId, signal) {
-  if (!gameId) return []
-
-  const idStr = String(gameId)
-  if (gameStoresMemoryCache.has(idStr)) {
-    return gameStoresMemoryCache.get(idStr)
-  }
-
-  try {
-    const data = await rawgRequest('game-stores', { gameId: idStr }, signal)
-    const rawStores = Array.isArray(data.results) ? data.results : []
-    const normalized = rawStores.map(normalizeRawgStore).filter(Boolean)
-    gameStoresMemoryCache.set(idStr, normalized)
-    return normalized
-  } catch {
-    return []
-  }
-}
 
 /**
  * Run a single RAWG search with the given query string.
@@ -292,22 +268,4 @@ export async function searchGamesMulti(rawQuery, category = 'All', signal) {
 
   // 3. Dedupe and rank
   return rankAndFilter(dedupeGames(allResults), norm)
-}
-
-export async function fetchGamingNews() {
-  try {
-    const data = await loadSnapshot('gaming-news')
-    if (!Array.isArray(data.articles)) throw new Error('News snapshot is invalid')
-    try {
-      sessionStorage.setItem(
-        'wishradar_gaming_news',
-        JSON.stringify({ time: Date.now(), data })
-      )
-    } catch {
-      // Keep the fetched snapshot available even if browser storage is blocked.
-    }
-    return data
-  } catch {
-    return { articles: [] }
-  }
 }

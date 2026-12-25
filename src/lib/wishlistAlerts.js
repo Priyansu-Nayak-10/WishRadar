@@ -10,14 +10,6 @@ export function titleKey(title = '') {
     .trim()
 }
 
-export function formatUsd(value) {
-  if (value === null || value === undefined || value === '') return ''
-  const amount = Number(value)
-  if (!Number.isFinite(amount)) return ''
-  if (amount === 0) return 'Free'
-  return `$${amount.toFixed(2)} USD`
-}
-
 export function normalizeFreeTitle(rawTitle = '') {
   return String(rawTitle || '')
     .replace(/\s*\([^)]*(?:giveaway|free|epic|gog|steam|itch|prime|pc|ubisoft)[^)]*\)/gi, '')

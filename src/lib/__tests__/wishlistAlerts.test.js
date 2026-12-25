@@ -2,7 +2,6 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   titleKey,
-  formatUsd,
   isConsoleGame,
   normalizeFreeTitle,
   evaluateWishlistDeal,
@@ -34,14 +33,6 @@ describe('wishlistAlerts pure functions', () => {
       titleKey(normalizeFreeTitle('Mark of the Deep (Epic Games) Giveaway')),
       titleKey('Mark of the Deep')
     );
-  });
-
-  it('formatUsd formats numbers and currency strings correctly', () => {
-    assert.equal(formatUsd(0), 'Free');
-    assert.equal(formatUsd('0.00'), 'Free');
-    assert.equal(formatUsd(19.99), '$19.99 USD');
-    assert.equal(formatUsd('9.5'), '$9.50 USD');
-    assert.equal(formatUsd(null), '');
   });
 
   it('isConsoleGame detects pure console games correctly', () => {

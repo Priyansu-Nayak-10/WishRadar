@@ -143,8 +143,8 @@ export async function supabaseSelectAll(path, { orderBy, pageSize = SUPABASE_PAG
 }
 
 async function loadJson(path) {
-  const fs = await import('node:fs/promises')
-  return JSON.parse(await fs.readFile(path, 'utf8'))
+  const fs = await import('node:fs')
+  return JSON.parse(await fs.promises.readFile(path, 'utf8'))
 }
 
 async function rawTelegramPost(chatId, payload, rateLimiter, botToken) {
