@@ -159,7 +159,13 @@ export default function News() {
   }, [])
 
   useEffect(() => {
-    load(false)
+    let cancelled = false
+    Promise.resolve().then(() => {
+      if (!cancelled) load(false)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [load])
 
   // Freshness relative-time ticker: update every 60s without refetching

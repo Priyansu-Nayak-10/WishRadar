@@ -19,9 +19,7 @@ import {
   filterOutMetaQuest,
   normalizeStore,
   isActive,
-  formatTimeLeft,
   formatStartsIn,
-  formatWorthInr,
   mergeFreeSources,
   filterUpcomingGiveaways,
   sortFreeGames,
@@ -35,7 +33,6 @@ import {
   CloseIcon,
   SearchIcon,
   ExternalLinkIcon,
-  CheckIcon,
   HeartIcon,
   SendIcon as TelegramIcon,
   PcIcon as PcPlatformIcon,
@@ -53,7 +50,6 @@ const SEARCH_DEBOUNCE_MS = 250
 import {
   CLAIM_TYPE_TABS,
   getClaimTypeBucket,
-  getClaimSecondaryBadge,
   formatComingStartBadge,
   resolveClaimUrl,
   STORE_CHIPS,
@@ -398,11 +394,13 @@ export default function FreeNow({
     }
   })
 
-  useEffect(() => {
+  const [prevActiveTab, setPrevActiveTab] = useState(activeTab)
+  if (activeTab !== prevActiveTab) {
+    setPrevActiveTab(activeTab)
     if (activeTab && activeTab !== tab) {
       setTab(activeTab)
     }
-  }, [activeTab])
+  }
 
   const now = useNow()
   const [mobileClaimSheetOpen, setMobileClaimSheetOpen] = useState(false)
@@ -531,11 +529,17 @@ export default function FreeNow({
     syncUrlParams({ sort: newSort, gamesPage: 1, dlcPage: 1, earlyPage: 1 })
   }
 
+  const hasTelegramAuth = Boolean(session && supabase)
+  const [prevHasTelegramAuth, setPrevHasTelegramAuth] = useState(hasTelegramAuth)
+  if (hasTelegramAuth !== prevHasTelegramAuth) {
+    setPrevHasTelegramAuth(hasTelegramAuth)
+    if (!hasTelegramAuth) setTelegramConnected(false)
+  }
+
   // Telegram connection check
   useEffect(() => {
     let cancelled = false
     if (!session || !supabase) {
-      setTelegramConnected(false)
       return undefined
     }
 
@@ -715,8 +719,19 @@ export default function FreeNow({
     }
   }
 
+  const loadDataRef = useRef(loadData)
   useEffect(() => {
-    loadData()
+    loadDataRef.current = loadData
+  })
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.resolve().then(() => {
+      if (!cancelled) loadDataRef.current?.()
+    })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // ─── Claim Now Filtering & Pagination ───────────────────────────────────────

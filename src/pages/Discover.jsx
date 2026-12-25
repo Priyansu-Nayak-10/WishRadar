@@ -92,7 +92,9 @@ export function HomeRedesign({
   const [isFocused, setIsFocused] = useState(false)
   const [isTouching, setIsTouching] = useState(false)
   const [isTabHidden, setIsTabHidden] = useState(false)
-  const [reducedMotion, setReducedMotion] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  )
   const now = useNow()
 
   const showFreeSkeleton = useDelayedLoading(freeGamesLoading, featuredFreeGames.length > 0, 150)
@@ -105,7 +107,6 @@ export function HomeRedesign({
   useEffect(() => {
     if (typeof window === 'undefined') return undefined
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReducedMotion(mediaQuery.matches)
     const handleMotion = (e) => setReducedMotion(e.matches)
     mediaQuery.addEventListener?.('change', handleMotion)
 
@@ -963,8 +964,19 @@ export default function Discover({
     }
   }
 
+  const loadNewsRef = useRef(loadNews)
   useEffect(() => {
-    loadNews()
+    loadNewsRef.current = loadNews
+  })
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.resolve().then(() => {
+      if (!cancelled) loadNewsRef.current?.()
+    })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const searchAbortRef = useRef(null)
@@ -999,18 +1011,31 @@ export default function Discover({
     }
   }, [searchTerm, activePlatform])
 
-  // Sync search state with URL / prop changes
-  useEffect(() => {
+  const searchRouteKey = isSearchPage ? `${searchQuery || ''}|${searchCategory || 'All'}` : ''
+  const [prevSearchRouteKey, setPrevSearchRouteKey] = useState(searchRouteKey)
+  if (searchRouteKey !== prevSearchRouteKey) {
+    setPrevSearchRouteKey(searchRouteKey)
     if (isSearchPage && searchQuery) {
       setSearchTerm(searchQuery)
       setActivePlatform(searchCategory || 'All')
       setSearchSubmitted(true)
-      searchGames(null, searchQuery, searchCategory || 'All')
     } else if (!isSearchPage) {
       setSearchSubmitted(false)
       setSearchTerm('')
       setSearchResults([])
       setSearchError('')
+    }
+  }
+
+  // Sync search state with URL / prop changes
+  useEffect(() => {
+    if (!(isSearchPage && searchQuery)) return undefined
+    let cancelled = false
+    Promise.resolve().then(() => {
+      if (!cancelled) searchGames(null, searchQuery, searchCategory || 'All')
+    })
+    return () => {
+      cancelled = true
     }
   }, [isSearchPage, searchQuery, searchCategory, searchGames])
 
@@ -1029,9 +1054,7 @@ export default function Discover({
     return () => window.removeEventListener('wishradar-shell-search', handleShellSearch)
   }, [searchGames])
 
-  useEffect(() => {
-    setSectionCounts((current) => ({ ...current, deals: deals.length }))
-  }, [deals.length])
+  // Deal count is already available from props; sectionCounts tracks free/always/coming counts.
 
   const loadSectionCounts = useCallback(async ({ refresh = false } = {}) => {
     setFreeGamesLoading(!initialFreeCache || refresh)
@@ -1084,7 +1107,13 @@ export default function Discover({
   }, [initialFreeCache])
 
   useEffect(() => {
-    loadSectionCounts()
+    let cancelled = false
+    Promise.resolve().then(() => {
+      if (!cancelled) loadSectionCounts()
+    })
+    return () => {
+      cancelled = true
+    }
   }, [loadSectionCounts])
 
   function handleSelectPlatform(platform) {

@@ -204,28 +204,31 @@ export default function GameDetailModal({
     const currentKey = titleKey(rawTitle)
     const baseKey = titleKey(baseTitle)
 
-    setEditionsLoading(true)
-    fetchItadSearch(baseTitle, { limit: 15, signal: controller.signal })
-      .then((results) => {
-        if (cancelled) return
-        const filtered = (Array.isArray(results) ? results : [])
-          .filter((item) => {
-            if (!item || !item.itadId) return false
-            if (currentId && item.itadId === currentId) return false
-            const itemKey = titleKey(item.title)
-            if (!itemKey || itemKey === currentKey) return false
-            return itemKey.startsWith(baseKey) || itemKey.includes(baseKey)
-          })
-          .slice(0, 6)
-        setOtherEditions(filtered)
-        setEditionsLoading(false)
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setOtherEditions([])
+    Promise.resolve().then(() => {
+      if (cancelled) return
+      setEditionsLoading(true)
+      fetchItadSearch(baseTitle, { limit: 15, signal: controller.signal })
+        .then((results) => {
+          if (cancelled) return
+          const filtered = (Array.isArray(results) ? results : [])
+            .filter((item) => {
+              if (!item || !item.itadId) return false
+              if (currentId && item.itadId === currentId) return false
+              const itemKey = titleKey(item.title)
+              if (!itemKey || itemKey === currentKey) return false
+              return itemKey.startsWith(baseKey) || itemKey.includes(baseKey)
+            })
+            .slice(0, 6)
+          setOtherEditions(filtered)
           setEditionsLoading(false)
-        }
-      })
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setOtherEditions([])
+            setEditionsLoading(false)
+          }
+        })
+    })
 
     return () => {
       cancelled = true
@@ -255,33 +258,41 @@ export default function GameDetailModal({
   // 3b. Load 12-month price history asynchronously after popup & ITAD ID resolve
   useEffect(() => {
     if (!showPriceHistory) {
-      return
+      return undefined
     }
-    if (!isValidItadUuid(resolvedItadId)) {
-      setPriceHistory(null)
-      setPriceHistoryLoading(livePriceLoading)
-      setPriceHistoryError(null)
-      return
-    }
-
     let cancelled = false
-    const controller = new AbortController()
-    setPriceHistoryLoading(true)
-    setPriceHistoryError(null)
+    if (!isValidItadUuid(resolvedItadId)) {
+      Promise.resolve().then(() => {
+        if (cancelled) return
+        setPriceHistory(null)
+        setPriceHistoryLoading(livePriceLoading)
+        setPriceHistoryError(null)
+      })
+      return () => {
+        cancelled = true
+      }
+    }
 
-    fetchGamePriceHistory(resolvedItadId, controller.signal)
-      .then((data) => {
-        if (!cancelled) {
-          setPriceHistory(data)
-          setPriceHistoryLoading(false)
-        }
-      })
-      .catch((err) => {
-        if (!cancelled && err?.name !== 'AbortError') {
-          setPriceHistoryError("Couldn't load price history right now.")
-          setPriceHistoryLoading(false)
-        }
-      })
+    const controller = new AbortController()
+    Promise.resolve().then(() => {
+      if (cancelled) return
+      setPriceHistoryLoading(true)
+      setPriceHistoryError(null)
+
+      fetchGamePriceHistory(resolvedItadId, controller.signal)
+        .then((data) => {
+          if (!cancelled) {
+            setPriceHistory(data)
+            setPriceHistoryLoading(false)
+          }
+        })
+        .catch((err) => {
+          if (!cancelled && err?.name !== 'AbortError') {
+            setPriceHistoryError("Couldn't load price history right now.")
+            setPriceHistoryLoading(false)
+          }
+        })
+    })
 
     return () => {
       cancelled = true

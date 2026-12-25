@@ -109,7 +109,7 @@ export default function App() {
   const [prevSessionUserId, setPrevSessionUserId] = useState(sessionUserId)
   if (prevSessionUserId !== sessionUserId) {
     setPrevSessionUserId(sessionUserId)
-    if (!sessionUserId) setUserProfile(null)
+    setUserProfile(sessionUserId ? getCachedProfile(sessionUserId) : null)
   }
 
   useEffect(() => {
@@ -117,11 +117,6 @@ export default function App() {
       return
     }
     let cancelled = false
-    // If cached profile belongs to this session, load it immediately into state
-    const cached = getCachedProfile(session.user.id)
-    if (cached) {
-      setUserProfile(cached)
-    }
 
     supabase
       .from('profiles')
@@ -637,6 +632,11 @@ export default function App() {
     window.history.pushState({}, '', nextFreeTab === 'claim' ? '/free' : `/free?tab=${nextFreeTab}`)
   }
 
+  const navigateTabRef = useRef(navigateTab)
+  useEffect(() => {
+    navigateTabRef.current = navigateTab
+  })
+
   const executeShellSearch = useCallback((queryToUse, categoryToUse = submittedCategory) => {
     const query = (queryToUse !== undefined ? queryToUse : submittedSearch).trim()
     const category = categoryToUse || 'All'
@@ -650,7 +650,7 @@ export default function App() {
         detail: { query, category },
       }))
     } else {
-      navigateTab('discover')
+      navigateTabRef.current('discover')
     }
   }, [submittedSearch, submittedCategory])
 
@@ -677,6 +677,11 @@ export default function App() {
     return games.some((game) => game && titleKey(game.title || game.name) === targetKey)
   }
 
+  const toggleSavedGameRef = useRef(null)
+  useEffect(() => {
+    toggleSavedGameRef.current = toggleSavedGame
+  })
+
   const saveActions = useCallback((game) => {
     const rawTitle = game?.title || game?.name || ''
     const isOwned = gameIsSaved(ownedGames, rawTitle)
@@ -684,13 +689,13 @@ export default function App() {
     return {
       owned: isOwned,
       wishlisted: isWishlisted,
-      onToggleOwned: () => toggleSavedGame('library', game),
+      onToggleOwned: () => toggleSavedGameRef.current?.('library', game),
       onToggleWishlist: () => {
         if (isOwned) return // Block adding owned game to wishlist
-        toggleSavedGame('wishlist', game)
+        toggleSavedGameRef.current?.('wishlist', game)
       },
     }
-  }, [ownedGames, wishlist, session, setWishlist])
+  }, [ownedGames, wishlist])
 
   function syncedSetter(listType, setLocalGames) {
     return (updater) => {
