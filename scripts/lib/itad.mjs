@@ -8,6 +8,10 @@ import {
   MIN_REGULAR_PRICE_INR,
   QUALITY_THRESHOLDS,
 } from './dealTiersConfig.mjs'
+import {
+  isAddonOrDlcTitle,
+  normalizeTitleAndEdition,
+} from '../../src/lib/titleMatch.js'
 
 export const ITAD_BASE_URL = 'https://api.isthereanydeal.com'
 export const USER_AGENT = 'WishRadar/1.0 (free portfolio project)'
@@ -244,58 +248,59 @@ export function createItadClient({
   }
 }
 
-const EDITION_WORDS_RE =
-  /\b(deluxe|gold|ultimate|complete|goty|game of the year|definitive|collector(?:'s)?|premium|special|enhanced|anniversary|royal|director(?:'s)? cut)\b/i
-
 export function normalizeForStrictMatch(title = '') {
-  const raw = String(title || '').toLowerCase()
-  const editionMatch = raw.match(EDITION_WORDS_RE)
-  const edition = editionMatch ? editionMatch[1].replace(/['’]s/g, '').trim() : 'base'
-  const base = raw
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\b(standard\s+edition|edition)\b/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
+  const { base, baseNoYear, edition } = normalizeTitleAndEdition(title)
   const words = base ? base.split(' ') : []
-  return { base, edition, words }
+  return { base, baseNoYear, edition, words }
 }
 
-export function strictMatchScore(queryTitle, candidateTitle) {
+export function strictMatchScore(queryTitle, candidateTitle, candidateType = 'game') {
+  const isCandidateDlc =
+    String(candidateType || '').toLowerCase() === 'dlc' || isAddonOrDlcTitle(candidateTitle)
+  if (isCandidateDlc && !isAddonOrDlcTitle(queryTitle)) {
+    return 0
+  }
+
   const q = normalizeForStrictMatch(queryTitle)
   const c = normalizeForStrictMatch(candidateTitle)
   if (!q.base || !c.base) return 0
   if (q.edition !== c.edition) return 0
 
   if (q.base === c.base) return 3
-  if (c.base.startsWith(q.base) || q.base.startsWith(c.base)) return 2
-
-  const cSet = new Set(c.words)
-  if (q.words.length > 0 && q.words.every((w) => cSet.has(w))) return 1
+  if (q.baseNoYear && c.baseNoYear && q.baseNoYear === c.baseNoYear) return 2
   return 0
 }
 
 export async function resolveItadId(client, title, steamAppId = null) {
   if (!client || (!title && !steamAppId)) return null
+  const cleanQuery = title ? String(title).trim() : ''
+  const queryWantsDlc = isAddonOrDlcTitle(cleanQuery)
 
   if (steamAppId) {
     try {
       const byAppId = await client.lookupGame({ appid: steamAppId })
       if (byAppId?.found && byAppId?.game?.id) {
-        return byAppId.game.id
+        const isDlc =
+          String(byAppId.game.type || '').toLowerCase() === 'dlc' ||
+          isAddonOrDlcTitle(byAppId.game.title || '')
+        if (!isDlc || queryWantsDlc) {
+          return byAppId.game.id
+        }
       }
     } catch {
       // Fall through to title lookup
     }
   }
 
-  if (!title || !String(title).trim()) return null
-  const cleanQuery = String(title).trim()
+  if (!cleanQuery) return null
 
   try {
     const exact = await client.lookupGame({ title: cleanQuery })
     if (exact?.found && exact?.game?.id) {
-      if (!exact.game.title || strictMatchScore(cleanQuery, exact.game.title) > 0) {
+      if (
+        exact.game.title &&
+        strictMatchScore(cleanQuery, exact.game.title, exact.game.type || 'game') > 0
+      ) {
         return exact.game.id
       }
     }
@@ -311,8 +316,9 @@ export async function resolveItadId(client, title, steamAppId = null) {
     let bestScore = 0
     for (const candidate of results) {
       if (!candidate?.id || !candidate?.title) continue
-      if (candidate.type && candidate.type !== 'game') continue
-      const score = strictMatchScore(cleanQuery, candidate.title)
+      const candidateType = String(candidate.type || 'game').toLowerCase()
+      if (candidateType !== 'game' && !queryWantsDlc) continue
+      const score = strictMatchScore(cleanQuery, candidate.title, candidateType)
       if (score > bestScore) {
         bestScore = score
         bestCandidate = candidate
