@@ -1,4 +1,5 @@
-import { titleKey, isConsoleGame } from './wishlistAlerts.js'
+import { titleKey, isConsoleGame, normalizeFreeTitle } from './wishlistAlerts.js'
+import { isActive } from './freeGames.js'
 import { matchDealForGame, formatDealPrice, formatStoreName } from './dealsData.js'
 import { getIndiaStoreMeta, formatIndiaStorePrice } from './indiaStores.js'
 import { normalizeRawgStore, sortStoresByPriority } from './rawgStores.js'
@@ -54,19 +55,31 @@ export function resolveGameOffer(game, sources = {}) {
   }
 
   const {
-    currentFreeGames = [],
-    alwaysFreeGames = [],
+    currentFreeGames: rawCurrentFree,
+    freeGames: legacyFreeGames,
+    alwaysFreeGames: rawAlwaysFree,
+    alwaysFree: legacyAlwaysFree,
     deals = [],
     livePrice = null,
     fetchError = null,
+    now = Date.now(),
   } = sources
+  const currentFreeGames = rawCurrentFree ?? legacyFreeGames ?? []
+  const alwaysFreeGames = rawAlwaysFree ?? legacyAlwaysFree ?? []
 
   // 1. Currently free (free-now snapshot)
-  if (Array.isArray(currentFreeGames) && currentFreeGames.length > 0 && tKey) {
+  if (!game.isComingSoon && Array.isArray(currentFreeGames) && currentFreeGames.length > 0 && tKey) {
     const matchedFree = currentFreeGames.find((f) => {
       if (!f) return false
+      if (!isActive(f, now)) return false
+      const startVal = f.startDate || f.start_date
+      if (startVal) {
+        const startMs = Date.parse(startVal)
+        if (Number.isFinite(startMs) && startMs > now) return false
+      }
+      if (f.type && String(f.type).trim().toLowerCase() !== 'game') return false
       const fTitle = f.title || f.name || ''
-      return titleKey(fTitle) === tKey
+      return titleKey(normalizeFreeTitle(fTitle)) === tKey
     })
 
     if (matchedFree) {
@@ -78,7 +91,14 @@ export function resolveGameOffer(game, sources = {}) {
         (matchedFree.slug && !/^[0-9a-f-]{30,}$/i.test(matchedFree.slug)
           ? `https://store.epicgames.com/p/${matchedFree.slug}`
           : null) ||
+        matchedFree.gamerpower_url ||
         'https://store.epicgames.com/free-games'
+
+      const regularAmt =
+        matchedFree.regular ||
+        matchedFree.originalPrice ||
+        (matchedFree.worth && typeof matchedFree.worth === 'object' ? matchedFree.worth.amount : null) ||
+        null
 
       return {
         type: 'free_now',
@@ -86,13 +106,11 @@ export function resolveGameOffer(game, sources = {}) {
         badgeType: 'free',
         price: 0,
         formattedPrice: 'Free',
-        regular: matchedFree.regular || matchedFree.originalPrice || null,
-        formattedRegular: matchedFree.regular
-          ? formatDealPrice(matchedFree.regular)
-          : null,
+        regular: regularAmt,
+        formattedRegular: regularAmt ? formatDealPrice(regularAmt) : null,
         discount: 100,
         store: matchedFree.store || 'Epic Games Store',
-        endDate: matchedFree.endDate || null,
+        endDate: matchedFree.endDate || matchedFree.end_date || null,
         ctaText: 'Claim free',
         ctaUrl: claimUrl,
         isLowestEver: true,

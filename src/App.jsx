@@ -15,6 +15,7 @@ import Avatar from './components/Avatar'
 import { getCachedProfile, setCachedProfile, getDefaultDisplayName, DEFAULT_AVATAR_ID } from './lib/profileValidation'
 import { clearUserLocalData } from './lib/clearUserLocalData'
 import { titleKey } from './lib/wishlistAlerts'
+import { mergeFreeSources } from './lib/freeGames'
 import {
   CompassIcon,
   GiftIcon,
@@ -278,27 +279,33 @@ export default function App() {
   // Static snapshot sources for offer resolution (skip on Landing/Auth pages)
   const isAuthOrLanding = (tab === 'signin' || tab === 'signup' || tab === 'forgot') || (!session && tab === 'discover')
   const { deals } = useDeals({ enabled: !isAuthOrLanding })
-  const [staticFreeGames, setStaticFreeGames] = useState({ freeGames: [], alwaysFree: [] })
+  const [staticFreeGames, setStaticFreeGames] = useState({ currentFreeGames: [], alwaysFreeGames: [] })
 
   useEffect(() => {
     if (isAuthOrLanding) return undefined
     let cancelled = false
     async function loadSnapshots() {
       try {
-        const [epicRes, alwaysRes] = await Promise.allSettled([
+        const [epicRes, gpRes, alwaysRes] = await Promise.allSettled([
           loadSnapshot('epic-free-games'),
+          loadSnapshot('gamerpower-free-games'),
           loadSnapshot('always-free-games'),
         ])
-        let freeList = []
-        let alwaysList = []
-        if (epicRes.status === 'fulfilled' && epicRes.value) {
-          if (Array.isArray(epicRes.value.current)) freeList = epicRes.value.current
-        }
-        if (alwaysRes.status === 'fulfilled' && alwaysRes.value) {
-          if (Array.isArray(alwaysRes.value.games)) alwaysList = alwaysRes.value.games
-        }
+        const epicItems =
+          epicRes.status === 'fulfilled' && Array.isArray(epicRes.value?.current)
+            ? epicRes.value.current
+            : []
+        const gpItems =
+          gpRes.status === 'fulfilled' && Array.isArray(gpRes.value?.games)
+            ? gpRes.value.games
+            : []
+        const freeList = mergeFreeSources({ epicItems, gamerPowerItems: gpItems })
+        const alwaysList =
+          alwaysRes.status === 'fulfilled' && Array.isArray(alwaysRes.value?.games)
+            ? alwaysRes.value.games
+            : []
         if (!cancelled) {
-          setStaticFreeGames({ freeGames: freeList, alwaysFree: alwaysList })
+          setStaticFreeGames({ currentFreeGames: freeList, alwaysFreeGames: alwaysList })
         }
       } catch {
         // Graceful fallback
@@ -311,8 +318,8 @@ export default function App() {
   }, [isAuthOrLanding])
 
   const modalSources = useMemo(() => ({
-    freeGames: staticFreeGames.freeGames,
-    alwaysFree: staticFreeGames.alwaysFree,
+    currentFreeGames: staticFreeGames.currentFreeGames,
+    alwaysFreeGames: staticFreeGames.alwaysFreeGames,
     deals: deals || [],
   }), [staticFreeGames, deals])
 
