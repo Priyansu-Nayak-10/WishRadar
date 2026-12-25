@@ -3,6 +3,8 @@ import '../styles/libraryPage.css'
 import SafeImage from '../components/SafeImage'
 import { SkeletonBlock } from '../components/Skeleton'
 import CustomSelect from '../components/CustomSelect'
+import Pagination from '../components/Pagination'
+import { COLLECTION_PAGE_SIZE, paginateList } from '../lib/listPagination'
 import {
   buildCardImageCandidates,
   getTitleFallbackStyle,
@@ -191,6 +193,7 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
   const [searchTerm, setSearchTerm] = useState('')
   const [activePlatform, setActivePlatform] = useState('All')
   const [sortBy, setSortBy] = useState('recent') // 'recent' | 'az' | 'za'
+  const [page, setPage] = useState(1)
 
   const stats = useMemo(() => {
     const list = Array.isArray(games) ? games : []
@@ -260,6 +263,15 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
     return list
   }, [games, searchTerm, activePlatform, sortBy])
 
+  const {
+    items: pagedGames,
+    safePage,
+    totalPages,
+  } = useMemo(
+    () => paginateList(filteredGames, page, COLLECTION_PAGE_SIZE),
+    [filteredGames, page]
+  )
+
   return (
     <div className="lib-page">
       <div className="lib-inner">
@@ -304,7 +316,10 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
                     type="text"
                     placeholder="Search library…"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value)
+                      setPage(1)
+                    }}
                     aria-label="Search owned games"
                   />
                 </label>
@@ -315,7 +330,10 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
                       key={platform}
                       type="button"
                       className={`lib-chip ${activePlatform === platform ? 'is-active' : ''}`}
-                      onClick={() => setActivePlatform(platform)}
+                      onClick={() => {
+                        setActivePlatform(platform)
+                        setPage(1)
+                      }}
                       aria-pressed={activePlatform === platform}
                     >
                       {platform}
@@ -328,7 +346,10 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
                 <CustomSelect
                   options={LIBRARY_SORT_OPTIONS}
                   value={sortBy}
-                  onChange={(nextSort) => setSortBy(nextSort)}
+                  onChange={(nextSort) => {
+                    setSortBy(nextSort)
+                    setPage(1)
+                  }}
                   ariaLabel="Sort library"
                   prefixLabel="Sort:"
                 />
@@ -428,46 +449,61 @@ export default function Library({ games = [], syncing = false, onAdd, onRemove, 
             </button>
           </div>
         ) : (
-          <div className="lib-grid">
-            {filteredGames.map((game) => (
-              <LibraryCard
-                key={game.title}
-                game={game}
-                onRemove={onRemove}
-                onOpenGameDetail={onOpenGameDetail}
-              />
-            ))}
-            <button
-              type="button"
-              className="lib-card lib-card--add"
-              onClick={() => {
-                const searchInput =
-                  typeof document !== 'undefined'
-                    ? document.querySelector('.shell-search input')
-                    : null
-                if (searchInput && typeof searchInput.focus === 'function') {
-                  searchInput.focus()
-                  return
-                }
-                onNavigate?.('discover')
-              }}
-            >
-              <svg
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#3AA0FF"
-                strokeWidth="2"
-                strokeLinecap="round"
-                aria-hidden="true"
+          <>
+            <div className="lib-grid">
+              {pagedGames.map((game) => (
+                <LibraryCard
+                  key={game.title}
+                  game={game}
+                  onRemove={onRemove}
+                  onOpenGameDetail={onOpenGameDetail}
+                />
+              ))}
+              <button
+                type="button"
+                className="lib-card lib-card--add"
+                onClick={() => {
+                  const searchInput =
+                    typeof document !== 'undefined'
+                      ? document.querySelector('.shell-search input')
+                      : null
+                  if (searchInput && typeof searchInput.focus === 'function') {
+                    searchInput.focus()
+                    return
+                  }
+                  onNavigate?.('discover')
+                }}
               >
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              <b>Add a game</b>
-              <span>Track one you own elsewhere</span>
-            </button>
-          </div>
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#3AA0FF"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                <b>Add a game</b>
+                <span>Track one you own elsewhere</span>
+              </button>
+            </div>
+            {filteredGames.length > COLLECTION_PAGE_SIZE && (
+              <Pagination
+                currentPage={safePage}
+                totalPages={totalPages}
+                onPageChange={(nextPage) => {
+                  setPage(nextPage)
+                  if (typeof window !== 'undefined') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  }
+                }}
+                ariaLabel="Library pagination"
+              />
+            )}
+          </>
         )}
       </div>
     </div>

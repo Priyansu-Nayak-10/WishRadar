@@ -6,6 +6,8 @@ import TimeLeft from '../components/TimeLeft'
 import SafeImage from '../components/SafeImage'
 import { SkeletonBlock } from '../components/Skeleton'
 import CustomSelect from '../components/CustomSelect'
+import Pagination from '../components/Pagination'
+import { COLLECTION_PAGE_SIZE, paginateList } from '../lib/listPagination'
 import { buildCardImageCandidates } from '../lib/cardImages'
 import { mapSavedGameToModalInput } from '../lib/modalInputs'
 import {
@@ -498,6 +500,8 @@ export default function Wishlist({
   const { deals: itadDeals, free: itadFree } = useDeals()
 
   const [sortBy, setSortBy] = useState('best')
+  const [salePage, setSalePage] = useState(1)
+  const [waitingPage, setWaitingPage] = useState(1)
   const [alertSensitivity, setAlertSensitivity] = useState(() => {
     try {
       return localStorage.getItem('wishradar_alert_sensitivity') || 'good'
@@ -765,6 +769,24 @@ export default function Wishlist({
 
   const saleOrFreeCount = onSaleEntries.length
 
+  const {
+    items: pagedOnSaleEntries,
+    safePage: safeSalePage,
+    totalPages: totalSalePages,
+  } = useMemo(
+    () => paginateList(onSaleEntries, salePage, COLLECTION_PAGE_SIZE),
+    [onSaleEntries, salePage]
+  )
+
+  const {
+    items: pagedWaitingEntries,
+    safePage: safeWaitingPage,
+    totalPages: totalWaitingPages,
+  } = useMemo(
+    () => paginateList(waitingEntries, waitingPage, COLLECTION_PAGE_SIZE),
+    [waitingEntries, waitingPage]
+  )
+
   function addGame(gameToAdd) {
     if (!gameToAdd || !gameToAdd.title) return
     const key = titleKey(gameToAdd.title)
@@ -865,7 +887,11 @@ export default function Wishlist({
               <CustomSelect
                 options={WISHLIST_SORT_OPTIONS}
                 value={sortBy}
-                onChange={(nextSort) => setSortBy(nextSort)}
+                onChange={(nextSort) => {
+                  setSortBy(nextSort)
+                  setSalePage(1)
+                  setWaitingPage(1)
+                }}
                 ariaLabel="Sort wishlist"
               />
             </div>
@@ -969,7 +995,7 @@ export default function Wishlist({
                     </span>
                   </h2>
                   <div className="wl-grid" style={{ marginTop: 18 }}>
-                    {onSaleEntries.map(({ game, deal, freeGame, cardState }) => (
+                    {pagedOnSaleEntries.map(({ game, deal, freeGame, cardState }) => (
                       <WishlistCard
                         key={titleKey(game.title) || game.sourceId || game.title}
                         game={game}
@@ -985,6 +1011,19 @@ export default function Wishlist({
                       />
                     ))}
                   </div>
+                  {onSaleEntries.length > COLLECTION_PAGE_SIZE && (
+                    <Pagination
+                      currentPage={safeSalePage}
+                      totalPages={totalSalePages}
+                      onPageChange={(nextPage) => {
+                        setSalePage(nextPage)
+                        if (typeof window !== 'undefined') {
+                          window.scrollTo({ top: 0, behavior: 'smooth' })
+                        }
+                      }}
+                      ariaLabel="On sale wishlist pagination"
+                    />
+                  )}
                 </>
               )}
 
@@ -997,7 +1036,7 @@ export default function Wishlist({
                     </span>
                   </h2>
                   <div className="wl-grid" style={{ marginTop: 18 }}>
-                    {waitingEntries.map(({ game, deal, freeGame, cardState }) => {
+                    {pagedWaitingEntries.map(({ game, deal, freeGame, cardState }) => {
                       const checked = isWishlistPriceChecked(game, livePrices, deal)
                       return (
                         <WishlistCard
@@ -1017,6 +1056,19 @@ export default function Wishlist({
                       )
                     })}
                   </div>
+                  {waitingEntries.length > COLLECTION_PAGE_SIZE && (
+                    <Pagination
+                      currentPage={safeWaitingPage}
+                      totalPages={totalWaitingPages}
+                      onPageChange={(nextPage) => {
+                        setWaitingPage(nextPage)
+                        if (typeof window !== 'undefined') {
+                          window.scrollTo({ top: 0, behavior: 'smooth' })
+                        }
+                      }}
+                      ariaLabel="Waiting wishlist pagination"
+                    />
+                  )}
                 </>
               )}
             </>
