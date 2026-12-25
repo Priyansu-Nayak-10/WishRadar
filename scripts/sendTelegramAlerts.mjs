@@ -1,4 +1,11 @@
 import { pathToFileURL } from 'node:url'
+import {
+  buildDbWindowsPayload,
+  buildEffectiveSettings,
+  buildActionTokenRows,
+  collectUniqueWishlistTitles,
+  adaptDealForWishlistAlert,
+} from './lib/telegramSenderPure.mjs'
 import { logError, pruneErrorLog } from '../supabase/functions/_shared/errorLog.mjs'
 import { isInQuietHours, isSnoozed } from '../supabase/functions/_shared/telegramPrefs.mjs'
 import {
@@ -477,19 +484,7 @@ export async function runTelegramAlerts(options = {}) {
     existingWindows,
     now,
   })
-  const dbWindows = windows.map((w) => ({
-    game_key: w.game_key,
-    title: w.title,
-    normalized_title: w.normalized_title,
-    platform: w.platform,
-    source: w.source,
-    start_at: w.start_at,
-    end_at: w.end_at,
-    skip_first_alert: Boolean(w.skipFirstAlert),
-    link: w.link,
-    image: w.image,
-    updated_at: w.updated_at,
-  }))
+  const dbWindows = buildDbWindowsPayload(windows)
 
   if (!DRY_RUN && !DEV_ONLY && dbWindows.length > 0) {
     console.log('SENDER_PHASE=upserting_free_game_windows')
@@ -526,19 +521,7 @@ export async function runTelegramAlerts(options = {}) {
     throw new Error('Failed to read required alert state tables from Supabase')
   }
   const activeConnections = filterConnectionsForMode(connections, { devOnly: DEV_ONLY })
-  const settingsByUser = new Map(settings.map((item) => [item.user_id, item]))
-  const effectiveSettings = activeConnections.map((connection) => {
-    const existing = settingsByUser.get(connection.user_id)
-    if (existing) return existing
-    return {
-      user_id: connection.user_id,
-      enabled: true,
-      mode: 'all',
-      platforms: [],
-      ending_hours: 6,
-      alert_sensitivity: 'good',
-    }
-  })
+  const effectiveSettings = buildEffectiveSettings(activeConnections, settings)
   console.log(`SENDER_PHASE=settings_loaded settings=${settings.length} effective=${effectiveSettings.length} connections=${activeConnections.length}`)
 
   const ownedTitlesByUser = new Map()
@@ -669,24 +652,19 @@ export async function runTelegramAlerts(options = {}) {
           const claimToken = generateActionToken()
           const dismissToken = generateActionToken()
           const expiresAt = computeActionTokenExpiry({ window, now })
-          const baseRow = {
-            user_id: setting.user_id,
-            game_key: window.game_key,
-            window_start: windowStart,
-            title: window.title,
-            platform: window.platform || '',
-            image: window.image || null,
-            source: window.source || window.store || null,
-            expires_at: expiresAt,
-          }
+          const actionRows = buildActionTokenRows({
+            userId: setting.user_id,
+            window,
+            windowStart,
+            expiresAt,
+            claimToken,
+            dismissToken,
+          })
           try {
             await supabase(
               'POST',
               'telegram_alert_actions',
-              [
-                { ...baseRow, token: claimToken, action: 'claim' },
-                { ...baseRow, token: dismissToken, action: 'dismiss' },
-              ],
+              actionRows,
               'return=minimal'
             )
             actionTokens = { claimToken, dismissToken }
@@ -772,18 +750,15 @@ export async function runTelegramAlerts(options = {}) {
       .map((s) => s.user_id)
   )
 
-  const uniqueTitlesByNorm = new Map()
-  for (const game of wishlistRows) {
-    if (!activeUserIds.has(game.user_id)) continue
-    const userOwned = ownedTitlesByUser.get(game.user_id) || new Set()
-    const setting = effectiveSettings.find((item) => item.user_id === game.user_id)
-    if (!shouldSendWishlistDealForUser({ setting, game, ownedTitles: userOwned })) continue
-    if (isConsoleGame(game.platform)) continue
-    const norm = normalizeTitle(game.normalized_title || game.title)
-    if (!uniqueTitlesByNorm.has(norm)) {
-      uniqueTitlesByNorm.set(norm, game.title)
-    }
-  }
+  const uniqueTitlesByNorm = collectUniqueWishlistTitles({
+    wishlistRows,
+    activeUserIds,
+    effectiveSettings,
+    ownedTitlesByUser,
+    normalizeTitle,
+    shouldSendWishlistDealForUser,
+    isConsoleGame,
+  })
 
   const { dealByNormTitle, resolvedRows, summary } = await evaluateItadForTitles(
     [...uniqueTitlesByNorm.values()],
@@ -836,13 +811,7 @@ export async function runTelegramAlerts(options = {}) {
       const deal = dealByNormTitle.get(normTitle)
       const expiredDeal = isExpiredDeal(deal, now)
       if (deal && !expiredDeal && (deal.price === 0 || Number(deal.cut) >= 15)) {
-        const adaptedDeal = {
-          isFree: deal.price === 0 || Number(deal.cut) >= 100,
-          salePrice: deal.price,
-          price: deal.price,
-          savings: deal.cut,
-          lowestPrice: deal.historyLow,
-        }
+        const adaptedDeal = adaptDealForWishlistAlert(deal)
 
         const decision = shouldSendWishlistAlert({
           gameRecord: game,
