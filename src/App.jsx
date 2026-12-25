@@ -105,6 +105,7 @@ function resolveInitialRouteTab() {
 
 export default function App() {
   const [tab, setTab] = useState(() => resolveInitialRouteTab())
+  const [enteredShell, setEnteredShell] = useState(() => resolveInitialRouteTab() !== 'discover')
   const [ownedGames, setOwnedGames] = useLocalStorage('wishradar_library', [])
   const [wishlist, setWishlist] = useLocalStorage('wishradar_wishlist', [])
   const ownedGamesRef = useRef(ownedGames)
@@ -238,7 +239,8 @@ export default function App() {
   }, [])
 
   // Static snapshot sources for offer resolution (skip on Landing/Auth pages)
-  const isAuthOrLanding = (tab === 'signin' || tab === 'signup' || tab === 'forgot') || (!session && tab === 'discover')
+  const isLandingView = !session && tab === 'discover' && !enteredShell
+  const isAuthOrLanding = (tab === 'signin' || tab === 'signup' || tab === 'forgot') || isLandingView
   const { deals } = useDeals({ enabled: !isAuthOrLanding })
   const [staticFreeGames, setStaticFreeGames] = useState({ currentFreeGames: [], alwaysFreeGames: [] })
 
@@ -646,6 +648,7 @@ export default function App() {
 
   function navigateTab(nextTab, search = '') {
     setAccountMenuOpen(false)
+    setEnteredShell(true)
     if (nextTab === 'free') setFreeTab('claim')
     if (nextTab === 'discover') setSubmittedSearch('')
     const isTabChange = nextTab !== tab
@@ -1053,14 +1056,14 @@ export default function App() {
                 onNavigate={navigateTab}
               />
             )}
-            {tab === 'discover' && !session && (
+            {isLandingView && (
               <LandingPage
                 onSignIn={() => navigateTab('signin')}
                 onSignUp={() => navigateTab('signup')}
                 onExplore={() => navigateTab('free')}
               />
             )}
-            {((tab === 'discover' && session) || tab === 'search') && (
+            {((tab === 'discover' && !isLandingView) || tab === 'search') && (
               <Discover
                 library={ownedGames}
                 wishlist={wishlist}
@@ -1155,7 +1158,7 @@ export default function App() {
         <Footer onNavigate={navigateTab} onNavigateFreeTab={navigateFreeTab} />
       )}
 
-      {tab !== 'not-found' && !(tab === 'account' && !session) && tab !== 'signin' && tab !== 'signup' && tab !== 'forgot' && (!(!session && tab === 'discover')) && <nav className="bottom-nav" aria-label="Main navigation">
+      {tab !== 'not-found' && !(tab === 'account' && !session) && tab !== 'signin' && tab !== 'signup' && tab !== 'forgot' && !isLandingView && <nav className="bottom-nav" aria-label="Main navigation">
         {TABS.map((t) => {
           const NavIcon = TAB_ICON_COMPONENTS[t.id] || CompassIcon
           const isActive = activeNavTab === t.id
