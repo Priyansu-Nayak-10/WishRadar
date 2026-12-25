@@ -105,12 +105,20 @@ export function createRawgHandler({
       const params = parseGameParams(body.params)
       if (!params) return sendJson(res, 400, 'no-store', { error: 'Invalid game lookup parameters.' })
       endpoint = `${RAWG_API_BASE}/games?${params.toString()}`
-    } else if (
-      body?.resource === 'game-stores' &&
-      typeof (body.gameId || body.params?.gameId) === 'string' &&
-      /^\d{1,12}$/.test(body.gameId || body.params.gameId)
-    ) {
-      endpoint = `${RAWG_API_BASE}/games/${body.gameId || body.params.gameId}/stores`
+    } else if (body?.resource === 'game-stores') {
+      const rawGameId = body.gameId ?? body.params?.gameId
+      const gameIdStr =
+        typeof rawGameId === 'number'
+          ? Number.isSafeInteger(rawGameId) && rawGameId > 0
+            ? String(rawGameId)
+            : ''
+          : typeof rawGameId === 'string'
+            ? rawGameId.trim()
+            : ''
+      if (!/^[1-9]\d{0,11}$/.test(gameIdStr)) {
+        return sendJson(res, 400, 'no-store', { error: 'Invalid game lookup request.' })
+      }
+      endpoint = `${RAWG_API_BASE}/games/${gameIdStr}/stores`
     } else {
       return sendJson(res, 400, 'no-store', { error: 'Invalid game lookup request.' })
     }
