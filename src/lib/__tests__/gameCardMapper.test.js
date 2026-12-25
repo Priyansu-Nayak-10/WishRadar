@@ -28,7 +28,19 @@ describe('gameCardMapper', () => {
     assert.equal(saleCard.priceInfo.state, 'sale')
     assert.equal(saleCard.priceInfo.cut, 50)
     assert.equal(saleCard.priceInfo.store, 'Microsoft Store')
+    assert.equal(saleCard.priceInfo.isApproximate, false)
     assert.deepEqual(saleCard.badge, { label: 'Enhanced', tone: 'edition' })
+
+    const approxCard = mapSearchResultToCardProps(
+      {
+        itadId: '1b',
+        title: 'Red Dead Redemption 2',
+        bestPrice: { price: 1087.28, regular: 4999, cut: 78, store: 'GreenManGaming', storeId: 36, isApproximate: true },
+      },
+      NOW_MS
+    )
+    assert.equal(approxCard.priceInfo.isApproximate, true)
+    assert.equal(approxCard.priceInfo.storeId, 36)
 
     // 2. Full price, no discount
     const fullCard = mapSearchResultToCardProps(

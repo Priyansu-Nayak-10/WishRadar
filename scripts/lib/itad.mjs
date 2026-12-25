@@ -416,10 +416,13 @@ export function shouldAlert({ price, regular: _regular, cut, historyLow, sensiti
 
 export function extractSteamAppId(rawShopId) {
   if (!rawShopId) return null
-  const value = Array.isArray(rawShopId) ? rawShopId[0] : rawShopId
-  if (typeof value !== 'string') return null
-  const match = value.match(/app\/(\d+)/i)
-  return match ? match[1] : null
+  const values = Array.isArray(rawShopId) ? rawShopId : [rawShopId]
+  for (const value of values) {
+    if (typeof value !== 'string') continue
+    const match = value.match(/app\/(\d+)/i)
+    if (match) return match[1]
+  }
+  return null
 }
 
 /**
