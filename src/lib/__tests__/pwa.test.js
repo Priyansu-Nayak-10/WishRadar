@@ -2,12 +2,7 @@ import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import {
-  isCacheableResponse,
-  isCacheableShellAsset,
-  MAX_ASSET_CACHE_ENTRIES,
-  shouldBypassServiceWorker,
-} from '../pwaCacheRules.js'
+import vm from 'node:vm'
 import {
   dismissInstallBanner,
   isChunkLoadError,
@@ -29,8 +24,99 @@ function createMemoryStorage() {
   }
 }
 
+function loadRealServiceWorker({ origin = ORIGIN, fetchImpl } = {}) {
+  const swSource = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8')
+  const listeners = new Map()
+  const store = new Map()
+
+  function getOrCreateCache(name) {
+    if (!store.has(name)) store.set(name, new Map())
+    const entries = store.get(name)
+    const toKey = (req) => new URL(typeof req === 'string' ? req : req.url, origin).href
+    return {
+      async match(req) {
+        return entries.get(toKey(req))
+      },
+      async put(req, res) {
+        entries.set(toKey(req), res)
+      },
+      async delete(req) {
+        return entries.delete(toKey(req))
+      },
+      async keys() {
+        return [...entries.keys()].map((url) => ({ url }))
+      },
+      async addAll(urls) {
+        for (const u of urls) {
+          const full = toKey(u)
+          entries.set(full, { status: 200, type: 'basic', url: full, clone() { return this } })
+        }
+      },
+    }
+  }
+
+  const cachesMock = {
+    async open(name) {
+      return getOrCreateCache(name)
+    },
+    async keys() {
+      return [...store.keys()]
+    },
+    async delete(name) {
+      return store.delete(name)
+    },
+  }
+
+  const selfMock = {
+    location: { origin },
+    clients: { async claim() {} },
+    skipWaiting() {},
+    addEventListener(type, fn) {
+      listeners.set(type, fn)
+    },
+  }
+
+  const context = vm.createContext({
+    self: selfMock,
+    caches: cachesMock,
+    fetch: fetchImpl || (async () => ({ status: 200, type: 'basic', clone() { return this } })),
+    URL,
+    Response: class MockResponse {
+      constructor(body, init = {}) {
+        this.body = body
+        this.status = init.status ?? 200
+        this.headers = init.headers || {}
+      }
+    },
+  })
+  vm.runInContext(swSource, context)
+
+  return {
+    store,
+    async dispatchInstall() {
+      let waitPromise
+      listeners.get('install')?.({ waitUntil: (p) => { waitPromise = p } })
+      await waitPromise
+    },
+    async dispatchFetch(url, { method = 'GET', mode = 'cors' } = {}) {
+      let handledPromise = null
+      const event = {
+        request: { url, method, mode },
+        respondWith(p) {
+          handledPromise = p
+        },
+      }
+      listeners.get('fetch')?.(event)
+      if (!handledPromise) return { handled: false, response: null }
+      const response = await handledPromise
+      return { handled: true, response }
+    },
+  }
+}
+
 describe('PWA caching rules, auth bypass, and CSP compliance', () => {
-  it('bypasses /api/*, /data/*.json, Supabase, /account, auth callbacks, and non-GET requests', () => {
+  it('real sw.js bypasses /api/*, /data/*.json, Supabase, /account, auth callbacks, and non-GET requests', async () => {
+    const sw = loadRealServiceWorker()
     const mustBypass = [
       `${ORIGIN}/api/itad-prices`,
       `${ORIGIN}/api/itad-history?id=123`,
@@ -50,41 +136,59 @@ describe('PWA caching rules, auth bypass, and CSP compliance', () => {
     ]
 
     for (const url of mustBypass) {
-      assert.equal(
-        shouldBypassServiceWorker(url, { method: 'GET', origin: ORIGIN }),
-        true,
-        `Expected bypass for ${url}`
-      )
+      const res = await sw.dispatchFetch(url, { method: 'GET' })
+      assert.equal(res.handled, false, `Expected sw.js to bypass ${url}`)
     }
 
-    assert.equal(
-      shouldBypassServiceWorker(`${ORIGIN}/deals`, { method: 'POST', origin: ORIGIN }),
-      true
-    )
-    assert.equal(
-      shouldBypassServiceWorker(`${ORIGIN}/deals`, { method: 'GET', origin: ORIGIN }),
-      false
-    )
+    const postRes = await sw.dispatchFetch(`${ORIGIN}/deals`, { method: 'POST', mode: 'navigate' })
+    assert.equal(postRes.handled, false)
+
+    const navRes = await sw.dispatchFetch(`${ORIGIN}/deals`, { method: 'GET', mode: 'navigate' })
+    assert.equal(navRes.handled, true)
   })
 
-  it('caches only hashed shell assets and offline assets with 200 basic responses', () => {
-    assert.equal(MAX_ASSET_CACHE_ENTRIES, 60)
-    assert.equal(isCacheableShellAsset(`${ORIGIN}/assets/index-abc123.js`, { origin: ORIGIN }), true)
-    assert.equal(isCacheableShellAsset(`${ORIGIN}/assets/index-abc123.css`, { origin: ORIGIN }), true)
-    assert.equal(isCacheableShellAsset(`${ORIGIN}/offline.html`, { origin: ORIGIN }), true)
-    assert.equal(isCacheableShellAsset(`${ORIGIN}/offline.css`, { origin: ORIGIN }), true)
-    assert.equal(isCacheableShellAsset(`${ORIGIN}/icon-192.png`, { origin: ORIGIN }), true)
+  it('real sw.js caches only 200 basic shell assets, trims to 60 entries, and serves offline.html when offline', async () => {
+    let offlineMode = false
+    let nextResponse = { status: 200, type: 'basic', clone() { return this } }
+    const sw = loadRealServiceWorker({
+      fetchImpl: async () => {
+        if (offlineMode) throw new Error('Network offline')
+        return nextResponse
+      },
+    })
+    await sw.dispatchInstall()
 
-    assert.equal(isCacheableShellAsset(`${ORIGIN}/data/itad-deals.json`, { origin: ORIGIN }), false)
-    assert.equal(isCacheableShellAsset(`${ORIGIN}/index.html`, { origin: ORIGIN }), false)
-    assert.equal(isCacheableShellAsset('https://fonts.googleapis.com/css2', { origin: ORIGIN }), false)
+    // Offline navigation falls back to cached /offline.html
+    offlineMode = true
+    const offlineNav = await sw.dispatchFetch(`${ORIGIN}/deals`, { mode: 'navigate' })
+    assert.equal(offlineNav.handled, true)
+    assert.equal(offlineNav.response.url, `${ORIGIN}/offline.html`)
+    offlineMode = false
 
-    assert.equal(isCacheableResponse({ status: 200, type: 'basic' }), true)
-    assert.equal(isCacheableResponse({ status: 200, type: 'opaque' }), false)
-    assert.equal(isCacheableResponse({ status: 200, type: 'cors' }), false)
-    assert.equal(isCacheableResponse({ status: 206, type: 'basic' }), false)
-    assert.equal(isCacheableResponse({ status: 404, type: 'basic' }), false)
-    assert.equal(isCacheableResponse({ status: 500, type: 'basic' }), false)
+    // Non-basic or non-200 responses must NOT be cached
+    for (const bad of [
+      { status: 200, type: 'opaque', clone() { return this } },
+      { status: 200, type: 'cors', clone() { return this } },
+      { status: 206, type: 'basic', clone() { return this } },
+      { status: 404, type: 'basic', clone() { return this } },
+      { status: 500, type: 'basic', clone() { return this } },
+    ]) {
+      nextResponse = bad
+      const url = `${ORIGIN}/assets/bad-${bad.status}-${bad.type}.js`
+      await sw.dispatchFetch(url)
+      assert.equal(sw.store.get('wishradar-shell-v1').has(url), false)
+    }
+
+    // 200 basic shell assets ARE cached and capped at 60 entries
+    nextResponse = { status: 200, type: 'basic', clone() { return this } }
+    for (let i = 0; i < 65; i++) {
+      await sw.dispatchFetch(`${ORIGIN}/assets/chunk-${i}.js`)
+    }
+    assert.equal(sw.store.get('wishradar-shell-v1').size, 60)
+
+    // Non-shell same-origin paths like /index.html or /data/itad-deals.json are not cached as shell assets
+    assert.equal((await sw.dispatchFetch(`${ORIGIN}/index.html`)).handled, false)
+    assert.equal((await sw.dispatchFetch(`${ORIGIN}/data/itad-deals.json`)).handled, false)
   })
 
   it('verifies sw.js, offline.html, index.html, and vercel.json satisfy CSP and cache limits', () => {
