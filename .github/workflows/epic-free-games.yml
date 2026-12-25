@@ -1,8 +1,6 @@
 name: Update WishRadar data snapshots
 
 on:
-  schedule:
-    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:

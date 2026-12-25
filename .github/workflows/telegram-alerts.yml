@@ -1,11 +1,6 @@
 name: Send WishRadar Telegram alerts
 
 on:
-  workflow_run:
-    workflows:
-      - Update WishRadar data snapshots
-    types:
-      - completed
   workflow_dispatch:
 
 permissions:
@@ -17,7 +12,6 @@ concurrency:
 
 jobs:
   send-alerts:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
 

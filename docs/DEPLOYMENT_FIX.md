@@ -19,38 +19,35 @@ To reduce Vercel deployments without delaying Telegram alerts, we are decoupling
 
 ---
 
-## Pending Steps
+## Phase 2 (Applied)
 
-### 1. Supabase Cron Setup & Verification (Manual)
-Set up Supabase Cron to trigger `workflow_dispatch` for:
-- **Telegram alerts** (`telegram-alerts.yml`): every 15 minutes
-- **Data snapshots** (`epic-free-games.yml`): hourly
-- **Telegram digests** (`digests.yml`): hourly
-
-Confirm that `workflow_dispatch` runs appear and succeed in GitHub Actions for all three workflows.
-
-### 2. Phase 2 (After Confirmation)
-Once Supabase Cron timers are confirmed:
-- Remove `workflow_run` from `.github/workflows/telegram-alerts.yml` (keep `workflow_dispatch`).
-- Remove `schedule` from `.github/workflows/epic-free-games.yml` and `.github/workflows/digests.yml` (keep `workflow_dispatch`).
-- Leave `.github/workflows/news-snapshot.yml` untouched.
+### What Changed
+- **`.github/workflows/telegram-alerts.yml`**: Removed the `workflow_run` trigger and the job's `if:` condition checking `workflow_run`; kept `workflow_dispatch` and the Phase 1 in-job snapshot fetches.
+- **`.github/workflows/epic-free-games.yml`**: Removed the `schedule` (`*/30 * * * *`) trigger; kept `workflow_dispatch`.
+- **`.github/workflows/digests.yml`**: Removed the `schedule` (`0 * * * *`) trigger; kept `workflow_dispatch`.
+- **`.github/workflows/news-snapshot.yml`**: Left untouched (`0 */6 * * *` + `workflow_dispatch`).
 
 ---
 
 ## Rollback Steps
 
-### Rollback Phase 1 (before merging to `main`)
-1. Switch back to `main` or delete the feature branch:
-   ```bash
-   git checkout main
-   git branch -D chore/reduce-vercel-deployments
-   ```
-2. If Phase 1 was already merged to `main`, revert the commit:
+### Rollback Phase 1 (if needed)
+1. If Phase 1 was merged to `main`, revert the commit:
    ```bash
    git revert <phase-1-commit-sha>
    git push origin main
    ```
 
-### Rollback Phase 2 (if already applied)
-1. Disable or pause the Supabase Cron jobs triggering `workflow_dispatch`.
-2. Restore the `workflow_run` trigger in `.github/workflows/telegram-alerts.yml` and the `schedule` triggers in `.github/workflows/epic-free-games.yml` and `.github/workflows/digests.yml` (via `git revert <phase-2-commit-sha>`).
+### Rollback Phase 2
+1. Before merging `fix/phase2-triggers` to `main`:
+   ```bash
+   git checkout main
+   git branch -D fix/phase2-triggers
+   ```
+2. After merging `fix/phase2-triggers` to `main`:
+   - Disable or pause the Supabase Cron jobs triggering `workflow_dispatch` (`wr-alerts`, `wr-data`, `wr-digests`) if reverting to GitHub-native schedules.
+   - Revert the Phase 2 merge/commit to restore `workflow_run` in `.github/workflows/telegram-alerts.yml` and `schedule` in `.github/workflows/epic-free-games.yml` and `.github/workflows/digests.yml`:
+     ```bash
+     git revert <phase-2-commit-sha>
+     git push origin main
+     ```

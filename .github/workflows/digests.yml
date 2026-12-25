@@ -1,8 +1,6 @@
 name: Send WishRadar Telegram digests
 
 on:
-  schedule:
-    - cron: '0 * * * *'
   workflow_dispatch:
 
 permissions:
