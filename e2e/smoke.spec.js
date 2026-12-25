@@ -50,13 +50,13 @@ test('CustomSelect dropdown opens and navigates with keyboard on /deals', async 
   await page.setViewportSize({ width: 1366, height: 900 })
   await page.goto('/deals', { waitUntil: 'domcontentloaded' })
 
-  const trigger = page.locator('.deals-sort-dropdown .wr-dropdown__trigger')
+  const trigger = page.locator('.dl-sort .wr-dropdown__trigger')
   await expect(trigger).toBeVisible()
   await trigger.focus()
   await page.keyboard.press('ArrowDown')
 
   await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-  const listbox = page.locator('.deals-sort-dropdown [role="listbox"]')
+  const listbox = page.locator('.dl-sort [role="listbox"]')
   await expect(listbox).toBeVisible()
 
   await page.keyboard.press('ArrowDown')
