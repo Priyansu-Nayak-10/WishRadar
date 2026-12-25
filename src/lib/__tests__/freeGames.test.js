@@ -8,6 +8,7 @@ import {
   isMetaQuestItem,
   filterOutMetaQuest,
   normalizeStore,
+  normalizeItadFreeItem,
   parseEndDate,
   isActive,
   formatTimeLeft,
@@ -707,6 +708,124 @@ describe('freeGames helpers', () => {
         filtered.map((x) => x.title),
         ['Portal', 'Dragon Quest']
       )
+    })
+  })
+
+  describe('Free Now deduplication: Bunnyhop, Sea of Stars, and ITAD INR priority', () => {
+    const bunnyGpLive = {
+      id: 3886,
+      title: 'Bunnyhop (Epic Games) Giveaway',
+      store: 'Epic',
+      platforms: 'PC, Epic Games Store',
+      worth: '$4.99',
+      end_date: '2026-12-31 23:59:00',
+      open_giveaway_url: 'https://www.gamerpower.com/open/bunnyhop-epic-games-giveaway',
+    }
+    const bunnyItadRaw = {
+      itadId: '019fa481-e3d9-71c2-bffe-dfa9b1221e96',
+      title: 'Bunnyhop',
+      shop: { id: 16, name: 'Epic Game Store' },
+      price: 0,
+      regular: 179,
+      currency: 'INR',
+      expiry: '2026-12-31T22:00:00.000Z',
+      url: 'https://itad.link/019fa481',
+      steamAppId: '5001890',
+    }
+
+    it('keeps Bunnyhop as one Epic card with ₹179 and non-Steam URL regardless of order', () => {
+      const itadNorm = normalizeItadFreeItem(bunnyItadRaw)
+      assert.equal(normalizeStore(itadNorm), 'Epic')
+      assert.ok(!itadNorm.open_giveaway_url.includes('steampowered.com'))
+      assert.equal(itadNorm.steamAppId, '5001890')
+
+      for (const order of [
+        [bunnyGpLive, itadNorm],
+        [itadNorm, bunnyGpLive],
+      ]) {
+        const result = dedupe(order)
+        assert.equal(result.length, 1)
+        assert.equal(normalizeStore(result[0]), 'Epic')
+        assert.equal(result[0].worth?.currency, 'INR')
+        assert.equal(result[0].worth?.amount, 179)
+        assert.equal(formatWorthInr(result[0].worth, 93), '₹179')
+        assert.ok(!result[0].open_giveaway_url.includes('steampowered.com'))
+        assert.equal(result[0].steamAppId, '5001890')
+      }
+    })
+
+    it('merges "X" and "X: <name> Edition" only when store matches and end times are within 3 hours', () => {
+      const epicSunset = {
+        id: 'b515df1279a240a493e3841f3e6a0dc3',
+        namespace: 'd5241c76f178492ea1540fce45616757',
+        title: 'Sea of Stars: Sunset Edition',
+        slug: 'sea-of-stars-sunset-edition-c9cf97',
+        startDate: '2026-12-24T16:00:00.000Z',
+        endDate: '2026-12-25T16:00:00.000Z',
+        worth: null,
+      }
+      const itadBase = normalizeItadFreeItem({
+        itadId: '018d937f-3fe7-7289-9ef9-8e54432b8fab',
+        title: 'Sea of Stars',
+        shop: { id: 16, name: 'Epic Game Store' },
+        price: 0,
+        regular: 1249,
+        currency: 'INR',
+        expiry: '2026-12-25T16:00:00.000Z',
+        url: 'https://itad.link/01a2a904',
+      })
+
+      for (const order of [
+        [epicSunset, itadBase],
+        [itadBase, epicSunset],
+      ]) {
+        const result = dedupe(order)
+        assert.equal(result.length, 1)
+        assert.equal(result[0].title, 'Sea of Stars: Sunset Edition')
+        assert.equal(
+          result[0].open_giveaway_url,
+          'https://store.epicgames.com/p/sea-of-stars-sunset-edition-c9cf97'
+        )
+        assert.equal(result[0].worth?.currency, 'INR')
+        assert.equal(result[0].worth?.amount, 1249)
+      }
+
+      // Different store -> must NOT merge
+      const steamBase = normalizeItadFreeItem({
+        ...itadBase,
+        shop: { id: 61, name: 'Steam' },
+        steamAppId: '1244090',
+      })
+      assert.equal(dedupe([epicSunset, steamBase]).length, 2)
+
+      // End times > 3 hours apart -> must NOT merge
+      const farItadBase = normalizeItadFreeItem({
+        ...itadBase,
+        expiry: '2026-12-25T20:00:00.000Z',
+      })
+      assert.equal(dedupe([epicSunset, farItadBase]).length, 2)
+    })
+
+    it('keeps a Steam offer titled with "Epic" as Steam and preserves its Steam link', () => {
+      const steamEpicTitleRaw = {
+        itadId: '019fa481-0000-0000-0000-000000000001',
+        title: 'Epic Battle Fantasy 5',
+        shop: { id: 61, name: 'Steam' },
+        price: 0,
+        regular: 529,
+        currency: 'INR',
+        expiry: '2026-12-31T22:00:00.000Z',
+        url: 'https://itad.link/steam-epic-title',
+        steamAppId: '432350',
+      }
+      const norm = normalizeItadFreeItem(steamEpicTitleRaw)
+      assert.equal(normalizeStore(norm), 'Steam')
+      assert.equal(norm.open_giveaway_url, 'https://store.steampowered.com/app/432350')
+
+      const result = dedupe([norm])
+      assert.equal(result.length, 1)
+      assert.equal(normalizeStore(result[0]), 'Steam')
+      assert.equal(result[0].open_giveaway_url, 'https://store.steampowered.com/app/432350')
     })
   })
 })

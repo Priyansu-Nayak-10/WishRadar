@@ -63,15 +63,36 @@ export function isMobile(item) {
   return /(android|ios|mobile|iphone|ipad)/i.test(`${platforms} ${title}`)
 }
 
+function matchStoreFromText(text) {
+  if (!text) return null
+  if (text.includes('epic')) return 'Epic'
+  if (text.includes('steam')) return 'Steam'
+  if (text.includes('ea store') || text.includes('origin')) return 'EA Store'
+  if (text.includes('gog')) return 'GOG'
+  if (text.includes('itch')) return 'itch.io'
+  if (text.includes('indiegala')) return 'IndieGala'
+  if (text.includes('stove')) return 'STOVE'
+  if (/\b(rift|oculus|meta|quest)\b/.test(text)) return 'Meta Quest'
+  if (text.includes('amazon') || text.includes('prime')) return 'Prime/Amazon'
+  if (text.includes('ubisoft') || text.includes('uplay')) return 'Ubisoft'
+  return null
+}
+
 export function normalizeStore(item) {
   if (!item || typeof item !== 'object') return 'Other'
   if (item.namespace || item.source === 'Epic Games Store' || item._isEpicOfficial) return 'Epic'
-  if (item.source === 'Steam' || item.steamAppId) return 'Steam'
-  const haystack = [
+  if (item.source === 'Steam') return 'Steam'
+
+  const shopHaystack = [item.shop?.name, item.store]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+  const shopMatch = matchStoreFromText(shopHaystack)
+  if (shopMatch) return shopMatch
+
+  const fallbackHaystack = [
     item.platforms,
     item.platform,
-    item.store,
-    item.shop?.name,
     item.title,
     item.open_giveaway_url,
     item.gamerpower_url,
@@ -80,17 +101,10 @@ export function normalizeStore(item) {
     .filter(Boolean)
     .join(' ')
     .toLowerCase()
+  const fallbackMatch = matchStoreFromText(fallbackHaystack)
+  if (fallbackMatch) return fallbackMatch
 
-  if (haystack.includes('epic')) return 'Epic'
-  if (haystack.includes('steam')) return 'Steam'
-  if (haystack.includes('ea store') || haystack.includes('origin')) return 'EA Store'
-  if (haystack.includes('gog')) return 'GOG'
-  if (haystack.includes('itch')) return 'itch.io'
-  if (haystack.includes('indiegala')) return 'IndieGala'
-  if (haystack.includes('stove')) return 'STOVE'
-  if (/\b(rift|oculus|meta|quest)\b/.test(haystack)) return 'Meta Quest'
-  if (haystack.includes('amazon') || haystack.includes('prime')) return 'Prime/Amazon'
-  if (haystack.includes('ubisoft') || haystack.includes('uplay')) return 'Ubisoft'
+  if (item.steamAppId) return 'Steam'
 
   return 'Other'
 }
@@ -383,7 +397,8 @@ export function formatWorthInr(worth, usdToInrRate = null) {
 export function normalizeItadFreeItem(item) {
   if (!item || typeof item !== 'object') return null
   const shopName = item.shop?.name || ''
-  const steamUrl = item.steamAppId ? `https://store.steampowered.com/app/${item.steamAppId}` : ''
+  const isSteamShop = shopName.toLowerCase().includes('steam')
+  const steamUrl = isSteamShop && item.steamAppId ? `https://store.steampowered.com/app/${item.steamAppId}` : ''
   const steamImage = item.steamAppId
     ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${item.steamAppId}/header.jpg`
     : ''
@@ -408,7 +423,7 @@ export function normalizeItadFreeItem(item) {
     steamAppId: item.steamAppId || null,
     worthInr: regular > 0 ? regular : 0,
     worth,
-    open_giveaway_url: steamUrl || item.url || '',
+    open_giveaway_url: isSteamShop ? (steamUrl || item.url || '') : (item.url || ''),
     url: item.url || '',
     type: item.type || 'Game',
     _isItad: true,
@@ -420,7 +435,7 @@ function getOfficialClaimUrl(item) {
   if (item.slug && !/^[0-9a-f-]{30,}$/i.test(item.slug) && (item.namespace || (item.image && item.image.includes('epicgames.com')))) {
     return `https://store.epicgames.com/p/${item.slug}`
   }
-  if (item.steamAppId) {
+  if (item.steamAppId && normalizeStore(item) === 'Steam') {
     return `https://store.steampowered.com/app/${item.steamAppId}`
   }
   return ''
@@ -457,10 +472,30 @@ function pickNicerTitle(titleA, titleB) {
   return titleA
 }
 
+const EDITION_MERGE_WINDOW_MS = 3 * 60 * 60 * 1000
+
+function stripEditionSubtitle(title) {
+  if (!title || typeof title !== 'string') return ''
+  return title.replace(/:\s+[^:]+?\bedition$/i, '').trim()
+}
+
+function getItadInrWorth(item) {
+  if (!item || typeof item !== 'object' || !item._isItad) return null
+  const amount = Number(item.worthInr || item.regular || (item.worth?.currency === 'INR' ? item.worth.amount : 0) || 0)
+  if (!Number.isFinite(amount) || amount <= 0) return null
+  return {
+    amount,
+    worth: item.worth?.currency === 'INR'
+      ? item.worth
+      : { amount, currency: 'INR', source: item.store || item.shop?.name || 'ITAD' },
+  }
+}
+
 export function dedupe(items = [], { log = false } = {}) {
   if (!Array.isArray(items)) return []
 
   const map = new Map()
+  const metaByKey = new Map()
 
   for (const item of items) {
     if (!item || typeof item !== 'object') continue
@@ -468,8 +503,10 @@ export function dedupe(items = [], { log = false } = {}) {
     if (!title) continue
 
     const mergeKey = dedupeKey(title)
+    const baseTitle = stripEditionSubtitle(title)
+    const baseKey = baseTitle && baseTitle !== title ? dedupeKey(baseTitle) : mergeKey
     const store = normalizeStore(item)
-    const compositeKey = `${mergeKey}::${store}`
+    let targetKey = `${mergeKey}::${store}`
 
     const officialUrl = getOfficialClaimUrl(item)
     const worthInr = Number(
@@ -495,12 +532,42 @@ export function dedupe(items = [], { log = false } = {}) {
       open_giveaway_url: officialUrl || item.open_giveaway_url || item.url || item.gamerpower_url || '',
     }
 
-    if (!map.has(compositeKey)) {
-      map.set(compositeKey, normalizedItem)
-      continue
+    const itemItadInr = getItadInrWorth(normalizedItem)
+    const itemEndMs = parseEndDate(normalizedItem.end_date || normalizedItem.endDate || normalizedItem.expiry)
+
+    if (!map.has(targetKey)) {
+      let matchedKey = null
+      if (itemEndMs != null) {
+        for (const [key, entry] of map.entries()) {
+          const meta = metaByKey.get(key)
+          if (!meta || meta.store !== store) continue
+          const isEditionMatch =
+            (meta.baseKey && meta.baseKey === mergeKey) ||
+            (baseKey && meta.mergeKey === baseKey)
+          if (!isEditionMatch) continue
+          const entryEndMs = parseEndDate(entry.end_date || entry.endDate || entry.expiry)
+          if (entryEndMs != null && Math.abs(entryEndMs - itemEndMs) <= EDITION_MERGE_WINDOW_MS) {
+            matchedKey = key
+            break
+          }
+        }
+      }
+
+      if (!matchedKey) {
+        map.set(targetKey, normalizedItem)
+        metaByKey.set(targetKey, {
+          store,
+          mergeKey,
+          baseKey,
+          itadInr: itemItadInr,
+        })
+        continue
+      }
+      targetKey = matchedKey
     }
 
-    const existing = map.get(compositeKey)
+    const existing = map.get(targetKey)
+    const existingMeta = metaByKey.get(targetKey)
     const isItemOfficial = isOfficialStoreSource(normalizedItem)
     const isExistingOfficial = isOfficialStoreSource(existing)
 
@@ -565,19 +632,24 @@ export function dedupe(items = [], { log = false } = {}) {
     // Pick best claim URL
     const bestUrl = pickBestClaimUrl(chosen, dropped)
 
-    // Best worth in INR
+    // Best worth in INR: a real INR store price from ITAD always beats a converted USD value
+    const bestItadInr = existingMeta?.itadInr || itemItadInr
     const chosenWorthInr = Number(chosen.worthInr || (chosen.worth?.currency === 'INR' ? chosen.worth.amount : 0) || 0)
     const droppedWorthInr = Number(dropped.worthInr || (dropped.worth?.currency === 'INR' ? dropped.worth.amount : 0) || 0)
-    const bestWorthInr = chosenWorthInr > 0 ? chosenWorthInr : droppedWorthInr
-    const bestWorth = chosen.worth?.currency === 'INR'
-      ? chosen.worth
-      : (dropped.worth?.currency === 'INR'
-        ? dropped.worth
-        : (bestWorthInr > 0
-          ? { amount: bestWorthInr, currency: 'INR', source: chosen.store || dropped.store || 'ITAD' }
-          : (parseWorthUsd(chosen.worth) > 0 ? chosen.worth : (parseWorthUsd(dropped.worth) > 0 ? dropped.worth : null))))
+    const bestWorthInr = bestItadInr
+      ? bestItadInr.amount
+      : (chosenWorthInr > 0 ? chosenWorthInr : droppedWorthInr)
+    const bestWorth = bestItadInr
+      ? bestItadInr.worth
+      : (chosen.worth?.currency === 'INR'
+        ? chosen.worth
+        : (dropped.worth?.currency === 'INR'
+          ? dropped.worth
+          : (bestWorthInr > 0
+            ? { amount: bestWorthInr, currency: 'INR', source: chosen.store || dropped.store || 'ITAD' }
+            : (parseWorthUsd(chosen.worth) > 0 ? chosen.worth : (parseWorthUsd(dropped.worth) > 0 ? dropped.worth : null)))))
 
-    map.set(compositeKey, {
+    map.set(targetKey, {
       ...dropped,
       ...chosen,
       title: pickNicerTitle(chosen.title, dropped.title),
@@ -594,6 +666,12 @@ export function dedupe(items = [], { log = false } = {}) {
       platform: chosen.platform || dropped.platform || '',
       end_date: bestEnd,
       endDate: bestEnd,
+    })
+    metaByKey.set(targetKey, {
+      store,
+      mergeKey: existingMeta?.mergeKey || mergeKey,
+      baseKey: existingMeta?.baseKey || baseKey,
+      itadInr: bestItadInr,
     })
   }
 
