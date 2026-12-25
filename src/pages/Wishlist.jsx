@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import '../styles/wishlistPage.css'
 import { supabase } from '../lib/supabase'
 import FullBleedCard from '../components/cards/FullBleedCard'
@@ -617,6 +617,11 @@ export default function Wishlist({
     return null
   }
 
+  const gamesRef = useRef(games)
+  useEffect(() => {
+    gamesRef.current = games
+  }, [games])
+
   const pcGameSignature = useMemo(
     () =>
       (Array.isArray(games) ? games : [])
@@ -633,7 +638,7 @@ export default function Wishlist({
     let cancelled = false
     const nowMs = Date.now()
     const cache = readLocalItadCache()
-    const needed = buildNeededWishlistPriceItems(games, cache, nowMs)
+    const needed = buildNeededWishlistPriceItems(gamesRef.current, cache, nowMs)
 
     if (needed.length === 0) return undefined
 
