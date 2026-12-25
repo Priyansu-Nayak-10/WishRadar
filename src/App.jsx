@@ -49,22 +49,12 @@ const Account = lazy(() => import('./pages/Account'))
 const Library = lazy(() => import('./pages/Library'))
 import LandingPage from './pages/LandingPage'
 const AuthPage = lazy(() => import('./pages/AuthPage'))
+import RouteFallback from './components/RouteFallback'
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 const TermsOfService = lazy(() => import('./pages/TermsOfService'))
 const DataDeletion = lazy(() => import('./pages/DataDeletion'))
 
-function RouteFallback() {
-  const [showSpinner, setShowSpinner] = useState(false)
-  useEffect(() => {
-    const id = window.setTimeout(() => setShowSpinner(true), 150)
-    return () => window.clearTimeout(id)
-  }, [])
-  return (
-    <div className="lr-page-loader" role="status" aria-label="Loading page">
-      {showSpinner && <div className="lr-page-loader__spinner" />}
-    </div>
-  )
-}
+// RouteFallback extracted to src/components/RouteFallback.jsx
 
 
 const TAB_ICON_COMPONENTS = {
@@ -115,9 +105,15 @@ export default function App() {
     setAppToast(null)
   }, [])
 
+  const sessionUserId = session?.user?.id || ''
+  const [prevSessionUserId, setPrevSessionUserId] = useState(sessionUserId)
+  if (prevSessionUserId !== sessionUserId) {
+    setPrevSessionUserId(sessionUserId)
+    if (!sessionUserId) setUserProfile(null)
+  }
+
   useEffect(() => {
     if (!session || !supabase) {
-      if (!session) setUserProfile(null)
       return
     }
     let cancelled = false
@@ -574,9 +570,11 @@ export default function App() {
     }
   }, [])
 
-  useEffect(() => {
+  const [prevMenuRoute, setPrevMenuRoute] = useState(`${tab}|${freeTab}`)
+  if (prevMenuRoute !== `${tab}|${freeTab}`) {
+    setPrevMenuRoute(`${tab}|${freeTab}`)
     setAccountMenuOpen(false)
-  }, [tab, freeTab])
+  }
 
   useEffect(() => {
     if (!accountMenuOpen) return undefined

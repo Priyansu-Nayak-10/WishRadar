@@ -10,6 +10,24 @@ import {
   matchesSearchText,
   normalizeSearchText,
 } from '../src/lib/searchNormalize.js'
+import {
+  isAddonOrDlcTitle,
+  shouldExcludeSearchCandidate,
+} from '../src/lib/titleMatch.js'
+
+const ITAD_QUERY_ALIASES = {
+  gta: 'grand theft auto',
+  'gta 5': 'grand theft auto v',
+  'gta v': 'grand theft auto v',
+  'gta 6': 'grand theft auto vi',
+  'gta vi': 'grand theft auto vi',
+  rdr2: 'red dead redemption 2',
+  'rdr 2': 'red dead redemption 2',
+  bg3: "baldur's gate 3",
+  'ea fc': 'ea sports fc',
+  eafc: 'ea sports fc',
+  re4: 'resident evil 4',
+}
 import { createBoundedTtlMap, createIpRateLimiter } from '../src/lib/boundedMap.js'
 
 const CACHE_TTL_MS = 30 * 60 * 1000
@@ -101,7 +119,9 @@ export function createItadSearchHandler({
       })
     }
 
-    const cacheKey = `${normQuery || compactQuery}__${limit}`
+    const expandedQuery = ITAD_QUERY_ALIASES[normQuery] || ''
+    const searchQuery = expandedQuery || normQuery || rawQuery
+    const cacheKey = `${searchQuery}__${limit}`
     const cached = responseCache.get(cacheKey, now)
     if (cached) {
       return sendJson(res, 200, 'public, s-maxage=300, stale-while-revalidate=600', {
@@ -115,18 +135,18 @@ export function createItadSearchHandler({
     try {
       const client = createClientImpl({ apiKey: String(apiKey).trim(), maxRequests: 10, delayMs: 50 })
 
-      // 1. Search ITAD by normalized title, with compact-token fallback (e.g. "spiderman" -> "spide")
-      const primaryItems = await client.searchGames(normQuery || rawQuery, limit)
+      // 1. Search ITAD by alias-expanded / normalized title, with compact-token fallback
+      const primaryItems = await client.searchGames(searchQuery, limit)
       let validItems = Array.isArray(primaryItems)
         ? primaryItems.filter((item) => item && item.id && item.title)
         : []
 
-      const hasMatchingItem = validItems.some((item) => matchesSearchText(item.title, rawQuery))
+      const hasMatchingItem = validItems.some((item) => matchesSearchText(item.title, searchQuery))
       if (!hasMatchingItem && compactQuery.length >= 5) {
         const fallbackQuery = compactQuery.slice(0, 5)
         const fallbackRaw = await client.searchGames(fallbackQuery, MAX_LIMIT)
         const fallbackMatched = (Array.isArray(fallbackRaw) ? fallbackRaw : []).filter(
-          (item) => item && item.id && item.title && matchesSearchText(item.title, rawQuery)
+          (item) => item && item.id && item.title && matchesSearchText(item.title, searchQuery)
         )
         if (fallbackMatched.length > 0) {
           const seenIds = new Set()
@@ -138,8 +158,20 @@ export function createItadSearchHandler({
         }
       }
 
+      const queryWantsDlc = isAddonOrDlcTitle(searchQuery)
       validItems = validItems
-        .sort((a, b) => getSearchMatchRank(a.title, rawQuery) - getSearchMatchRank(b.title, rawQuery))
+        .filter((item) => !shouldExcludeSearchCandidate(item, searchQuery))
+        .sort((a, b) => {
+          const rankDiff =
+            getSearchMatchRank(a.title, searchQuery) - getSearchMatchRank(b.title, searchQuery)
+          if (rankDiff !== 0) return rankDiff
+          if (!queryWantsDlc) {
+            const aDlc = String(a.type || '').toLowerCase() === 'dlc' || isAddonOrDlcTitle(a.title)
+            const bDlc = String(b.type || '').toLowerCase() === 'dlc' || isAddonOrDlcTitle(b.title)
+            if (aDlc !== bDlc) return aDlc ? 1 : -1
+          }
+          return 0
+        })
         .slice(0, limit)
 
       if (validItems.length === 0) {

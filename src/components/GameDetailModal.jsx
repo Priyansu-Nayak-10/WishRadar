@@ -16,6 +16,7 @@ import {
 import { resolveGameOffer, fetchLiveItadPrice } from '../lib/gameOffer'
 import { fetchGamePriceHistory, isValidItadUuid } from '../lib/priceHistory'
 import PriceHistorySection from './PriceHistorySection'
+import ModalEditionsSection from './modal/ModalEditionsSection'
 import CustomSelect from './CustomSelect'
 import { fetchItadSearch } from '../lib/discoverApi'
 import { useNow } from '../lib/nowStore'
@@ -68,21 +69,26 @@ export default function GameDetailModal({
   const [livePriceLoading, setLivePriceLoading] = useState(false)
   const [livePriceError, setLivePriceError] = useState(null)
 
-  useEffect(() => {
+  const [prevGameProp, setPrevGameProp] = useState(game)
+  if (prevGameProp !== game) {
+    setPrevGameProp(game)
     setActiveGame(game)
     setLivePrice(null)
     setLivePriceError(null)
+    setLivePriceLoading(false)
     setPriceHistory(null)
     setPriceHistoryError(null)
+    setPriceHistoryLoading(false)
     setShowAllStores(false)
     setStoreSort('price-asc')
-  }, [game])
+  }
 
   const [otherEditions, setOtherEditions] = useState([])
   const [editionsLoading, setEditionsLoading] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
   const [closing, setClosing] = useState(false)
   const closeTimerRef = useRef(null)
+  const requestCloseRef = useRef(null)
 
   const requestClose = useCallback(() => {
     if (closing) return
@@ -98,6 +104,10 @@ export default function GameDetailModal({
       onClose()
     }, 140)
   }, [closing, onClose])
+
+  useEffect(() => {
+    requestCloseRef.current = requestClose
+  }, [requestClose])
 
   useEffect(() => {
     return () => {
@@ -134,7 +144,6 @@ export default function GameDetailModal({
       typeof activeGame.stores[0]?.store === 'string' &&
       typeof activeGame.stores[0]?.price === 'number'
     if (hasPreloadedStores) {
-      setLivePriceLoading(false)
       return
     }
 
@@ -149,7 +158,6 @@ export default function GameDetailModal({
       quickCheck.type === 'free_now' ||
       quickCheck.type === 'always_free'
     ) {
-      setLivePriceLoading(false)
       return
     }
 
@@ -187,7 +195,6 @@ export default function GameDetailModal({
     const rawTitle = activeGame.name || activeGame.title || ''
     const baseTitle = extractBaseTitle(rawTitle)
     if (!baseTitle || baseTitle.length < 3) {
-      setOtherEditions([])
       return
     }
 
@@ -248,9 +255,6 @@ export default function GameDetailModal({
   // 3b. Load 12-month price history asynchronously after popup & ITAD ID resolve
   useEffect(() => {
     if (!showPriceHistory) {
-      setPriceHistory(null)
-      setPriceHistoryLoading(false)
-      setPriceHistoryError(null)
       return
     }
     if (!isValidItadUuid(resolvedItadId)) {
@@ -418,7 +422,7 @@ export default function GameDetailModal({
     }
 
     const handlePopState = () => {
-      requestClose()
+      requestCloseRef.current?.()
     }
     const triggerNode = triggerRef?.current
     window.history.pushState({ modal: 'game-detail' }, '')
@@ -856,75 +860,15 @@ export default function GameDetailModal({
             )}
 
             {!editionsLoading && otherEditions.length > 0 && (
-              <div className="gdm-editions-section">
-                <div className="gdm-editions-head">
-                  <div className="gdm-section-label">OTHER EDITIONS &amp; BUNDLES</div>
-                  <span className="gdm-editions-count">
-                    {otherEditions.length} related {otherEditions.length === 1 ? 'edition' : 'editions'}
-                  </span>
-                </div>
-                <div className="gdm-editions">
-                  {otherEditions.map((ed) => {
-                    const isBundle = ed.editionTone === 'bundle'
-                    return (
-                      <button
-                        key={ed.itadId}
-                        type="button"
-                        className={`gdm-ed ${isBundle ? 'gdm-ed--bundle' : ''}`}
-                        onClick={() => {
-                          setActiveGame(ed)
-                          setLivePrice(null)
-                          setLivePriceError(null)
-                          setShowAllStores(false)
-                        }}
-                      >
-                        <div className="gdm-ed__top">
-                          {ed.editionLabel && ed.editionLabel !== 'Base Game' ? (
-                            <span
-                              className={`gdm-tg ${isBundle ? 'gdm-tg--bundle' : 'gdm-tg--definitive'}`}
-                            >
-                              {ed.editionLabel}
-                            </span>
-                          ) : (
-                            <span className="gdm-tg gdm-tg--standard">Standard</span>
-                          )}
-                          {ed.bestPrice?.cut > 0 && (
-                            <span className="gdm-dc">-{ed.bestPrice.cut}%</span>
-                          )}
-                        </div>
-                        <div className="gdm-ed__body">
-                          <span className="gdm-ed__title">{ed.title}</span>
-                          <span className="gdm-ed__price">
-                            {ed.bestPrice ? (
-                              <>
-                                <span className="gdm-ed__now">
-                                  {formatIndiaStorePrice(
-                                    formatDealPrice(ed.bestPrice.price),
-                                    Boolean(
-                                      ed.bestPrice.isApproximate ??
-                                        getIndiaStoreMeta(ed.bestPrice.storeId, ed.bestPrice.store).isApproximate
-                                    )
-                                  )}
-                                </span>
-                                <span className="gdm-ed__store">
-                                  {ed.bestPrice.cut > 0
-                                    ? `Best on ${ed.bestPrice.store || 'Store'}`
-                                    : ed.bestPrice.store || 'Store'}
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <span className="gdm-ed__none">No deal</span>
-                                <span className="gdm-ed__inspect">Inspect →</span>
-                              </>
-                            )}
-                          </span>
-                        </div>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
+              <ModalEditionsSection
+                otherEditions={otherEditions}
+                onSelectEdition={(ed) => {
+                  setActiveGame(ed)
+                  setLivePrice(null)
+                  setLivePriceError(null)
+                  setShowAllStores(false)
+                }}
+              />
             )}
 
             <footer className="gdm-footer">

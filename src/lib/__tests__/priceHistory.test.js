@@ -202,4 +202,23 @@ describe('api/itad-history and priceHistory helpers', () => {
     assert.equal(pts[0].price, 700)
     assert.equal(pts[0].store, 'Epic')
   })
+
+  it('sends RFC3339 since timestamp without milliseconds to ITAD history/v2', async () => {
+    let capturedSince = null
+    const handler = createItadHistoryHandler({
+      fetchImpl: async (url) => {
+        if (String(url).includes('/games/history/v2')) {
+          capturedSince = new URL(url).searchParams.get('since')
+        }
+        return new Response('[]', { status: 200 })
+      },
+      getApiKey: () => 'secret-itad-key',
+      nowFn: () => Date.parse('2026-12-25T13:52:28.456Z'),
+    })
+
+    const res = createMockRes()
+    await handler({ method: 'GET', query: { id: VALID_UUID }, headers: {} }, res)
+    assert.equal(res.statusCode, 200)
+    assert.match(capturedSince, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
+  })
 })

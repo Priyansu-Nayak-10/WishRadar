@@ -335,4 +335,5 @@ test('collectItadSnapshot merges across shops, maps Steam appIds, and returns em
   })
   assert.equal(failedSnapshot.deals.length, 0)
   assert.equal(extractSteamAppId(['app/570']), '570')
+  assert.equal(extractSteamAppId(['sub/432247', 'app/1245620', 'sub/440408']), '1245620')
 })

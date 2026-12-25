@@ -127,7 +127,7 @@ describe('FreeNow page redesign (pagination, filters, cards, headings)', () => {
     })
 
     it('formats Coming Next start badge and handles TBA', async () => {
-      const { formatComingStartBadge } = await viteServer.ssrLoadModule('/src/pages/FreeNow.jsx')
+      const { formatComingStartBadge } = await viteServer.ssrLoadModule('/src/lib/freeNowHelpers.js')
       assert.equal(formatComingStartBadge(null), 'TBA')
       assert.equal(formatComingStartBadge('invalid-date'), 'TBA')
       const dec = formatComingStartBadge('2026-12-03T16:00:00.000Z')

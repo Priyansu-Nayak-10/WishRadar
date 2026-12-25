@@ -147,7 +147,9 @@ export function createItadHistoryHandler({
       })
     }
 
-    const sinceIso = new Date(now - 365 * 24 * 60 * 60 * 1000).toISOString()
+    const sinceIso = new Date(now - 365 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .replace(/\.\d{3}Z$/, 'Z')
     const historyParams = new URLSearchParams({
       id: itadId,
       country: DEFAULT_COUNTRY,

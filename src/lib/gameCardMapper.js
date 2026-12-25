@@ -48,6 +48,8 @@ export function mapSearchResultToCardProps(item, nowMs = Date.now()) {
 
   if (bestPrice && typeof bestPrice.price === 'number') {
     const cut = Math.round(Number(bestPrice.cut || 0))
+    const isApproximate = Boolean(bestPrice.isApproximate)
+    const storeId = bestPrice.storeId ?? null
     if (cut > 0) {
       priceInfo = {
         state: 'sale',
@@ -55,6 +57,8 @@ export function mapSearchResultToCardProps(item, nowMs = Date.now()) {
         regular: bestPrice.regular ?? bestPrice.price,
         cut,
         store: bestPrice.store || 'Store',
+        storeId,
+        isApproximate,
         historyLow: item.historyLow ?? null,
       }
     } else {
@@ -64,6 +68,8 @@ export function mapSearchResultToCardProps(item, nowMs = Date.now()) {
         regular: bestPrice.regular ?? bestPrice.price,
         cut: 0,
         store: bestPrice.store || 'Store',
+        storeId,
+        isApproximate,
         historyLow: item.historyLow ?? null,
       }
     }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, useMemo } from 'react'
 import { loadSnapshot } from './snapshots.js'
 import { useNow } from './nowStore.js'
+import { isAddonOrDlcTitle, normalizeTitleAndEdition } from './titleMatch.js'
 
 export const ITAD_DEALS_URL = '/data/itad-deals.json'
 const DEALS_CACHE_KEY = 'wishradar_itad_deals_v2'
@@ -224,32 +225,25 @@ export function getDealImageUrl(deal) {
   return null
 }
 
-const EDITION_PATTERN =
-  /\b(deluxe|ultimate|gold|complete|goty|game of the year|definitive|collector(?:'s)?|premium|special|digital deluxe|enhanced|anniversary|royal|director(?:'s)? cut)\b/i
-
 export function extractBaseAndEdition(title = '') {
-  const raw = String(title || '').toLowerCase()
-  const editionMatch = raw.match(EDITION_PATTERN)
-  const edition = editionMatch ? editionMatch[1].replace(/['’]s/g, '').trim() : 'base'
-
-  const normalizedBase = raw
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\b(standard\s+edition|edition)\b/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-
-  return { base: normalizedBase, edition }
+  const { base, edition } = normalizeTitleAndEdition(title)
+  return { base, edition }
 }
 
 export function matchDealForGame(game, deals = []) {
   if (!game || !Array.isArray(deals) || deals.length === 0) return null
   const gameTitle = game.name || game.title || ''
   const gameSteamId = game.steamAppId || game.steamAppID || null
+  const queryWantsDlc =
+    String(game.type || '').toLowerCase() === 'dlc' || isAddonOrDlcTitle(gameTitle)
 
   if (gameSteamId) {
     const bySteam = deals.find(
-      (d) => d?.steamAppId && String(d.steamAppId) === String(gameSteamId)
+      (d) =>
+        d?.steamAppId &&
+        String(d.steamAppId) === String(gameSteamId) &&
+        (queryWantsDlc ||
+          (String(d.type || '').toLowerCase() !== 'dlc' && !isAddonOrDlcTitle(d.title || '')))
     )
     if (bySteam) return bySteam
   }
@@ -260,6 +254,12 @@ export function matchDealForGame(game, deals = []) {
   return (
     deals.find((d) => {
       if (!d?.title) return false
+      if (
+        !queryWantsDlc &&
+        (String(d.type || '').toLowerCase() === 'dlc' || isAddonOrDlcTitle(d.title))
+      ) {
+        return false
+      }
       const candidate = extractBaseAndEdition(d.title)
       return candidate.base === target.base && candidate.edition === target.edition
     }) || null
