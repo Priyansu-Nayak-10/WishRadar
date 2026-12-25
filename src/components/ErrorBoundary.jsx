@@ -109,7 +109,7 @@ export default class ErrorBoundary extends Component {
             >
               Reload
             </button>
-            {this.state.error && (
+            {import.meta.env?.DEV && this.state.error && (
               <details style={{ marginTop: '16px', textAlign: 'left', fontSize: '12px', color: 'var(--danger)' }}>
                 <summary style={{ cursor: 'pointer' }}>Error details</summary>
                 <pre style={{ whiteSpace: 'pre-wrap', marginTop: '8px' }}>
