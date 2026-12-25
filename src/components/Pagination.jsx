@@ -13,7 +13,7 @@ export default function Pagination({
 
   if (totalPages <= 1) return null
 
-  const showExtended = showFirstLast || (showGoTo && totalPages > 7)
+  const showExtended = Boolean(showFirstLast)
 
   const getPageNumbers = () => {
     const pages = []

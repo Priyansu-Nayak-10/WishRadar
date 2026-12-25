@@ -126,6 +126,26 @@ describe('FreeNow page redesign (pagination, filters, cards, headings)', () => {
       assert.ok(html.includes('deals-pager__goto-input'))
     })
 
+    it('omits First and Last buttons on FreeNow pagination while keeping Prev, 1, 2, ..., last page, Next', async () => {
+      const { default: Pagination } = await viteServer.ssrLoadModule('/src/components/Pagination.jsx')
+      const html = renderToString(
+        React.createElement(Pagination, {
+          currentPage: 1,
+          totalPages: 42,
+          onPageChange: () => {},
+          showGoTo: true,
+        })
+      )
+      assert.ok(!html.includes('deals-pager__btn--first'))
+      assert.ok(!html.includes('deals-pager__btn--last'))
+      assert.ok(html.includes('Prev'))
+      assert.ok(html.includes('Page 1'))
+      assert.ok(html.includes('Page 2'))
+      assert.ok(html.includes('…'))
+      assert.ok(html.includes('Page 42'))
+      assert.ok(html.includes('Next'))
+    })
+
     it('formats Coming Next start badge and handles TBA', async () => {
       const { formatComingStartBadge } = await viteServer.ssrLoadModule('/src/lib/freeNowHelpers.js')
       assert.equal(formatComingStartBadge(null), 'TBA')

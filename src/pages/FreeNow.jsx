@@ -1230,7 +1230,6 @@ export default function FreeNow({
                   totalPages={pagedClaim.totalPages}
                   onPageChange={handleClaimPageChange}
                   ariaLabel={`${claimType} giveaways pagination`}
-                  showFirstLast
                   showGoTo
                 />
               </>
@@ -1292,7 +1291,6 @@ export default function FreeNow({
                   totalPages={pagedComing.totalPages}
                   onPageChange={handleComingPageChange}
                   ariaLabel="Coming next pagination"
-                  showFirstLast
                   showGoTo
                 />
               </>
@@ -1557,7 +1555,6 @@ export default function FreeNow({
                   totalPages={pagedAlways.totalPages}
                   onPageChange={handleAlwaysPageChange}
                   ariaLabel="Always free games pagination"
-                  showFirstLast
                   showGoTo
                 />
               </>
