@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T00:26:17.276Z",
+  "generatedAt": "2026-12-25T06:18:00.327Z",
   "sources": [
     "IGN",
     "PC Gamer",
@@ -11,12 +11,12 @@
     "Nintendo Everything",
     "Pocket Gamer",
     "Insider Gaming",
-    "GamesIndustry.biz",
     "Gematsu",
+    "GamesIndustry.biz",
+    "Pure Xbox",
     "Kotaku",
     "Push Square",
     "Polygon",
-    "Pure Xbox",
     "Nintendo Life"
   ],
   "articles": [
@@ -137,6 +137,28 @@
       "stale": false
     },
     {
+      "id": "2442d0ff86367977",
+      "title": "Capcom Didn't Think Resident Evil Fans Wanted to See Leon Scared Anymore",
+      "link": "https://www.polygon.com/resident-evil-requiem-leon-kennedy-scared/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-25T00:30:17.000Z",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/03/resident-evil-requiem-mods.jpg",
+      "summary": "Leon Kennedy's past heroics posed a challenge for Capcom's team as it went to work on Resident Evil: Requiem.",
+      "platforms": [],
+      "topicKey": "resident-evil",
+      "coverageCount": 3,
+      "outlets": [
+        "Polygon",
+        "Rock Paper Shotgun",
+        "Push Square"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
       "id": "0988c15428103163",
       "title": "Final Fantasy 7 Revelation lets you tone down MAI after players told the devs she was too much",
       "link": "https://www.gamesradar.com/games/final-fantasy/final-fantasy-7-revelation-lets-you-tone-down-chadleys-ai-helper-after-players-told-the-devs-she-was-too-much-some-prefer-minimal-guidance/",
@@ -238,31 +260,6 @@
       "stale": false
     },
     {
-      "id": "027f66a0859109c1",
-      "title": "The 25 Best PS5 Games in 2026",
-      "link": "https://www.polygon.com/best-ps5-playstation-5-games-dec-2026/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-24T16:28:09.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/11/jason_and_lucia_20-1-1.jpg",
-      "summary": "What are the best PlayStation 5 games? From GTA 6 to Star Wars: Galactic Racer, here are our favorite games to play on the Sony PS5.",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "2026-25-best-ps5",
-      "coverageCount": 2,
-      "outlets": [
-        "Polygon",
-        "Push Square"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
       "id": "120f500aa9f4f569",
       "title": "Feature: Making Music In Ocarina Of Time Using The Game, The Zelda App & An Actual Instrument",
       "link": "https://www.nintendolife.com/features/making-music-in-ocarina-of-time-using-the-game-the-zelda-app-and-an-actual-instrument",
@@ -281,35 +278,6 @@
         "news"
       ],
       "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "95325afab23581d0",
-      "title": "Top 10 Lowest-Rated Games Of 2026",
-      "link": "https://insider-gaming.com/top-10-lowest-rated-games-2026/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-24T12:00:00.000Z",
-      "image": "https://insider-gaming.com/wp-content/uploads/2026/12/Top-10-Lowest-Rated-Games-2026.jpg",
-      "summary": "As great as gaming can be, it's fair to say that some titles can miss the mark, so here's the 10 lowest-rated games that released in 2026.",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch"
-      ],
-      "topicKey": "10-2026-gamespots-top",
-      "coverageCount": 2,
-      "outlets": [
-        "GameSpot",
-        "Insider Gaming"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
         "console"
       ],
       "stale": false
@@ -357,6 +325,35 @@
       "stale": false
     },
     {
+      "id": "95325afab23581d0",
+      "title": "Top 10 Lowest-Rated Games Of 2026",
+      "link": "https://insider-gaming.com/top-10-lowest-rated-games-2026/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-24T12:00:00.000Z",
+      "image": "https://insider-gaming.com/wp-content/uploads/2026/12/Top-10-Lowest-Rated-Games-2026.jpg",
+      "summary": "As great as gaming can be, it's fair to say that some titles can miss the mark, so here's the 10 lowest-rated games that released in 2026.",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "topicKey": "10-2026-gamespots-top",
+      "coverageCount": 2,
+      "outlets": [
+        "GameSpot",
+        "Insider Gaming"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
       "id": "b8dc06ab4b9e7187",
       "title": "Unsurprisingly, PlatinumGames Halts Development On Project G.G.",
       "link": "https://www.nintendolife.com/news/2026/12/unsurprisingly-platinumgames-halts-development-on-project-g-g",
@@ -399,6 +396,55 @@
         "industry-developers"
       ],
       "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "954f9693f920a6f2",
+      "title": "Bloodborne 2 Is Never Happening But An Alternative Officially Releases Next Month",
+      "link": "https://www.polygon.com/prison-of-husks-fyi/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-25T02:00:17.000Z",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/prison-of-husks-art.jpg",
+      "summary": "Set to launch in January, Prison of Husks looks to shake up the Soulslike genre by taking it back to the PS2 era.",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "alternative-bloodborne-happening-never-officially-releases",
+      "coverageCount": 1,
+      "outlets": [
+        "Polygon"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "7988b127b86b3690",
+      "title": "Nintendo Music – list of all games included",
+      "link": "https://nintendoeverything.com/nintendo-music-list-of-all-games-included/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-25T01:00:55.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Nintendo-Music-list-of-all-games.jpg",
+      "summary": "For those looking for a complete list of all games included and supported in Nintendo Music, that’s where this post comes in. Nintendo Music only came with a…",
+      "platforms": [
+        "Mobile"
+      ],
+      "topicKey": "included-list-music-nintendo",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Everything"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile",
         "console"
       ],
       "stale": false
@@ -518,29 +564,6 @@
       "stale": false
     },
     {
-      "id": "1af629c9244665a1",
-      "title": "Resident Evil Requiem unleashes the spookiest stalker I faced this year, and she's proof Capcom's still got it",
-      "link": "https://www.rockpapershotgun.com/resident-evil-requiem-unleashes-the-spookiest-stalker-i-faced-this-year-and-shes-proof-capcoms-still-got-it",
-      "source": "Rock Paper Shotgun",
-      "publishedAt": "2026-12-22T12:00:20.000Z",
-      "image": "https://assetsio.gnwcdn.com/Resident-Evil-Requiem-Advent-Calendar-2026.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "A door, huh? Time to shut you up. Calendars? Guess today ain't your day. Ranking PC games? Sorry, but playtime's over. That's right: it's the one-liner…",
-      "platforms": [],
-      "topicKey": "resident-evil",
-      "coverageCount": 2,
-      "outlets": [
-        "Rock Paper Shotgun",
-        "Push Square"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
       "id": "65c76908fddcfc2e",
       "title": "Save 20% on Select eGift Cards for the Perfect Last-Minute Gift",
       "link": "https://www.ign.com/articles/egift-card-deals-december-2026",
@@ -553,26 +576,6 @@
       "coverageCount": 1,
       "outlets": [
         "IGN"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "0d59a18d4ef4a89d",
-      "title": "Overwatch Had Its Boldest Year in 2026 — Its Creators Explain How",
-      "link": "https://www.polygon.com/overwatch-2026-blizzard-interview-aaron-keller-alec-dawson/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-24T18:31:19.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/02/ow_s1_herolineup_keyart.jpg",
-      "summary": "2026 was a radical year of change for Blizzard Entertainment's Overwatch. Game directors Aaron Keller and Alec Dawson explain how it happened.",
-      "platforms": [],
-      "topicKey": "2026-boldest-creators-explain-overwatch-year",
-      "coverageCount": 1,
-      "outlets": [
-        "Polygon"
       ],
       "topics": [
         "news"
@@ -678,26 +681,6 @@
       "platformGroups": [
         "mobile"
       ],
-      "stale": false
-    },
-    {
-      "id": "0207641ff54ad90b",
-      "title": "The Best Video Game Vampires of 2026, Ranked",
-      "link": "https://www.polygon.com/best-video-game-vampires-2026/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-24T17:01:19.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/09/the-blood-of-dawnwalker-how-long-to-beat.jpg",
-      "summary": "Vampires were everywhere in video games in 2026. Here are the best video game vampires of 2026.",
-      "platforms": [],
-      "topicKey": "2026-best-ranked-vampires-video",
-      "coverageCount": 1,
-      "outlets": [
-        "Polygon"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
       "stale": false
     },
     {
@@ -947,30 +930,6 @@
       "stale": false
     },
     {
-      "id": "15087e4cd411725a",
-      "title": "Escape from Tarkov: Arena is Getting Its Own Expansion Hub",
-      "link": "https://insider-gaming.com/tarkov-arena-expansion-hub-coming/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-24T22:28:16.000Z",
-      "image": "https://insider-gaming.com/wp-content/uploads/2026/12/Wallpaper_shoulder-by-shoulder_3840x2160_BSG_EFT-scaled.jpg",
-      "summary": "In a few days, Escape from Tarkov: Arena is getting an expansion hub, allowing you to spend TarCoins in exchange for various items.",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "arena-escape-expansion-getting-hub-tarkov",
-      "coverageCount": 1,
-      "outlets": [
-        "Insider Gaming"
-      ],
-      "topics": [
-        "updates-patches"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
       "id": "c9a6e59c7f35b093",
       "title": "OpenAI Shares Full Report on Its Rogue AI Agents, Including Images From Their Video Game 'Wedding'",
       "link": "https://www.ign.com/articles/openai-rogue-ai-agents-marriage-child-full-report-texts",
@@ -983,26 +942,6 @@
       "coverageCount": 1,
       "outlets": [
         "IGN"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "862c451f569626cd",
-      "title": "NYT Connections Hints Today (#1293)—Answers for Friday, December 25",
-      "link": "https://insider-gaming.com/nyt-connections-hints-solutions-december-25-1293/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-24T22:15:23.000Z",
-      "image": "https://insider-gaming.com/wp-content/uploads/2025/09/nyt-connections-today-answers.png",
-      "summary": "Welcome to another NYT Connections guide! In this handy walkthrough, you'll find the best NYT Connections hints, answers, and tips anywhere.",
-      "platforms": [],
-      "topicKey": "1293-answers-connections-hints-nyt-today",
-      "coverageCount": 1,
-      "outlets": [
-        "Insider Gaming"
       ],
       "topics": [
         "news"
@@ -1139,6 +1078,86 @@
       "coverageCount": 1,
       "outlets": [
         "Gematsu"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "4116d8e7d12222b3",
+      "title": "What's the secret of Capcom's recent success? Good QA, company says - it's \"a huge factor enabling Capcom to do what it's been able to do\"",
+      "link": "https://www.eurogamer.net/capcom-producer-praises-qa-team-secret-to-success",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-24T12:41:10.000Z",
+      "image": "https://assetsio.gnwcdn.com/capcom-q1.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "Quality Assurance workers are often the unsung heroes of game development, but Capcom depends on them - and praises them - for helping release so many…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "topicKey": "capcoms-good-recent-secret-success-whats",
+      "coverageCount": 1,
+      "outlets": [
+        "Eurogamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "beed1171d890e97f",
+      "title": "Gen-AI malware attacks claim two more victims as 2026 draws to a close, including popular ROM website and indie game's Steam Workshop page",
+      "link": "https://www.eurogamer.net/ai-malware-attacks-vimms-lair-brotato-steam-workshop-mods",
+      "source": "Eurogamer",
+      "publishedAt": "2026-12-24T12:40:10.000Z",
+      "image": "https://assetsio.gnwcdn.com/brotato1.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "As 2026 comes to a close, AI-powered malware attacks have taken two more victims: the Steam Workshop page for indie top-down shooter Brotato, and beloved ROM…",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch",
+        "Mobile"
+      ],
+      "topicKey": "ai-attacks-claim-gen-malware-two",
+      "coverageCount": 1,
+      "outlets": [
+        "Eurogamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc",
+        "console",
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "ceb4c780420a9d8e",
+      "title": "Activision Issues Official Statement In Response To Modern Warfare 4 Sales Report",
+      "link": "https://www.purexbox.com/news/2026/12/activision-issues-official-statement-in-response-to-modern-warfare-4-sales-report",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-24T12:30:00.000Z",
+      "image": "https://images.purexbox.com/73bd306457d25/large.jpg",
+      "summary": "\"Delivered meaningful year-over-year growth\". How well has Call of Duty: Modern Warfare 4 performed for Xbox and Activision so far? It's not something we've…",
+      "platforms": [],
+      "topicKey": "activision-issues-modern-official-response-statement",
+      "coverageCount": 1,
+      "outlets": [
+        "Pure Xbox"
       ],
       "topics": [
         "industry-developers"
