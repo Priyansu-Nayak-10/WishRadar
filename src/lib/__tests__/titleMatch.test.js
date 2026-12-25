@@ -92,20 +92,78 @@ describe('titleMatch & strict edition/DLC matching (Task 1)', () => {
           if (q.includes('skull shaker')) {
             return [{ id: 'dlc-1', title: "Resident Evil 4 Deluxe Weapon: 'Skull Shaker'", type: 'dlc' }]
           }
-          return [{ id: 'gta-enh', title: 'Grand Theft Auto V Enhanced', type: 'game' }]
-        },
-        async fetchPrices() {
-          return []
-        },
-        async lookupShopGameIds() {
-          return {}
-        },
-        getRequestsUsed() {
-          return 1
-        },
-      }),
-      fetchPricesImpl: async () => [],
-    })
+        if (q.includes('grand theft auto v')) {
+          return [
+            { id: 'gta-legacy', title: 'Grand Theft Auto V', type: 'game' },
+            { id: 'gta-enh', title: 'Grand Theft Auto V Enhanced', type: 'game' },
+          ]
+        }
+        if (q.includes('cyberpunk 2077')) {
+          return [
+            { id: 'cp-ult', title: 'Cyberpunk 2077: Ultimate Edition', type: 'bundle' },
+            { id: 'cp-base', title: 'Cyberpunk 2077', type: 'game' },
+          ]
+        }
+        return []
+      },
+      async fetchPrices() {
+        return []
+      },
+      async lookupShopGameIds() {
+        return {}
+      },
+      getRequestsUsed() {
+        return 1
+      },
+    }),
+    fetchPricesImpl: async (_client, ids) => {
+      if (ids.includes('gta-enh')) {
+        return [
+          {
+            id: 'gta-enh',
+            deals: [
+              {
+                shop: { id: 61, name: 'Steam' },
+                price: { amount: 1199, currency: 'INR' },
+                regular: { amount: 2499, currency: 'INR' },
+                cut: 52,
+                url: 'https://store.steampowered.com/app/3240220/',
+              },
+            ],
+          },
+        ]
+      }
+      if (ids.includes('cp-base')) {
+        return [
+          {
+            id: 'cp-base',
+            deals: [
+              {
+                shop: { id: 61, name: 'Steam' },
+                price: { amount: 899, currency: 'INR' },
+                regular: { amount: 2999, currency: 'INR' },
+                cut: 70,
+                url: 'https://store.steampowered.com/app/1091500/',
+              },
+            ],
+          },
+          {
+            id: 'cp-ult',
+            deals: [
+              {
+                shop: { id: 61, name: 'Steam' },
+                price: { amount: 1599, currency: 'INR' },
+                regular: { amount: 3999, currency: 'INR' },
+                cut: 60,
+                url: 'https://store.steampowered.com/sub/1234/',
+              },
+            ],
+          },
+        ]
+      }
+      return []
+    },
+  })
 
     const mockRes = () => ({
       statusCode: 200,
@@ -132,5 +190,26 @@ describe('titleMatch & strict edition/DLC matching (Task 1)', () => {
     assert.equal(resGta.statusCode, 200)
     assert.ok(searchedQueries.includes('grand theft auto v'))
     assert.equal(resGta.body.results[0].title, 'Grand Theft Auto V Enhanced')
+    assert.equal(resGta.body.results[1].title, 'Grand Theft Auto V')
+
+    const resCp = mockRes()
+    await handler({ method: 'GET', query: { q: 'Cyberpunk 2077' }, headers: {} }, resCp)
+    assert.equal(resCp.statusCode, 200)
+    assert.equal(resCp.body.results[0].title, 'Cyberpunk 2077')
+  })
+
+  it('mergeAndRankLiveResults ranks priced GTA V Enhanced above unpriced legacy listing', async () => {
+    const { mergeAndRankLiveResults } = await import('../liveSearch.js')
+    const ranked = mergeAndRankLiveResults(
+      [],
+      [
+        { id: 'gta-legacy', itadId: 'gta-legacy', title: 'Grand Theft Auto V', type: 'game', priceInfo: { state: 'no_deal' } },
+        { id: 'gta-enh', itadId: 'gta-enh', title: 'Grand Theft Auto V Enhanced', type: 'game', priceInfo: { state: 'sale', price: 1199, cut: 52, store: 'Steam' } },
+      ],
+      'Grand Theft Auto V',
+      8
+    )
+    assert.equal(ranked[0].title, 'Grand Theft Auto V Enhanced')
+    assert.equal(ranked[1].title, 'Grand Theft Auto V')
   })
 })

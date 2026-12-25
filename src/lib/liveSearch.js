@@ -1,7 +1,7 @@
 import { formatDealPrice, formatDealTitle, formatShortStoreName } from './dealsData.js'
 import { isMetaQuestItem } from './freeGames.js'
 import {
-  getSearchMatchRank,
+  compareSearchCandidates,
   matchesSearchText,
   normalizeSearchText,
 } from './searchNormalize.js'
@@ -122,8 +122,12 @@ export function mergeAndRankLiveResults(localResults = [], upstreamResults = [],
 
   return Array.from(merged.values())
     .sort((a, b) => {
-      const rankDiff = getSearchMatchRank(a.title, query) - getSearchMatchRank(b.title, query)
-      if (rankDiff !== 0) return rankDiff
+      const cmp = compareSearchCandidates(a, b, query, {
+        getTitle: (x) => x.title,
+        getHasPrice: (x) => Boolean(x.priceLabel),
+        getIsDlc: (x) => String(x.raw?.type || '').toLowerCase() === 'dlc',
+      })
+      if (cmp !== 0) return cmp
       // Prefer items with price/deals when rank ties
       const aHasPrice = a.priceLabel ? 0 : 1
       const bHasPrice = b.priceLabel ? 0 : 1

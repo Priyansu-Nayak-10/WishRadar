@@ -58,3 +58,29 @@ export function getSearchMatchRank(title, query) {
   if (normTitle.includes(normQuery) || compactTitle.includes(compactQuery)) return 3
   return 4
 }
+
+/**
+ * Shared comparator for search results.
+ * When both candidates are strong title matches (exact or starts-with, rank <= 1)
+ * and neither is a DLC, prefers a priced listing over an unpriced legacy listing.
+ */
+export function compareSearchCandidates(
+  a,
+  b,
+  query,
+  { getTitle = (x) => x?.title || x?.name || '', getHasPrice = () => false, getIsDlc = () => false } = {}
+) {
+  const aRank = getSearchMatchRank(getTitle(a), query)
+  const bRank = getSearchMatchRank(getTitle(b), query)
+  const aDlc = Boolean(getIsDlc(a))
+  const bDlc = Boolean(getIsDlc(b))
+
+  if (aRank <= 1 && bRank <= 1 && !aDlc && !bDlc) {
+    const aPriced = Boolean(getHasPrice(a))
+    const bPriced = Boolean(getHasPrice(b))
+    if (aPriced !== bPriced) return aPriced ? -1 : 1
+  }
+
+  if (aRank !== bRank) return aRank - bRank
+  return 0
+}

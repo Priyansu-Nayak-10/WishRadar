@@ -6,6 +6,7 @@ import {
 import { mapItadSearchResult } from '../src/lib/itadSearch.js'
 import {
   compactSearchText,
+  compareSearchCandidates,
   getSearchMatchRank,
   matchesSearchText,
   normalizeSearchText,
@@ -203,6 +204,13 @@ export function createItadSearchHandler({
     const results = validItems
       .map((item) => mapItadSearchResult(item, priceById.get(item.id) || null, steamMap[item.id] || null))
       .filter(Boolean)
+      .sort((a, b) =>
+        compareSearchCandidates(a, b, searchQuery, {
+          getTitle: (x) => x.title,
+          getHasPrice: (x) => x.bestPrice != null && Number.isFinite(Number(x.bestPrice.price)),
+          getIsDlc: (x) => String(x.type || '').toLowerCase() === 'dlc' || isAddonOrDlcTitle(x.title),
+        })
+      )
 
     responseCache.set(cacheKey, { time: now, results }, now)
 
