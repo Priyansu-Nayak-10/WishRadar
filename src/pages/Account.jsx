@@ -14,7 +14,13 @@ import TelegramCard from '../components/account/TelegramCard.jsx'
 import AlertPreferences from '../components/account/AlertPreferences.jsx'
 import DeleteAccountDialog from '../components/account/DeleteAccountDialog.jsx'
 import { getDeletionErrorMessage } from '../lib/accountDeletionHelpers.js'
-import { buildNotificationSettingsPayload } from '../lib/alertPreferencesHelpers.js'
+import {
+  buildNotificationSettingsPayload,
+  DEFAULT_ALERT_TIMEZONE,
+  DEFAULT_QUIET_END,
+  DEFAULT_QUIET_START,
+  normalizeTimeHHMM,
+} from '../lib/alertPreferencesHelpers.js'
 import '../styles/accountPage.css'
 
 export default function Account({
@@ -55,7 +61,13 @@ export default function Account({
   const [alertMode, setAlertMode] = useState('all')
   const [alertPlatforms, setAlertPlatforms] = useState([])
   const [endingHours, setEndingHours] = useState(6)
-  const [alertTimezone, setAlertTimezone] = useState('')
+  const [alertTimezone, setAlertTimezone] = useState(DEFAULT_ALERT_TIMEZONE)
+  const [quietEnabled, setQuietEnabled] = useState(false)
+  const [quietStart, setQuietStart] = useState(DEFAULT_QUIET_START)
+  const [quietEnd, setQuietEnd] = useState(DEFAULT_QUIET_END)
+  const [digestMode, setDigestMode] = useState('off')
+  const [digestHour, setDigestHour] = useState(9)
+  const [digestWeekday, setDigestWeekday] = useState(1)
   const [settingsLoading, setSettingsLoading] = useState(Boolean(session && supabase))
   const [preferencesSaving, setPreferencesSaving] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -149,7 +161,9 @@ export default function Account({
 
     supabase
       .from('notification_settings')
-      .select('enabled, mode, platforms, ending_hours, timezone')
+      .select(
+        'enabled, mode, platforms, ending_hours, timezone, quiet_enabled, quiet_start, quiet_end, digest_mode, digest_hour, digest_weekday'
+      )
       .eq('user_id', session.user.id)
       .maybeSingle()
       .then(({ data, error }) => {
@@ -164,7 +178,15 @@ export default function Account({
           setAlertMode(data.mode)
           setAlertPlatforms(Array.isArray(data.platforms) ? data.platforms : [])
           setEndingHours(data.ending_hours || 6)
-          setAlertTimezone(data.timezone || '')
+          setAlertTimezone(data.timezone || DEFAULT_ALERT_TIMEZONE)
+          setQuietEnabled(Boolean(data.quiet_enabled))
+          setQuietStart(normalizeTimeHHMM(data.quiet_start || '') || DEFAULT_QUIET_START)
+          setQuietEnd(normalizeTimeHHMM(data.quiet_end || '') || DEFAULT_QUIET_END)
+          setDigestMode(data.digest_mode || 'off')
+          setDigestHour(Number.isInteger(Number(data.digest_hour)) ? Number(data.digest_hour) : 9)
+          setDigestWeekday(
+            Number.isInteger(Number(data.digest_weekday)) ? Number(data.digest_weekday) : 1
+          )
         }
       })
 
@@ -334,7 +356,19 @@ export default function Account({
   }
 
   // Save Alert Preferences
-  async function handleSaveAlertPreferences({ enabled, mode: nextMode, platforms: nextPlats, endingHours: nextHours }) {
+  async function handleSaveAlertPreferences({
+    enabled,
+    mode: nextMode,
+    platforms: nextPlats,
+    endingHours: nextHours,
+    timezone: nextTimezone,
+    quietEnabled: nextQuietEnabled,
+    quietStart: nextQuietStart,
+    quietEnd: nextQuietEnd,
+    digestMode: nextDigestMode,
+    digestHour: nextDigestHour,
+    digestWeekday: nextDigestWeekday,
+  }) {
     if (!session || !supabase) return
     setPreferencesSaving(true)
     try {
@@ -345,6 +379,13 @@ export default function Account({
         platforms: nextPlats,
         endingHours: nextHours,
         existingTimezone: alertTimezone,
+        timezone: nextTimezone,
+        quietEnabled: nextQuietEnabled,
+        quietStart: nextQuietStart,
+        quietEnd: nextQuietEnd,
+        digestMode: nextDigestMode,
+        digestHour: nextDigestHour,
+        digestWeekday: nextDigestWeekday,
       })
       const { error } = await supabase.from('notification_settings').upsert(
         payload,
@@ -352,11 +393,17 @@ export default function Account({
       )
       if (error) throw error
 
-      setAlertEnabled(enabled)
-      setAlertMode(nextMode)
-      setAlertPlatforms(nextPlats)
-      setEndingHours(nextHours)
+      setAlertEnabled(payload.enabled)
+      setAlertMode(payload.mode)
+      setAlertPlatforms(payload.platforms)
+      setEndingHours(payload.ending_hours)
       setAlertTimezone(payload.timezone)
+      setQuietEnabled(payload.quiet_enabled)
+      setQuietStart(payload.quiet_start || DEFAULT_QUIET_START)
+      setQuietEnd(payload.quiet_end || DEFAULT_QUIET_END)
+      setDigestMode(payload.digest_mode)
+      setDigestHour(payload.digest_hour)
+      setDigestWeekday(payload.digest_weekday)
       showToast('Alert preferences saved.', 'success')
     } catch (err) {
       showToast(err.message || 'Could not save alert preferences.', 'error')
@@ -506,6 +553,13 @@ export default function Account({
               initialMode={alertMode}
               initialPlatforms={alertPlatforms}
               initialEndingHours={endingHours}
+              initialTimezone={alertTimezone}
+              initialQuietEnabled={quietEnabled}
+              initialQuietStart={quietStart}
+              initialQuietEnd={quietEnd}
+              initialDigestMode={digestMode}
+              initialDigestHour={digestHour}
+              initialDigestWeekday={digestWeekday}
               onSave={handleSaveAlertPreferences}
               saving={preferencesSaving}
               loading={settingsLoading}
