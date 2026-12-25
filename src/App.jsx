@@ -16,6 +16,7 @@ import { getCachedProfile, setCachedProfile, getDefaultDisplayName, DEFAULT_AVAT
 import { clearUserLocalData } from './lib/clearUserLocalData'
 import { titleKey } from './lib/wishlistAlerts'
 import { mergeFreeSources } from './lib/freeGames'
+import { TABS, getRouteTitle, resolveInitialRouteTab } from './lib/appRoutes'
 import {
   computeSyncedListUpdate,
   mergeSavedGames,
@@ -66,14 +67,6 @@ function RouteFallback() {
 }
 
 
-const TABS = [
-  { id: 'discover', label: 'Home' },
-  { id: 'free', label: 'Free Now' },
-  { id: 'deals', label: 'Deals' },
-  { id: 'wishlist', label: 'Wishlist' },
-  { id: 'news', label: 'News' },
-]
-
 const TAB_ICON_COMPONENTS = {
   free: GiftIcon,
   discover: CompassIcon,
@@ -82,25 +75,6 @@ const TAB_ICON_COMPONENTS = {
   wishlist: HeartIcon,
   news: NewspaperIcon,
   account: AccountIcon,
-}
-
-const KNOWN_ROUTE_TABS = new Set([
-  'discover', 'free', 'deals', 'sales', 'library', 'wishlist', 'news', 'account',
-  'search', 'signin', 'signup', 'forgot', 'privacy', 'terms', 'data-deletion',
-])
-
-function resolveInitialRouteTab() {
-  if (typeof window === 'undefined') return 'discover'
-  const pathTab = window.location.pathname.replace(/^\/+|\/+$/g, '')
-  const rawHash = window.location.hash.split('&')[0].replace(/^#\/?/, '').split('=')[0]
-  const hashTab = rawHash.replace(/^\/+|\/+$/g, '')
-  const route = pathTab || hashTab || 'discover'
-  if (route === 'coming' || route === 'always') return 'free'
-  if (route === 'wishlist') {
-    const urlParams = new URLSearchParams(window.location.search)
-    if (urlParams.get('tab') === 'owned' || rawHash === 'owned') return 'library'
-  }
-  return KNOWN_ROUTE_TABS.has(route) ? route : 'not-found'
 }
 
 export default function App() {
@@ -589,26 +563,7 @@ export default function App() {
         setSubmittedSearch('')
       }
       setTab(knownTabs.includes(route) ? route : 'not-found')
-
-      const routeTitles = {
-        discover: 'WishRadar | Your Game Intelligence',
-        free: 'Free Games | WishRadar',
-        deals: 'Game Deals | WishRadar',
-        sales: 'Sale Calendar | WishRadar',
-        library: 'Library | WishRadar',
-        wishlist: 'Wishlist | WishRadar',
-        news: 'Gaming News | WishRadar',
-        account: 'Account | WishRadar',
-        search: 'Search | WishRadar',
-        signin: 'Sign In | WishRadar',
-        signup: 'Sign Up | WishRadar',
-        forgot: 'Reset Password | WishRadar',
-        privacy: 'Privacy Policy | WishRadar',
-        terms: 'Terms of Service | WishRadar',
-        'data-deletion': 'Data Deletion Instructions | WishRadar',
-        'not-found': 'Page Not Found | WishRadar',
-      }
-      document.title = routeTitles[route] || (knownTabs.includes(route) ? 'WishRadar' : 'Page Not Found | WishRadar')
+      document.title = getRouteTitle(route)
     }
     readRoute()
     window.addEventListener('hashchange', readRoute)
