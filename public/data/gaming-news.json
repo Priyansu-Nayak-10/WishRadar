@@ -1,43 +1,41 @@
 {
-  "generatedAt": "2026-12-24T18:12:30.795Z",
+  "generatedAt": "2026-12-25T00:26:17.276Z",
   "sources": [
-    "GameSpot",
-    "PC Gamer",
     "IGN",
-    "VGC",
+    "PC Gamer",
+    "GameSpot",
     "Eurogamer",
+    "VGC",
     "Rock Paper Shotgun",
     "GamesRadar+",
     "Nintendo Everything",
     "Pocket Gamer",
     "Insider Gaming",
-    "Push Square",
-    "Kotaku",
-    "Gematsu",
-    "Nintendo Life",
-    "Pure Xbox",
     "GamesIndustry.biz",
-    "Polygon"
+    "Gematsu",
+    "Kotaku",
+    "Push Square",
+    "Polygon",
+    "Pure Xbox",
+    "Nintendo Life"
   ],
   "articles": [
     {
-      "id": "29d8682543476ef1",
-      "title": "All the GTA 6 Christmas easter eggs to enjoy this holiday",
-      "link": "https://www.gamesradar.com/games/grand-theft-auto/gta-6-christmas/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-24T12:05:38.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/jiS68EdkwM64muE9ybWJd4-1920-80.jpg",
-      "summary": "There are a few GTA 6 holiday secrets hidden around Leonida, so here's where to find them all",
-      "platforms": [
-        "PlayStation",
-        "Xbox"
-      ],
+      "id": "ca7707fd1ba45415",
+      "title": "How to get the cursed knife from the ghost ship Easter egg in GTA 6",
+      "link": "https://www.polygon.com/gta-6-ghost-ship-cursed-knife-location-easter-egg/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-24T21:43:46.000Z",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/gta-6-ghost-ship-cursed-knife.jpg",
+      "summary": "The ghost ship Easter egg in GTA 6 takes you on a short trip into the sea, and you'll earn the cursed knife as a reward.",
+      "platforms": [],
       "topicKey": "gta-6",
-      "coverageCount": 7,
+      "coverageCount": 8,
       "outlets": [
         "IGN",
         "GameSpot",
         "VGC",
+        "Polygon",
         "GamesRadar+",
         "Kotaku",
         "Push Square",
@@ -47,9 +45,7 @@
       "topics": [
         "news"
       ],
-      "platformGroups": [
-        "console"
-      ],
+      "platformGroups": [],
       "stale": false
     },
     {
@@ -89,6 +85,31 @@
       "stale": false
     },
     {
+      "id": "cbaaa4285bd3ef94",
+      "title": "Fable 4 devs support 'players who just want to break shit' because it's 'inherently funny': 'It's like taking away the swimming pool steps from your Sims'",
+      "link": "https://www.pcgamer.com/games/rpg/fable-4-devs-support-players-who-just-want-to-break-shit-because-its-inherently-funny-its-like-taking-away-the-swimming-pool-steps-from-your-sims/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-24T22:02:10.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/YSjyPZL7dv2CCF7otEJNSQ-1920-80.jpg",
+      "summary": "That sounds like a challenge.",
+      "platforms": [],
+      "topicKey": "fable",
+      "coverageCount": 4,
+      "outlets": [
+        "IGN",
+        "PC Gamer",
+        "GamesRadar+",
+        "Pure Xbox"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
       "id": "969dab033d0b0cbd",
       "title": "Dotemu Nintendo Switch 2 and Switch holiday 2026 sale live with new low prices for Marvel Cosmic Invasion, Streets of Rage 4, more",
       "link": "https://nintendoeverything.com/dotemu-nintendo-switch-2-and-switch-2026-holiday-sale-live-features-new-low-prices-for-marvel-cosmic-invasion-streets-of-rage-4-more/",
@@ -100,17 +121,72 @@
         "Switch"
       ],
       "topicKey": "nintendo-switch-2",
-      "coverageCount": 3,
+      "coverageCount": 4,
       "outlets": [
         "Eurogamer",
         "Nintendo Life",
-        "Nintendo Everything"
+        "Nintendo Everything",
+        "Insider Gaming"
       ],
       "topics": [
         "gaming-tech"
       ],
       "platformGroups": [
         "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "0988c15428103163",
+      "title": "Final Fantasy 7 Revelation lets you tone down MAI after players told the devs she was too much",
+      "link": "https://www.gamesradar.com/games/final-fantasy/final-fantasy-7-revelation-lets-you-tone-down-chadleys-ai-helper-after-players-told-the-devs-she-was-too-much-some-prefer-minimal-guidance/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-24T22:00:00.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/QqgtkTtNVufqG4gL5L9mKc-1920-80.jpg",
+      "summary": "Gamescom 2026 was an illuminating experience",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "topicKey": "final-fantasy",
+      "coverageCount": 3,
+      "outlets": [
+        "Eurogamer",
+        "Polygon",
+        "GamesRadar+"
+      ],
+      "topics": [
+        "events"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "d3d1e24e695f2745",
+      "title": "Fortnite players get another $48 million in refunds from the US government",
+      "link": "https://www.pcgamer.com/games/battle-royale/fortnite-players-get-another-usd48-million-in-refunds-from-the-us-government/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-24T19:33:04.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/wovx5y8i2dkyKRYRYwnggZ-1920-80.jpg",
+      "summary": "The payout is the latest round of refunds to emerge from Epic's settlement with the FTC over COPPA violations and \"dark patterns.\"",
+      "platforms": [],
+      "topicKey": "fortnite",
+      "coverageCount": 3,
+      "outlets": [
+        "PC Gamer",
+        "Eurogamer",
+        "Kotaku"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
       ],
       "stale": false
     },
@@ -139,47 +215,25 @@
       "stale": false
     },
     {
-      "id": "e6d99d3b9e57e67b",
-      "title": "No, You Probably Won’t Get to Play as Chris Redfield in Resident Evil Requiem’s Echoes of Spencer DLC",
-      "link": "https://www.ign.com/articles/no-you-probably-wont-get-to-play-as-chris-redfield-in-resident-evil-requiems-echoes-of-spencer-dlc",
-      "source": "IGN",
-      "publishedAt": "2026-12-23T20:45:25.000Z",
-      "image": "https://assets-prd.ignimgs.com/2026/12/23/echoes-of-spencer-dlc-canine-poster-1798057906706.jpg",
-      "summary": "Speaking with Karim Chaoui, senior brand marketing manager at Capcom, producer Masato Kumazawa explained why the team chose to introduce a new character in…",
+      "id": "07a62bb7943f4f7a",
+      "title": "Knights of the Old Republic Remake took 5 years to resurface because it 'was too big' for its original devs, Saber CEO says",
+      "link": "https://www.pcgamer.com/games/rpg/knights-of-the-old-republic-remake-took-5-years-to-resurface-because-it-was-too-big-for-its-original-devs-saber-ceo-says/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-24T21:55:31.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/Z93UNS42UNRNDFyW7T7DAN-1920-80.jpg",
+      "summary": "The ambitious remake of the classic RPG might now actually come out within our lifetimes.",
       "platforms": [],
-      "topicKey": "resident-evil",
-      "coverageCount": 3,
-      "outlets": [
-        "IGN",
-        "Rock Paper Shotgun",
-        "Push Square"
-      ],
-      "topics": [
-        "updates-patches"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "f2af2a7ade1254a5",
-      "title": "Poll: What Kind Of Review Scores Are You Predicting For Fable?",
-      "link": "https://www.purexbox.com/features/poll-what-kind-of-review-scores-are-you-predicting-for-fable",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-24T18:00:00.000Z",
-      "image": "https://images.purexbox.com/e8dfc3fcff572/large.jpg",
-      "summary": "We're just a few weeks away now! Can you believe we're just a few weeks away from Fable ?! The long-awaited Xbox first-party game officially releases on…",
-      "platforms": [],
-      "topicKey": "fable",
+      "topicKey": "knights-old-remake-republic-took-years",
       "coverageCount": 2,
       "outlets": [
-        "GamesRadar+",
-        "Pure Xbox"
+        "PC Gamer",
+        "GamesRadar+"
       ],
       "topics": [
-        "reviews"
+        "industry-developers"
       ],
       "platformGroups": [
-        "console"
+        "pc"
       ],
       "stale": false
     },
@@ -209,35 +263,6 @@
       "stale": false
     },
     {
-      "id": "c98b5a89bb11526d",
-      "title": "Final Fantasy Resonance lead says 3D action-focused RPGs can be \"less accessible for some players\"",
-      "link": "https://www.gamesradar.com/games/final-fantasy/final-fantasy-resonance-lead-says-3d-action-focused-rpgs-can-be-less-accessible-for-some-players-including-himself-so-he-wanted-to-avoid-the-trend/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-24T15:30:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/KXouDAgfbzjXpowZ2ruZvM-1920-80.jpg",
-      "summary": "Square Enix wanted to speak to a different audience",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch"
-      ],
-      "topicKey": "final-fantasy",
-      "coverageCount": 2,
-      "outlets": [
-        "Eurogamer",
-        "GamesRadar+"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
       "id": "120f500aa9f4f569",
       "title": "Feature: Making Music In Ocarina Of Time Using The Game, The Zelda App & An Actual Instrument",
       "link": "https://www.nintendolife.com/features/making-music-in-ocarina-of-time-using-the-game-the-zelda-app-and-an-actual-instrument",
@@ -257,37 +282,6 @@
       ],
       "platformGroups": [
         "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "be264f24c666239a",
-      "title": "Some Fortnite players are waking up to V-Buck refunds as Epic faces consequences of old FTC legal battle",
-      "link": "https://www.eurogamer.net/fortnite-ftc-settlement-refunds-v-bucks-dark-patterns",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-24T09:55:40.000Z",
-      "image": "https://assetsio.gnwcdn.com/fortnite-runners-keyart-webheader.jpeg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Some Fortnite players have started receiving refunds as a result of a legal settlement between Epic Games and the US Federal Trade Commission (FTC) over a…",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch",
-        "Mobile"
-      ],
-      "topicKey": "fortnite",
-      "coverageCount": 2,
-      "outlets": [
-        "Eurogamer",
-        "Kotaku"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console",
-        "mobile"
       ],
       "stale": false
     },
@@ -410,13 +404,37 @@
       "stale": false
     },
     {
-      "id": "3a0d488cf511a403",
-      "title": "Path of Exile 2 review: The pinnacle of modern action RPGs has arrived",
-      "link": "https://www.pcgamer.com/games/rpg/path-of-exile-2-review/",
+      "id": "f6376687985a9157",
+      "title": "Dumbriel: Magnificent Adventure in Hell heading to Nintendo Switch",
+      "link": "https://nintendoeverything.com/dumbriel-magnificent-adventure-in-hell-heading-to-nintendo-switch/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-24T22:21:51.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Dumbriel-Magnificent-Adventure-in-Hell.jpg",
+      "summary": "MadMoa is planning its new game Dumbriel: Magnificent Adventure in Hell for Nintendo Switch, it’s been confirmed. Right now the project has an estimated…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "adventure-dumbriel-heading-hell-magnificent-nintendo",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Everything"
+      ],
+      "topics": [
+        "announcements"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "82184089e9b9ff2f",
+      "title": "On Saturday, Path of Exile 2's Karui faction is set to unleash a 'weapon of mass corruption' on its foes",
+      "link": "https://www.pcgamer.com/games/rpg/on-saturday-path-of-exile-2s-karui-faction-is-set-to-unleash-a-weapon-of-mass-corruption-on-its-foes/",
       "source": "PC Gamer",
-      "publishedAt": "2026-12-24T18:03:33.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/HqAr77E6M2ejBJHk72NEeg-1920-80.jpg",
-      "summary": "A staggering achievement in the loot-driven genre that feels years ahead of its contemporaries.",
+      "publishedAt": "2026-12-24T22:17:16.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/qprKfUiH7Z4kCRzH9MV8tT-1920-80.jpg",
+      "summary": "What could possibly go wrong?",
       "platforms": [],
       "topicKey": "path-of-exile-2",
       "coverageCount": 1,
@@ -424,10 +442,192 @@
         "PC Gamer"
       ],
       "topics": [
-        "reviews"
+        "news"
       ],
       "platformGroups": [
         "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "b147deaaa9716f33",
+      "title": "The Best Pets And Animal Companions In Video Games: 2026 Edition",
+      "link": "https://www.gamespot.com/articles/best-video-game-pets-animals-2026-edition/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-24T21:00:00.000Z",
+      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/Best-Pets-2026.jpg?w=300",
+      "summary": "This story is part of GameSpot’s Best Of 2026 celebration , in which we look back on our favorite games, moments, characters, and more. Pets. Everyone loves…",
+      "platforms": [],
+      "topicKey": "2026-animal-best-companions-pets-video",
+      "coverageCount": 1,
+      "outlets": [
+        "GameSpot"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "6c090d307f7cc900",
+      "title": "Invincible VS developer isn't worried about all the great tag-team fighting games out there",
+      "link": "https://www.gamesradar.com/games/fighting/invincible-vs-developer-isnt-worried-about-all-the-great-tag-team-fighting-games-out-there-i-love-fighting-games-so-the-more-the-merrier/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-24T21:00:00.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/9U6wwgh69jZ5gviLwBWYzU-1920-80.jpg",
+      "summary": "Year in Review 2026 | Producer Mike Willette believes in empowering your team and bringing \"something new to the table\"",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "developer-great-invincible-isnt-vs-worried",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "reviews",
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "e64d79e70d8530ae",
+      "title": "10 Must-Play Co-Op Games for People With Real-Life Schedules",
+      "link": "https://www.polygon.com/low-commitment-co-op-games/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-24T20:45:17.000Z",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/chorus/uploads/chorus_asset/file/22389863/snow__2_.png",
+      "summary": "Short on time but ready to game? These 10 co-op games range from one-level sessions to month-long campaigns, from Overcooked! to Gears of War: E-Day.",
+      "platforms": [],
+      "topicKey": "10-co-must-op-people-play",
+      "coverageCount": 1,
+      "outlets": [
+        "Polygon"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "1af629c9244665a1",
+      "title": "Resident Evil Requiem unleashes the spookiest stalker I faced this year, and she's proof Capcom's still got it",
+      "link": "https://www.rockpapershotgun.com/resident-evil-requiem-unleashes-the-spookiest-stalker-i-faced-this-year-and-shes-proof-capcoms-still-got-it",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-22T12:00:20.000Z",
+      "image": "https://assetsio.gnwcdn.com/Resident-Evil-Requiem-Advent-Calendar-2026.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "A door, huh? Time to shut you up. Calendars? Guess today ain't your day. Ranking PC games? Sorry, but playtime's over. That's right: it's the one-liner…",
+      "platforms": [],
+      "topicKey": "resident-evil",
+      "coverageCount": 2,
+      "outlets": [
+        "Rock Paper Shotgun",
+        "Push Square"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "65c76908fddcfc2e",
+      "title": "Save 20% on Select eGift Cards for the Perfect Last-Minute Gift",
+      "link": "https://www.ign.com/articles/egift-card-deals-december-2026",
+      "source": "IGN",
+      "publishedAt": "2026-12-24T18:40:00.000Z",
+      "image": "https://assets-prd.ignimgs.com/2026/12/24/untitled-design-23-1798136709710.png",
+      "summary": "Wrap up your holiday shopping with gift card deals from DoorDash, Starbucks, Fandango, Nintendo, and more.",
+      "platforms": [],
+      "topicKey": "20-cards-egift-perfect-save-select",
+      "coverageCount": 1,
+      "outlets": [
+        "IGN"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "0d59a18d4ef4a89d",
+      "title": "Overwatch Had Its Boldest Year in 2026 — Its Creators Explain How",
+      "link": "https://www.polygon.com/overwatch-2026-blizzard-interview-aaron-keller-alec-dawson/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-24T18:31:19.000Z",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/02/ow_s1_herolineup_keyart.jpg",
+      "summary": "2026 was a radical year of change for Blizzard Entertainment's Overwatch. Game directors Aaron Keller and Alec Dawson explain how it happened.",
+      "platforms": [],
+      "topicKey": "2026-boldest-creators-explain-overwatch-year",
+      "coverageCount": 1,
+      "outlets": [
+        "Polygon"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "e47032221bcfcc3b",
+      "title": "2026 EDGE awards, top 10 games of the year – Nintendo wins Publisher of the Year, more",
+      "link": "https://nintendoeverything.com/2026-edge-awards-top-10-games-of-the-year-nintendo-wins-publisher-of-the-year-more/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-24T18:15:54.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/2026-EDGE-awards.webp",
+      "summary": "EDGE just published its latest issue today, and the magazine has now released its full awards for 2026, which includes a look at the top ten games of the…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "10-2026-awards-edge-top-year",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Everything"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "f2073b64e939c82c",
+      "title": "\"The genre shifted, but the ambition didn't\": Crimson Desert's MMORPG to \"everything game\" evolution",
+      "link": "https://www.gamesradar.com/games/action-rpg/the-genre-shifted-but-the-ambition-didnt-how-crimson-desert-evolved-from-mmorpg-prequel-to-award-winning-everything-game/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-24T18:00:00.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/4itQTAtVuUCAueUDwXzZHc-1920-80.jpg",
+      "summary": "Year in Review 2026 | Pearl Abyss marking director William Powers on genre-defying scope and why feature creep itself can be a feature",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox"
+      ],
+      "topicKey": "ambition-crimson-deserts-didnt-genre-shifted",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
+      ],
+      "topics": [
+        "reviews"
+      ],
+      "platformGroups": [
+        "pc",
+        "console"
       ],
       "stale": false
     },
@@ -459,29 +659,24 @@
       "stale": false
     },
     {
-      "id": "f2073b64e939c82c",
-      "title": "\"The genre shifted, but the ambition didn't\": Crimson Desert's MMORPG to \"everything game\" evolution",
-      "link": "https://www.gamesradar.com/games/action-rpg/the-genre-shifted-but-the-ambition-didnt-how-crimson-desert-evolved-from-mmorpg-prequel-to-award-winning-everything-game/",
-      "source": "GamesRadar+",
+      "id": "23a4051b8eff5c29",
+      "title": "App Army Assemble: Ghost on the Shore - \"Should you wander along the coast with a ghost?\"",
+      "link": "https://www.pocketgamer.com/ghost-on-the-shore/app-army-assemble/",
+      "source": "Pocket Gamer",
       "publishedAt": "2026-12-24T18:00:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/4itQTAtVuUCAueUDwXzZHc-1920-80.jpg",
-      "summary": "Year in Review 2026 | Pearl Abyss marking director William Powers on genre-defying scope and why feature creep itself can be a feature",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "ambition-crimson-deserts-didnt-genre-shifted",
+      "image": "https://media.pocketgamer.com/artwork/na-38961-1796707762/ghost-on-the-shore-announcement-header.jpg",
+      "summary": "Ever wanted to go for a walk while chatting to a spirit? That's exactly what you do in Ghost on the Shore, a narrative-driven experience that recently…",
+      "platforms": [],
+      "topicKey": "app-army-assemble-ghost-shore-wander",
       "coverageCount": 1,
       "outlets": [
-        "GamesRadar+"
+        "Pocket Gamer"
       ],
       "topics": [
-        "reviews"
+        "news"
       ],
       "platformGroups": [
-        "pc",
-        "console"
+        "mobile"
       ],
       "stale": false
     },
@@ -523,34 +718,6 @@
         "news"
       ],
       "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "4184105e2953e710",
-      "title": "Star Wars: Knights of the Old Republic Remake \"was too big\" for its original devs, says Saber CEO",
-      "link": "https://www.gamesradar.com/games/rpg/star-wars-knights-of-the-old-republic-remake-was-too-big-for-its-original-devs-but-saber-boss-is-so-confident-about-the-rpg-that-he-wishes-it-was-coming-out-tomorrow/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-24T17:00:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/iX35irUNSLzwoMjeGAkeKg-1920-80.jpg",
-      "summary": "Aspyr was \"hitting a wall,\" says Saber CEO Matt Karch",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch"
-      ],
-      "topicKey": "knights-old-remake-republic-star-wars",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
       "stale": false
     },
     {
@@ -780,6 +947,30 @@
       "stale": false
     },
     {
+      "id": "15087e4cd411725a",
+      "title": "Escape from Tarkov: Arena is Getting Its Own Expansion Hub",
+      "link": "https://insider-gaming.com/tarkov-arena-expansion-hub-coming/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-24T22:28:16.000Z",
+      "image": "https://insider-gaming.com/wp-content/uploads/2026/12/Wallpaper_shoulder-by-shoulder_3840x2160_BSG_EFT-scaled.jpg",
+      "summary": "In a few days, Escape from Tarkov: Arena is getting an expansion hub, allowing you to spend TarCoins in exchange for various items.",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "arena-escape-expansion-getting-hub-tarkov",
+      "coverageCount": 1,
+      "outlets": [
+        "Insider Gaming"
+      ],
+      "topics": [
+        "updates-patches"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
       "id": "c9a6e59c7f35b093",
       "title": "OpenAI Shares Full Report on Its Rogue AI Agents, Including Images From Their Video Game 'Wedding'",
       "link": "https://www.ign.com/articles/openai-rogue-ai-agents-marriage-child-full-report-texts",
@@ -800,18 +991,18 @@
       "stale": false
     },
     {
-      "id": "d736b21866ab3c80",
-      "title": "This is why Saros matters",
-      "link": "https://www.polygon.com/video/this-is-why-saros-matters/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-24T14:25:18.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/this-is-why-saros-matters.png",
-      "summary": "Rahul Kohli talks about the complexity of POC antiheroes in games like Saros.",
+      "id": "862c451f569626cd",
+      "title": "NYT Connections Hints Today (#1293)—Answers for Friday, December 25",
+      "link": "https://insider-gaming.com/nyt-connections-hints-solutions-december-25-1293/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-24T22:15:23.000Z",
+      "image": "https://insider-gaming.com/wp-content/uploads/2025/09/nyt-connections-today-answers.png",
+      "summary": "Welcome to another NYT Connections guide! In this handy walkthrough, you'll find the best NYT Connections hints, answers, and tips anywhere.",
       "platforms": [],
-      "topicKey": "matters-saros",
+      "topicKey": "1293-answers-connections-hints-nyt-today",
       "coverageCount": 1,
       "outlets": [
-        "Polygon"
+        "Insider Gaming"
       ],
       "topics": [
         "news"
@@ -841,26 +1032,6 @@
       "platformGroups": [
         "console"
       ],
-      "stale": false
-    },
-    {
-      "id": "e2f2f9646606ef34",
-      "title": "Jumanji 3 star Alex Wolff is taking one of the oldest games of all time very seriously",
-      "link": "https://www.polygon.com/i-challenged-jumanjis-alex-wolff-to-chess/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-24T14:00:17.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/12/alex_wolff_chess.jpg",
-      "summary": "Jumanji Open World is all about video games, but the Naked Brothers Band star really wanted to play and talk chess. So we did.",
-      "platforms": [],
-      "topicKey": "alex-jumanji-one-star-taking-wolff",
-      "coverageCount": 1,
-      "outlets": [
-        "Polygon"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
       "stale": false
     },
     {
@@ -975,197 +1146,6 @@
       "platformGroups": [
         "console"
       ],
-      "stale": false
-    },
-    {
-      "id": "4116d8e7d12222b3",
-      "title": "What's the secret of Capcom's recent success? Good QA, company says - it's \"a huge factor enabling Capcom to do what it's been able to do\"",
-      "link": "https://www.eurogamer.net/capcom-producer-praises-qa-team-secret-to-success",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-24T12:41:10.000Z",
-      "image": "https://assetsio.gnwcdn.com/capcom-q1.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Quality Assurance workers are often the unsung heroes of game development, but Capcom depends on them - and praises them - for helping release so many…",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch"
-      ],
-      "topicKey": "capcoms-good-recent-secret-success-whats",
-      "coverageCount": 1,
-      "outlets": [
-        "Eurogamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "beed1171d890e97f",
-      "title": "Gen-AI malware attacks claim two more victims as 2026 draws to a close, including popular ROM website and indie game's Steam Workshop page",
-      "link": "https://www.eurogamer.net/ai-malware-attacks-vimms-lair-brotato-steam-workshop-mods",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-24T12:40:10.000Z",
-      "image": "https://assetsio.gnwcdn.com/brotato1.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "As 2026 comes to a close, AI-powered malware attacks have taken two more victims: the Steam Workshop page for indie top-down shooter Brotato, and beloved ROM…",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch",
-        "Mobile"
-      ],
-      "topicKey": "ai-attacks-claim-gen-malware-two",
-      "coverageCount": 1,
-      "outlets": [
-        "Eurogamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console",
-        "mobile"
-      ],
-      "stale": false
-    },
-    {
-      "id": "ceb4c780420a9d8e",
-      "title": "Activision Issues Official Statement In Response To Modern Warfare 4 Sales Report",
-      "link": "https://www.purexbox.com/news/2026/12/activision-issues-official-statement-in-response-to-modern-warfare-4-sales-report",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-24T12:30:00.000Z",
-      "image": "https://images.purexbox.com/73bd306457d25/large.jpg",
-      "summary": "\"Delivered meaningful year-over-year growth\". How well has Call of Duty: Modern Warfare 4 performed for Xbox and Activision so far? It's not something we've…",
-      "platforms": [],
-      "topicKey": "activision-issues-modern-official-response-statement",
-      "coverageCount": 1,
-      "outlets": [
-        "Pure Xbox"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "6222441e51ad4da7",
-      "title": "The Best Puzzle Games of 2026 Completely Broke Our Brains",
-      "link": "https://www.polygon.com/best-puzzle-games-of-2026/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-24T12:00:18.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/sharedimages/2025/07/big-walk-press-image-7.jpg",
-      "summary": "Despite not getting much recognition at The Game Awards, 2026's fantastic slate of puzzle games is worthy of praise.",
-      "platforms": [],
-      "topicKey": "2026-best-brains-broke-completely-puzzle",
-      "coverageCount": 1,
-      "outlets": [
-        "Polygon"
-      ],
-      "topics": [
-        "events"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "53b410e38788ab3c",
-      "title": "Mortal Shell 2 is a crushing action-RPG triumph, and our favourite game of 2026",
-      "link": "https://www.rockpapershotgun.com/mortal-shell-2-is-a-crushing-action-rpg-triumph-and-our-favourite-game-of-2026",
-      "source": "Rock Paper Shotgun",
-      "publishedAt": "2026-12-24T12:00:00.000Z",
-      "image": "https://assetsio.gnwcdn.com/Mortal-Shell-2-Advent-Calendar-2026.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "It all comes down to this. Picking our top PC game of the year has taken 70 votes, dozens of contenders, and about two months of treehouse arguments, but the…",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "action-crushing-mortal-rpg-shell-triumph",
-      "coverageCount": 1,
-      "outlets": [
-        "Rock Paper Shotgun"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "50a82079c6172b6b",
-      "title": "Tokyo’s Many Gaming Christmas Lights Are Cool, But Exist For A Reason",
-      "link": "https://kotaku.com/tokyos-many-gaming-christmas-lights-are-cool-but-exist-for-a-reason-2001012919",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-24T11:30:42.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/12/Chocobo-Christmas-1280x855.jpg",
-      "summary": "A visit to Japan's special gaming illuminations, and the reasons they're an increasingly-common sight every winter",
-      "platforms": [],
-      "topicKey": "christmas-cool-exist-lights-many-tokyos",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "9ea7b175a45404c3",
-      "title": "All Games Added To PlayStation Plus In 2026",
-      "link": "https://insider-gaming.com/all-games-playstation-plus-2026/",
-      "source": "Insider Gaming",
-      "publishedAt": "2026-12-24T18:00:00.000Z",
-      "image": "https://insider-gaming.com/wp-content/uploads/2026/07/PlayStation-Plus.jpg",
-      "summary": "Here's every game that was added to PlayStation Plus throughout the year of 2026, including both catalog additions and monthly free games.",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "2026-added-playstation-plus",
-      "coverageCount": 1,
-      "outlets": [
-        "Insider Gaming"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "4ca2228bdb4c778a",
-      "title": "Fire Emblem: Fortune’s Weave Changed How I Think About My Army",
-      "link": "https://www.gamespot.com/articles/fire-emblem-fortunes-weave-changed-how-i-think-about-my-army/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-24T11:00:00.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/Fire-Emblem-Fortunes-Weave.jpg?w=300",
-      "summary": "This story is part of GameSpot’s Best Of 2026 celebration , in which we look back on our favorite games, moments, characters, and more. I usually reset Fire…",
-      "platforms": [],
-      "topicKey": "changed-emblem-fire-fortunes-think-weave",
-      "coverageCount": 1,
-      "outlets": [
-        "GameSpot"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
       "stale": false
     }
   ]
