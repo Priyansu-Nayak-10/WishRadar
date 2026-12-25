@@ -14,6 +14,7 @@ import TelegramCard from '../components/account/TelegramCard.jsx'
 import AlertPreferences from '../components/account/AlertPreferences.jsx'
 import DeleteAccountDialog from '../components/account/DeleteAccountDialog.jsx'
 import { getDeletionErrorMessage } from '../lib/accountDeletionHelpers.js'
+import { buildNotificationSettingsPayload } from '../lib/alertPreferencesHelpers.js'
 import '../styles/accountPage.css'
 
 export default function Account({
@@ -54,6 +55,7 @@ export default function Account({
   const [alertMode, setAlertMode] = useState('all')
   const [alertPlatforms, setAlertPlatforms] = useState([])
   const [endingHours, setEndingHours] = useState(6)
+  const [alertTimezone, setAlertTimezone] = useState('')
   const [settingsLoading, setSettingsLoading] = useState(Boolean(session && supabase))
   const [preferencesSaving, setPreferencesSaving] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -147,7 +149,7 @@ export default function Account({
 
     supabase
       .from('notification_settings')
-      .select('enabled, mode, platforms, ending_hours')
+      .select('enabled, mode, platforms, ending_hours, timezone')
       .eq('user_id', session.user.id)
       .maybeSingle()
       .then(({ data, error }) => {
@@ -162,6 +164,7 @@ export default function Account({
           setAlertMode(data.mode)
           setAlertPlatforms(Array.isArray(data.platforms) ? data.platforms : [])
           setEndingHours(data.ending_hours || 6)
+          setAlertTimezone(data.timezone || '')
         }
       })
 
@@ -335,15 +338,16 @@ export default function Account({
     if (!session || !supabase) return
     setPreferencesSaving(true)
     try {
+      const payload = buildNotificationSettingsPayload({
+        userId: session.user.id,
+        enabled,
+        mode: nextMode,
+        platforms: nextPlats,
+        endingHours: nextHours,
+        existingTimezone: alertTimezone,
+      })
       const { error } = await supabase.from('notification_settings').upsert(
-        {
-          user_id: session.user.id,
-          enabled,
-          mode: nextMode,
-          platforms: nextPlats,
-          timezone: 'Asia/Kolkata',
-          ending_hours: Number(nextHours),
-        },
+        payload,
         { onConflict: 'user_id' }
       )
       if (error) throw error
@@ -352,6 +356,7 @@ export default function Account({
       setAlertMode(nextMode)
       setAlertPlatforms(nextPlats)
       setEndingHours(nextHours)
+      setAlertTimezone(payload.timezone)
       showToast('Alert preferences saved.', 'success')
     } catch (err) {
       showToast(err.message || 'Could not save alert preferences.', 'error')

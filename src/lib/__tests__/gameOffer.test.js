@@ -37,7 +37,7 @@ describe('resolveGameOffer pure price resolution', () => {
       { title: 'Firestone – Idle Clicker Online RPG', price: 450, cut: 50 },
     ]
 
-    const offer = resolveGameOffer(game, { currentFreeGames, deals })
+    const offer = resolveGameOffer(game, { currentFreeGames, deals, now: Date.parse('2026-12-01T00:00:00.000Z') })
     assert.equal(offer.type, 'free_now')
     assert.equal(offer.badge, 'FREE NOW')
     assert.equal(offer.price, 0)
@@ -45,6 +45,44 @@ describe('resolveGameOffer pure price resolution', () => {
     assert.equal(offer.ctaText, 'Claim free')
     assert.equal(offer.isLowestEver, true)
     assert.ok(offer.ctaUrl.includes('firestone-slug'))
+  })
+
+  test('does NOT show expired, upcoming, DLC, or different-edition giveaways as free', () => {
+    const now = Date.parse('2026-12-10T12:00:00.000Z')
+    const currentFreeGames = [
+      {
+        title: 'Expired Game',
+        type: 'Game',
+        startDate: '2026-12-01T00:00:00.000Z',
+        endDate: '2026-12-08T00:00:00.000Z',
+        slug: 'expired-game',
+      },
+      {
+        title: 'Upcoming Game',
+        type: 'Game',
+        startDate: '2026-12-12T00:00:00.000Z',
+        endDate: '2026-12-19T00:00:00.000Z',
+        slug: 'upcoming-game',
+      },
+      {
+        title: 'Cool RPG',
+        type: 'DLC',
+        endDate: '2026-12-20T00:00:00.000Z',
+        open_giveaway_url: 'https://www.gamerpower.com/cool-rpg-dlc',
+      },
+      {
+        title: 'Sea of Stars: Sunset Edition',
+        type: 'Game',
+        endDate: '2026-12-20T00:00:00.000Z',
+        slug: 'sea-of-stars-sunset',
+      },
+    ]
+
+    assert.notEqual(resolveGameOffer({ name: 'Expired Game' }, { currentFreeGames, now }).type, 'free_now')
+    assert.notEqual(resolveGameOffer({ name: 'Upcoming Game' }, { currentFreeGames, now }).type, 'free_now')
+    assert.notEqual(resolveGameOffer({ name: 'Cool RPG' }, { currentFreeGames, now }).type, 'free_now')
+    assert.notEqual(resolveGameOffer({ name: 'Sea of Stars' }, { currentFreeGames, now }).type, 'free_now')
+    assert.equal(resolveGameOffer({ name: 'Sea of Stars: Sunset Edition' }, { currentFreeGames, now }).type, 'free_now')
   })
 
   test('resolves always-free games when not in giveaway (Branch 2)', () => {

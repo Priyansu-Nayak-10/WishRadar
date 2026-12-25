@@ -1,17 +1,26 @@
 import { BrandLogo } from './BrandLogo'
 import PlatformIcons from './PlatformIcons'
+import { INDIA_STORE_TIERS } from '../lib/indiaStores'
 
 export default function Footer({ onNavigate, onNavigateFreeTab }) {
   function handleInternalClick(event, destination) {
     event.preventDefault()
     if (destination === 'telegram') {
-      onNavigate?.('account')
-      setTimeout(() => {
-        const target = document.getElementById('telegram-settings')
+      onNavigate?.('account', '#telegram-card')
+      let attempts = 0
+      const maxAttempts = 40
+      const tryScroll = () => {
+        const target = document.getElementById('telegram-card')
         if (target) {
           target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          return
         }
-      }, 100)
+        attempts += 1
+        if (attempts < maxAttempts) {
+          window.setTimeout(tryScroll, 50)
+        }
+      }
+      window.setTimeout(tryScroll, 50)
       return
     }
 
@@ -63,7 +72,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
 
             <div className="footer-radar-status">
               <span className="footer-radar-dot" aria-hidden="true" />
-              <span>RADAR ONLINE · 11 STORES TRACKED</span>
+              <span>{`RADAR ONLINE · ${INDIA_STORE_TIERS.length} STORES TRACKED`}</span>
             </div>
           </div>
 
@@ -177,7 +186,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
               </li>
               <li className="footer-telegram-item">
                 <a
-                  href="/account#telegram-settings"
+                  href="/account#telegram-card"
                   className="footer-telegram-cta"
                   onClick={(e) => handleInternalClick(e, 'telegram')}
                 >

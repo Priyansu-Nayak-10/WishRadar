@@ -15,6 +15,13 @@ import Avatar from './components/Avatar'
 import { getCachedProfile, setCachedProfile, getDefaultDisplayName, DEFAULT_AVATAR_ID } from './lib/profileValidation'
 import { clearUserLocalData } from './lib/clearUserLocalData'
 import { titleKey } from './lib/wishlistAlerts'
+import { mergeFreeSources } from './lib/freeGames'
+import {
+  computeSyncedListUpdate,
+  mergeSavedGames,
+  syncListDiffToSupabase,
+  toDatabaseRow,
+} from './lib/savedGamesSync'
 import {
   CompassIcon,
   GiftIcon,
@@ -77,59 +84,6 @@ const TAB_ICON_COMPONENTS = {
   account: AccountIcon,
 }
 
-function mergeSavedGames(localGames, databaseRows, listType, keepLocalOnly = true) {
-  const localMap = new Map()
-
-  if (Array.isArray(localGames)) {
-    for (const game of localGames) {
-      if (!game) continue
-      const title = game.title || game.name
-      if (!title) continue
-      localMap.set(titleKey(title), { ...game, title, notify: game.notify !== false })
-    }
-  }
-
-  const merged = keepLocalOnly ? new Map(localMap) : new Map()
-
-  if (Array.isArray(databaseRows)) {
-    for (const row of databaseRows) {
-      if (!row || row.list_type !== listType || !row.title) continue
-      const key = titleKey(row.title)
-      const existing = localMap.get(key)
-      merged.set(key, {
-        title: row.title,
-        platform: row.platform || '',
-        image: row.image || '',
-        notes: row.notes || '',
-        source: row.source || '',
-        sourceId: row.source_id || '',
-        notify: row.notify !== false,
-        lastAlertedAt: row.last_alerted_at || null,
-        lastAlertedDiscount: row.last_alerted_discount ?? null,
-        lastAlertedPrice: row.last_alerted_price ?? null,
-        addedAt: existing?.addedAt || (row.created_at ? new Date(row.created_at).getTime() : undefined),
-      })
-    }
-  }
-
-  return [...merged.values()]
-}
-
-function toDatabaseRow(game, listType, userId) {
-  const title = game?.title || game?.name || ''
-  return {
-    user_id: userId,
-    list_type: listType,
-    title,
-    platform: game?.platform || '',
-    image: game?.image || game?.background_image || game?.thumbnail || '',
-    notes: game?.notes || '',
-    source: game?.source || '',
-    source_id: game?.sourceId || game?.source_id || '',
-    notify: game?.notify !== false,
-  }
-}
-
 const KNOWN_ROUTE_TABS = new Set([
   'discover', 'free', 'deals', 'sales', 'library', 'wishlist', 'news', 'account',
   'search', 'signin', 'signup', 'forgot', 'privacy', 'terms', 'data-deletion',
@@ -146,13 +100,21 @@ function resolveInitialRouteTab() {
     const urlParams = new URLSearchParams(window.location.search)
     if (urlParams.get('tab') === 'owned' || rawHash === 'owned') return 'library'
   }
-  return KNOWN_ROUTE_TABS.has(route) ? route : 'notfound'
+  return KNOWN_ROUTE_TABS.has(route) ? route : 'not-found'
 }
 
 export default function App() {
   const [tab, setTab] = useState(() => resolveInitialRouteTab())
   const [ownedGames, setOwnedGames] = useLocalStorage('wishradar_library', [])
   const [wishlist, setWishlist] = useLocalStorage('wishradar_wishlist', [])
+  const ownedGamesRef = useRef(ownedGames)
+  const wishlistRef = useRef(wishlist)
+  useEffect(() => {
+    ownedGamesRef.current = ownedGames
+  }, [ownedGames])
+  useEffect(() => {
+    wishlistRef.current = wishlist
+  }, [wishlist])
   const [availableFreeGames, setAvailableFreeGames] = useState([])
   const [session, setSession] = useState(null)
   const [submittedSearch, setSubmittedSearch] = useState('')
@@ -278,27 +240,33 @@ export default function App() {
   // Static snapshot sources for offer resolution (skip on Landing/Auth pages)
   const isAuthOrLanding = (tab === 'signin' || tab === 'signup' || tab === 'forgot') || (!session && tab === 'discover')
   const { deals } = useDeals({ enabled: !isAuthOrLanding })
-  const [staticFreeGames, setStaticFreeGames] = useState({ freeGames: [], alwaysFree: [] })
+  const [staticFreeGames, setStaticFreeGames] = useState({ currentFreeGames: [], alwaysFreeGames: [] })
 
   useEffect(() => {
     if (isAuthOrLanding) return undefined
     let cancelled = false
     async function loadSnapshots() {
       try {
-        const [epicRes, alwaysRes] = await Promise.allSettled([
+        const [epicRes, gpRes, alwaysRes] = await Promise.allSettled([
           loadSnapshot('epic-free-games'),
+          loadSnapshot('gamerpower-free-games'),
           loadSnapshot('always-free-games'),
         ])
-        let freeList = []
-        let alwaysList = []
-        if (epicRes.status === 'fulfilled' && epicRes.value) {
-          if (Array.isArray(epicRes.value.current)) freeList = epicRes.value.current
-        }
-        if (alwaysRes.status === 'fulfilled' && alwaysRes.value) {
-          if (Array.isArray(alwaysRes.value.games)) alwaysList = alwaysRes.value.games
-        }
+        const epicItems =
+          epicRes.status === 'fulfilled' && Array.isArray(epicRes.value?.current)
+            ? epicRes.value.current
+            : []
+        const gpItems =
+          gpRes.status === 'fulfilled' && Array.isArray(gpRes.value?.games)
+            ? gpRes.value.games
+            : []
+        const freeList = mergeFreeSources({ epicItems, gamerPowerItems: gpItems })
+        const alwaysList =
+          alwaysRes.status === 'fulfilled' && Array.isArray(alwaysRes.value?.games)
+            ? alwaysRes.value.games
+            : []
         if (!cancelled) {
-          setStaticFreeGames({ freeGames: freeList, alwaysFree: alwaysList })
+          setStaticFreeGames({ currentFreeGames: freeList, alwaysFreeGames: alwaysList })
         }
       } catch {
         // Graceful fallback
@@ -311,8 +279,8 @@ export default function App() {
   }, [isAuthOrLanding])
 
   const modalSources = useMemo(() => ({
-    freeGames: staticFreeGames.freeGames,
-    alwaysFree: staticFreeGames.alwaysFree,
+    currentFreeGames: staticFreeGames.currentFreeGames,
+    alwaysFreeGames: staticFreeGames.alwaysFreeGames,
     deals: deals || [],
   }), [staticFreeGames, deals])
 
@@ -532,6 +500,7 @@ export default function App() {
         }
       } catch (error) {
         console.error('Could not sync saved games:', error.message)
+        if (!cancelled) setSyncError(true)
       } finally {
         if (!cancelled) setSyncingLists(false)
       }
@@ -769,64 +738,43 @@ export default function App() {
 
   function syncedSetter(listType, setLocalGames) {
     return (updater) => {
-      setLocalGames((currentGames) => {
-        let nextGames =
-          typeof updater === 'function' ? updater(currentGames) : updater
-
-        // If setting wishlist, filter out any games already in ownedGames
-        if (listType === 'wishlist') {
-          const ownedKeys = new Set(ownedGames.map((g) => titleKey(g?.title || g?.name)))
-          nextGames = nextGames.filter((g) => !ownedKeys.has(titleKey(g?.title || g?.name)))
-        }
-
-        try {
-          window.localStorage.setItem(
-            'wishradar_saved_games_owner',
-            session?.user?.id || 'guest'
-          )
-        } catch {
-          // Keep the list usable even when browser storage is unavailable.
-        }
-
-        if (session && supabase) {
-          queueMicrotask(async () => {
-            const currentKeys = new Set(
-              currentGames.map((game) => titleKey(game.title))
-            )
-            const nextKeys = new Set(
-              nextGames.map((game) => titleKey(game.title))
-            )
-            const removedKeys = [...currentKeys].filter((key) => !nextKeys.has(key))
-
-            try {
-              if (nextGames.length > 0) {
-                const rows = nextGames.map((game) =>
-                  toDatabaseRow(game, listType, session.user.id)
-                )
-                const { error } = await supabase
-                  .from('saved_games')
-                  .upsert(rows, { onConflict: 'user_id,list_type,title_key' })
-                if (error) throw error
-              }
-
-              for (const removedKey of removedKeys) {
-                const { error } = await supabase
-                  .from('saved_games')
-                  .delete()
-                  .eq('user_id', session.user.id)
-                  .eq('list_type', listType)
-                  .eq('title_key', removedKey)
-                if (error) throw error
-              }
-            } catch (error) {
-              console.error('Could not sync saved games:', error.message)
-              setSyncError(true)
-            }
-          })
-        }
-
-        return nextGames
+      const currentGames = listType === 'wishlist' ? wishlistRef.current : ownedGamesRef.current
+      const nextGames = computeSyncedListUpdate({
+        currentGames,
+        updater,
+        listType,
+        ownedGames: ownedGamesRef.current,
       })
+
+      if (listType === 'wishlist') {
+        wishlistRef.current = nextGames
+      } else {
+        ownedGamesRef.current = nextGames
+      }
+
+      try {
+        window.localStorage.setItem(
+          'wishradar_saved_games_owner',
+          session?.user?.id || 'guest'
+        )
+      } catch {
+        // Keep the list usable even when browser storage is unavailable.
+      }
+
+      setLocalGames(nextGames)
+
+      if (session && supabase) {
+        syncListDiffToSupabase({
+          supabase,
+          userId: session.user.id,
+          listType,
+          currentGames,
+          nextGames,
+        }).catch((error) => {
+          console.error('Could not sync saved games:', error.message)
+          setSyncError(true)
+        })
+      }
     }
   }
 

@@ -74,7 +74,37 @@ test('RAWG proxy rejects unapproved resources, parameters, and game IDs', async 
     body: { resource: 'game-stores', params: { gameId: '1/../../users' } },
   }, badId)
   assert.equal(badId.statusCode, 400)
+
+  for (const invalidGameId of [-1, 0, 1.5, NaN, true, '', '0', '1234567890123']) {
+    const invalidRes = makeResponse()
+    await handler({
+      method: 'POST',
+      headers: {},
+      body: { resource: 'game-stores', gameId: invalidGameId },
+    }, invalidRes)
+    assert.equal(invalidRes.statusCode, 400)
+  }
   assert.equal(upstreamCalls, 0)
+})
+
+test('RAWG proxy accepts numeric gameId for game-stores', async () => {
+  let upstreamUrl
+  const handler = createRawgHandler({
+    getApiKey: () => 'server-only-key',
+    fetchImpl: async (url) => {
+      upstreamUrl = new URL(url)
+      return { ok: true, json: async () => ({ results: [] }) }
+    },
+  })
+  const response = makeResponse()
+  await handler({
+    method: 'POST',
+    headers: { 'x-forwarded-for': '192.0.2.2' },
+    body: { resource: 'game-stores', gameId: 3498 },
+  }, response)
+
+  assert.equal(response.statusCode, 200)
+  assert.equal(upstreamUrl.pathname, '/api/games/3498/stores')
 })
 
 test('RAWG proxy reports missing server configuration without exposing credentials', async () => {

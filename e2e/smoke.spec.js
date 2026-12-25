@@ -50,13 +50,13 @@ test('CustomSelect dropdown opens and navigates with keyboard on /deals', async 
   await page.setViewportSize({ width: 1366, height: 900 })
   await page.goto('/deals', { waitUntil: 'domcontentloaded' })
 
-  const trigger = page.locator('.deals-sort-dropdown .wr-dropdown__trigger')
+  const trigger = page.locator('.dl-sort .wr-dropdown__trigger')
   await expect(trigger).toBeVisible()
   await trigger.focus()
   await page.keyboard.press('ArrowDown')
 
   await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-  const listbox = page.locator('.deals-sort-dropdown [role="listbox"]')
+  const listbox = page.locator('.dl-sort [role="listbox"]')
   await expect(listbox).toBeVisible()
 
   await page.keyboard.press('ArrowDown')
@@ -82,18 +82,18 @@ test('Wishlist add and remove works end-to-end', async ({ page }) => {
 
   await page.goto('/wishlist', { waitUntil: 'domcontentloaded' })
   const removeBtn = page
-    .locator('.wishlist-card-redesign button[aria-label*="from wishlist"]')
+    .locator('.wl-fullbleed-card button[aria-label*="from wishlist"]')
     .first()
   await expect(removeBtn).toBeVisible({ timeout: 10000 })
   await removeBtn.click()
-  await expect(page.locator('.wishlist-card-redesign')).toHaveCount(0)
+  await expect(page.locator('.wl-fullbleed-card')).toHaveCount(0)
 })
 
 test('GameDetailModal preserves scroll position on open and close', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 })
 
-  // Mock RAWG search results so /search renders GameCards deterministically offline
-  await page.route('**/api.rawg.io/api/games*', async (route) => {
+  // Mock /api/rawg search results so /search renders GameCards deterministically offline
+  await page.route('**/api/rawg*', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
