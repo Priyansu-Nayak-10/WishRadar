@@ -8,6 +8,7 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 export const USER_TABLES_TO_DELETE = [
   'telegram_alert_actions',
   'dismissed_free_alerts',
+  'alert_snoozes',
   'telegram_link_codes',
   'telegram_connections',
   'notification_settings',

@@ -42,4 +42,17 @@ describe('accountDeletionHelpers & legal config', () => {
     assert.ok(SITE_INFO.governingCountry)
     assert.ok(SITE_INFO.lastUpdated)
   })
+
+  it('verifies delete-account edge function includes alert_snoozes before profiles', async () => {
+    const fs = await import('node:fs')
+    const path = await import('node:path')
+    const fnSrc = fs.readFileSync(
+      path.join(process.cwd(), 'supabase/functions/delete-account/index.ts'),
+      'utf8'
+    )
+    const snoozeIdx = fnSrc.indexOf("'alert_snoozes'")
+    const profilesIdx = fnSrc.indexOf("'profiles'")
+    assert.ok(snoozeIdx > -1, 'alert_snoozes must be in USER_TABLES_TO_DELETE')
+    assert.ok(snoozeIdx < profilesIdx, 'alert_snoozes must be deleted before profiles')
+  })
 })
