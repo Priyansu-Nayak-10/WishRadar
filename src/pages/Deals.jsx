@@ -13,9 +13,6 @@ import {
   resolveDealActions,
   buildHeroCandidates,
 } from '../lib/dealsPageHelpers'
-import {
-  buildCardImageCandidates,
-} from '../lib/cardImages'
 import { mapDealToModalInput } from '../lib/modalInputs'
 import {
   SearchIcon,
