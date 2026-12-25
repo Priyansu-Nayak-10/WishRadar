@@ -1075,6 +1075,12 @@ export default function App() {
               <Account
                 session={session}
                 onSignOut={signOut}
+                onResetUserData={() => {
+                  clearUserLocalData()
+                  setOwnedGames([])
+                  setWishlist([])
+                  setUserProfile(null)
+                }}
                 libraryCount={ownedGames.length}
                 wishlistCount={wishlist.length}
                 onNavigate={navigateTab}

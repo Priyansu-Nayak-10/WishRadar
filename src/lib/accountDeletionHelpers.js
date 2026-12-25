@@ -27,3 +27,10 @@ export function isDeletionConfirmed(input) {
 export function getDeletionErrorMessage(_err) {
   return `We could not delete your account automatically. Please email ${SITE_INFO.contactEmail} and we will do it for you.`
 }
+
+/**
+ * Error message formatter when self-serve data reset fails.
+ */
+export function getDataResetErrorMessage(_err) {
+  return `We could not delete your data automatically. Please email ${SITE_INFO.contactEmail} and we will help you reset it.`
+}

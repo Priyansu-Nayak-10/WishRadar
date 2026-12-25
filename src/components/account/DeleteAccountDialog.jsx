@@ -3,6 +3,7 @@ import useModalAccessibility from '../../hooks/useModalAccessibility.js'
 
 export default function DeleteAccountDialog({
   isOpen,
+  mode = 'account',
   loading = false,
   onConfirm,
   onCancel,
@@ -30,6 +31,7 @@ export default function DeleteAccountDialog({
   if (!isOpen) return null
 
   const canConfirm = typedConfirmation.trim() === 'DELETE' && !loading
+  const isDataOnly = mode === 'data'
 
   return (
     <div
@@ -49,11 +51,22 @@ export default function DeleteAccountDialog({
         ref={dialogRef}
       >
         <h4 id="delete-dialog-title" className="confirm-dialog-title confirm-dialog-title--danger">
-          Delete Account Permanently?
+          {isDataOnly ? 'Delete All Your Data?' : 'Delete Account Permanently?'}
         </h4>
         <p id="delete-dialog-desc" className="confirm-dialog-desc">
-          This action <strong>cannot be undone</strong>. Your gamer profile, saved library, wishlist,
-          Telegram connection, and notification settings will be permanently erased immediately.
+          {isDataOnly ? (
+            <>
+              This action <strong>cannot be undone</strong>. Your gamer profile, saved library,
+              wishlist, Telegram connection, and notification settings will be erased, while your
+              login account stays active so you can start fresh.
+            </>
+          ) : (
+            <>
+              This action <strong>cannot be undone</strong>. Your gamer profile, saved library,
+              wishlist, Telegram connection, and notification settings will be permanently erased
+              immediately.
+            </>
+          )}
         </p>
 
         <div className="delete-dialog-input-wrap">
@@ -93,7 +106,13 @@ export default function DeleteAccountDialog({
               cursor: canConfirm ? 'pointer' : 'not-allowed',
             }}
           >
-            {loading ? 'Deleting account...' : 'Permanently Delete'}
+            {loading
+              ? isDataOnly
+                ? 'Deleting data...'
+                : 'Deleting account...'
+              : isDataOnly
+                ? 'Delete My Data'
+                : 'Permanently Delete'}
           </button>
         </div>
       </div>

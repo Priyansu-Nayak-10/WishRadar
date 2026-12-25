@@ -28,6 +28,7 @@ async function setupMockedSupabase(page) {
     savedGamesUpserts: [],
     savedGamesDeletes: [],
     notificationSaves: [],
+    functionCalls: [],
   }
 
   const mockUser = {
@@ -175,6 +176,38 @@ async function setupMockedSupabase(page) {
       }
     }
 
+    if (url.pathname === '/functions/v1/delete-account') {
+      const body = req.postDataJSON() || {}
+      state.functionCalls.push({ name: 'delete-account', body })
+      if (body.mode === 'data_only') {
+        state.savedGames = []
+        state.notificationSettings = {
+          user_id: MOCK_USER_ID,
+          enabled: true,
+          mode: 'all',
+          platforms: ['pc'],
+          ending_hours: 6,
+          timezone: 'Asia/Kolkata',
+          quiet_enabled: false,
+          quiet_start: '23:00',
+          quiet_end: '07:00',
+          digest_mode: 'off',
+          digest_hour: 9,
+          digest_weekday: 1,
+        }
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ ok: true, mode: 'data_only' }),
+        })
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true }),
+      })
+    }
+
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -238,4 +271,33 @@ test('Mocked signed-in wishlist/library sync and Undo restore game to Wishlist',
 
   await page.goto('/wishlist', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('.wl-fullbleed-card')).toHaveCount(1, { timeout: 10000 })
+})
+
+test('Mocked signed-in Delete my data resets user data while keeping account signed in', async ({ page }) => {
+  const state = await setupMockedSupabase(page)
+  state.savedGames = [
+    {
+      user_id: MOCK_USER_ID,
+      list_type: 'wishlist',
+      title_key: 'cyberpunk 2077',
+      title: 'Cyberpunk 2077',
+      game_data: { title: 'Cyberpunk 2077' },
+    },
+  ]
+
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await page.goto('/account', { waitUntil: 'domcontentloaded' })
+
+  await expect(page.getByRole('button', { name: '1 Wishlisted' })).toBeVisible({ timeout: 10000 })
+  await page.getByRole('button', { name: 'Delete my data' }).click()
+
+  const dialog = page.getByRole('alertdialog')
+  await expect(dialog).toBeVisible()
+  await dialog.getByLabel(/Please type/i).fill('DELETE')
+  await dialog.getByRole('button', { name: 'Delete My Data' }).click()
+
+  await expect.poll(() => state.functionCalls.length).toBe(1)
+  expect(state.functionCalls[0]).toEqual({ name: 'delete-account', body: { mode: 'data_only' } })
+  await expect(page.getByRole('button', { name: '0 Wishlisted' })).toBeVisible({ timeout: 10000 })
+  await expect(page.getByRole('heading', { name: 'Account & Radar Settings' })).toBeVisible()
 })

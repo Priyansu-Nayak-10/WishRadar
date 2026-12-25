@@ -985,6 +985,12 @@
   line-height: 1.5;
 }
 
+.account-danger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .account-danger-btn {
   display: inline-flex;
   align-items: center;

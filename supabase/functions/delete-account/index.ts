@@ -18,6 +18,10 @@ export const USER_TABLES_TO_DELETE = [
   'profiles',
 ]
 
+export const USER_DATA_TABLES_TO_RESET = USER_TABLES_TO_DELETE.filter(
+  (table) => table !== 'admin_users'
+)
+
 function getCorsHeaders(origin: string | null) {
   const allowed = [
     'https://wishradar.vercel.app',
@@ -86,8 +90,18 @@ Deno.serve(async (req) => {
       })
     }
 
+    let mode = 'account'
+    try {
+      const body = await req.json()
+      if (body?.mode === 'data_only') {
+        mode = 'data_only'
+      }
+    } catch {
+      // Empty or non-JSON body defaults to full account deletion
+    }
+
     const userId = user.id
-    console.info(`[delete-account] Executing deletion for authenticated user`)
+    console.info(`[delete-account] Executing ${mode} cleanup for authenticated user`)
 
     // 2. Initialize service role client for administrative deletion
     const adminClient = createClient(supabaseUrl, supabaseServiceKey, {
@@ -95,7 +109,8 @@ Deno.serve(async (req) => {
     })
 
     // 3. Explicitly delete user rows across all user tables (ensures cleanup even if FK cascade fails)
-    for (const table of USER_TABLES_TO_DELETE) {
+    const tablesToClean = mode === 'data_only' ? USER_DATA_TABLES_TO_RESET : USER_TABLES_TO_DELETE
+    for (const table of tablesToClean) {
       const matchCol = table === 'profiles' ? 'id' : 'user_id'
       const { error: deleteTableError } = await adminClient
         .from(table)
@@ -105,6 +120,14 @@ Deno.serve(async (req) => {
       if (deleteTableError) {
         console.error(`[delete-account] Non-fatal error cleaning ${table}: ${deleteTableError.message}`)
       }
+    }
+
+    if (mode === 'data_only') {
+      console.info(`[delete-account] Successfully cleared user data while preserving account`)
+      return new Response(JSON.stringify({ ok: true, mode: 'data_only' }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     }
 
     // 4. Delete user from auth.users via admin API

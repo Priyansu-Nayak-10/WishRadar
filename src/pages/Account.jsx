@@ -13,7 +13,10 @@ import ProfileCard from '../components/account/ProfileCard.jsx'
 import TelegramCard from '../components/account/TelegramCard.jsx'
 import AlertPreferences from '../components/account/AlertPreferences.jsx'
 import DeleteAccountDialog from '../components/account/DeleteAccountDialog.jsx'
-import { getDeletionErrorMessage } from '../lib/accountDeletionHelpers.js'
+import {
+  getDataResetErrorMessage,
+  getDeletionErrorMessage,
+} from '../lib/accountDeletionHelpers.js'
 import {
   buildNotificationSettingsPayload,
   DEFAULT_ALERT_TIMEZONE,
@@ -26,6 +29,7 @@ import '../styles/accountPage.css'
 export default function Account({
   session,
   onSignOut,
+  onResetUserData,
   libraryCount = 0,
   wishlistCount = 0,
   onNavigate,
@@ -73,9 +77,11 @@ export default function Account({
   const [loadError, setLoadError] = useState('')
   const [reloadTrigger, setReloadTrigger] = useState(0)
 
-  // Account deletion state
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [deletingAccount, setDeletingAccount] = useState(false)
+  // Account / data deletion state
+  const [deleteDialogMode, setDeleteDialogMode] = useState(null) // null | 'data' | 'account'
+  const [deletingAction, setDeletingAction] = useState(null) // null | 'data' | 'account'
+  const deletingAccount = deletingAction === 'account'
+  const deletingData = deletingAction === 'data'
 
   const showToast = (msg, type = 'info') => {
     setMessage(msg)
@@ -438,9 +444,60 @@ export default function Account({
     setLoading(false)
   }
 
+  async function handleDeleteData() {
+    if (!supabase || !session) return
+    setDeletingAction('data')
+    try {
+      const { data, error } = await supabase.functions.invoke('delete-account', {
+        method: 'POST',
+        body: { mode: 'data_only' },
+      })
+      if (error) throw error
+      if (data?.error) throw new Error(data.error)
+
+      if (typeof onResetUserData === 'function') {
+        onResetUserData()
+      } else {
+        clearUserLocalData()
+      }
+
+      const freshProfile = {
+        displayName: getDefaultDisplayName(session.user),
+        avatarId: DEFAULT_AVATAR_ID,
+      }
+      setProfile(freshProfile)
+      setTelegramConnection(null)
+      setTelegramLink('')
+      setAlertEnabled(true)
+      setAlertMode('all')
+      setAlertPlatforms([])
+      setEndingHours(6)
+      setAlertTimezone(DEFAULT_ALERT_TIMEZONE)
+      setQuietEnabled(false)
+      setQuietStart(DEFAULT_QUIET_START)
+      setQuietEnd(DEFAULT_QUIET_END)
+      setDigestMode('off')
+      setDigestHour(9)
+      setDigestWeekday(1)
+      setDeleteDialogMode(null)
+
+      if (typeof onShowToast === 'function') {
+        onShowToast('Your data was deleted. You can start fresh.')
+      } else {
+        showToast('Your data was deleted. You can start fresh.', 'success')
+      }
+    } catch (err) {
+      console.error('Data deletion error:', err)
+      setDeleteDialogMode(null)
+      showToast(getDataResetErrorMessage(err), 'error')
+    } finally {
+      setDeletingAction(null)
+    }
+  }
+
   async function handleDeleteAccount() {
     if (!supabase || !session) return
-    setDeletingAccount(true)
+    setDeletingAction('account')
     try {
       const { data, error } = await supabase.functions.invoke('delete-account', {
         method: 'POST',
@@ -454,7 +511,7 @@ export default function Account({
       } else {
         await supabase.auth.signOut()
       }
-      setShowDeleteDialog(false)
+      setDeleteDialogMode(null)
       onNavigate?.('discover')
       if (typeof onShowToast === 'function') {
         onShowToast('Your account was deleted.')
@@ -463,10 +520,10 @@ export default function Account({
       }
     } catch (err) {
       console.error('Account deletion error:', err)
-      setShowDeleteDialog(false)
+      setDeleteDialogMode(null)
       showToast(getDeletionErrorMessage(err), 'error')
     } finally {
-      setDeletingAccount(false)
+      setDeletingAction(null)
     }
   }
 
@@ -596,26 +653,34 @@ export default function Account({
               </button>
             </div>
 
-            {/* 4. Danger Zone: Self-Serve Account Deletion Card */}
+            {/* 4. Danger Zone: Self-Serve Data Reset & Account Deletion Card */}
             <div className="account-card account-card--danger" id="danger-card">
               <div className="account-card__header">
                 <div>
-                  <h3>Delete Account</h3>
-                  <p className="account-card__subhead">Permanently erase your account, game library, wishlist, and alert settings</p>
+                  <h3>Delete Data or Account</h3>
+                  <p className="account-card__subhead">Reset your WishRadar data to start fresh, or permanently erase your entire account</p>
                 </div>
               </div>
               <div className="account-danger-body">
                 <p className="account-danger-text">
                   Once deleted, your profile data, saved games, Telegram alerts, and custom thresholds cannot be recovered.
                 </p>
-                <div>
+                <div className="account-danger-actions">
                   <button
                     type="button"
-                    onClick={() => setShowDeleteDialog(true)}
-                    disabled={deletingAccount}
+                    onClick={() => setDeleteDialogMode('data')}
+                    disabled={Boolean(deletingAction)}
                     className="account-danger-btn"
                   >
-                    Delete my account
+                    {deletingData ? 'Deleting data...' : 'Delete my data'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteDialogMode('account')}
+                    disabled={Boolean(deletingAction)}
+                    className="account-danger-btn"
+                  >
+                    {deletingAccount ? 'Deleting account...' : 'Delete my account'}
                   </button>
                 </div>
               </div>
@@ -624,10 +689,11 @@ export default function Account({
         </div>
 
         <DeleteAccountDialog
-          isOpen={showDeleteDialog}
-          loading={deletingAccount}
-          onConfirm={handleDeleteAccount}
-          onCancel={() => setShowDeleteDialog(false)}
+          isOpen={Boolean(deleteDialogMode)}
+          mode={deleteDialogMode || 'account'}
+          loading={Boolean(deletingAction)}
+          onConfirm={deleteDialogMode === 'data' ? handleDeleteData : handleDeleteAccount}
+          onCancel={() => setDeleteDialogMode(null)}
         />
       </div>
     )

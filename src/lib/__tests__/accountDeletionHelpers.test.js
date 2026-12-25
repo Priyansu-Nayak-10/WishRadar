@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   isDeletionConfirmed,
   getDeletionErrorMessage,
+  getDataResetErrorMessage,
   REQUIRED_DELETION_TABLES,
 } from '../accountDeletionHelpers.js'
 import { SITE_INFO } from '../../data/siteInfo.js'
@@ -43,7 +44,13 @@ describe('accountDeletionHelpers & legal config', () => {
     assert.ok(SITE_INFO.lastUpdated)
   })
 
-  it('verifies delete-account edge function includes alert_snoozes before profiles', async () => {
+  it('includes contact email in fallback data reset failure message', () => {
+    const errorMsg = getDataResetErrorMessage(new Error('Network error'))
+    assert.ok(errorMsg.includes(SITE_INFO.contactEmail))
+    assert.ok(errorMsg.includes('We could not delete your data automatically'))
+  })
+
+  it('verifies delete-account edge function includes alert_snoozes before profiles and supports data_only mode', async () => {
     const fs = await import('node:fs')
     const path = await import('node:path')
     const fnSrc = fs.readFileSync(
@@ -54,5 +61,7 @@ describe('accountDeletionHelpers & legal config', () => {
     const profilesIdx = fnSrc.indexOf("'profiles'")
     assert.ok(snoozeIdx > -1, 'alert_snoozes must be in USER_TABLES_TO_DELETE')
     assert.ok(snoozeIdx < profilesIdx, 'alert_snoozes must be deleted before profiles')
+    assert.ok(fnSrc.includes("mode === 'data_only'"), 'edge function must support data_only reset mode')
+    assert.ok(fnSrc.includes('USER_DATA_TABLES_TO_RESET'), 'edge function must preserve admin_users on data reset')
   })
 })
