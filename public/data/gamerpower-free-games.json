@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T05:33:15.764Z",
+  "generatedAt": "2026-12-25T06:00:35.603Z",
   "source": "GamerPower",
   "sourceUrl": "https://www.gamerpower.com",
   "games": [
@@ -10,7 +10,11 @@
       "store": "Epic",
       "platforms": "Epic Games Store, Android, iOS",
       "thumbnail": "https://www.gamerpower.com/offers/1/6b2d4400c38b7.jpg",
-      "worth": "$11.99",
+      "worth": {
+        "amount": 279,
+        "currency": "INR",
+        "source": "Epic Game Store"
+      },
       "end_date": "2026-12-31 23:59:00",
       "open_giveaway_url": "https://www.gamerpower.com/open/calico-mobile-giveaway",
       "gamerpower_url": "https://www.gamerpower.com/calico-mobile-giveaway"
