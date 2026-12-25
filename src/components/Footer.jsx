@@ -1,5 +1,6 @@
 import { BrandLogo } from './BrandLogo'
 import PlatformIcons from './PlatformIcons'
+import { INDIA_STORE_TIERS } from '../lib/indiaStores'
 
 export default function Footer({ onNavigate, onNavigateFreeTab }) {
   function handleInternalClick(event, destination) {
@@ -71,7 +72,7 @@ export default function Footer({ onNavigate, onNavigateFreeTab }) {
 
             <div className="footer-radar-status">
               <span className="footer-radar-dot" aria-hidden="true" />
-              <span>RADAR ONLINE · 11 STORES TRACKED</span>
+              <span>{`RADAR ONLINE · ${INDIA_STORE_TIERS.length} STORES TRACKED`}</span>
             </div>
           </div>
 
