@@ -61,8 +61,6 @@ import {
   ALWAYS_SORT_OPTIONS,
 } from '../lib/freeNowHelpers.js'
 
-export { formatComingStartBadge }
-
 const FREE_SKELETON_BOTTOM = (
   <>
     <div className="fn-skel-title lr-skeleton" />

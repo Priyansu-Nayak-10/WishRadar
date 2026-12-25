@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { hasSupabaseConfig, supabase } from '../lib/supabase.js'
 import {
   getDefaultDisplayName,
@@ -91,14 +91,32 @@ export default function Account({
     setReloadTrigger((prev) => prev + 1)
   }
 
+  const onProfileUpdatedRef = useRef(onProfileUpdated)
+  useEffect(() => {
+    onProfileUpdatedRef.current = onProfileUpdated
+  }, [onProfileUpdated])
+
+  const accountSessionKey = `${session?.user?.id || ''}|${reloadTrigger}`
+  const [prevAccountSessionKey, setPrevAccountSessionKey] = useState(accountSessionKey)
+  if (prevAccountSessionKey !== accountSessionKey) {
+    setPrevAccountSessionKey(accountSessionKey)
+    if (!session || !supabase) {
+      setProfileLoading(false)
+      setSettingsLoading(false)
+      setTelegramLoading(false)
+    } else {
+      setProfileLoading(true)
+      setSettingsLoading(true)
+      setTelegramLoading(true)
+    }
+  }
+
   // Load Profile from DB
   useEffect(() => {
     if (!session || !supabase) {
-      setProfileLoading(false)
       return
     }
     let cancelled = false
-    setProfileLoading(true)
 
     supabase
       .from('profiles')
@@ -119,7 +137,7 @@ export default function Account({
           }
           setProfile(loaded)
           setCachedProfile(loaded, session.user.id)
-          onProfileUpdated?.(loaded)
+          onProfileUpdatedRef.current?.(loaded)
         } else {
           // No profile row yet, create default
           const defaultProf = {
@@ -128,7 +146,7 @@ export default function Account({
           }
           setProfile(defaultProf)
           setCachedProfile(defaultProf, session.user.id)
-          onProfileUpdated?.(defaultProf)
+          onProfileUpdatedRef.current?.(defaultProf)
           // Upsert to DB in background
           supabase
             .from('profiles')
@@ -153,11 +171,9 @@ export default function Account({
   // Load Notification Settings
   useEffect(() => {
     if (!session || !supabase) {
-      setSettingsLoading(false)
       return
     }
     let cancelled = false
-    setSettingsLoading(true)
 
     supabase
       .from('notification_settings')
@@ -198,11 +214,9 @@ export default function Account({
   // Load Telegram Status
   useEffect(() => {
     if (!session || !supabase) {
-      setTelegramLoading(false)
       return
     }
     let cancelled = false
-    setTelegramLoading(true)
 
     supabase
       .from('telegram_connections')

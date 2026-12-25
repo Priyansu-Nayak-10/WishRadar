@@ -115,9 +115,15 @@ export default function App() {
     setAppToast(null)
   }, [])
 
+  const sessionUserId = session?.user?.id || ''
+  const [prevSessionUserId, setPrevSessionUserId] = useState(sessionUserId)
+  if (prevSessionUserId !== sessionUserId) {
+    setPrevSessionUserId(sessionUserId)
+    if (!sessionUserId) setUserProfile(null)
+  }
+
   useEffect(() => {
     if (!session || !supabase) {
-      if (!session) setUserProfile(null)
       return
     }
     let cancelled = false
@@ -574,9 +580,11 @@ export default function App() {
     }
   }, [])
 
-  useEffect(() => {
+  const [prevMenuRoute, setPrevMenuRoute] = useState(`${tab}|${freeTab}`)
+  if (prevMenuRoute !== `${tab}|${freeTab}`) {
+    setPrevMenuRoute(`${tab}|${freeTab}`)
     setAccountMenuOpen(false)
-  }, [tab, freeTab])
+  }
 
   useEffect(() => {
     if (!accountMenuOpen) return undefined

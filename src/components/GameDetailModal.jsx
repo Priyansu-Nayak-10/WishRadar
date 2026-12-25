@@ -68,21 +68,26 @@ export default function GameDetailModal({
   const [livePriceLoading, setLivePriceLoading] = useState(false)
   const [livePriceError, setLivePriceError] = useState(null)
 
-  useEffect(() => {
+  const [prevGameProp, setPrevGameProp] = useState(game)
+  if (prevGameProp !== game) {
+    setPrevGameProp(game)
     setActiveGame(game)
     setLivePrice(null)
     setLivePriceError(null)
+    setLivePriceLoading(false)
     setPriceHistory(null)
     setPriceHistoryError(null)
+    setPriceHistoryLoading(false)
     setShowAllStores(false)
     setStoreSort('price-asc')
-  }, [game])
+  }
 
   const [otherEditions, setOtherEditions] = useState([])
   const [editionsLoading, setEditionsLoading] = useState(false)
   const [retryCount, setRetryCount] = useState(0)
   const [closing, setClosing] = useState(false)
   const closeTimerRef = useRef(null)
+  const requestCloseRef = useRef(null)
 
   const requestClose = useCallback(() => {
     if (closing) return
@@ -98,6 +103,10 @@ export default function GameDetailModal({
       onClose()
     }, 140)
   }, [closing, onClose])
+
+  useEffect(() => {
+    requestCloseRef.current = requestClose
+  }, [requestClose])
 
   useEffect(() => {
     return () => {
@@ -134,7 +143,6 @@ export default function GameDetailModal({
       typeof activeGame.stores[0]?.store === 'string' &&
       typeof activeGame.stores[0]?.price === 'number'
     if (hasPreloadedStores) {
-      setLivePriceLoading(false)
       return
     }
 
@@ -149,7 +157,6 @@ export default function GameDetailModal({
       quickCheck.type === 'free_now' ||
       quickCheck.type === 'always_free'
     ) {
-      setLivePriceLoading(false)
       return
     }
 
@@ -187,7 +194,6 @@ export default function GameDetailModal({
     const rawTitle = activeGame.name || activeGame.title || ''
     const baseTitle = extractBaseTitle(rawTitle)
     if (!baseTitle || baseTitle.length < 3) {
-      setOtherEditions([])
       return
     }
 
@@ -248,9 +254,6 @@ export default function GameDetailModal({
   // 3b. Load 12-month price history asynchronously after popup & ITAD ID resolve
   useEffect(() => {
     if (!showPriceHistory) {
-      setPriceHistory(null)
-      setPriceHistoryLoading(false)
-      setPriceHistoryError(null)
       return
     }
     if (!isValidItadUuid(resolvedItadId)) {
@@ -418,7 +421,7 @@ export default function GameDetailModal({
     }
 
     const handlePopState = () => {
-      requestClose()
+      requestCloseRef.current?.()
     }
     const triggerNode = triggerRef?.current
     window.history.pushState({ modal: 'game-detail' }, '')

@@ -49,14 +49,16 @@ export default function SearchResultsView({
   const [sortBy, setSortBy] = useState('sale_first')
   const [visibleCount, setVisibleCount] = useState(SEARCH_INITIAL_COUNT)
   const [loadingMore, setLoadingMore] = useState(false)
+  const [prevSearchTerm, setPrevSearchTerm] = useState(searchTerm)
   const loadMoreSentinelRef = useRef(null)
 
   // Reset filter & visible count when the search query changes
-  useEffect(() => {
+  if (prevSearchTerm !== searchTerm) {
+    setPrevSearchTerm(searchTerm)
     setActiveFilter('all')
     setVisibleCount(SEARCH_INITIAL_COUNT)
     setLoadingMore(false)
-  }, [searchTerm])
+  }
 
   const filterCounts = useMemo(() => computeSearchFilterCounts(searchResults), [searchResults])
 

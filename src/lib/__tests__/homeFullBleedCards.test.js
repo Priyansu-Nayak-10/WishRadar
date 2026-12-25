@@ -20,7 +20,7 @@ describe('Home full-bleed cards (Popular Games & Upcoming Releases)', () => {
   })
 
   it('formats release chips including current year, future year, Free soon, and TBA', async () => {
-    const { formatReleaseChip } = await viteServer.ssrLoadModule('/src/components/ComingSoonSection.jsx')
+    const { formatReleaseChip } = await viteServer.ssrLoadModule('/src/lib/comingSoonHelpers.js')
 
     assert.deepEqual(formatReleaseChip({ type: 'giveaway' }, 2026), {
       kind: 'free',
