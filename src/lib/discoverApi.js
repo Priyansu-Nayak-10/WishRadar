@@ -1,4 +1,4 @@
-import { fetchWithTimeout, loadSnapshot } from './snapshots.js'
+import { fetchWithTimeout } from './snapshots.js'
 import { titleKey } from './wishlistAlerts.js'
 
 const RAWG_CACHE_MS = 12 * 60 * 60 * 1000
