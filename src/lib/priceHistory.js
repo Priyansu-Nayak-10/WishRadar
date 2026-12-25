@@ -1,4 +1,5 @@
 import { formatDealPrice } from './dealsData.js'
+import { getIndiaStoreMeta } from './indiaStores.js'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -27,11 +28,21 @@ export function normalizeRawHistoryEntries(rawEntries = []) {
   if (!Array.isArray(rawEntries)) return []
   const normalized = []
   for (const entry of rawEntries) {
+    const rawCurrency = entry?.deal?.price?.currency ?? entry?.price?.currency
+    if (rawCurrency != null && String(rawCurrency).trim().toUpperCase() !== 'INR') {
+      continue
+    }
+    const shopId = entry?.shop?.id
+    const rawShopName = String(entry?.shop?.name || '').trim()
+    if (shopId != null || rawShopName) {
+      const meta = getIndiaStoreMeta(shopId, rawShopName)
+      if (!meta.allowlisted) continue
+    }
     const amount = Number(entry?.deal?.price?.amount ?? entry?.price?.amount)
     const timestamp = entry?.timestamp || entry?.deal?.timestamp
     const date = toIsoDate(timestamp)
     if (!Number.isFinite(amount) || amount < 0 || !date) continue
-    const store = String(entry?.shop?.name || 'Store').trim() || 'Store'
+    const store = rawShopName || 'Store'
     normalized.push({
       date,
       ms: Date.parse(timestamp),
@@ -86,12 +97,20 @@ export function reduceHistoryPoints(rawEntries = [], { maxPoints = 60 } = {}) {
 export function extractHistoryLow(historyLowResponse, rawEntries = []) {
   if (Array.isArray(historyLowResponse) && historyLowResponse.length > 0) {
     const lowObj = historyLowResponse[0]?.low || historyLowResponse[0]?.lows?.[0] || null
+    const lowCurrency = lowObj?.price?.currency
+    const isInr =
+      lowCurrency == null || String(lowCurrency).trim().toUpperCase() === 'INR'
+    const lowShopId = lowObj?.shop?.id
+    const lowShopName = String(lowObj?.shop?.name || '').trim()
+    const isAllowedShop =
+      (!lowShopName && lowShopId == null) ||
+      getIndiaStoreMeta(lowShopId, lowShopName).allowlisted
     const amount = Number(lowObj?.price?.amount)
     const date = toIsoDate(lowObj?.timestamp)
-    if (Number.isFinite(amount) && amount >= 0) {
+    if (isInr && isAllowedShop && Number.isFinite(amount) && amount >= 0) {
       return {
         price: amount,
-        store: String(lowObj?.shop?.name || 'Store').trim() || 'Store',
+        store: lowShopName || 'Store',
         date: date || null,
       }
     }

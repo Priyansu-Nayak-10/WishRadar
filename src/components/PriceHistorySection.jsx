@@ -21,7 +21,7 @@ function buildChartGeometry(points, historyLowPrice) {
   const padX = 6
   const padY = 8
 
-  if (!Array.isArray(points) || points.length === 0) {
+  if (!Array.isArray(points) || points.length < 2) {
     return null
   }
 
@@ -93,7 +93,7 @@ export default function PriceHistorySection({
     const lowStr = historyLow ? formatDealPrice(historyLow.price) : 'unavailable'
     const curStr =
       effectiveCurrentPrice != null ? formatDealPrice(effectiveCurrentPrice) : 'unavailable'
-    return `Price history summary: lowest recorded price ${lowStr}${historyLow?.store ? ` on ${historyLow.store}` : ''}, current price ${curStr}, verdict: ${verdict.label}. ${verdict.detail}`
+    return `Lowest valid INR price across tracked stores: lowest recorded price ${lowStr}${historyLow?.store ? ` on ${historyLow.store}` : ''}, current price ${curStr}, verdict: ${verdict.label}. ${verdict.detail}`
   }, [historyLow, points.length, effectiveCurrentPrice, verdict])
 
   return (
@@ -138,7 +138,7 @@ export default function PriceHistorySection({
         </div>
       ) : (
         <>
-          {chart && (
+          {chart ? (
             <>
               <p className="sr-only">{srSummary}</p>
               <svg
@@ -184,12 +184,17 @@ export default function PriceHistorySection({
                 )}
               </svg>
             </>
+          ) : (
+            <p className="gdm-notice" style={{ marginTop: 8 }}>
+              <InfoIcon size={15} />
+              <span>Not enough valid INR price history to plot a chart yet.</span>
+            </p>
           )}
 
           <div className="gdm-hist__sub">
             <span className={`gdm-hist__verdict is-${verdict.status}`}>
               {activePoint
-                ? `${formatHistoryDate(activePoint.date)}: ${formatDealPrice(activePoint.price)}`
+                ? `${formatHistoryDate(activePoint.date)}: ${formatDealPrice(activePoint.price)}${activePoint.store ? ` (${activePoint.store})` : ''}`
                 : verdict.label}
             </span>
             {historyLow && (

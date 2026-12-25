@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createItadHistoryHandler } from '../../../api/itad-history.js'
 import {
   computePriceVerdict,
+  extractHistoryLow,
   fetchGamePriceHistory,
   isValidItadUuid,
   reduceHistoryPoints,
@@ -220,5 +221,52 @@ describe('api/itad-history and priceHistory helpers', () => {
     await handler({ method: 'GET', query: { id: VALID_UUID }, headers: {} }, res)
     assert.equal(res.statusCode, 200)
     assert.match(capturedSince, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
+  })
+
+  it('filters out non-INR currencies (e.g. USD 35.20 on GOG) and non-allowlisted stores from chart, low, and latestBestPrice', () => {
+    const mixedEntries = [
+      {
+        timestamp: '2026-11-05T09:24:39+01:00',
+        shop: { id: 35, name: 'GOG' },
+        deal: { price: { amount: 35.2, currency: 'USD' } },
+      },
+      {
+        timestamp: '2026-11-02T18:15:33+01:00',
+        shop: { id: 16, name: 'Epic Game Store' },
+        deal: { price: { amount: 3205, currency: 'INR' } },
+      },
+      {
+        timestamp: '2026-11-02T18:15:33+01:00',
+        shop: { id: 999, name: 'UnknownStoreUK' },
+        deal: { price: { amount: 100, currency: 'INR' } },
+      },
+      {
+        timestamp: '2026-11-26T09:00:00Z',
+        shop: { id: 61, name: 'Steam' },
+        deal: { price: { amount: 899, currency: 'INR' } },
+      },
+    ]
+
+    const pts = reduceHistoryPoints(mixedEntries)
+    assert.deepEqual(pts, [
+      { date: '2026-11-02', price: 3205, store: 'Epic Game Store' },
+      { date: '2026-11-26', price: 899, store: 'Steam' },
+    ])
+
+    const usdLowRes = [
+      {
+        id: VALID_UUID,
+        low: {
+          shop: { id: 35, name: 'GOG' },
+          price: { amount: 10.55, currency: 'USD' },
+          timestamp: '2026-11-25T17:51:26+01:00',
+        },
+      },
+    ]
+    assert.deepEqual(extractHistoryLow(usdLowRes, mixedEntries), {
+      price: 899,
+      store: 'Steam',
+      date: '2026-11-26',
+    })
   })
 })
