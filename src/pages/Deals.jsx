@@ -5,6 +5,7 @@ import CustomSelect from '../components/CustomSelect'
 import CarouselDots from '../components/CarouselDots'
 import MobileFilterSheet, { MobileFilterBar } from '../components/MobileFilterSheet'
 import Pagination from '../components/Pagination'
+import DealsEmptyState from '../components/deals/DealsEmptyState'
 import DealArtwork from '../components/deals/DealArtwork'
 import {
   PAGE_SIZE,
@@ -1032,16 +1033,7 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
         </div>
 
         {!loading && !error && filteredDeals.length === 0 && (
-          <div className="dl-empty">
-            <h3>No deals match these filters.</h3>
-            <p>
-              Try adjusting your search query, increasing the maximum price, or lowering the
-              minimum discount.
-            </p>
-            <button type="button" className="dl-reset-btn" onClick={handleResetFilters}>
-              Reset filters
-            </button>
-          </div>
+          <DealsEmptyState onResetFilters={handleResetFilters} />
         )}
 
         {!loading && !error && filteredDeals.length > PAGE_SIZE && (
