@@ -77,6 +77,32 @@ jobs:
           check_table job_health
           check_table admin_users
 
+      - name: Fetch Epic free games
+        id: fetch_epic
+        continue-on-error: true
+        run: npm run fetch:epic
+
+      - name: Fetch ITAD deals & giveaway snapshots
+        id: fetch_snapshots
+        continue-on-error: true
+        env:
+          ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }}
+          RAWG_API_KEY: ${{ secrets.RAWG_API_KEY || secrets.VITE_RAWG_API_KEY }}
+        run: npm run fetch:snapshots -- --skip-news
+
+      - name: Warn on snapshot fetch failure
+        if: ${{ steps.fetch_epic.outcome != 'success' || steps.fetch_snapshots.outcome != 'success' || steps.fetch_snapshots.outputs.gamerpower_ok != 'true' }}
+        run: |
+          if [ "${{ steps.fetch_epic.outcome }}" != "success" ]; then
+            echo "::warning::Epic free games fetch failed (outcome=${{ steps.fetch_epic.outcome }}); continuing alerts with committed snapshot."
+          fi
+          if [ "${{ steps.fetch_snapshots.outcome }}" != "success" ]; then
+            echo "::warning::ITAD/giveaway snapshot fetch failed (outcome=${{ steps.fetch_snapshots.outcome }}); continuing alerts with committed snapshot."
+          fi
+          if [ "${{ steps.fetch_snapshots.outputs.gamerpower_ok }}" != "true" ]; then
+            echo "::warning::GamerPower giveaway fetch failed (gamerpower_ok=${{ steps.fetch_snapshots.outputs.gamerpower_ok }}); continuing alerts with committed snapshot."
+          fi
+
       - name: Send due Telegram alerts
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
