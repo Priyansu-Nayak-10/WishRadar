@@ -10,6 +10,7 @@ import {
   matchesSearchText,
   normalizeSearchText,
 } from '../src/lib/searchNormalize.js'
+import { createBoundedTtlMap, createIpRateLimiter } from '../src/lib/boundedMap.js'
 
 const CACHE_TTL_MS = 30 * 60 * 1000
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000
@@ -38,17 +39,18 @@ export function createItadSearchHandler({
   createClientImpl = createItadClient,
   fetchPricesImpl = fetchPrices,
 } = {}) {
-  const responseCache = new Map()
-  const ipRateLimits = new Map()
+  const responseCache = createBoundedTtlMap({
+    maxEntries: 500,
+    getTtlMs: () => CACHE_TTL_MS,
+  })
+  const ipRateLimiter = createIpRateLimiter({
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    maxRequests: RATE_LIMIT_MAX,
+    maxEntries: 1000,
+  })
 
   function isRateLimited(ip, now) {
-    const entry = ipRateLimits.get(ip)
-    if (!entry || now - entry.start > RATE_LIMIT_WINDOW_MS) {
-      ipRateLimits.set(ip, { start: now, count: 1 })
-      return false
-    }
-    entry.count++
-    return entry.count > RATE_LIMIT_MAX
+    return ipRateLimiter.isRateLimited(ip, now)
   }
 
   return async function handler(req, res) {
@@ -100,8 +102,8 @@ export function createItadSearchHandler({
     }
 
     const cacheKey = `${normQuery || compactQuery}__${limit}`
-    const cached = responseCache.get(cacheKey)
-    if (cached && now - cached.time < CACHE_TTL_MS) {
+    const cached = responseCache.get(cacheKey, now)
+    if (cached) {
       return sendJson(res, 200, 'public, s-maxage=300, stale-while-revalidate=600', {
         query: rawQuery,
         results: cached.results,
@@ -141,7 +143,7 @@ export function createItadSearchHandler({
         .slice(0, limit)
 
       if (validItems.length === 0) {
-        responseCache.set(cacheKey, { time: now, results: [] })
+        responseCache.set(cacheKey, { time: now, results: [] }, now)
         return sendJson(res, 200, 'public, s-maxage=300, stale-while-revalidate=600', {
           query: rawQuery,
           results: [],
@@ -170,7 +172,7 @@ export function createItadSearchHandler({
       .map((item) => mapItadSearchResult(item, priceById.get(item.id) || null, steamMap[item.id] || null))
       .filter(Boolean)
 
-    responseCache.set(cacheKey, { time: now, results })
+    responseCache.set(cacheKey, { time: now, results }, now)
 
       return sendJson(res, 200, 'public, s-maxage=300, stale-while-revalidate=600', {
         query: rawQuery,

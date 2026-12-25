@@ -4,6 +4,7 @@ import {
   isValidItadUuid,
   reduceHistoryPoints,
 } from '../src/lib/priceHistory.js'
+import { createBoundedTtlMap, createIpRateLimiter } from '../src/lib/boundedMap.js'
 
 const ITAD_BASE_URL = 'https://api.isthereanydeal.com'
 const DEFAULT_COUNTRY = 'IN'
@@ -38,20 +39,21 @@ export function createItadHistoryHandler({
   nowFn = () => Date.now(),
   getApiKey = () => process.env.ITAD_API_KEY,
 } = {}) {
-  const responseCache = new Map()
-  const ipRateLimits = new Map()
+  const responseCache = createBoundedTtlMap({
+    maxEntries: 500,
+    getTtlMs: (entry) => (entry.hasHistory ? CACHE_TTL_MS : NO_HISTORY_TTL_MS),
+  })
+  const ipRateLimiter = createIpRateLimiter({
+    windowMs: IP_RATE_LIMIT_WINDOW_MS,
+    maxRequests: IP_RATE_LIMIT_MAX,
+    maxEntries: 1000,
+  })
   let globalWindowStart = 0
   let globalUpstreamCalls = 0
   let breakerUntil = 0
 
   function isIpRateLimited(ip, now) {
-    const entry = ipRateLimits.get(ip)
-    if (!entry || now - entry.start > IP_RATE_LIMIT_WINDOW_MS) {
-      ipRateLimits.set(ip, { start: now, count: 1 })
-      return false
-    }
-    entry.count++
-    return entry.count > IP_RATE_LIMIT_MAX
+    return ipRateLimiter.isRateLimited(ip, now)
   }
 
   function consumeGlobalBudget(callsNeeded, now) {
@@ -125,15 +127,12 @@ export function createItadHistoryHandler({
       })
     }
 
-    const cached = responseCache.get(itadId)
+    const cached = responseCache.get(itadId, now)
     if (cached) {
-      const ttl = cached.hasHistory ? CACHE_TTL_MS : NO_HISTORY_TTL_MS
-      if (now - cached.time < ttl) {
-        const cacheHeader = cached.hasHistory
-          ? 'public, s-maxage=21600, stale-while-revalidate=43200'
-          : 'public, s-maxage=3600, stale-while-revalidate=7200'
-        return sendJson(res, 200, cacheHeader, cached.payload)
-      }
+      const cacheHeader = cached.hasHistory
+        ? 'public, s-maxage=21600, stale-while-revalidate=43200'
+        : 'public, s-maxage=3600, stale-while-revalidate=7200'
+      return sendJson(res, 200, cacheHeader, cached.payload)
     }
 
     if (now < breakerUntil) {
@@ -184,7 +183,7 @@ export function createItadHistoryHandler({
         points,
       }
 
-      responseCache.set(itadId, { time: now, hasHistory, payload })
+      responseCache.set(itadId, { time: now, hasHistory, payload }, now)
       const cacheHeader = hasHistory
         ? 'public, s-maxage=21600, stale-while-revalidate=43200'
         : 'public, s-maxage=3600, stale-while-revalidate=7200'

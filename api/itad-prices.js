@@ -6,6 +6,7 @@ import {
   resolveItadId,
 } from '../scripts/lib/itad.mjs'
 import { buildStorePriceList } from '../src/lib/itadSearch.js'
+import { createBoundedTtlMap, createIpRateLimiter } from '../src/lib/boundedMap.js'
 
 // Note for Netlify Functions:
 // Replace `export default async function handler(req, res)` with
@@ -42,19 +43,20 @@ export function createItadPricesHandler({
   fetchPricesImpl = fetchPrices,
   resolveItadIdImpl = resolveItadId,
 } = {}) {
-  const responseCache = new Map()
-  const ipRateLimits = new Map()
+  const responseCache = createBoundedTtlMap({
+    maxEntries: 500,
+    getTtlMs: () => CACHE_TTL_MS,
+  })
+  const ipRateLimiter = createIpRateLimiter({
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    maxRequests: RATE_LIMIT_MAX,
+    maxEntries: 1000,
+  })
   let globalWindowStart = 0
   let globalUpstreamCalls = 0
 
   function isRateLimited(ip, now) {
-    const entry = ipRateLimits.get(ip)
-    if (!entry || now - entry.start > RATE_LIMIT_WINDOW_MS) {
-      ipRateLimits.set(ip, { start: now, count: 1 })
-      return false
-    }
-    entry.count++
-    return entry.count > RATE_LIMIT_MAX
+    return ipRateLimiter.isRateLimited(ip, now)
   }
 
   function consumeGlobalBudget(callsNeeded, now) {
@@ -138,8 +140,8 @@ export function createItadPricesHandler({
 
   for (const item of items) {
     const cacheKey = item.id ? `id:${item.id}` : `title:${item.title.toLowerCase()}`
-    const cached = responseCache.get(cacheKey)
-    if (cached && now - cached.time < CACHE_TTL_MS) {
+    const cached = responseCache.get(cacheKey, now)
+    if (cached) {
       results[item.id || item.title] = cached.value
     } else if (item.id) {
       idsToFetch.push({
@@ -178,7 +180,7 @@ export function createItadPricesHandler({
         })
       } else {
         const unresolvedVal = { itadId: null, deal: null, stores: [], historyLow: null, steamAppId: null }
-        responseCache.set(entry.cacheKey, { time: now, value: unresolvedVal })
+        responseCache.set(entry.cacheKey, { time: now, value: unresolvedVal }, now)
         results[entry.key] = unresolvedVal
       }
     }
@@ -212,7 +214,7 @@ export function createItadPricesHandler({
           historyLow,
           steamAppId: resolvedAppId,
         }
-        responseCache.set(reqItem.cacheKey, { time: now, value: payload })
+        responseCache.set(reqItem.cacheKey, { time: now, value: payload }, now)
         results[reqItem.key] = payload
       }
     }

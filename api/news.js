@@ -1,4 +1,5 @@
 import { collectNewsSnapshot } from '../scripts/lib/news.mjs'
+import { createIpRateLimiter } from '../src/lib/boundedMap.js'
 
 const CACHE_CONTROL_HEADER = 'public, s-maxage=300, stale-while-revalidate=600'
 const MIN_REFRESH_INTERVAL_MS = 60 * 1000
@@ -9,7 +10,11 @@ const MIN_SUCCEEDED_FEEDS = 3
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000
 const RATE_LIMIT_MAX = 30
 
-const ipRateLimits = new Map()
+const ipRateLimiter = createIpRateLimiter({
+  windowMs: RATE_LIMIT_WINDOW_MS,
+  maxRequests: RATE_LIMIT_MAX,
+  maxEntries: 1000,
+})
 
 function getClientIp(req) {
   const forwarded = req.headers?.['x-forwarded-for']
@@ -20,13 +25,7 @@ function getClientIp(req) {
 }
 
 function isRateLimited(ip, now = Date.now()) {
-  const entry = ipRateLimits.get(ip)
-  if (!entry || now - entry.start > RATE_LIMIT_WINDOW_MS) {
-    ipRateLimits.set(ip, { start: now, count: 1 })
-    return false
-  }
-  entry.count++
-  return entry.count > RATE_LIMIT_MAX
+  return ipRateLimiter.isRateLimited(ip, now)
 }
 
 export function createNewsHandler({

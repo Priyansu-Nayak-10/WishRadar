@@ -1,3 +1,5 @@
+import { createIpRateLimiter } from '../src/lib/boundedMap.js'
+
 const RAWG_API_BASE = 'https://api.rawg.io/api'
 const RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000
 const RATE_LIMIT_MAX = 60
@@ -62,7 +64,12 @@ export function createRawgHandler({
   getApiKey = () => process.env.RAWG_API_KEY || process.env.VITE_RAWG_API_KEY,
   nowFn = () => Date.now(),
 } = {}) {
-  const ipRateLimits = new Map()
+  const ipRateLimiter = createIpRateLimiter({
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    maxRequests: RATE_LIMIT_MAX,
+    maxEntries: 1000,
+    inclusiveReset: true,
+  })
 
   return async function rawgHandler(req, res) {
     if (req.method !== 'POST') {
@@ -76,14 +83,8 @@ export function createRawgHandler({
 
     const now = nowFn()
     const ip = getClientIp(req)
-    const limit = ipRateLimits.get(ip)
-    if (!limit || now - limit.windowStartedAt >= RATE_LIMIT_WINDOW_MS) {
-      ipRateLimits.set(ip, { windowStartedAt: now, count: 1 })
-    } else {
-      limit.count += 1
-      if (limit.count > RATE_LIMIT_MAX) {
-        return sendJson(res, 429, 'no-store', { error: 'Too many game lookup requests. Please try again later.' })
-      }
+    if (ipRateLimiter.isRateLimited(ip, now)) {
+      return sendJson(res, 429, 'no-store', { error: 'Too many game lookup requests. Please try again later.' })
     }
 
     let body = req.body
