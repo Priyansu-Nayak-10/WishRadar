@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
   DEFAULT_ALERT_TIMEZONE,
   DEFAULT_QUIET_END,
@@ -55,7 +55,22 @@ export default function AlertPreferences({
   const [digestHour, setDigestHour] = useState(normInitDigestHour)
   const [digestWeekday, setDigestWeekday] = useState(normInitDigestWeekday)
 
-  useEffect(() => {
+  const initKey = JSON.stringify([
+    initialEnabled,
+    initialMode,
+    initialPlatforms,
+    initialEndingHours,
+    normInitTz,
+    Boolean(initialQuietEnabled),
+    normInitQuietStart,
+    normInitQuietEnd,
+    normInitDigestMode,
+    normInitDigestHour,
+    normInitDigestWeekday,
+  ])
+  const [prevInitKey, setPrevInitKey] = useState(initKey)
+  if (prevInitKey !== initKey) {
+    setPrevInitKey(initKey)
     setEnabled(initialEnabled)
     setMode(initialMode)
     setPlatforms(initialPlatforms)
@@ -67,19 +82,7 @@ export default function AlertPreferences({
     setDigestMode(normInitDigestMode)
     setDigestHour(normInitDigestHour)
     setDigestWeekday(normInitDigestWeekday)
-  }, [
-    initialEnabled,
-    initialMode,
-    initialPlatforms,
-    initialEndingHours,
-    normInitTz,
-    initialQuietEnabled,
-    normInitQuietStart,
-    normInitQuietEnd,
-    normInitDigestMode,
-    normInitDigestHour,
-    normInitDigestWeekday,
-  ])
+  }
 
   const validationErrors = validateAlertPreferences({
     mode,

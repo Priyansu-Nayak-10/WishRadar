@@ -54,7 +54,13 @@ export const PopularGameCard = memo(function PopularGameCard({
   loading = false,
 }) {
   const [opening, setOpening] = useState(false)
+  const [prevGameId, setPrevGameId] = useState(game?.id)
   const openingRef = useRef(false)
+
+  if (prevGameId !== game?.id) {
+    setPrevGameId(game?.id)
+    setOpening(false)
+  }
 
   const candidates = useMemo(() => {
     if (!game) return []
@@ -66,7 +72,6 @@ export const PopularGameCard = memo(function PopularGameCard({
 
   useEffect(() => {
     openingRef.current = false
-    setOpening(false)
   }, [game?.id])
 
   if (loading) {

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { AVATARS, getAvatar } from '../../data/avatars.js'
 import Avatar from '../Avatar.jsx'
 import { validateDisplayName } from '../../lib/profileValidation.js'
@@ -11,14 +11,17 @@ export default function ProfileCard({
 }) {
   const [displayName, setDisplayName] = useState(initialDisplayName)
   const [avatarId, setAvatarId] = useState(initialAvatarId)
+  const [prevInitialKey, setPrevInitialKey] = useState(`${initialDisplayName}\0${initialAvatarId}`)
   const [error, setError] = useState(null)
   const [touched, setTouched] = useState(false)
 
   // Sync if initial props change
-  useEffect(() => {
+  const initialKey = `${initialDisplayName}\0${initialAvatarId}`
+  if (prevInitialKey !== initialKey) {
+    setPrevInitialKey(initialKey)
     setDisplayName(initialDisplayName)
     setAvatarId(initialAvatarId)
-  }, [initialDisplayName, initialAvatarId])
+  }
 
   const selectedAvatar = getAvatar(avatarId)
   const isDirty = displayName !== initialDisplayName || avatarId !== initialAvatarId

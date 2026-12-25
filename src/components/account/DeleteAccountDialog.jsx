@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useState } from 'react'
 import useModalAccessibility from '../../hooks/useModalAccessibility.js'
 
 export default function DeleteAccountDialog({
@@ -8,6 +8,7 @@ export default function DeleteAccountDialog({
   onCancel,
 }) {
   const [typedConfirmation, setTypedConfirmation] = useState('')
+  const [prevOpen, setPrevOpen] = useState(isOpen)
   const dialogRef = useRef(null)
   const cancelBtnRef = useRef(null)
 
@@ -19,11 +20,12 @@ export default function DeleteAccountDialog({
     canCloseOnEscape: !loading,
   })
 
-  useEffect(() => {
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen)
     if (isOpen) {
       setTypedConfirmation('')
     }
-  }, [isOpen])
+  }
 
   if (!isOpen) return null
 

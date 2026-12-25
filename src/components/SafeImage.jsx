@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { wishRadarArt } from '../assets/art'
 import { getOriginalRawgUrl } from '../lib/rawgImage'
 
@@ -44,10 +44,12 @@ export default function SafeImage({
     candidates.push(wishRadarArt.hero.src.trim())
   }
 
-  // Reset index if steamAppID or src changes
-  useEffect(() => {
+  const imageKey = `${steamAppID || ''}|${src || ''}`
+  const [prevImageKey, setPrevImageKey] = useState(imageKey)
+  if (prevImageKey !== imageKey) {
+    setPrevImageKey(imageKey)
     setCandidateIndex(0)
-  }, [steamAppID, src])
+  }
 
   const currentSrc = candidates[candidateIndex]
 

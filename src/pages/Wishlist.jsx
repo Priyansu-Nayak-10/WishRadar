@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import '../styles/wishlistPage.css'
 import { supabase } from '../lib/supabase'
 import FullBleedCard from '../components/cards/FullBleedCard'
@@ -530,10 +530,18 @@ export default function Wishlist({
     }
   }, [])
 
+  const sessionId = session?.user?.id || ''
+  const [prevSessionId, setPrevSessionId] = useState(sessionId)
+  if (prevSessionId !== sessionId) {
+    setPrevSessionId(sessionId)
+    if (!sessionId) {
+      setTelegramConnected(false)
+    }
+  }
+
   // Telegram status & user notification settings from Supabase
   useEffect(() => {
     if (!session || !supabase) {
-      setTelegramConnected(false)
       return undefined
     }
     let cancelled = false
@@ -612,14 +620,17 @@ export default function Wishlist({
     return match
   }, [combinedFreeGames])
 
-  function findFreeGame(title) {
-    if (!title) return null
-    const key = titleKey(title)
-    if (freeByTitle.has(key)) return freeByTitle.get(key)
-    const cleanKey = titleKey(normalizeFreeTitle(title))
-    if (freeByTitle.has(cleanKey)) return freeByTitle.get(cleanKey)
-    return null
-  }
+  const findFreeGame = useCallback(
+    (title) => {
+      if (!title) return null
+      const key = titleKey(title)
+      if (freeByTitle.has(key)) return freeByTitle.get(key)
+      const cleanKey = titleKey(normalizeFreeTitle(title))
+      if (freeByTitle.has(cleanKey)) return freeByTitle.get(cleanKey)
+      return null
+    },
+    [freeByTitle]
+  )
 
   const gamesRef = useRef(games)
   useEffect(() => {
@@ -675,30 +686,33 @@ export default function Wishlist({
     }
   }, [pcGameSignature])
 
-  function getDealForGame(game) {
-    if (!game?.title || isConsoleGame(game.platform)) return null
-    const key = titleKey(game.title)
-    const cached = livePrices[key]
-    if (cached?.deal) return cached.deal
+  const getDealForGame = useCallback(
+    (game) => {
+      if (!game?.title || isConsoleGame(game.platform)) return null
+      const key = titleKey(game.title)
+      const cached = livePrices[key]
+      if (cached?.deal) return cached.deal
 
-    const snapMatch = matchDealForGame(game, itadDeals)
-    if (snapMatch) {
-      return {
-        itadId: snapMatch.itadId,
-        store: snapMatch.shop?.name || '',
-        storeId: snapMatch.shop?.id ?? null,
-        price: snapMatch.price,
-        regular: snapMatch.regular,
-        cut: snapMatch.cut,
-        currency: 'INR',
-        expiry: snapMatch.expiry,
-        url: snapMatch.url,
-        historyLow: snapMatch.historyLow,
-        isLowestEver: snapMatch.isLowestEver,
+      const snapMatch = matchDealForGame(game, itadDeals)
+      if (snapMatch) {
+        return {
+          itadId: snapMatch.itadId,
+          store: snapMatch.shop?.name || '',
+          storeId: snapMatch.shop?.id ?? null,
+          price: snapMatch.price,
+          regular: snapMatch.regular,
+          cut: snapMatch.cut,
+          currency: 'INR',
+          expiry: snapMatch.expiry,
+          url: snapMatch.url,
+          historyLow: snapMatch.historyLow,
+          isLowestEver: snapMatch.isLowestEver,
+        }
       }
-    }
-    return null
-  }
+      return null
+    },
+    [livePrices, itadDeals]
+  )
 
   const safeGames = useMemo(
     () => (Array.isArray(games) ? games.filter((g) => g && (g.title || g.name)) : []),
@@ -748,7 +762,7 @@ export default function Wishlist({
       const priceB = dealB ? Number(dealB.price ?? 999999) : 999999
       return priceA - priceB
     })
-  }, [safeGames, sortBy, freeByTitle, livePrices, itadDeals])
+  }, [safeGames, sortBy, findFreeGame, getDealForGame])
 
   const { onSaleEntries, waitingEntries } = useMemo(() => {
     const onSale = []
@@ -765,7 +779,7 @@ export default function Wishlist({
       }
     }
     return { onSaleEntries: onSale, waitingEntries: waiting }
-  }, [sortedGames, freeByTitle, livePrices, itadDeals])
+  }, [sortedGames, findFreeGame, getDealForGame])
 
   const saleOrFreeCount = onSaleEntries.length
 

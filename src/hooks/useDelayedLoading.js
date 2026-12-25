@@ -5,18 +5,22 @@ import { useEffect, useState } from 'react'
  * flashing skeletons on fast responses, and suppresses loading when `hasData` is true.
  */
 export function useDelayedLoading(loading, hasData = false, delayMs = 150) {
+  const active = Boolean(loading && !hasData)
+  const [prevActive, setPrevActive] = useState(active)
   const [showSkeleton, setShowSkeleton] = useState(false)
 
+  if (active !== prevActive) {
+    setPrevActive(active)
+    setShowSkeleton(false)
+  }
+
   useEffect(() => {
-    if (!loading || hasData) {
-      setShowSkeleton(false)
-      return undefined
-    }
+    if (!active) return undefined
     const timer = setTimeout(() => {
       setShowSkeleton(true)
     }, delayMs)
     return () => clearTimeout(timer)
-  }, [loading, hasData, delayMs])
+  }, [active, delayMs])
 
-  return Boolean(loading && !hasData && showSkeleton)
+  return Boolean(active && showSkeleton)
 }

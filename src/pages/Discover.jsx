@@ -1258,7 +1258,7 @@ export default function Discover({
     always: 0,
     coming: 0,
   })
-  const initialFreeCache = useMemo(() => {
+  const [initialFreeCache] = useState(() => {
     try {
       if (typeof window === 'undefined' || !window.sessionStorage) return null
       const raw = window.sessionStorage.getItem('wishradar_home_free_v1')
@@ -1269,7 +1269,7 @@ export default function Discover({
     } catch {
       return null
     }
-  }, [])
+  })
 
   const [gamerPowerGames, setGamerPowerGames] = useState(initialFreeCache?.gpGames || [])
   const [epicCurrentGames, setEpicCurrentGames] = useState(initialFreeCache?.epicCurrent || [])

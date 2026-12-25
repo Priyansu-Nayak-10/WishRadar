@@ -18,6 +18,7 @@ import { fetchGamePriceHistory, isValidItadUuid } from '../lib/priceHistory'
 import PriceHistorySection from './PriceHistorySection'
 import CustomSelect from './CustomSelect'
 import { fetchItadSearch } from '../lib/discoverApi'
+import { useNow } from '../lib/nowStore'
 import { extractBaseTitle } from '../lib/itadSearch'
 import { titleKey } from '../lib/wishlistAlerts'
 import { formatTimeLeft } from '../lib/freeGames'
@@ -225,14 +226,15 @@ export default function GameDetailModal({
     }
   }, [activeGame])
 
+  const nowMs = useNow()
   const isComingSoon = Boolean(
     activeGame?.isComingSoon ||
     (activeGame?.startDate &&
       Number.isFinite(Date.parse(activeGame.startDate)) &&
-      Date.parse(activeGame.startDate) > Date.now()) ||
+      Date.parse(activeGame.startDate) > nowMs) ||
     (activeGame?.released &&
       Number.isFinite(Date.parse(activeGame.released)) &&
-      Date.parse(activeGame.released) > Date.now())
+      Date.parse(activeGame.released) > nowMs)
   )
   const resolvedItadId = activeGame?.itadId || livePrice?.itadId || null
   const showPriceHistory = Boolean(
