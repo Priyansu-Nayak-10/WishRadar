@@ -146,7 +146,7 @@ function resolveInitialRouteTab() {
     const urlParams = new URLSearchParams(window.location.search)
     if (urlParams.get('tab') === 'owned' || rawHash === 'owned') return 'library'
   }
-  return KNOWN_ROUTE_TABS.has(route) ? route : 'notfound'
+  return KNOWN_ROUTE_TABS.has(route) ? route : 'not-found'
 }
 
 export default function App() {
