@@ -412,10 +412,18 @@ export default function GameDetailModal({
     [requestClose]
   )
 
-  // 7. Body scroll lock and focus management on mount/unmount
+  // 7. Body + documentElement scroll lock and focus management on mount/unmount
   useEffect(() => {
-    const originalOverflow = document.body.style.overflow
+    const html = document.documentElement
+    const originalBodyOverflow = document.body.style.overflow
+    const originalBodyOverscroll = document.body.style.overscrollBehavior
+    const originalHtmlOverflow = html.style.overflow
+    const originalHtmlOverscroll = html.style.overscrollBehavior
+
+    html.style.overflow = 'hidden'
+    html.style.overscrollBehavior = 'none'
     document.body.style.overflow = 'hidden'
+    document.body.style.overscrollBehavior = 'none'
 
     if (closeBtnRef.current) {
       closeBtnRef.current.focus()
@@ -429,7 +437,10 @@ export default function GameDetailModal({
     window.addEventListener('popstate', handlePopState)
 
     return () => {
-      document.body.style.overflow = originalOverflow
+      html.style.overflow = originalHtmlOverflow
+      html.style.overscrollBehavior = originalHtmlOverscroll
+      document.body.style.overflow = originalBodyOverflow
+      document.body.style.overscrollBehavior = originalBodyOverscroll
       window.removeEventListener('popstate', handlePopState)
 
       if (triggerNode) {

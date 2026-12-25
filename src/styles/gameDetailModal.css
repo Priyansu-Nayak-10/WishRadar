@@ -9,12 +9,13 @@
   background: rgba(4, 8, 18, 0.86);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
+  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  animation: gdmBackdropIn 160ms ease-out;
+  animation: gdmBackdropIn 140ms ease-out;
 }
 
 .gdm-backdrop.is-closing {
@@ -37,7 +38,7 @@
   max-height: 92dvh;
   box-sizing: border-box;
   display: flex;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   background: linear-gradient(180deg, rgba(10, 18, 36, 0.98) 0%, #070C18 100%);
   border: 1px solid var(--border);
   border-radius: 24px;
@@ -46,21 +47,21 @@
   box-shadow:
     0 28px 80px rgba(0, 0, 0, 0.78),
     0 0 0 1px rgba(22, 140, 255, 0.12);
-  animation: gdmDialogIn 180ms ease-out;
+  animation: gdmDialogIn 140ms ease-out;
 }
 
 .gdm-dialog.is-closing {
-  animation: gdmDialogOut 140ms ease-in forwards;
+  animation: gdmDialogOut 120ms ease-in forwards;
 }
 
 @keyframes gdmDialogIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes gdmDialogOut {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(8px) scale(0.985); }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 /* ─── Left Fixed Sidebar (Zero-scroll on standard desktop) ───────────────── */
@@ -72,9 +73,7 @@
   flex-direction: column;
   background: linear-gradient(180deg, var(--bg-elevated) 0%, #080E1B 100%);
   border-right: 1px solid var(--border);
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
+  overflow: hidden;
 }
 
 .gdm-left::-webkit-scrollbar {
@@ -604,7 +603,10 @@
   min-width: 0;
   height: 100%;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   scrollbar-width: thin;
@@ -711,14 +713,10 @@
   color: var(--text);
   text-decoration: none;
   overflow: hidden;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .gdm-row:hover {
-  transform: translateX(4px);
   background: var(--surface-2);
   border-color: rgba(22, 140, 255, 0.55);
 }
@@ -946,13 +944,10 @@
   font-family: inherit;
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .gdm-ed:hover {
-  transform: translateY(-3px);
   border-color: rgba(22, 140, 255, 0.52);
   box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.75), 0 0 18px rgba(22, 140, 255, 0.15);
 }
@@ -1074,6 +1069,8 @@
     max-height: 92dvh;
     flex-direction: column;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
   .gdm-left {
