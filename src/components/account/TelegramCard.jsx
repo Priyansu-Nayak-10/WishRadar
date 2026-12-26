@@ -72,18 +72,8 @@ export default function TelegramCard({
                 onClick={onConnect}
                 disabled={loading}
               >
-                Reconnect Telegram
+                {loading ? 'Opening Telegram...' : 'Reconnect Telegram'}
               </button>
-              {telegramLink && (
-                <a
-                  className="telegram-link-btn"
-                  href={telegramLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open {botHandle || 'Telegram Bot'} &rarr;
-                </a>
-              )}
               <button
                 type="button"
                 className="account-disconnect-btn"
@@ -129,16 +119,6 @@ export default function TelegramCard({
               >
                 {loading ? 'Opening Telegram...' : 'Connect Telegram'}
               </button>
-              {telegramLink && (
-                <a
-                  className="telegram-link-btn"
-                  href={telegramLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open {botHandle || 'Telegram Bot'} &rarr;
-                </a>
-              )}
             </div>
           </div>
         )}

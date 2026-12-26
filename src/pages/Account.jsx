@@ -452,8 +452,8 @@ export default function Account({
           : null
         if (fallbackWin) {
           showToast('Opening Telegram — press Start to finish connecting.', 'info')
-        } else {
-          showToast('Telegram link ready — tap Open Telegram below.', 'info')
+        } else if (typeof window !== 'undefined') {
+          window.location.assign(url)
         }
       }
     } catch (err) {

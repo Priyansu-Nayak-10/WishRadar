@@ -1053,10 +1053,31 @@
 
 .delete-dialog-input {
   width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text, #E8EEF8);
+  background: rgba(11, 20, 38, 0.72);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.delete-dialog-input::placeholder {
+  color: #64748b;
+}
+
+.delete-dialog-input:focus {
+  border-color: var(--accent, #168CFF);
+  background: rgba(11, 20, 38, 0.95);
+  box-shadow: 0 0 0 3px rgba(22, 140, 255, 0.16);
 }
 
 .delete-dialog-input.is-confirmed {
   border-color: var(--danger, #ef4444);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
 }
 
 .account-mobile-signout-wrap {
