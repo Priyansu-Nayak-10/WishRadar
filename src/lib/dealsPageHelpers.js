@@ -1,7 +1,7 @@
 import { buildCardImageCandidates } from './cardImages.js'
 import { MAX_PRICE_CAP } from './dealsData.js'
 
-export const PAGE_SIZE = 10
+export const PAGE_SIZE = 15
 
 export const PRICE_CAP_OPTIONS = [
   { label: 'Any', value: MAX_PRICE_CAP },

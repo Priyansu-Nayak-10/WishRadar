@@ -748,7 +748,7 @@ export function serializeFreeParams({ tab = 'claim', store = 'all', sort = 'endi
   return qs ? `?${qs}` : ''
 }
 
-export const FREE_PAGE_SIZE = 10
+export const FREE_PAGE_SIZE = 15
 
 function parsePositivePage(val) {
   const n = Number.parseInt(String(val || '1'), 10)

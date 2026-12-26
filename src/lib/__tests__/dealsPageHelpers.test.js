@@ -7,10 +7,13 @@ import {
   resolveDealActions,
   buildHeroCandidates,
 } from '../dealsPageHelpers.js'
+import { resolveResponsivePageSize } from '../../hooks/useResponsivePageSize.js'
 
 describe('dealsPageHelpers (AUD-13)', () => {
   it('exposes expected page size, price caps, and sort options', () => {
-    assert.equal(PAGE_SIZE, 10)
+    assert.equal(PAGE_SIZE, 15)
+    assert.equal(resolveResponsivePageSize(false, PAGE_SIZE, 14), 15)
+    assert.equal(resolveResponsivePageSize(true, PAGE_SIZE, 14), 14)
     assert.equal(PRICE_CAP_OPTIONS.length, 4)
     assert.equal(DEALS_SORT_OPTIONS.length, 5)
   })

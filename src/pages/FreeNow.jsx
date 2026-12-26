@@ -11,6 +11,7 @@ import { buildCardImageCandidates } from '../lib/cardImages.js'
 import { supabase } from '../lib/supabase.js'
 import { fetchWithTimeout, loadSnapshot } from '../lib/snapshots.js'
 import { useNow } from '../lib/nowStore.js'
+import { useResponsivePageSize } from '../hooks/useResponsivePageSize.js'
 import {
   FREE_PAGE_SIZE,
   cleanTitle,
@@ -626,11 +627,13 @@ export default function FreeNow({
     return sortFreeGames(result, sort, now)
   }, [claimTabGames, store, showOwned, sort, now, ownedTitles])
 
+  const pageSize = useResponsivePageSize(FREE_PAGE_SIZE, 14)
+
   const activeClaimPage =
     claimType === 'dlc' ? dlcPage : claimType === 'early' ? earlyPage : gamesPage
   const pagedClaim = useMemo(
-    () => paginateFreeItems(filteredClaimGames, activeClaimPage, FREE_PAGE_SIZE),
-    [filteredClaimGames, activeClaimPage]
+    () => paginateFreeItems(filteredClaimGames, activeClaimPage, pageSize),
+    [filteredClaimGames, activeClaimPage, pageSize]
   )
 
   const handleClaimPageChange = (nextPage) => {
@@ -667,8 +670,8 @@ export default function FreeNow({
   }, [comingGames, games, now])
 
   const pagedComing = useMemo(
-    () => paginateFreeItems(sortedComingGames, comingPage, FREE_PAGE_SIZE),
-    [sortedComingGames, comingPage]
+    () => paginateFreeItems(sortedComingGames, comingPage, pageSize),
+    [sortedComingGames, comingPage, pageSize]
   )
 
   const handleComingPageChange = (nextPage) => {
@@ -697,8 +700,8 @@ export default function FreeNow({
   )
 
   const pagedAlways = useMemo(
-    () => paginateFreeItems(filteredAlwaysGames, alwaysPage, FREE_PAGE_SIZE),
-    [filteredAlwaysGames, alwaysPage]
+    () => paginateFreeItems(filteredAlwaysGames, alwaysPage, pageSize),
+    [filteredAlwaysGames, alwaysPage, pageSize]
   )
 
   const handleAlwaysPageChange = (nextPage) => {
@@ -894,7 +897,7 @@ export default function FreeNow({
 
             {loading && games.length === 0 ? (
               <div className="fn-grid" aria-busy="true" style={{ marginTop: 20 }}>
-                {Array.from({ length: FREE_PAGE_SIZE }).map((_, i) => (
+                {Array.from({ length: pageSize }).map((_, i) => (
                   <FreeCard key={`claim-skel-${i}`} loading />
                 ))}
               </div>
@@ -956,7 +959,7 @@ export default function FreeNow({
 
             {loading && comingGames.length === 0 ? (
               <div className="fn-grid" aria-busy="true">
-                {Array.from({ length: FREE_PAGE_SIZE }).map((_, i) => (
+                {Array.from({ length: pageSize }).map((_, i) => (
                   <ComingSoonCard key={`coming-skel-${i}`} loading />
                 ))}
               </div>
@@ -1030,7 +1033,7 @@ export default function FreeNow({
 
             {loading && alwaysGames.length === 0 ? (
               <div className="fn-grid" aria-busy="true" style={{ marginTop: 20 }}>
-                {Array.from({ length: FREE_PAGE_SIZE }).map((_, i) => (
+                {Array.from({ length: pageSize }).map((_, i) => (
                   <AlwaysFreeCard key={`always-skel-${i}`} loading />
                 ))}
               </div>

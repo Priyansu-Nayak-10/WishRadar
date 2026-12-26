@@ -27,23 +27,23 @@ describe('FreeNow page redesign (pagination, filters, cards, headings)', () => {
     if (viteServer) await viteServer.close()
   })
 
-  describe('pagination math (10 per page)', () => {
-    it('paginates 416 items into 42 pages with 6 items on page 42', () => {
+  describe('pagination math (15 per page)', () => {
+    it('paginates 416 items into 28 pages with 11 items on page 28', () => {
       const items = Array.from({ length: 416 }, (_, i) => ({ id: i + 1 }))
       const page1 = paginateFreeItems(items, 1, FREE_PAGE_SIZE)
-      assert.equal(page1.totalPages, 42)
-      assert.equal(page1.items.length, 10)
+      assert.equal(page1.totalPages, 28)
+      assert.equal(page1.items.length, 15)
       assert.equal(page1.currentPage, 1)
 
-      const page42 = paginateFreeItems(items, 42, FREE_PAGE_SIZE)
-      assert.equal(page42.currentPage, 42)
-      assert.equal(page42.items.length, 6)
-      assert.equal(page42.items[0].id, 411)
-      assert.equal(page42.items[5].id, 416)
+      const page28 = paginateFreeItems(items, 28, FREE_PAGE_SIZE)
+      assert.equal(page28.currentPage, 28)
+      assert.equal(page28.items.length, 11)
+      assert.equal(page28.items[0].id, 406)
+      assert.equal(page28.items[10].id, 416)
 
       // Out-of-bounds page clamps to totalPages
       const clamped = paginateFreeItems(items, 999, FREE_PAGE_SIZE)
-      assert.equal(clamped.currentPage, 42)
+      assert.equal(clamped.currentPage, 28)
     })
   })
 
@@ -154,7 +154,7 @@ describe('FreeNow page redesign (pagination, filters, cards, headings)', () => {
       assert.ok(dec.includes('3') && dec.includes('Dec'))
     })
 
-    it('renders FreeNow with 10 FullBleedCard skeletons, no Show more button, and non-repetitive Coming Next heading', async () => {
+    it('renders FreeNow with 15 FullBleedCard skeletons, no Show more button, and non-repetitive Coming Next heading', async () => {
       const { default: FreeNow } = await viteServer.ssrLoadModule('/src/pages/FreeNow.jsx')
 
       const claimHtml = renderToString(React.createElement(FreeNow, { activeTab: 'claim' }))

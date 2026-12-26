@@ -91,3 +91,23 @@ test('Free Now page: tabs (Claim Now, Coming Next, Always Free), search empty/re
   await resetBtn.click()
   await expect(page.locator('.fn-fullbleed-card').first()).toBeVisible({ timeout: 10000 })
 })
+
+test('Deals and Free Now show 15 cards on desktop and 14 cards on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('/deals', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.dl-grid [data-testid="deal-card"]').first()).toBeVisible({ timeout: 15000 })
+  await expect(page.locator('.dl-grid [data-testid="deal-card"]')).toHaveCount(15)
+
+  await page.goto('/free', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.fn-grid .fn-fullbleed-card').first()).toBeVisible({ timeout: 15000 })
+  await expect(page.locator('.fn-grid .fn-fullbleed-card')).toHaveCount(15)
+
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/deals', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.dl-grid [data-testid="deal-card"]').first()).toBeVisible({ timeout: 15000 })
+  await expect(page.locator('.dl-grid [data-testid="deal-card"]')).toHaveCount(14)
+
+  await page.goto('/free', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.fn-grid .fn-fullbleed-card').first()).toBeVisible({ timeout: 15000 })
+  await expect(page.locator('.fn-grid .fn-fullbleed-card')).toHaveCount(14)
+})

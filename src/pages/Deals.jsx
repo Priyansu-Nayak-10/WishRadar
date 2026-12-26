@@ -11,6 +11,7 @@ import {
   resolveDealActions,
   buildHeroCandidates,
 } from '../lib/dealsPageHelpers'
+import { useResponsivePageSize } from '../hooks/useResponsivePageSize'
 import { mapDealToModalInput } from '../lib/modalInputs'
 import {
   SearchIcon,
@@ -524,13 +525,14 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
     (lowestOnly ? 1 : 0) +
     (wellReviewed ? 1 : 0)
 
-  const totalPages = Math.max(1, Math.ceil(filteredDeals.length / PAGE_SIZE))
+  const pageSize = useResponsivePageSize(PAGE_SIZE, 14)
+  const totalPages = Math.max(1, Math.ceil(filteredDeals.length / pageSize))
   const safePage = Math.min(Math.max(1, page), totalPages)
 
   const pagedDeals = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE
-    return filteredDeals.slice(start, start + PAGE_SIZE)
-  }, [filteredDeals, safePage])
+    const start = (safePage - 1) * pageSize
+    return filteredDeals.slice(start, start + pageSize)
+  }, [filteredDeals, safePage, pageSize])
 
   const handlePageChange = useCallback((newPage) => {
     setPage(newPage)
@@ -698,7 +700,7 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
         {/* Deals Grid */}
         <div className="dl-grid" role="region" aria-label="Deals list" aria-busy={loading}>
           {loading
-            ? Array.from({ length: PAGE_SIZE }).map((_, i) => (
+            ? Array.from({ length: pageSize }).map((_, i) => (
                 <DealCard key={`skel-${i}`} loading />
               ))
             : pagedDeals.map((deal) => (
@@ -715,7 +717,7 @@ export default function Deals({ getGameActions, onAvailabilityChange, onNavigate
           <DealsEmptyState onResetFilters={handleResetFilters} />
         )}
 
-        {!loading && !error && filteredDeals.length > PAGE_SIZE && (
+        {!loading && !error && filteredDeals.length > pageSize && (
           <Pagination
             currentPage={safePage}
             totalPages={totalPages}
