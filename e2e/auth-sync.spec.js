@@ -31,6 +31,7 @@ async function setupMockedSupabase(page) {
     functionCalls: [],
     passwordUpdates: [],
     failSavedGamesExport: false,
+    isAdmin: false,
   }
 
   const mockUser = {
@@ -135,10 +136,7 @@ async function setupMockedSupabase(page) {
       }
     }
 
-    if (
-      url.pathname === '/rest/v1/telegram_connections' ||
-      url.pathname === '/rest/v1/admin_users'
-    ) {
+    if (url.pathname === '/rest/v1/telegram_connections') {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -214,6 +212,21 @@ async function setupMockedSupabase(page) {
           body: JSON.stringify([]),
         })
       }
+    }
+
+    if (url.pathname === '/rest/v1/admin_users') {
+      const payload = state.isAdmin
+        ? isSingleObject
+          ? { user_id: MOCK_USER_ID }
+          : [{ user_id: MOCK_USER_ID }]
+        : isSingleObject
+          ? null
+          : []
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(payload),
+      })
     }
 
     if (url.pathname === '/functions/v1/delete-account') {
@@ -430,4 +443,19 @@ test('Export Data paginates >1000 saved_games and surfaces error without downloa
     timeout: 5000,
   })
   expect(unexpectedDownload).toBe(false)
+})
+
+test('Mocked signed-in admin user sees Delete my account disabled with explanation while Delete my data stays enabled', async ({ page }) => {
+  const state = await setupMockedSupabase(page)
+  state.isAdmin = true
+
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await page.goto('/account', { waitUntil: 'domcontentloaded' })
+
+  await expect(page.getByTestId('admin-delete-note')).toBeVisible({ timeout: 10000 })
+  const deleteAccountBtn = page.getByRole('button', { name: 'Delete my account' })
+  await expect(deleteAccountBtn).toBeDisabled()
+
+  const deleteDataBtn = page.getByRole('button', { name: 'Delete my data' })
+  await expect(deleteDataBtn).toBeEnabled()
 })

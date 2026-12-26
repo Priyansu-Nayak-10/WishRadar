@@ -55,6 +55,9 @@ export default function Account({
     )
   })
 
+  // Admin status state
+  const [isAdmin, setIsAdmin] = useState(false)
+
   // Telegram state
   const [telegramConnection, setTelegramConnection] = useState(null)
   const [telegramLink, setTelegramLink] = useState('')
@@ -147,10 +150,12 @@ export default function Account({
       setProfileLoading(false)
       setSettingsLoading(false)
       setTelegramLoading(false)
+      setIsAdmin(false)
     } else {
       setProfileLoading(true)
       setSettingsLoading(true)
       setTelegramLoading(true)
+      setIsAdmin(false)
     }
   }
 
@@ -204,6 +209,30 @@ export default function Account({
               showToast('We could not create your profile. Please retry.', 'error')
             })
         }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [session, reloadTrigger])
+
+  // Load admin status (used to disable full account deletion in UI; Edge Function enforces server-side)
+  useEffect(() => {
+    if (!session || !supabase) {
+      return undefined
+    }
+    let cancelled = false
+    supabase
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', session.user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (cancelled) return
+        setIsAdmin(!error && Boolean(data))
+      })
+      .catch(() => {
+        if (!cancelled) setIsAdmin(false)
       })
 
     return () => {
@@ -588,7 +617,7 @@ export default function Account({
   }
 
   async function handleDeleteAccount() {
-    if (!supabase || !session) return
+    if (!supabase || !session || isAdmin) return
     setDeletingAction('account')
     try {
       const { data, error } = await supabase.functions.invoke('delete-account', {
@@ -782,6 +811,11 @@ export default function Account({
                 <p className="account-danger-text">
                   Once deleted, your profile data, saved games, Telegram alerts, and custom thresholds cannot be recovered.
                 </p>
+                {isAdmin && (
+                  <p className="account-danger-text" data-testid="admin-delete-note">
+                    Admin accounts cannot be deleted here. You can still use Delete my data to reset your saved games and alerts.
+                  </p>
+                )}
                 <div className="account-danger-actions">
                   <button
                     type="button"
@@ -794,7 +828,8 @@ export default function Account({
                   <button
                     type="button"
                     onClick={() => setDeleteDialogMode('account')}
-                    disabled={Boolean(deletingAction)}
+                    disabled={Boolean(deletingAction) || isAdmin}
+                    aria-disabled={isAdmin || undefined}
                     className="account-danger-btn"
                   >
                     {deletingAccount ? 'Deleting account...' : 'Delete my account'}
