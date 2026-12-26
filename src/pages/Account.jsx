@@ -447,13 +447,29 @@ export default function Account({
 
   async function handleExportData() {
     if (!session) return
-    let savedGames = []
+    const savedGames = []
     if (supabase) {
-      const { data } = await supabase
-        .from('saved_games')
-        .select('list_type, title, game_data, added_at')
-        .eq('user_id', session.user.id)
-      if (Array.isArray(data)) savedGames = data
+      const pageSize = 1000
+      let from = 0
+      while (true) {
+        const { data, error } = await supabase
+          .from('saved_games')
+          .select('id, list_type, title, game_data, added_at')
+          .eq('user_id', session.user.id)
+          .order('id', { ascending: true })
+          .range(from, from + pageSize - 1)
+        if (error) {
+          showToast('Could not export your saved games right now. Please try again.', 'error')
+          return
+        }
+        if (Array.isArray(data) && data.length > 0) {
+          savedGames.push(...data)
+        }
+        if (!Array.isArray(data) || data.length < pageSize) {
+          break
+        }
+        from += pageSize
+      }
     }
     const payload = {
       exportedAt: new Date().toISOString(),
@@ -480,7 +496,7 @@ export default function Account({
     a.href = url
     a.download = `wishradar-backup-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
-    URL.revokeObjectURL(url)
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
     showToast('Exported your WishRadar data as JSON!', 'success')
   }
 
