@@ -205,7 +205,8 @@ export default function App() {
 
   // Static snapshot sources for offer resolution (skip on Landing/Auth pages)
   const isLandingView = !session && tab === 'discover' && !enteredShell
-  const isAuthOrLanding = (tab === 'signin' || tab === 'signup' || tab === 'forgot') || isLandingView
+  const isAuthOrLanding =
+    tab === 'signin' || tab === 'signup' || tab === 'forgot' || tab === 'reset-password' || isLandingView
   const { deals } = useDeals({ enabled: !isAuthOrLanding })
   const [staticFreeGames, setStaticFreeGames] = useState({ currentFreeGames: [], alwaysFreeGames: [] })
 
@@ -273,6 +274,13 @@ export default function App() {
       }
       prevSession = nextSession
       setSession(nextSession)
+      if (event === 'PASSWORD_RECOVERY') {
+        setAccountMenuOpen(false)
+        setEnteredShell(true)
+        setTab('reset-password')
+        document.title = 'Set New Password | WishRadar'
+        window.history.pushState({}, '', '/reset-password')
+      }
     })
     return () => data.subscription.unsubscribe()
   }, [setOwnedGames, setWishlist])
@@ -481,12 +489,19 @@ export default function App() {
 
   useEffect(() => {
     const knownTabs = [
-      'discover', 'free', 'deals', 'sales', 'library', 'wishlist', 'news', 'account', 'search', 'signin', 'signup', 'forgot',
+      'discover', 'free', 'deals', 'sales', 'library', 'wishlist', 'news', 'account', 'search', 'signin', 'signup', 'forgot', 'reset-password',
       'privacy', 'terms', 'data-deletion',
     ]
     function readRoute() {
+      const hashStr = String(window.location.hash || '')
+      const searchParams = new URLSearchParams(window.location.search || '')
+      if (/(?:^|[#&?])type=recovery(?:&|$)/.test(hashStr) || searchParams.get('type') === 'recovery') {
+        setTab('reset-password')
+        document.title = 'Set New Password | WishRadar'
+        return
+      }
       const pathTab = window.location.pathname.replace(/^\/+|\/+$/g, '')
-      const rawHash = window.location.hash.split('&')[0].replace(/^#\/?/, '').split('=')[0]
+      const rawHash = hashStr.split('&')[0].replace(/^#\/?/, '').split('=')[0]
       const hashTab = rawHash.replace(/^\/+|\/+$/g, '')
       const route = pathTab || hashTab || 'discover'
 
@@ -499,9 +514,16 @@ export default function App() {
         return
       }
 
-      if (route === 'signin' || route === 'signup' || route === 'forgot') {
+      if (route === 'signin' || route === 'signup' || route === 'forgot' || route === 'reset-password') {
         setTab(route)
-        document.title = route === 'signup' ? 'Sign Up | WishRadar' : route === 'forgot' ? 'Reset Password | WishRadar' : 'Sign In | WishRadar'
+        document.title =
+          route === 'signup'
+            ? 'Sign Up | WishRadar'
+            : route === 'forgot'
+              ? 'Reset Password | WishRadar'
+              : route === 'reset-password'
+                ? 'Set New Password | WishRadar'
+                : 'Sign In | WishRadar'
         return
       }
 
@@ -617,6 +639,7 @@ export default function App() {
       signin: 'Sign In | WishRadar',
       signup: 'Sign Up | WishRadar',
       forgot: 'Reset Password | WishRadar',
+      'reset-password': 'Set New Password | WishRadar',
       privacy: 'Privacy Policy | WishRadar',
       terms: 'Terms of Service | WishRadar',
       'data-deletion': 'Data Deletion Instructions | WishRadar',
@@ -1088,12 +1111,16 @@ export default function App() {
                 onShowToast={showToast}
               />
             )}
-            {(tab === 'signin' || tab === 'signup' || tab === 'forgot' || (tab === 'account' && !session)) && (
+            {(tab === 'signin' || tab === 'signup' || tab === 'forgot' || tab === 'reset-password' || (tab === 'account' && !session)) && (
               <AuthPage
-                initialMode={tab === 'account' ? 'signin' : tab}
+                initialMode={tab === 'account' ? 'signin' : tab === 'reset-password' ? 'reset' : tab}
                 onAuthSuccess={(newSession) => {
                   setSession(newSession)
                   navigateTab('discover')
+                }}
+                onPasswordResetSuccess={() => {
+                  showToast('Password updated! You are now signed in.')
+                  navigateTab('account')
                 }}
                 onBackToLanding={() => navigateTab('discover')}
                 onNavigate={navigateTab}
@@ -1118,11 +1145,11 @@ export default function App() {
         </ErrorBoundary>
       </main>
 
-      {tab !== 'not-found' && !(tab === 'account' && !session) && tab !== 'signin' && tab !== 'signup' && tab !== 'forgot' && (
+      {tab !== 'not-found' && !(tab === 'account' && !session) && tab !== 'signin' && tab !== 'signup' && tab !== 'forgot' && tab !== 'reset-password' && (
         <Footer onNavigate={navigateTab} onNavigateFreeTab={navigateFreeTab} />
       )}
 
-      {tab !== 'not-found' && !(tab === 'account' && !session) && tab !== 'signin' && tab !== 'signup' && tab !== 'forgot' && !isLandingView && <nav className="bottom-nav" aria-label="Main navigation">
+      {tab !== 'not-found' && !(tab === 'account' && !session) && tab !== 'signin' && tab !== 'signup' && tab !== 'forgot' && tab !== 'reset-password' && !isLandingView && <nav className="bottom-nav" aria-label="Main navigation">
         {TABS.map((t) => {
           const NavIcon = TAB_ICON_COMPONENTS[t.id] || CompassIcon
           const isActive = activeNavTab === t.id

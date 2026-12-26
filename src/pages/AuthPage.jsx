@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import { BrandLogo } from '../components/BrandLogo'
 import AuthLeftPanel from '../components/AuthLeftPanel'
-import { supabase, hasSupabaseConfig, getAuthRedirectUrl } from '../lib/supabase'
+import { supabase, hasSupabaseConfig, getAuthRedirectUrl, getPasswordResetRedirectUrl } from '../lib/supabase'
 import { ArrowLeftIcon } from '../components/icons'
 
 /**
@@ -19,12 +19,25 @@ function formatAuthError(err, fallback) {
   return fallback
 }
 
-export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBackToLanding, onNavigate: _onNavigate }) {
-  const [mode, setMode] = useState(initialMode) // 'signin' | 'signup' | 'forgot'
+export default function AuthPage({
+  initialMode = 'signin',
+  onAuthSuccess,
+  onPasswordResetSuccess,
+  onBackToLanding,
+  onNavigate: _onNavigate,
+}) {
+  const [mode, setMode] = useState(initialMode) // 'signin' | 'signup' | 'forgot' | 'reset'
+  const [prevInitialMode, setPrevInitialMode] = useState(initialMode)
+  if (initialMode !== prevInitialMode) {
+    setPrevInitialMode(initialMode)
+    setMode(initialMode)
+  }
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState({ text: '', type: '' }) // type: 'error' | 'success' | 'info'
   const [validationErrors, setValidationErrors] = useState({})
@@ -48,10 +61,12 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
     const errors = {}
     const trimmedEmail = email.trim()
 
-    if (!trimmedEmail) {
-      errors.email = 'Email address is required.'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      errors.email = 'Please enter a valid email address.'
+    if (mode !== 'reset') {
+      if (!trimmedEmail) {
+        errors.email = 'Email address is required.'
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        errors.email = 'Please enter a valid email address.'
+      }
     }
 
     if (mode !== 'forgot') {
@@ -60,6 +75,10 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
       } else if (password.length < 6) {
         errors.password = 'Password must be at least 6 characters long.'
       }
+    }
+
+    if (mode === 'reset' && confirmPassword !== password) {
+      errors.confirmPassword = 'Passwords do not match.'
     }
 
     if (mode === 'signup' && !name.trim()) {
@@ -121,7 +140,7 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
         if (onAuthSuccess) onAuthSuccess(data.session)
       } else if (mode === 'forgot') {
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: getAuthRedirectUrl(),
+          redirectTo: getPasswordResetRedirectUrl(),
         })
         if (error) throw error
 
@@ -129,6 +148,17 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
           text: 'If an account exists for this email, password reset instructions will be sent.',
           type: 'success',
         })
+      } else if (mode === 'reset') {
+        const { error } = await supabase.auth.updateUser({ password })
+        if (error) throw error
+
+        setPassword('')
+        setConfirmPassword('')
+        setMessage({
+          text: 'Your password has been updated successfully.',
+          type: 'success',
+        })
+        if (onPasswordResetSuccess) onPasswordResetSuccess()
       }
     } catch (err) {
       setMessage({
@@ -138,7 +168,9 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
             ? 'Invalid email or password. Please try again.'
             : mode === 'signup'
               ? 'Unable to create an account with those details. Please check your information or try signing in.'
-              : 'Password reset could not be requested. Please try again later.'
+              : mode === 'reset'
+                ? 'Could not update your password. Your recovery link may have expired — request a new one.'
+                : 'Password reset could not be requested. Please try again later.'
         ),
         type: 'error',
       })
@@ -233,6 +265,13 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                     Enter your email and we'll send a password recovery link.
                   </p>
                 </>
+              ) : mode === 'reset' ? (
+                <>
+                  <h1 className="wr-auth-card-title">Set a new password</h1>
+                  <p className="wr-auth-card-subtitle">
+                    Choose a strong new password for your WishRadar account.
+                  </p>
+                </>
               ) : (
                 <>
                   <h1 className="wr-auth-card-title">
@@ -248,7 +287,7 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
             </div>
 
             {/* Mode Switch Tabs (Sign In / Sign Up) */}
-            {mode !== 'forgot' && (
+            {mode !== 'forgot' && mode !== 'reset' && (
               <div className="wr-auth-tabs" role="tablist" aria-label="Sign in or Sign up">
                 <button
                   type="button"
@@ -280,7 +319,7 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
             )}
 
             {/* Social Logins: Google first, Facebook second, same neutral card style */}
-            {mode !== 'forgot' && (
+            {mode !== 'forgot' && mode !== 'reset' && (
               <div className="wr-auth-socials">
                 <button
                   type="button"
@@ -325,7 +364,7 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
               </div>
             )}
 
-            {mode !== 'forgot' && (
+            {mode !== 'forgot' && mode !== 'reset' && (
               <div className="wr-auth-divider">
                 <span>or use your email</span>
               </div>
@@ -367,33 +406,35 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                 </div>
               )}
 
-              <div className="wr-auth-field">
-                <label htmlFor="auth-email" className="wr-auth-label">
-                  Email address
-                </label>
-                <input
-                  id="auth-email"
-                  type="email"
-                  className={`wr-auth-input ${validationErrors.email ? 'is-invalid' : ''}`}
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value)
-                    if (validationErrors.email) setValidationErrors((v) => ({ ...v, email: '' }))
-                  }}
-                  autoComplete="email"
-                  required
-                />
-                {validationErrors.email && (
-                  <span className="wr-auth-error-hint">{validationErrors.email}</span>
-                )}
-              </div>
+              {mode !== 'reset' && (
+                <div className="wr-auth-field">
+                  <label htmlFor="auth-email" className="wr-auth-label">
+                    Email address
+                  </label>
+                  <input
+                    id="auth-email"
+                    type="email"
+                    className={`wr-auth-input ${validationErrors.email ? 'is-invalid' : ''}`}
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value)
+                      if (validationErrors.email) setValidationErrors((v) => ({ ...v, email: '' }))
+                    }}
+                    autoComplete="email"
+                    required
+                  />
+                  {validationErrors.email && (
+                    <span className="wr-auth-error-hint">{validationErrors.email}</span>
+                  )}
+                </div>
+              )}
 
               {mode !== 'forgot' && (
                 <div className="wr-auth-field">
                   <div className="wr-auth-field-header">
                     <label htmlFor="auth-password" className="wr-auth-label">
-                      Password
+                      {mode === 'reset' ? 'New password' : 'Password'}
                     </label>
                     {mode === 'signin' && (
                       <button
@@ -415,13 +456,19 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                       id="auth-password"
                       type={showPassword ? 'text' : 'password'}
                       className={`wr-auth-input ${validationErrors.password ? 'is-invalid' : ''}`}
-                      placeholder={mode === 'signup' ? 'Create a secure password' : 'Enter your password'}
+                      placeholder={
+                        mode === 'signup' || mode === 'reset'
+                          ? 'Create a secure password'
+                          : 'Enter your password'
+                      }
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value)
                         if (validationErrors.password) setValidationErrors((v) => ({ ...v, password: '' }))
                       }}
-                      autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                      autoComplete={
+                        mode === 'signup' || mode === 'reset' ? 'new-password' : 'current-password'
+                      }
                       required
                     />
                     <button
@@ -438,8 +485,8 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                     <span className="wr-auth-error-hint">{validationErrors.password}</span>
                   )}
 
-                  {/* Password Strength Meter (Sign Up Only) */}
-                  {mode === 'signup' && password.length > 0 && (
+                  {/* Password Strength Meter (Sign Up & Reset Password) */}
+                  {(mode === 'signup' || mode === 'reset') && password.length > 0 && (
                     <div className="wr-auth-strength-meter">
                       <div className="wr-auth-strength-bars">
                         <span
@@ -463,6 +510,46 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                 </div>
               )}
 
+              {mode === 'reset' && (
+                <div className="wr-auth-field">
+                  <div className="wr-auth-field-header">
+                    <label htmlFor="auth-confirm-password" className="wr-auth-label">
+                      Confirm new password
+                    </label>
+                  </div>
+
+                  <div className="wr-auth-password-wrapper">
+                    <input
+                      id="auth-confirm-password"
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      className={`wr-auth-input ${validationErrors.confirmPassword ? 'is-invalid' : ''}`}
+                      placeholder="Re-enter your new password"
+                      value={confirmPassword}
+                      onChange={(e) => {
+                        setConfirmPassword(e.target.value)
+                        if (validationErrors.confirmPassword) {
+                          setValidationErrors((v) => ({ ...v, confirmPassword: '' }))
+                        }
+                      }}
+                      autoComplete="new-password"
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="wr-auth-password-toggle"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                    >
+                      {showConfirmPassword ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+
+                  {validationErrors.confirmPassword && (
+                    <span className="wr-auth-error-hint">{validationErrors.confirmPassword}</span>
+                  )}
+                </div>
+              )}
+
               <button
                 type="submit"
                 className="wr-auth-submit-btn"
@@ -474,6 +561,8 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
                   ? 'Create account'
                   : mode === 'signin'
                   ? 'Sign in'
+                  : mode === 'reset'
+                  ? 'Update password'
                   : 'Send recovery link'}
               </button>
 
@@ -504,7 +593,19 @@ export default function AuthPage({ initialMode = 'signin', onAuthSuccess, onBack
 
             {/* Footer switcher */}
             <div className="wr-auth-card-footer">
-              {mode === 'forgot' ? (
+              {mode === 'reset' ? (
+                <button
+                  type="button"
+                  className="wr-auth-link"
+                  onClick={() => {
+                    setMode('forgot')
+                    setMessage({ text: '', type: '' })
+                    setValidationErrors({})
+                  }}
+                >
+                  Request a new reset link
+                </button>
+              ) : mode === 'forgot' ? (
                 <button
                   type="button"
                   className="wr-auth-link"

@@ -29,6 +29,7 @@ async function setupMockedSupabase(page) {
     savedGamesDeletes: [],
     notificationSaves: [],
     functionCalls: [],
+    passwordUpdates: [],
   }
 
   const mockUser = {
@@ -64,6 +65,15 @@ async function setupMockedSupabase(page) {
     const isSingleObject = accept.includes('application/vnd.pgrst.object+json')
 
     if (url.pathname.startsWith('/auth/v1/user')) {
+      if (method === 'PUT') {
+        const body = req.postDataJSON() || {}
+        state.passwordUpdates.push(body)
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ user: mockUser }),
+        })
+      }
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -300,4 +310,19 @@ test('Mocked signed-in Delete my data resets user data while keeping account sig
   expect(state.functionCalls[0]).toEqual({ name: 'delete-account', body: { mode: 'data_only' } })
   await expect(page.getByRole('button', { name: '0 Wishlisted' })).toBeVisible({ timeout: 10000 })
   await expect(page.getByRole('heading', { name: 'Account & Radar Settings' })).toBeVisible()
+})
+
+test('Mocked password recovery link routes to Reset Password page and updates password', async ({ page }) => {
+  const state = await setupMockedSupabase(page)
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await page.goto('/account#access_token=mock-token&type=recovery', { waitUntil: 'domcontentloaded' })
+
+  await expect(page.getByRole('heading', { name: 'Set a new password' })).toBeVisible({ timeout: 10000 })
+  await page.locator('#auth-password').fill('NewPass123!')
+  await page.locator('#auth-confirm-password').fill('NewPass123!')
+  await page.getByRole('button', { name: 'Update password' }).click()
+
+  await expect.poll(() => state.passwordUpdates.length).toBe(1)
+  expect(state.passwordUpdates[0].password).toBe('NewPass123!')
+  await expect(page.getByRole('heading', { name: 'Account & Radar Settings' })).toBeVisible({ timeout: 10000 })
 })

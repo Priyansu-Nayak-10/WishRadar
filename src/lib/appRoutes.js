@@ -19,6 +19,7 @@ export const KNOWN_ROUTE_TABS = new Set([
   'signin',
   'signup',
   'forgot',
+  'reset-password',
   'privacy',
   'terms',
   'data-deletion',
@@ -37,6 +38,7 @@ export const ROUTE_TITLES = {
   signin: 'Sign In | WishRadar',
   signup: 'Sign Up | WishRadar',
   forgot: 'Reset Password | WishRadar',
+  'reset-password': 'Set New Password | WishRadar',
   privacy: 'Privacy Policy | WishRadar',
   terms: 'Terms of Service | WishRadar',
   'data-deletion': 'Data Deletion Instructions | WishRadar',
@@ -45,14 +47,18 @@ export const ROUTE_TITLES = {
 
 export function resolveInitialRouteTab(loc = typeof window !== 'undefined' ? window.location : null) {
   if (!loc) return 'discover'
+  const hashStr = String(loc.hash || '')
+  const searchParams = new URLSearchParams(loc.search || '')
+  if (/(?:^|[#&?])type=recovery(?:&|$)/.test(hashStr) || searchParams.get('type') === 'recovery') {
+    return 'reset-password'
+  }
   const pathTab = String(loc.pathname || '').replace(/^\/+|\/+$/g, '')
-  const rawHash = String(loc.hash || '').split('&')[0].replace(/^#\/?/, '').split('=')[0]
+  const rawHash = hashStr.split('&')[0].replace(/^#\/?/, '').split('=')[0]
   const hashTab = rawHash.replace(/^\/+|\/+$/g, '')
   const route = pathTab || hashTab || 'discover'
   if (route === 'coming' || route === 'always') return 'free'
   if (route === 'wishlist') {
-    const urlParams = new URLSearchParams(loc.search || '')
-    if (urlParams.get('tab') === 'owned' || rawHash === 'owned') return 'library'
+    if (searchParams.get('tab') === 'owned' || rawHash === 'owned') return 'library'
   }
   return KNOWN_ROUTE_TABS.has(route) ? route : 'not-found'
 }

@@ -13,3 +13,8 @@ export function getAuthRedirectUrl() {
   if (typeof window === 'undefined') return '/account'
   return `${window.location.origin}/account`
 }
+
+export function getPasswordResetRedirectUrl() {
+  if (typeof window === 'undefined') return '/reset-password'
+  return `${window.location.origin}/reset-password`
+}
