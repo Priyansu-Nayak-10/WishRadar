@@ -4,6 +4,7 @@ import Avatar from '../Avatar.jsx'
 import { validateDisplayName } from '../../lib/profileValidation.js'
 
 export default function ProfileCard({
+  email = '',
   initialDisplayName = '',
   initialAvatarId = 'dealhunter',
   onSave,
@@ -62,35 +63,54 @@ export default function ProfileCard({
       </div>
 
       <div className="profile-edit-section">
-        {/* Display Name Input */}
-        <div className="form-field">
-          <div className="profile-name-label-row">
-            <label htmlFor="display-name-input">Display name</label>
-            <span
-              className={`name-counter ${displayName.trim().length > 20 ? 'is-overflow' : ''}`}
-              aria-live="polite"
-            >
-              {displayName.trim().length}/20
-            </span>
+        {/* Display Name + Verified Email Grid */}
+        <div className="profile-fields-grid">
+          <div className="form-field">
+            <div className="profile-name-label-row">
+              <label htmlFor="display-name-input">Display name</label>
+              <span
+                className={`name-counter ${displayName.trim().length > 20 ? 'is-overflow' : ''}`}
+                aria-live="polite"
+              >
+                {displayName.trim().length}/20
+              </span>
+            </div>
+            <div className="profile-input-wrapper">
+              <input
+                id="display-name-input"
+                type="text"
+                value={displayName}
+                maxLength={24}
+                onChange={handleNameChange}
+                placeholder="e.g. Neo Hunter"
+                className={`profile-input ${touched && error ? 'is-invalid' : ''}`}
+                aria-invalid={Boolean(touched && error)}
+                aria-describedby={touched && error ? 'display-name-error' : undefined}
+              />
+            </div>
+            {touched && error && (
+              <p id="display-name-error" className="profile-field-error" role="alert">
+                {error}
+              </p>
+            )}
           </div>
-          <div className="profile-input-wrapper">
+
+          <div className="form-field">
+            <div className="profile-name-label-row">
+              <label htmlFor="account-email-readonly">Email address</label>
+              <span className="profile-verified-pill">
+                <span className="profile-verified-dot" aria-hidden="true" />
+                Verified
+              </span>
+            </div>
             <input
-              id="display-name-input"
-              type="text"
-              value={displayName}
-              maxLength={24}
-              onChange={handleNameChange}
-              placeholder="e.g. Neo Hunter"
-              className={`profile-input ${touched && error ? 'is-invalid' : ''}`}
-              aria-invalid={Boolean(touched && error)}
-              aria-describedby={touched && error ? 'display-name-error' : undefined}
+              id="account-email-readonly"
+              type="email"
+              value={email}
+              readOnly
+              className="profile-input profile-input--readonly"
             />
           </div>
-          {touched && error && (
-            <p id="display-name-error" className="profile-field-error" role="alert">
-              {error}
-            </p>
-          )}
         </div>
 
         {/* Selected Avatar Info */}

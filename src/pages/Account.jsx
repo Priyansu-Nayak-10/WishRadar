@@ -10,6 +10,7 @@ import { clearUserLocalData } from '../lib/clearUserLocalData.js'
 import { botUrl } from '../lib/telegramBot.js'
 import AccountSidebar from '../components/account/AccountSidebar.jsx'
 import ProfileCard from '../components/account/ProfileCard.jsx'
+import SecurityCard from '../components/account/SecurityCard.jsx'
 import TelegramCard from '../components/account/TelegramCard.jsx'
 import AlertPreferences from '../components/account/AlertPreferences.jsx'
 import DeleteAccountDialog from '../components/account/DeleteAccountDialog.jsx'
@@ -444,6 +445,45 @@ export default function Account({
     setLoading(false)
   }
 
+  async function handleExportData() {
+    if (!session) return
+    let savedGames = []
+    if (supabase) {
+      const { data } = await supabase
+        .from('saved_games')
+        .select('list_type, title, game_data, added_at')
+        .eq('user_id', session.user.id)
+      if (Array.isArray(data)) savedGames = data
+    }
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      account: { email: session.user.email },
+      profile,
+      alertPreferences: {
+        enabled: alertEnabled,
+        mode: alertMode,
+        platforms: alertPlatforms,
+        endingHours,
+        timezone: alertTimezone,
+        quietEnabled,
+        quietStart,
+        quietEnd,
+        digestMode,
+        digestHour,
+        digestWeekday,
+      },
+      savedGames,
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `wishradar-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+    showToast('Exported your WishRadar data as JSON!', 'success')
+  }
+
   async function handleDeleteData() {
     if (!supabase || !session) return
     setDeletingAction('data')
@@ -594,6 +634,7 @@ export default function Account({
               </div>
               <nav aria-label="Settings Sections" className="account-jump-nav">
                 <a href="#profile-card" className="account-jump-pill is-active">Profile</a>
+                <a href="#security-card" className="account-jump-pill">Security</a>
                 <a href="#telegram-card" className="account-jump-pill">Telegram</a>
                 <a href="#alerts-card" className="account-jump-pill">Alerts</a>
                 <a href="#danger-card" className="account-jump-pill account-jump-pill--danger">Danger Zone</a>
@@ -601,13 +642,17 @@ export default function Account({
             </header>
             {/* 1. Gamer Profile Card */}
             <ProfileCard
+              email={session.user.email}
               initialDisplayName={profile.displayName}
               initialAvatarId={profile.avatarId}
               onSave={handleSaveProfile}
               saving={profileSaving}
             />
 
-            {/* 2. Telegram Integration Card */}
+            {/* 2. Security & Password Card */}
+            <SecurityCard session={session} onShowToast={showToast} />
+
+            {/* 3. Telegram Integration Card */}
             <TelegramCard
               connection={telegramConnection}
               loading={telegramLoading}
@@ -653,13 +698,20 @@ export default function Account({
               </button>
             </div>
 
-            {/* 4. Danger Zone: Self-Serve Data Reset & Account Deletion Card */}
+            {/* 5. Danger Zone: Export Data & Self-Serve Reset / Account Deletion Card */}
             <div className="account-card account-card--danger" id="danger-card">
-              <div className="account-card__header">
+              <div className="account-card__header account-card__header--split">
                 <div>
                   <h3>Delete Data or Account</h3>
                   <p className="account-card__subhead">Reset your WishRadar data to start fresh, or permanently erase your entire account</p>
                 </div>
+                <button
+                  type="button"
+                  onClick={handleExportData}
+                  className="account-export-btn"
+                >
+                  Export Data (JSON)
+                </button>
               </div>
               <div className="account-danger-body">
                 <p className="account-danger-text">

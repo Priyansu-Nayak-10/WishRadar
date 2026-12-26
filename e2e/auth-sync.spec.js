@@ -326,3 +326,17 @@ test('Mocked password recovery link routes to Reset Password page and updates pa
   expect(state.passwordUpdates[0].password).toBe('NewPass123!')
   await expect(page.getByRole('heading', { name: 'Account & Radar Settings' })).toBeVisible({ timeout: 10000 })
 })
+
+test('Mocked signed-in Security card updates password from /account', async ({ page }) => {
+  const state = await setupMockedSupabase(page)
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await page.goto('/account', { waitUntil: 'domcontentloaded' })
+
+  await expect(page.getByRole('heading', { name: 'Security & Password' })).toBeVisible({ timeout: 10000 })
+  await page.locator('#security-new-password').fill('StrongPass99!')
+  await page.locator('#security-confirm-password').fill('StrongPass99!')
+  await page.getByRole('button', { name: 'Update Password' }).click()
+
+  await expect.poll(() => state.passwordUpdates.length).toBe(1)
+  expect(state.passwordUpdates[0].password).toBe('StrongPass99!')
+})

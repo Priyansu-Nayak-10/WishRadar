@@ -1134,3 +1134,230 @@
     animation: none !important;
   }
 }
+
+/* ─── Account Design Enhancements (Theme-Matched) ──────────────────────── */
+.account-sidebar-email-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 6px;
+}
+
+.account-sidebar-email-row .account-sidebar-email {
+  margin-top: 0;
+}
+
+.account-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(134, 239, 74, 0.16);
+  border: 1px solid rgba(134, 239, 74, 0.45);
+  color: var(--success, #86ef4a);
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.account-sidebar-tg {
+  text-decoration: none;
+}
+
+.account-card__header--split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.profile-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.profile-input--readonly {
+  opacity: 0.85;
+  cursor: default;
+}
+
+.profile-verified-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--success, #86ef4a);
+}
+
+.profile-verified-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--success, #86ef4a);
+}
+
+.security-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(134, 239, 74, 0.12);
+  border: 1px solid rgba(134, 239, 74, 0.35);
+  color: var(--success, #86ef4a);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.security-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--success, #86ef4a);
+  flex-shrink: 0;
+}
+
+.security-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.security-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.security-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.security-input-wrap {
+  position: relative;
+}
+
+.security-input {
+  padding-right: 60px;
+}
+
+.security-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.security-toggle-btn:hover {
+  color: var(--accent-hover);
+}
+
+.security-footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.security-strength {
+  flex: 1 1 220px;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.security-strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.security-strength-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.security-strength-bar.is-weak { background: var(--danger, #f87171); }
+.security-strength-bar.is-fair { background: var(--warning, #fbbf24); }
+.security-strength-bar.is-strong { background: var(--accent, #168cff); }
+.security-strength-bar.is-very-strong { background: var(--success, #86ef4a); }
+
+.security-strength-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.security-submit-btn {
+  border: 1px solid var(--border-strong);
+}
+
+.security-session-row {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.security-session-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.security-session-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.security-session-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.account-export-btn {
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--accent-hover);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.account-export-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .profile-fields-grid,
+  .security-fields-grid {
+    grid-template-columns: 1fr;
+  }
+}

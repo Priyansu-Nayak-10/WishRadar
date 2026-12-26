@@ -26,7 +26,14 @@ export default function AccountSidebar({
         </div>
         <h2 className="account-sidebar-name">{displayName}</h2>
         <span className="account-sidebar-badge">{avatar.label}</span>
-        <span className="account-sidebar-email">{email}</span>
+        <div className="account-sidebar-email-row">
+          <span className="account-sidebar-email">{email}</span>
+          {email && (
+            <span className="account-verified-badge" title="Verified Email" aria-label="Verified Email">
+              ✓
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="account-sidebar-divider" />
@@ -61,7 +68,7 @@ export default function AccountSidebar({
         </button>
       </div>
 
-      <div className={`account-sidebar-tg ${telegramConnection && telegramConnection.active !== false ? 'is-connected' : telegramConnection ? 'is-paused' : ''}`}>
+      <a href="#telegram-card" className={`account-sidebar-tg ${telegramConnection && telegramConnection.active !== false ? 'is-connected' : telegramConnection ? 'is-paused' : ''}`}>
         <span className={`account-sidebar-tg-dot ${telegramConnection && telegramConnection.active !== false ? 'live-dot--green' : telegramConnection ? 'live-dot--amber' : ''}`} aria-hidden="true" />
         <span className="account-sidebar-tg-text">
           {!telegramConnection
@@ -70,7 +77,7 @@ export default function AccountSidebar({
               ? 'Telegram Paused'
               : `Telegram Active • @${telegramConnection.username || 'connected'}`}
         </span>
-      </div>
+      </a>
 
       <div className="account-sidebar-divider account-sidebar-divider--desktop" />
 
