@@ -81,8 +81,44 @@ export default function Account({
   // Account / data deletion state
   const [deleteDialogMode, setDeleteDialogMode] = useState(null) // null | 'data' | 'account'
   const [deletingAction, setDeletingAction] = useState(null) // null | 'data' | 'account'
+  const [activeSection, setActiveSection] = useState('profile-card')
   const deletingAccount = deletingAction === 'account'
   const deletingData = deletingAction === 'data'
+
+  useEffect(() => {
+    if (!session || typeof window === 'undefined') return undefined
+    const sectionIds = ['profile-card', 'security-card', 'telegram-card', 'alerts-card', 'danger-card']
+    const elements = sectionIds.map((id) => document.getElementById(id)).filter(Boolean)
+    if (elements.length === 0) return undefined
+
+    if (typeof window.IntersectionObserver === 'function') {
+      const observer = new window.IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+          if (visible[0]?.target?.id) {
+            setActiveSection(visible[0].target.id)
+          }
+        },
+        { rootMargin: '-18% 0px -62% 0px', threshold: 0.01 }
+      )
+      elements.forEach((el) => observer.observe(el))
+      return () => observer.disconnect()
+    }
+
+    const onScroll = () => {
+      let current = sectionIds[0]
+      for (const el of elements) {
+        if (el.getBoundingClientRect().top <= 160) {
+          current = el.id
+        }
+      }
+      setActiveSection(current)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [session])
 
   const showToast = (msg, type = 'info') => {
     setMessage(msg)
@@ -649,11 +685,24 @@ export default function Account({
                 <h2 className="account-page-title">Account &amp; Radar Settings</h2>
               </div>
               <nav aria-label="Settings Sections" className="account-jump-nav">
-                <a href="#profile-card" className="account-jump-pill is-active">Profile</a>
-                <a href="#security-card" className="account-jump-pill">Security</a>
-                <a href="#telegram-card" className="account-jump-pill">Telegram</a>
-                <a href="#alerts-card" className="account-jump-pill">Alerts</a>
-                <a href="#danger-card" className="account-jump-pill account-jump-pill--danger">Danger Zone</a>
+                {[
+                  { id: 'profile-card', label: 'Profile' },
+                  { id: 'security-card', label: 'Security' },
+                  { id: 'telegram-card', label: 'Telegram' },
+                  { id: 'alerts-card', label: 'Alerts' },
+                  { id: 'danger-card', label: 'Danger Zone', danger: true },
+                ].map((item) => (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={() => setActiveSection(item.id)}
+                    className={`account-jump-pill ${item.danger ? 'account-jump-pill--danger ' : ''}${
+                      activeSection === item.id ? 'is-active' : ''
+                    }`.trim()}
+                  >
+                    {item.label}
+                  </a>
+                ))}
               </nav>
             </header>
             {/* 1. Gamer Profile Card */}
