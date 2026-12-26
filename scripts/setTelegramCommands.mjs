@@ -18,6 +18,8 @@ export const USER_COMMANDS = [
 export const DEV_COMMANDS = [
   { command: 'start', description: 'Open developer console' },
   { command: 'status', description: 'System health & webhook status' },
+  { command: 'delivery', description: 'Check on-time alert delivery' },
+  { command: 'alerts', description: 'Toggle admin user-facing alerts' },
   { command: 'testfree', description: 'Send [TEST] free game alert' },
   { command: 'testdeal', description: 'Send [TEST] deal alert' },
   { command: 'stats', description: 'Users, chats & alert counts' },
@@ -34,6 +36,7 @@ export function buildSetMyCommandsPayloads({ adminChatId } = {}) {
   }
   return {
     main: { commands: USER_COMMANDS },
+    devClearDefault: { commands: [] },
     dev: devBody,
   }
 }
@@ -52,6 +55,7 @@ async function main() {
 
   const targets = [
     { name: 'main', token: process.env.TELEGRAM_BOT_TOKEN, body: payloads.main },
+    { name: 'dev-clear-default', token: process.env.TELEGRAM_DEV_BOT_TOKEN, body: payloads.devClearDefault },
     { name: 'dev', token: process.env.TELEGRAM_DEV_BOT_TOKEN, body: payloads.dev },
   ]
 

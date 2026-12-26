@@ -19,7 +19,7 @@ export function buildUserWelcomeMessage() {
       '📉 Price-drop notifications',
       '',
       'Connect your website account and I\'ll keep an eye on your wishlist.',
-      'Need commands? Send /help',
+      'Use the <b>Menu</b> button in the bottom-left or send /help.',
     ].join('\n'),
     parseMode: 'HTML',
     replyMarkup: { inline_keyboard: [CONNECT_BUTTON_ROW] },
@@ -31,8 +31,11 @@ export function buildUserConnectedMessage(name) {
   return {
     text: [
       '✅ <b>Account connected!</b>',
-      `Hi ${safeName}, WishRadar is linked. Free games, deals and wishlist price drops will land right here.`,
-      'Tip: set /quiet hours or a /digest if you don\'t want pings all day.',
+      `Hi ${safeName}, your WishRadar account is linked.`,
+      '',
+      'You\'ll receive alerts here for free games, top deals, and wishlist price drops.',
+      '',
+      'Use the <b>Menu</b> button in the bottom-left to browse commands, or send /help anytime.',
     ].join('\n'),
     parseMode: 'HTML',
   }
@@ -44,7 +47,7 @@ export function buildUserWelcomeBackMessage(name) {
     text: [
       `👋 <b>Welcome back, ${safeName}!</b>`,
       'You\'re connected and alerts are on.',
-      'Try /free, /deals or /wishlist. /help shows everything.',
+      'Use the <b>Menu</b> button in the bottom-left or send /help for all commands.',
     ].join('\n'),
     parseMode: 'HTML',
     replyMarkup: {
@@ -100,6 +103,17 @@ export function buildUserHelpMessage({ linked = false } = {}) {
   }
 }
 
+export function buildAdminConnectPromptMessage() {
+  return {
+    text: [
+      '🔐 <b>Admin bot not linked yet</b>',
+      'Connect your account from WishRadar Account settings first.',
+    ].join('\n'),
+    parseMode: 'HTML',
+    replyMarkup: { inline_keyboard: [CONNECT_BUTTON_ROW] },
+  }
+}
+
 export function formatLiveJobStatusLine(jobs = [], now = new Date()) {
   if (!Array.isArray(jobs)) return 'status unavailable'
   if (jobs.length === 0) return '🟢 all jobs healthy'
@@ -123,30 +137,46 @@ export function formatLiveJobStatusLine(jobs = [], now = new Date()) {
   return `🟢 all jobs healthy (${ageLabel})`
 }
 
-export function buildDevConsoleMessage(statusLine = 'status unavailable') {
+export function buildDevConsoleMessage(
+  statusLine = 'status unavailable',
+  { name, alertsStatus, connectedNow = false } = {}
+) {
+  const safeName = escapeTelegramHtml(String(name || 'there').trim() || 'there')
+  const header = connectedNow
+    ? `✅ <b>Admin Console Connected!</b>\nHi ${safeName}, your admin account is linked to the developer bot.`
+    : `🛠️ <b>WishRadar Developer Console</b>\nHi ${safeName}, private admin control centre.`
+  const alertLine = alertsStatus
+    ? `<b>User alerts:</b> ${escapeTelegramHtml(alertsStatus)}`
+    : '<b>User alerts:</b> OFF (system warnings always ON)'
+
   return {
     text: [
-      '🛠️ <b>WishRadar Developer Console</b>',
-      'Private admin control centre.',
+      header,
       '',
-      '• System status and statistics',
-      '• Test game and deal notifications',
-      '• Cron job monitoring',
-      '• Logs and notification queue',
-      '• Automatic failure alerts',
+      '• Alert testing (/testfree, /testdeal)',
+      '• Health checks (/status, /delivery)',
+      '• Cron job monitoring (/jobs)',
+      '• Logs and alert queue (/logs, /queue)',
+      '• Toggle admin alerts (/alerts)',
       '',
       `<b>Status:</b> ${statusLine}`,
-      '/help for commands',
+      alertLine,
+      'Use the <b>Menu</b> button in the bottom-left or send /help.',
     ].join('\n'),
     parseMode: 'HTML',
     replyMarkup: {
       inline_keyboard: [[
         { text: 'Status', callback_data: 'dev:status' },
         { text: 'Jobs', callback_data: 'dev:jobs' },
+        { text: 'Delivery', callback_data: 'dev:delivery' },
         { text: 'Logs', callback_data: 'dev:logs' },
       ]],
     },
   }
+}
+
+export function buildAdminConnectedMessage({ name, statusLine, alertsStatus } = {}) {
+  return buildDevConsoleMessage(statusLine, { name, alertsStatus, connectedNow: true })
 }
 
 export function buildDevHelpMessage() {
@@ -154,8 +184,9 @@ export function buildDevHelpMessage() {
     text: [
       '<b>Developer Console Commands</b>',
       '',
-      '<b>Health:</b> /status · /jobs · /logs',
+      '<b>Health:</b> /status · /delivery · /jobs · /logs',
       '<b>Analytics:</b> /stats · /queue',
+      '<b>Admin Alerts:</b> /alerts',
       '<b>Testing:</b> /testfree · /testdeal',
     ].join('\n'),
     parseMode: 'HTML',

@@ -6,6 +6,7 @@ import {
   generateActionToken,
 } from '../../../scripts/lib/telegramAlertHelpers.mjs'
 import {
+  buildAdminConnectPromptMessage,
   buildUserConnectedMessage,
   buildUserPausedMessage,
   buildUserWelcomeBackMessage,
@@ -659,57 +660,95 @@ describe('Telegram alert action buttons & callback_query handler', () => {
     assert.equal(replies[2], 'This Telegram chat is already linked to another WishRadar account.')
   })
 
-  for (const bot of ['main', 'dev']) {
-    it(`bare /start on ${bot} bot replies with welcome-back HTML when active = true`, async () => {
-      const replies = []
-      const res = await handleBotMessage({
-        update: { message: { chat: { id: 777, first_name: 'Alex' }, text: '/start' } },
-        bot,
-        telegram: async (_method, body) => { replies.push(body) },
-        lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
-          assert.equal(chatId, '777')
-          assert.equal(lookupBot, bot)
-          return { connection: { active: true }, error: null }
-        },
-      })
-      assert.equal(res.status, 'start_no_code')
-      assert.equal(replies[0].text, buildUserWelcomeBackMessage('Alex').text)
-      assert.equal(replies[0].parse_mode, 'HTML')
+  it('bare /start on main bot replies with welcome-back HTML using website displayName when active = true', async () => {
+    const replies = []
+    const res = await handleBotMessage({
+      update: { message: { chat: { id: 777, first_name: 'Alex' }, text: '/start' } },
+      bot: 'main',
+      telegram: async (_method, body) => { replies.push(body) },
+      lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
+        assert.equal(chatId, '777')
+        assert.equal(lookupBot, 'main')
+        return { connection: { active: true }, displayName: 'WebsiteHunter', error: null }
+      },
     })
+    assert.equal(res.status, 'start_no_code')
+    assert.equal(replies[0].text, buildUserWelcomeBackMessage('WebsiteHunter').text)
+    assert.equal(replies[0].parse_mode, 'HTML')
+  })
 
-    it(`bare /start on ${bot} bot replies with paused text when active = false`, async () => {
+  it('bare /start on main bot replies with paused text when active = false', async () => {
+    const replies = []
+    const res = await handleBotMessage({
+      update: { message: { chat: { id: 777 }, text: '/start' } },
+      bot: 'main',
+      telegram: async (_method, body) => { replies.push(body.text) },
+      lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
+        assert.equal(chatId, '777')
+        assert.equal(lookupBot, 'main')
+        return { connection: { active: false }, error: null }
+      },
+    })
+    assert.equal(res.status, 'start_no_code')
+    assert.deepEqual(replies, [buildUserPausedMessage().text])
+  })
+
+  it('bare /start on main bot replies with welcome HTML when no row exists', async () => {
+    const replies = []
+    const res = await handleBotMessage({
+      update: { message: { chat: { id: 777 }, text: '/start' } },
+      bot: 'main',
+      telegram: async (_method, body) => { replies.push(body) },
+      lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
+        assert.equal(chatId, '777')
+        assert.equal(lookupBot, 'main')
+        return { connection: null, error: null }
+      },
+    })
+    assert.equal(res.status, 'start_no_code')
+    assert.equal(replies[0].text, buildUserWelcomeMessage().text)
+    assert.equal(replies[0].parse_mode, 'HTML')
+  })
+
+  it('bare /start on dev bot prompts to connect without admin data when unconnected or paused', async () => {
+    for (const connection of [null, { active: false }]) {
       const replies = []
       const res = await handleBotMessage({
         update: { message: { chat: { id: 777 }, text: '/start' } },
-        bot,
-        telegram: async (_method, body) => { replies.push(body.text) },
-        lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
-          assert.equal(chatId, '777')
-          assert.equal(lookupBot, bot)
-          return { connection: { active: false }, error: null }
-        },
-      })
-      assert.equal(res.status, 'start_no_code')
-      assert.deepEqual(replies, [buildUserPausedMessage().text])
-    })
-
-    it(`bare /start on ${bot} bot replies with welcome HTML when no row exists`, async () => {
-      const replies = []
-      const res = await handleBotMessage({
-        update: { message: { chat: { id: 777 }, text: '/start' } },
-        bot,
+        bot: 'dev',
         telegram: async (_method, body) => { replies.push(body) },
         lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
           assert.equal(chatId, '777')
-          assert.equal(lookupBot, bot)
-          return { connection: null, error: null }
+          assert.equal(lookupBot, 'dev')
+          return { connection, error: null }
         },
       })
-      assert.equal(res.status, 'start_no_code')
-      assert.equal(replies[0].text, buildUserWelcomeMessage().text)
+      assert.equal(res.status, 'dev_connect_required')
+      assert.equal(replies[0].text, buildAdminConnectPromptMessage().text)
       assert.equal(replies[0].parse_mode, 'HTML')
+    }
+  })
+
+  it('bare /start on dev bot opens admin console when active = true', async () => {
+    const replies = []
+    const res = await handleBotMessage({
+      update: { message: { chat: { id: 777 }, text: '/start' } },
+      bot: 'dev',
+      telegram: async (_method, body) => { replies.push(body) },
+      lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
+        assert.equal(chatId, '777')
+        assert.equal(lookupBot, 'dev')
+        return { connection: { active: true }, displayName: 'AdminUser', error: null }
+      },
+      handleDevCommandFn: async ({ text, displayName }) => {
+        assert.equal(text, '/start')
+        assert.equal(displayName, 'AdminUser')
+        return { text: 'Admin Console Ready', parseMode: 'HTML' }
+      },
     })
-  }
+    assert.equal(res.status, 'start_no_code')
+    assert.equal(replies[0].text, 'Admin Console Ready')
+  })
 
   it('bare /start falls back to welcome text on lookup error and webhook still returns 200', async () => {
     const replies = []
@@ -758,10 +797,10 @@ describe('Telegram alert action buttons & callback_query handler', () => {
     assert.deepEqual(consumedWith, {
       code,
       chatId: '777',
-      username: 'gamer',
+      username: null,
       bot: 'main',
     })
-    assert.equal(replies[0].text, buildUserConnectedMessage('gamer').text)
+    assert.equal(replies[0].text, buildUserConnectedMessage('there').text)
     assert.equal(replies[0].parse_mode, 'HTML')
   })
 
@@ -779,7 +818,7 @@ describe('Telegram alert action buttons & callback_query handler', () => {
         return { connection: match ? { active: match.active } : null, error: null }
       },
     })
-    assert.equal(res.status, 'start_no_code')
-    assert.deepEqual(replies, [buildUserWelcomeMessage().text])
+    assert.equal(res.status, 'dev_connect_required')
+    assert.deepEqual(replies, [buildAdminConnectPromptMessage().text])
   })
 })

@@ -57,6 +57,7 @@ export default function Account({
 
   // Admin status state
   const [isAdmin, setIsAdmin] = useState(false)
+  const hasStoredSettingsRef = useRef(false)
 
   // Telegram state
   const [telegramConnection, setTelegramConnection] = useState(null)
@@ -229,7 +230,11 @@ export default function Account({
       .maybeSingle()
       .then(({ data, error }) => {
         if (cancelled) return
-        setIsAdmin(!error && Boolean(data))
+        const adminFlag = !error && Boolean(data)
+        setIsAdmin(adminFlag)
+        if (adminFlag && !hasStoredSettingsRef.current) {
+          setAlertEnabled(false)
+        }
       })
       .catch(() => {
         if (!cancelled) setIsAdmin(false)
@@ -242,6 +247,7 @@ export default function Account({
 
   // Load Notification Settings
   useEffect(() => {
+    hasStoredSettingsRef.current = false
     if (!session || !supabase) {
       return
     }
@@ -262,6 +268,7 @@ export default function Account({
           return
         }
         if (data) {
+          hasStoredSettingsRef.current = true
           setAlertEnabled(data.enabled)
           setAlertMode(data.mode)
           setAlertPlatforms(Array.isArray(data.platforms) ? data.platforms : [])
@@ -292,7 +299,7 @@ export default function Account({
 
     supabase
       .from('telegram_connections')
-      .select('chat_id, username, connected_at, active, inactive_reason, telegram_bot')
+      .select('connected_at, active, inactive_reason, telegram_bot')
       .eq('user_id', session.user.id)
       .maybeSingle()
       .then(({ data, error }) => {
@@ -326,7 +333,7 @@ export default function Account({
       if (typeof document !== 'undefined' && document.hidden) return
       const { data, error } = await supabase
         .from('telegram_connections')
-        .select('chat_id, username, connected_at, active, inactive_reason, telegram_bot')
+        .select('connected_at, active, inactive_reason, telegram_bot')
         .eq('user_id', session.user.id)
         .maybeSingle()
       if (cancelled || error || !data || data.active === false) return
@@ -359,6 +366,16 @@ export default function Account({
         )
       if (error) throw error
 
+      // Keep Supabase Auth display name in sync with website profile display name
+      if (typeof supabase.auth?.updateUser === 'function') {
+        const { error: authUpdateErr } = await supabase.auth.updateUser({
+          data: { display_name: displayName, full_name: displayName },
+        })
+        if (authUpdateErr) {
+          console.warn('Auth display name sync warning:', authUpdateErr.message)
+        }
+      }
+
       const next = { displayName, avatarId }
       setProfile(next)
       setCachedProfile(next, session.user.id)
@@ -383,6 +400,17 @@ export default function Account({
 
   async function connectTelegram() {
     if (!session || !supabase) return
+    // Pre-open blank tab synchronously in the click gesture so browsers do not block the popup
+    const popup = typeof window !== 'undefined' && typeof window.open === 'function'
+      ? window.open('about:blank', '_blank')
+      : null
+    if (popup) {
+      try {
+        popup.opener = null
+      } catch {
+        // ignore cross-origin/readonly opener
+      }
+    }
     setTelegramLoading(true)
     try {
       const code = createCode()
@@ -398,23 +426,44 @@ export default function Account({
       )
       if (error) throw error
 
-      let isAdmin = false
+      let resolvedAdmin = isAdmin
       try {
         const { data: adminRow, error: adminErr } = await supabase
           .from('admin_users')
           .select('user_id')
           .eq('user_id', session.user.id)
           .maybeSingle()
-        if (!adminErr && adminRow) {
-          isAdmin = true
+        if (!adminErr) {
+          resolvedAdmin = Boolean(adminRow)
         }
       } catch {
-        isAdmin = false
+        resolvedAdmin = isAdmin
       }
 
-      setTelegramLink(botUrl(code, undefined, { isAdmin }))
-      showToast('One-time Telegram link created (expires in 15 min).', 'info')
+      const url = botUrl(code, undefined, { isAdmin: resolvedAdmin })
+      setTelegramLink(url)
+
+      if (popup && !popup.closed) {
+        popup.location.href = url
+        showToast('Opening Telegram — press Start to finish connecting.', 'info')
+      } else {
+        const fallbackWin = typeof window !== 'undefined' && typeof window.open === 'function'
+          ? window.open(url, '_blank', 'noopener,noreferrer')
+          : null
+        if (fallbackWin) {
+          showToast('Opening Telegram — press Start to finish connecting.', 'info')
+        } else {
+          showToast('Telegram link ready — tap Open Telegram below.', 'info')
+        }
+      }
     } catch (err) {
+      if (popup && !popup.closed) {
+        try {
+          popup.close()
+        } catch {
+          // ignore
+        }
+      }
       showToast(err.message || 'Could not create Telegram link.', 'error')
     } finally {
       setTelegramLoading(false)
@@ -695,6 +744,7 @@ export default function Account({
             email={session.user.email}
             displayName={profile.displayName}
             avatarId={profile.avatarId}
+            isAdmin={isAdmin}
             libraryCount={libraryCount}
             wishlistCount={wishlistCount}
             telegramConnection={telegramConnection}
