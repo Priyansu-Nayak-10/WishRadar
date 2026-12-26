@@ -82,6 +82,7 @@ export default function App() {
   }, [wishlist])
   const [availableFreeGames, setAvailableFreeGames] = useState([])
   const [session, setSession] = useState(null)
+  const [authLoading, setAuthLoading] = useState(Boolean(hasSupabaseConfig && supabase))
   const [submittedSearch, setSubmittedSearch] = useState('')
   const [submittedCategory, setSubmittedCategory] = useState('All')
   const [accountMenuOpen, setAccountMenuOpen] = useState(false)
@@ -259,10 +260,15 @@ export default function App() {
     if (!hasSupabaseConfig || !supabase) return undefined
 
     let prevSession = null
-    supabase.auth.getSession().then(({ data }) => {
-      prevSession = data.session
-      setSession(data.session)
-    })
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        prevSession = data.session
+        setSession(data.session)
+      })
+      .finally(() => {
+        setAuthLoading(false)
+      })
     const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
       const previousUserId = prevSession?.user?.id
       const nextUserId = nextSession?.user?.id
@@ -1114,6 +1120,8 @@ export default function App() {
             {(tab === 'signin' || tab === 'signup' || tab === 'forgot' || tab === 'reset-password' || (tab === 'account' && !session)) && (
               <AuthPage
                 initialMode={tab === 'account' ? 'signin' : tab === 'reset-password' ? 'reset' : tab}
+                authLoading={authLoading}
+                hasSession={Boolean(session)}
                 onAuthSuccess={(newSession) => {
                   setSession(newSession)
                   navigateTab('discover')

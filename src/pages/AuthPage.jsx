@@ -21,6 +21,8 @@ function formatAuthError(err, fallback) {
 
 export default function AuthPage({
   initialMode = 'signin',
+  authLoading = false,
+  hasSession = false,
   onAuthSuccess,
   onPasswordResetSuccess,
   onBackToLanding,
@@ -380,8 +382,30 @@ export default function AuthPage({
               </div>
             )}
 
-            {/* Main Form */}
-            <form className="wr-auth-form" onSubmit={handleSubmit} noValidate>
+            {/* Main Form (hidden on /reset-password until recovery session is verified) */}
+            {mode === 'reset' && authLoading ? (
+              <div className="wr-auth-message wr-auth-message--info" role="status">
+                Verifying your reset link...
+              </div>
+            ) : mode === 'reset' && !hasSession ? (
+              <div className="wr-auth-form">
+                <div className="wr-auth-message wr-auth-message--error" role="alert">
+                  This link is invalid or expired
+                </div>
+                <button
+                  type="button"
+                  className="wr-auth-submit-btn"
+                  onClick={() => {
+                    setMode('forgot')
+                    setMessage({ text: '', type: '' })
+                    setValidationErrors({})
+                  }}
+                >
+                  Request a new reset link
+                </button>
+              </div>
+            ) : (
+              <form className="wr-auth-form" onSubmit={handleSubmit} noValidate>
               {mode === 'signup' && (
                 <div className="wr-auth-field">
                   <label htmlFor="auth-name" className="wr-auth-label">
@@ -589,7 +613,8 @@ export default function AuthPage({
                   .
                 </p>
               )}
-            </form>
+              </form>
+            )}
 
             {/* Footer switcher */}
             <div className="wr-auth-card-footer">
