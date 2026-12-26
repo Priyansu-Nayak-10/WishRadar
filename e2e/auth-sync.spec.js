@@ -30,6 +30,7 @@ async function setupMockedSupabase(page) {
     notificationSaves: [],
     functionCalls: [],
     passwordUpdates: [],
+    failSavedGamesExport: false,
   }
 
   const mockUser = {
@@ -147,6 +148,35 @@ async function setupMockedSupabase(page) {
 
     if (url.pathname === '/rest/v1/saved_games') {
       if (method === 'GET') {
+        if (state.failSavedGamesExport && url.searchParams.get('order')?.startsWith('id.')) {
+          return route.fulfill({
+            status: 500,
+            contentType: 'application/json',
+            body: JSON.stringify({ message: 'Export failed' }),
+          })
+        }
+        const rangeHeader = req.headers()['range'] || ''
+        const rangeMatch = rangeHeader.match(/(\d+)-(\d+)$/)
+        const offsetParam = url.searchParams.get('offset')
+        const limitParam = url.searchParams.get('limit')
+        if (rangeMatch) {
+          const from = Number(rangeMatch[1])
+          const to = Number(rangeMatch[2])
+          return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(state.savedGames.slice(from, to + 1)),
+          })
+        }
+        if (offsetParam !== null || limitParam !== null) {
+          const offset = Number(offsetParam || 0)
+          const limit = Number(limitParam || 1000)
+          return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify(state.savedGames.slice(offset, offset + limit)),
+          })
+        }
         return route.fulfill({
           status: 200,
           contentType: 'application/json',
@@ -339,4 +369,65 @@ test('Mocked signed-in Security card updates password from /account', async ({ p
 
   await expect.poll(() => state.passwordUpdates.length).toBe(1)
   expect(state.passwordUpdates[0].password).toBe('StrongPass99!')
+})
+
+test('Signed-in /account at mobile-360 has no horizontal overflow', async ({ page }) => {
+  await setupMockedSupabase(page)
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/account', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { name: 'Account & Radar Settings' })).toBeVisible({ timeout: 10000 })
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('/reset-password without session at mobile-360 shows invalid or expired state and no overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/reset-password', { waitUntil: 'domcontentloaded' })
+
+  await expect(page.getByRole('alert')).toContainText('This link is invalid or expired', { timeout: 10000 })
+  await expect(page.getByRole('button', { name: 'Request a new reset link' }).first()).toBeVisible()
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('Export Data paginates >1000 saved_games and surfaces error without downloading on failure', async ({ page }) => {
+  const state = await setupMockedSupabase(page)
+  state.savedGames = Array.from({ length: 1050 }, (_, idx) => ({
+    id: idx + 1,
+    user_id: MOCK_USER_ID,
+    list_type: 'wishlist',
+    title_key: `game ${idx + 1}`,
+    title: `Game ${idx + 1}`,
+    game_data: { title: `Game ${idx + 1}` },
+    added_at: '2026-12-26T00:00:00.000Z',
+  }))
+
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await page.goto('/account', { waitUntil: 'domcontentloaded' })
+  const exportBtn = page.getByRole('button', { name: 'Export Data (JSON)' })
+  await expect(exportBtn).toBeVisible({ timeout: 10000 })
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    exportBtn.click(),
+  ])
+  const stream = await download.createReadStream()
+  const chunks = []
+  for await (const c of stream) chunks.push(c)
+  const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  expect(parsed.savedGames.length).toBe(state.savedGames.length)
+  expect(parsed.savedGames.length).toBeGreaterThanOrEqual(1050)
+
+  state.failSavedGamesExport = true
+  let unexpectedDownload = false
+  page.once('download', () => {
+    unexpectedDownload = true
+  })
+  await exportBtn.click()
+  await expect(page.getByText('Could not export your saved games right now. Please try again.')).toBeVisible({
+    timeout: 5000,
+  })
+  expect(unexpectedDownload).toBe(false)
 })
