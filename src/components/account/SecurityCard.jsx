@@ -45,7 +45,14 @@ export default function SecurityCard({ session, onShowToast }) {
       setConfirmPassword('')
       onShowToast?.('Password updated successfully!', 'success')
     } catch (err) {
-      setErrorMsg(err?.message || 'Could not update password. Please try again.')
+      const msg = String(err?.message || '')
+      if (/reauth|recent|session|expired|token/i.test(msg)) {
+        setErrorMsg(
+          'For your security, please sign out and sign in again, or use the password reset email to update your password.'
+        )
+      } else {
+        setErrorMsg(msg || 'Could not update password. Please try again.')
+      }
     } finally {
       setSaving(false)
     }
