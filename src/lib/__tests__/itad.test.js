@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import {
   normalizeDeal,
   processItadDeals,
@@ -314,26 +317,33 @@ test('collectItadSnapshot merges across shops, maps Steam appIds, and returns em
     return { ok: false, status: 404 }
   }
 
-  const snapshot = await collectItadSnapshot({
-    apiKey: 'test-key',
-    fetchImpl: mockedFetch,
-    sleep: async () => {},
-    now: new Date('2026-11-25T10:00:00.000Z'),
-  })
+  const tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wishradar-itad-test-'))
+  try {
+    const snapshot = await collectItadSnapshot({
+      apiKey: 'test-key',
+      fetchImpl: mockedFetch,
+      sleep: async () => {},
+      now: new Date('2026-11-25T10:00:00.000Z'),
+      dataPath: tempDataDir,
+    })
 
-  assert.equal(snapshot.deals.length, 1)
-  assert.equal(snapshot.deals[0].steamAppId, '1245620')
-  assert.equal(snapshot.free.length, 1)
-  assert.deepEqual(snapshot.stats.emptyShops, ['EA Store', 'Microsoft Store'])
+    assert.equal(snapshot.deals.length, 1)
+    assert.equal(snapshot.deals[0].steamAppId, '1245620')
+    assert.equal(snapshot.free.length, 1)
+    assert.deepEqual(snapshot.stats.emptyShops, ['EA Store', 'Microsoft Store'])
 
-  const failedSnapshot = await collectItadSnapshot({
-    apiKey: 'test-key',
-    fetchImpl: async () => {
-      throw new Error('Network down')
-    },
-    sleep: async () => {},
-  })
-  assert.equal(failedSnapshot.deals.length, 0)
+    const failedSnapshot = await collectItadSnapshot({
+      apiKey: 'test-key',
+      fetchImpl: async () => {
+        throw new Error('Network down')
+      },
+      sleep: async () => {},
+      dataPath: tempDataDir,
+    })
+    assert.equal(failedSnapshot.deals.length, 0)
+  } finally {
+    fs.rmSync(tempDataDir, { recursive: true, force: true })
+  }
   assert.equal(extractSteamAppId(['app/570']), '570')
   assert.equal(extractSteamAppId(['sub/432247', 'app/1245620', 'sub/440408']), '1245620')
 })
