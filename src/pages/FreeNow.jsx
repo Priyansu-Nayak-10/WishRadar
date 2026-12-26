@@ -1,11 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import '../styles/freeNowPage.css'
 import FullBleedCard from '../components/cards/FullBleedCard.jsx'
-import CustomSelect from '../components/CustomSelect.jsx'
-import MobileFilterSheet, { MobileFilterBar } from '../components/MobileFilterSheet.jsx'
 import Pagination from '../components/Pagination.jsx'
 import FreeCard from '../components/free/FreeCard.jsx'
-import TimeLeft from '../components/TimeLeft.jsx'
+import ComingSoonCard from '../components/free/ComingSoonCard.jsx'
+import ClaimNowToolbar from '../components/free/ClaimNowToolbar.jsx'
+import AlwaysFreeToolbar from '../components/free/AlwaysFreeToolbar.jsx'
 import { SkeletonBlock } from '../components/Skeleton.jsx'
 import { buildCardImageCandidates } from '../lib/cardImages.js'
 import { supabase } from '../lib/supabase.js'
@@ -19,7 +19,6 @@ import {
   filterOutMetaQuest,
   normalizeStore,
   isActive,
-  formatStartsIn,
   mergeFreeSources,
   filterUpcomingGiveaways,
   sortFreeGames,
@@ -31,14 +30,9 @@ import {
 } from '../lib/freeGames.js'
 import {
   CloseIcon,
-  SearchIcon,
   ExternalLinkIcon,
-  HeartIcon,
   SendIcon as TelegramIcon,
   PcIcon as PcPlatformIcon,
-  StoreIcon,
-  CalendarIcon,
-  RotateCcwIcon,
 } from '../components/icons'
 
 const GAMERPOWER_API = 'https://www.gamerpower.com/api/giveaways'
@@ -48,14 +42,9 @@ const DEFAULT_USD_TO_INR = 93
 const SEARCH_DEBOUNCE_MS = 250
 
 import {
-  CLAIM_TYPE_TABS,
   getClaimTypeBucket,
-  formatComingStartBadge,
   resolveClaimUrl,
   STORE_CHIPS,
-  SORT_OPTIONS,
-  ALWAYS_PLATFORM_OPTIONS,
-  ALWAYS_SORT_OPTIONS,
 } from '../lib/freeNowHelpers.js'
 
 const FREE_SKELETON_BOTTOM = (
@@ -67,166 +56,7 @@ const FREE_SKELETON_BOTTOM = (
   </>
 )
 
-// FreeCard extracted to src/components/free/FreeCard.jsx
-
-// ─── Coming Soon Card (Epic Free Games Coming Next) ───────────────────────────
-const ComingSoonCard = memo(function ComingSoonCard({
-  game,
-  now,
-  getGameActions,
-  onGameOpen,
-  loading = false,
-}) {
-  const title = game ? cleanTitle(game.title) : ''
-
-  const candidates = useMemo(() => {
-    if (!game) return []
-    return buildCardImageCandidates({
-      steamAppId: game.steamAppId,
-      image: game.image || game.thumbnail,
-    })
-  }, [game])
-
-  if (loading) {
-    return (
-      <FullBleedCard
-        loading
-        className="fn-fullbleed-card"
-        skeletonBottom={FREE_SKELETON_BOTTOM}
-      />
-    )
-  }
-  if (!game) return null
-
-  if (game.startDate) {
-    const startMs = Date.parse(game.startDate)
-    if (Number.isFinite(startMs) && startMs <= now) return null
-  }
-
-  const actions = getGameActions({
-    title,
-    platform: 'Epic Games',
-    image: game.image,
-    source: 'free-coming',
-    sourceId: game.id,
-  })
-
-  const startBadge = formatComingStartBadge(game.startDate)
-  const startsIn = formatStartsIn(game.startDate, now)
-  const shortStartsIn =
-    startsIn.replace(/^Starts in\s+/i, '') + (startsIn.startsWith('Starts in') ? ' left' : '')
-
-  const epicUrl =
-    game.slug && !/^[0-9a-f-]{30,}$/i.test(game.slug)
-      ? `https://store.epicgames.com/p/${game.slug}`
-      : `https://store.epicgames.com/browse?q=${encodeURIComponent(title)}`
-
-  return (
-    <FullBleedCard
-      title={title}
-      imageCandidates={candidates}
-      imageResetKey={`${game.id || title}|${game.startDate || ''}`}
-      className="fn-fullbleed-card"
-      testId="free-coming-card"
-      topRightCount={1}
-      topLeft={
-        <span
-          className="wr-badge wr-badge--release"
-          title={startBadge === 'TBA' ? 'Start date TBA' : `Starts ${startBadge}`}
-        >
-          {startBadge !== 'TBA' && <CalendarIcon size={12} aria-hidden="true" />}
-          <span>{startBadge}</span>
-        </span>
-      }
-      topRight={
-        <button
-          type="button"
-          className={`wr-icon-btn wr-icon-btn--sm wr-icon-btn--round ${actions.wishlisted ? 'is-on' : ''} ${actions.owned ? 'is-owned' : ''}`}
-          onClick={(e) => {
-            e.stopPropagation()
-            if (!actions.owned) actions.onToggleWishlist()
-          }}
-          disabled={actions.owned}
-          aria-pressed={Boolean(actions.wishlisted)}
-          aria-disabled={actions.owned}
-          aria-label={
-            actions.owned
-              ? `${title} is in your library`
-              : actions.wishlisted
-                ? `Remove ${title} from wishlist`
-                : `Add ${title} to wishlist`
-          }
-        >
-          <HeartIcon size={15} />
-        </button>
-      }
-    >
-      <h3 className="wr-title fn-card__title" title={title}>
-        <button
-          type="button"
-          className="wr-card-open-btn fn-card__title-btn"
-          aria-label={`View details for ${title}`}
-          onClick={(e) =>
-            onGameOpen?.(
-              {
-                ...game,
-                title,
-                store: 'Epic Games',
-                image: game.image,
-                url: game.url,
-                isComingSoon: true,
-              },
-              e.currentTarget
-            )
-          }
-        >
-          {title}
-        </button>
-      </h3>
-
-      <div className="fn-card__meta">
-        <span className="wr-store-chip">
-          <StoreIcon store="Epic Games" size={13} />
-          <span>Epic</span>
-        </span>
-        {game.startDate && (
-          <TimeLeft
-            variant="chip"
-            tone="calm"
-            endDate={game.startDate}
-            label={shortStartsIn}
-            now={now}
-          />
-        )}
-      </div>
-
-      <div className="fn-card__price-row">
-        <strong className="wr-price-sale">Free soon</strong>
-      </div>
-
-      <div className="fn-actions" onClick={(e) => e.stopPropagation()}>
-        <a
-          href={epicUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="wr-cta"
-          aria-label={`View ${title} on Epic (opens in new tab)`}
-        >
-          View on Epic
-        </a>
-        <a
-          href={epicUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="wr-icon-btn"
-          aria-label={`Open ${title} on Epic in new tab`}
-        >
-          <ExternalLinkIcon size={15} />
-        </a>
-      </div>
-    </FullBleedCard>
-  )
-})
+// FreeCard, ComingSoonCard, ClaimNowToolbar, AlwaysFreeToolbar extracted to src/components/free/
 
 // ─── Always Free Card ────────────────────────────────────────────────────────
 const AlwaysFreeCard = memo(function AlwaysFreeCard({
@@ -1032,184 +862,26 @@ export default function FreeNow({
         {/* TAB 1: CLAIM NOW */}
         {tab === 'claim' && (
           <div ref={claimSectionRef}>
-            <MobileFilterBar
-              activeKey={store}
-              filterCount={
-                (claimType !== 'games' ? 1 : 0) +
-                (sort !== 'ending' ? 1 : 0) +
-                (showOwned ? 1 : 0)
-              }
-              onOpenFilters={() => setMobileClaimSheetOpen(true)}
-              triggerRef={mobileClaimFilterBtnRef}
-              ariaLabel="Free game store filters"
-              chips={visibleStoreChips.map((chip) => (
-                <button
-                  key={chip.value}
-                  type="button"
-                  className={`fn-chip ${store === chip.value ? 'is-active' : ''}`}
-                  onClick={() => handleStoreSelect(chip.value)}
-                  aria-pressed={store === chip.value}
-                >
-                  {chip.label}
-                </button>
-              ))}
+            <ClaimNowToolbar
+              store={store}
+              setStore={setStore}
+              claimType={claimType}
+              setClaimType={setClaimType}
+              sort={sort}
+              showOwned={showOwned}
+              setShowOwned={setShowOwned}
+              mobileClaimSheetOpen={mobileClaimSheetOpen}
+              setMobileClaimSheetOpen={setMobileClaimSheetOpen}
+              mobileClaimFilterBtnRef={mobileClaimFilterBtnRef}
+              visibleStoreChips={visibleStoreChips}
+              typeCounts={typeCounts}
+              hiddenOwnedCount={hiddenOwnedCount}
+              filteredClaimCount={filteredClaimGames.length}
+              loading={loading}
+              handleStoreSelect={handleStoreSelect}
+              handleSortSelect={handleSortSelect}
+              syncUrlParams={syncUrlParams}
             />
-
-            <MobileFilterSheet
-              open={mobileClaimSheetOpen}
-              onClose={() => setMobileClaimSheetOpen(false)}
-              onReset={() => {
-                setClaimType('games')
-                handleStoreSelect('all')
-                handleSortSelect('ending')
-                setShowOwned(false)
-                syncUrlParams({ claimType: 'games', store: 'all', sort: 'ending' })
-              }}
-              resultCountLabel={`Show ${filteredClaimGames.length} ${filteredClaimGames.length === 1 ? 'result' : 'results'}`}
-              title="Filter & Sort Free Games"
-              triggerRef={mobileClaimFilterBtnRef}
-            >
-              <div className="mfs-group">
-                <span className="mfs-group__label">Offer type</span>
-                <div className="mfs-chips">
-                  {CLAIM_TYPE_TABS.map((t) => (
-                    <button
-                      key={t.value}
-                      type="button"
-                      className={`fn-chip ${claimType === t.value ? 'is-active' : ''}`}
-                      onClick={() => {
-                        setClaimType(t.value)
-                        setStore('all')
-                        syncUrlParams({ claimType: t.value, store: 'all' })
-                      }}
-                      aria-pressed={claimType === t.value}
-                    >
-                      {t.label} ({typeCounts[t.value]})
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mfs-group">
-                <span className="mfs-group__label">Sort by</span>
-                <div className="mfs-chips">
-                  {SORT_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      className={`fn-chip ${sort === opt.value ? 'is-active' : ''}`}
-                      onClick={() => handleSortSelect(opt.value)}
-                      aria-pressed={sort === opt.value}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {hiddenOwnedCount > 0 && (
-                <div className="mfs-group">
-                  <span className="mfs-group__label">Library</span>
-                  <div className="mfs-chips">
-                    <button
-                      type="button"
-                      className={`fn-chip ${showOwned ? 'is-active' : ''}`}
-                      onClick={() => setShowOwned(!showOwned)}
-                      aria-pressed={showOwned}
-                    >
-                      {showOwned ? `Showing ${hiddenOwnedCount} owned` : `Show ${hiddenOwnedCount} owned`}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </MobileFilterSheet>
-
-            <div className="fn-toolbar fn-toolbar--claim">
-              <div className="fn-toolbar__top">
-                <div className="fn-toolbar__left">
-                  <div className="fn-type-track" role="tablist" aria-label="Offer type">
-                    {CLAIM_TYPE_TABS.map((t) => (
-                      <button
-                        key={t.value}
-                        type="button"
-                        role="tab"
-                        aria-selected={claimType === t.value}
-                        className={`fn-sg fn-sg--sm ${claimType === t.value ? 'is-active' : ''}`}
-                        onClick={() => {
-                          setClaimType(t.value)
-                          setStore('all')
-                          syncUrlParams({ claimType: t.value, store: 'all' })
-                        }}
-                      >
-                        <span>{t.label}</span>
-                        {loading && typeCounts[t.value] === 0 ? (
-                          <SkeletonBlock width="20px" height="14px" radius="999px" />
-                        ) : (
-                          <span className="fn-sg__count">{typeCounts[t.value]}</span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-
-                  <span className="fn-divider" aria-hidden="true" />
-
-                  {visibleStoreChips.map((chip) => (
-                    <button
-                      key={chip.value}
-                      type="button"
-                      className={`fn-chip ${store === chip.value ? 'is-active' : ''}`}
-                      onClick={() => handleStoreSelect(chip.value)}
-                    >
-                      {chip.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="fn-sort">
-                  <CustomSelect
-                    options={SORT_OPTIONS}
-                    value={sort}
-                    ariaLabel="Sort free games"
-                    prefixLabel="Sort:"
-                    onChange={(nextSort) => handleSortSelect(nextSort)}
-                  />
-                </div>
-              </div>
-
-              {(hiddenOwnedCount > 0 || store !== 'all' || sort !== 'ending' || showOwned) && (
-                <div className="fn-toolbar__meta">
-                  {hiddenOwnedCount > 0 && (
-                    <span>
-                      {hiddenOwnedCount} owned {hiddenOwnedCount === 1 ? 'game' : 'games'} hidden ·{' '}
-                      <button
-                        type="button"
-                        className="fn-meta-link"
-                        onClick={() => setShowOwned(!showOwned)}
-                        aria-pressed={showOwned}
-                      >
-                        {showOwned ? 'Hide' : 'Show'}
-                      </button>
-                    </span>
-                  )}
-
-                  {(store !== 'all' || sort !== 'ending' || showOwned) && (
-                    <button
-                      type="button"
-                      className="fn-reset-link"
-                      onClick={() => {
-                        handleStoreSelect('all')
-                        handleSortSelect('ending')
-                        setShowOwned(false)
-                      }}
-                      title="Reset filters to default"
-                    >
-                      <RotateCcwIcon size={12} strokeWidth={2.5} />
-                      Reset filters
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
 
             {error && (
               <div className="fn-error" role="alert" style={{ marginTop: 20 }}>
@@ -1324,219 +996,28 @@ export default function FreeNow({
         {/* TAB 3: ALWAYS FREE */}
         {tab === 'always' && (
           <div ref={alwaysSectionRef}>
-            <div className="fn-toolbar">
-              <div className="fn-always-row">
-                <div className="fn-always-search">
-                  <SearchIcon size={16} />
-                  <input
-                    type="text"
-                    value={alwaysSearchInput}
-                    onChange={(e) => setAlwaysSearchInput(e.target.value)}
-                    placeholder={`Search ${visibleAlwaysGames.length || 416} free games`}
-                    aria-label="Search always-free games"
-                  />
-                  {alwaysSearchInput && (
-                    <button
-                      type="button"
-                      className="fn-search-clear"
-                      onClick={() => {
-                        setAlwaysSearchInput('')
-                        setAlwaysSearch('')
-                        setAlwaysPage(1)
-                        syncUrlParams({ alwaysSearch: '', alwaysPage: 1 })
-                      }}
-                      aria-label="Clear search"
-                    >
-                      <CloseIcon size={14} />
-                    </button>
-                  )}
-                </div>
-
-                <div className="fn-sort fn-always-desktop-select">
-                  <CustomSelect
-                    options={alwaysGenresList}
-                    value={alwaysGenre}
-                    ariaLabel="Filter by genre"
-                    onChange={(nextGenre) => {
-                      setAlwaysGenre(nextGenre)
-                      setAlwaysPage(1)
-                      syncUrlParams({ alwaysGenre: nextGenre, alwaysPage: 1 })
-                    }}
-                  />
-                </div>
-
-                <div className="fn-sort fn-always-desktop-select">
-                  <CustomSelect
-                    options={ALWAYS_PLATFORM_OPTIONS}
-                    value={alwaysPlatform}
-                    ariaLabel="Filter by platform"
-                    onChange={(nextPlatform) => {
-                      setAlwaysPlatform(nextPlatform)
-                      setAlwaysPage(1)
-                      syncUrlParams({ alwaysPlatform: nextPlatform, alwaysPage: 1 })
-                    }}
-                  />
-                </div>
-
-                <div className="fn-sort fn-always-desktop-select">
-                  <CustomSelect
-                    options={ALWAYS_SORT_OPTIONS}
-                    value={alwaysSort}
-                    ariaLabel="Sort always-free games"
-                    prefixLabel="Sort:"
-                    onChange={(nextSort) => {
-                      setAlwaysSort(nextSort)
-                      setAlwaysPage(1)
-                      syncUrlParams({ alwaysSort: nextSort, alwaysPage: 1 })
-                    }}
-                  />
-                </div>
-              </div>
-
-              <MobileFilterBar
-                activeKey={alwaysPlatform}
-                filterCount={
-                  (alwaysGenre !== 'all' ? 1 : 0) +
-                  (alwaysSort !== 'newest' ? 1 : 0)
-                }
-                onOpenFilters={() => setMobileAlwaysSheetOpen(true)}
-                triggerRef={mobileAlwaysFilterBtnRef}
-                ariaLabel="Always free platform filters"
-                chips={ALWAYS_PLATFORM_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    className={`fn-chip ${alwaysPlatform === opt.value ? 'is-active' : ''}`}
-                    onClick={() => {
-                      setAlwaysPlatform(opt.value)
-                      setAlwaysPage(1)
-                      syncUrlParams({ alwaysPlatform: opt.value, alwaysPage: 1 })
-                    }}
-                    aria-pressed={alwaysPlatform === opt.value}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              />
-
-              <MobileFilterSheet
-                open={mobileAlwaysSheetOpen}
-                onClose={() => setMobileAlwaysSheetOpen(false)}
-                onReset={resetAlwaysFilters}
-                resultCountLabel={`Show ${filteredAlwaysGames.length} ${filteredAlwaysGames.length === 1 ? 'game' : 'games'}`}
-                title="Filter & Sort Always Free"
-                triggerRef={mobileAlwaysFilterBtnRef}
-              >
-                <div className="mfs-group">
-                  <span className="mfs-group__label">Sort by</span>
-                  <div className="mfs-chips">
-                    {ALWAYS_SORT_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`fn-chip ${alwaysSort === opt.value ? 'is-active' : ''}`}
-                        onClick={() => {
-                          setAlwaysSort(opt.value)
-                          setAlwaysPage(1)
-                          syncUrlParams({ alwaysSort: opt.value, alwaysPage: 1 })
-                        }}
-                        aria-pressed={alwaysSort === opt.value}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mfs-group">
-                  <span className="mfs-group__label">Genre</span>
-                  <div className="mfs-chips">
-                    {alwaysGenresList.map((g) => (
-                      <button
-                        key={g.value}
-                        type="button"
-                        className={`fn-chip ${alwaysGenre === g.value ? 'is-active' : ''}`}
-                        onClick={() => {
-                          setAlwaysGenre(g.value)
-                          setAlwaysPage(1)
-                          syncUrlParams({ alwaysGenre: g.value, alwaysPage: 1 })
-                        }}
-                        aria-pressed={alwaysGenre === g.value}
-                      >
-                        {g.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </MobileFilterSheet>
-
-              {hasAlwaysFilters && (
-                <div className="fn-active-filters" aria-label="Active filters">
-                  {alwaysSearch.trim() && (
-                    <button
-                      type="button"
-                      className="fn-filter-pill"
-                      onClick={() => {
-                        setAlwaysSearchInput('')
-                        setAlwaysSearch('')
-                        setAlwaysPage(1)
-                        syncUrlParams({ alwaysSearch: '', alwaysPage: 1 })
-                      }}
-                    >
-                      <span>Search: &ldquo;{alwaysSearch.trim()}&rdquo;</span>
-                      <CloseIcon size={12} />
-                    </button>
-                  )}
-                  {alwaysGenre !== 'all' && (
-                    <button
-                      type="button"
-                      className="fn-filter-pill"
-                      onClick={() => {
-                        setAlwaysGenre('all')
-                        setAlwaysPage(1)
-                        syncUrlParams({ alwaysGenre: 'all', alwaysPage: 1 })
-                      }}
-                    >
-                      <span>Genre: {alwaysGenre}</span>
-                      <CloseIcon size={12} />
-                    </button>
-                  )}
-                  {alwaysPlatform !== 'all' && (
-                    <button
-                      type="button"
-                      className="fn-filter-pill"
-                      onClick={() => {
-                        setAlwaysPlatform('all')
-                        setAlwaysPage(1)
-                        syncUrlParams({ alwaysPlatform: 'all', alwaysPage: 1 })
-                      }}
-                    >
-                      <span>Platform: {alwaysPlatform === 'pc' ? 'PC' : 'Browser'}</span>
-                      <CloseIcon size={12} />
-                    </button>
-                  )}
-                  {alwaysSort !== 'newest' && (
-                    <button
-                      type="button"
-                      className="fn-filter-pill"
-                      onClick={() => {
-                        setAlwaysSort('newest')
-                        setAlwaysPage(1)
-                        syncUrlParams({ alwaysSort: 'newest', alwaysPage: 1 })
-                      }}
-                    >
-                      <span>
-                        Sort: {ALWAYS_SORT_OPTIONS.find((o) => o.value === alwaysSort)?.label}
-                      </span>
-                      <CloseIcon size={12} />
-                    </button>
-                  )}
-                  <button type="button" className="fn-reset-link" onClick={resetAlwaysFilters}>
-                    Clear all
-                  </button>
-                </div>
-              )}
-            </div>
+            <AlwaysFreeToolbar
+              alwaysSearchInput={alwaysSearchInput}
+              setAlwaysSearchInput={setAlwaysSearchInput}
+              alwaysSearch={alwaysSearch}
+              setAlwaysSearch={setAlwaysSearch}
+              alwaysGenre={alwaysGenre}
+              setAlwaysGenre={setAlwaysGenre}
+              alwaysPlatform={alwaysPlatform}
+              setAlwaysPlatform={setAlwaysPlatform}
+              alwaysSort={alwaysSort}
+              setAlwaysSort={setAlwaysSort}
+              setAlwaysPage={setAlwaysPage}
+              alwaysGenresList={alwaysGenresList}
+              visibleAlwaysCount={visibleAlwaysGames.length}
+              filteredAlwaysCount={filteredAlwaysGames.length}
+              mobileAlwaysSheetOpen={mobileAlwaysSheetOpen}
+              setMobileAlwaysSheetOpen={setMobileAlwaysSheetOpen}
+              mobileAlwaysFilterBtnRef={mobileAlwaysFilterBtnRef}
+              hasAlwaysFilters={hasAlwaysFilters}
+              resetAlwaysFilters={resetAlwaysFilters}
+              syncUrlParams={syncUrlParams}
+            />
 
             {error && (
               <div className="fn-error" role="alert" style={{ marginTop: 20 }}>
