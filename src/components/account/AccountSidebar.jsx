@@ -5,6 +5,7 @@ export default function AccountSidebar({
   email,
   displayName,
   avatarId,
+  isAdmin = false,
   libraryCount = 0,
   wishlistCount = 0,
   telegramConnection = null,
@@ -25,7 +26,14 @@ export default function AccountSidebar({
           <Avatar avatarId={avatarId} size={96} />
         </div>
         <h2 className="account-sidebar-name">{displayName}</h2>
-        <span className="account-sidebar-badge">{avatar.label}</span>
+        <div className="account-sidebar-badges">
+          <span className="account-sidebar-badge">{avatar.label}</span>
+          {isAdmin && (
+            <span className="account-sidebar-badge account-sidebar-badge--admin" data-testid="admin-badge">
+              Admin
+            </span>
+          )}
+        </div>
         <div className="account-sidebar-email-row">
           <span className="account-sidebar-email">{email}</span>
           {email && (
@@ -75,7 +83,7 @@ export default function AccountSidebar({
             ? 'Telegram Disconnected'
             : telegramConnection.active === false
               ? 'Telegram Paused'
-              : `Telegram Active • @${telegramConnection.username || 'connected'}`}
+              : 'Telegram Active'}
         </span>
       </a>
 

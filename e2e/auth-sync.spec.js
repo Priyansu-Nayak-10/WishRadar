@@ -445,13 +445,14 @@ test('Export Data paginates >1000 saved_games and surfaces error without downloa
   expect(unexpectedDownload).toBe(false)
 })
 
-test('Mocked signed-in admin user sees Delete my account disabled with explanation while Delete my data stays enabled', async ({ page }) => {
+test('Mocked signed-in admin user sees Admin badge, bot-only Telegram text, and Delete my account disabled while Delete my data stays enabled', async ({ page }) => {
   const state = await setupMockedSupabase(page)
   state.isAdmin = true
 
   await page.setViewportSize({ width: 1366, height: 900 })
   await page.goto('/account', { waitUntil: 'domcontentloaded' })
 
+  await expect(page.getByTestId('admin-badge')).toHaveText('Admin', { timeout: 10000 })
   await expect(page.getByTestId('admin-delete-note')).toBeVisible({ timeout: 10000 })
   const deleteAccountBtn = page.getByRole('button', { name: 'Delete my account' })
   await expect(deleteAccountBtn).toBeDisabled()

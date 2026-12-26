@@ -295,7 +295,7 @@ describe('Telegram quiet hours, snooze, digest & command sets', () => {
   it('setup script helpers build exact command lists and webhook URLs without leaking secrets', () => {
     const payloads = buildSetMyCommandsPayloads({ adminChatId: '999' })
     assert.equal(USER_COMMANDS.length, 12)
-    assert.equal(DEV_COMMANDS.length, 9)
+    assert.equal(DEV_COMMANDS.length, 11)
     assert.equal(USER_COMMANDS.some((c) => c.command === 'testfree'), false)
     assert.equal(payloads.dev.scope.type, 'chat')
     assert.equal(payloads.dev.scope.chat_id, '999')
@@ -363,7 +363,7 @@ describe('Telegram quiet hours, snooze, digest & command sets', () => {
     assert.ok(devErrConsole.text.includes('status unavailable'))
     assert.deepEqual(
       devErrConsole.replyMarkup.inline_keyboard[0].map((b) => b.callback_data),
-      ['dev:status', 'dev:jobs', 'dev:logs']
+      ['dev:status', 'dev:jobs', 'dev:delivery', 'dev:logs']
     )
 
     // 5. Unauthorized dev attempt: silent 200 OK + logs to error_log hook

@@ -1,4 +1,6 @@
 import {
+  buildAdminConnectPromptMessage,
+  buildAdminConnectedMessage,
   buildDevHelpMessage,
   buildUserConnectedMessage,
   buildUserHelpMessage,
@@ -155,31 +157,57 @@ export async function handleBotMessage({
 
   const startMatch = text.match(/^\/start(?:@[\w]+)?(?:\s+(.+))?$/i)
   if (!startMatch || !startMatch[1]) {
-    if (bot === 'dev' && handleDevCommandFn) {
-      const reply = await handleDevCommandFn({ text: '/start', chatId: chat.id })
-      if (reply?.text) {
-        await telegram('sendMessage', {
-          chat_id: chat.id,
-          text: reply.text,
-          ...(reply.parseMode ? { parse_mode: reply.parseMode } : {}),
-          ...(reply.replyMarkup ? { reply_markup: reply.replyMarkup } : {}),
-          disable_web_page_preview: true,
-        })
-        return { handled: true, status: 'start_no_code' }
+    if (bot === 'dev') {
+      let devConnection = null
+      let devDisplayName = null
+      if (lookupConnectionStatus) {
+        try {
+          const res = await lookupConnectionStatus({ chatId: String(chat.id), bot: 'dev' })
+          devConnection = res?.connection || null
+          devDisplayName = res?.displayName || null
+        } catch {
+          devConnection = null
+        }
       }
+      if (devConnection?.active === true && handleDevCommandFn) {
+        const reply = await handleDevCommandFn({
+          text: '/start',
+          chatId: chat.id,
+          displayName: devDisplayName,
+        })
+        if (reply?.text) {
+          await telegram('sendMessage', {
+            chat_id: chat.id,
+            text: reply.text,
+            ...(reply.parseMode ? { parse_mode: reply.parseMode } : {}),
+            ...(reply.replyMarkup ? { reply_markup: reply.replyMarkup } : {}),
+            disable_web_page_preview: true,
+          })
+          return { handled: true, status: 'start_no_code' }
+        }
+      }
+      const promptMsg = buildAdminConnectPromptMessage()
+      await telegram('sendMessage', {
+        chat_id: chat.id,
+        text: promptMsg.text,
+        parse_mode: promptMsg.parseMode,
+        reply_markup: promptMsg.replyMarkup,
+        disable_web_page_preview: true,
+      })
+      return { handled: true, status: 'dev_connect_required' }
     }
 
     let msg = buildUserWelcomeMessage()
     if (lookupConnectionStatus) {
       try {
-        const { connection, error } = await lookupConnectionStatus({
+        const { connection, displayName, error } = await lookupConnectionStatus({
           chatId: String(chat.id),
           bot,
         })
         if (error) {
           console.warn('[telegram-link] Connection status lookup failed on bare /start')
         } else if (connection?.active === true) {
-          msg = buildUserWelcomeBackMessage(chat.first_name || chat.username)
+          msg = buildUserWelcomeBackMessage(displayName)
         } else if (connection?.active === false) {
           msg = buildUserPausedMessage()
         }
@@ -246,10 +274,10 @@ export async function handleBotMessage({
     }
   }
 
-  const { userId, error: linkError } = await consumeLinkCode({
+  const { userId, displayName, error: linkError } = await consumeLinkCode({
     code,
     chatId: String(chat.id),
-    username: chat.username || null,
+    username: null,
     bot,
   })
 
@@ -280,7 +308,28 @@ export async function handleBotMessage({
     return { handled: true, status: 'expired_or_invalid' }
   }
 
-  const connected = buildUserConnectedMessage(chat.first_name || chat.username)
+  if (bot === 'dev') {
+    let reply = null
+    if (handleDevCommandFn) {
+      reply = await handleDevCommandFn({
+        text: '/start',
+        chatId: chat.id,
+        displayName,
+        connectedNow: true,
+      })
+    }
+    const adminMsg = reply?.text ? reply : buildAdminConnectedMessage({ name: displayName })
+    await telegram('sendMessage', {
+      chat_id: chat.id,
+      text: adminMsg.text,
+      ...(adminMsg.parseMode ? { parse_mode: adminMsg.parseMode } : {}),
+      ...(adminMsg.replyMarkup ? { reply_markup: adminMsg.replyMarkup } : {}),
+      disable_web_page_preview: true,
+    })
+    return { handled: true, status: 'connected' }
+  }
+
+  const connected = buildUserConnectedMessage(displayName)
   await telegram('sendMessage', {
     chat_id: chat.id,
     text: connected.text,
@@ -455,7 +504,7 @@ export async function processWebhookUpdate({
       return { status: 200, body: 'OK' }
     }
 
-    if (bot === 'dev' && handleDevCallbackFn && /^dev:(status|jobs|logs)$/.test(String(data || ''))) {
+    if (bot === 'dev' && handleDevCallbackFn && /^dev:(status|jobs|logs|delivery)$/.test(String(data || ''))) {
       const cmdText = `/${String(data).slice(4)}`
       const reply = await handleDevCallbackFn({ text: cmdText, chatId })
       if (callbackQueryId) {
@@ -467,6 +516,27 @@ export async function processWebhookUpdate({
           text: reply.text,
           ...(reply.parseMode ? { parse_mode: reply.parseMode } : {}),
           ...(reply.replyMarkup ? { reply_markup: reply.replyMarkup } : {}),
+          disable_web_page_preview: true,
+        }).catch(() => {})
+      }
+      return { status: 200, body: 'OK' }
+    }
+
+    if (bot === 'dev' && handleDevCallbackFn && /^da:/.test(String(data || ''))) {
+      const outcome = await handleDevCallbackFn({ data, chatId })
+      if (callbackQueryId) {
+        await telegram('answerCallbackQuery', {
+          callback_query_id: callbackQueryId,
+          ...(outcome?.answerText ? { text: outcome.answerText } : {}),
+        }).catch(() => {})
+      }
+      if (outcome?.edit && messageId != null && chatId != null) {
+        await telegram('editMessageText', {
+          chat_id: chatId,
+          message_id: messageId,
+          text: outcome.edit.text,
+          ...(outcome.edit.parseMode ? { parse_mode: outcome.edit.parseMode } : {}),
+          ...(outcome.edit.replyMarkup ? { reply_markup: outcome.edit.replyMarkup } : {}),
           disable_web_page_preview: true,
         }).catch(() => {})
       }

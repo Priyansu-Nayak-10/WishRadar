@@ -7,7 +7,7 @@ import {
   processWebhookUpdate,
   resolveBotFromSecret,
 } from './callbackHandler.mjs'
-import { handleDevCommand } from './commands/devCommands.mjs'
+import { handleDevCallback, handleDevCommand } from './commands/devCommands.mjs'
 import { handleUserCallback, handleUserCommand } from './commands/userCommands.mjs'
 import {
   createPerChatThrottle,
@@ -272,6 +272,52 @@ function buildDevStore(supabase: any) {
   return {
     hasMainSecret: Boolean(webhookSecret),
     hasDevSecret: Boolean(devWebhookSecret),
+    getAdminAlertSettings: async (chatId: unknown) => {
+      if (chatId == null) return null
+      const { data: conn } = await supabase
+        .from('telegram_connections')
+        .select('user_id')
+        .eq('chat_id', String(chatId))
+        .eq('telegram_bot', 'dev')
+        .maybeSingle()
+      if (!conn?.user_id) return null
+      const { data } = await supabase
+        .from('notification_settings')
+        .select('enabled, mode, digest_mode')
+        .eq('user_id', conn.user_id)
+        .maybeSingle()
+      return data || { enabled: false, mode: 'all', digest_mode: 'off' }
+    },
+    updateAdminAlertSettings: async (chatId: unknown, patch: Record<string, unknown>) => {
+      if (chatId == null) return null
+      const { data: conn } = await supabase
+        .from('telegram_connections')
+        .select('user_id')
+        .eq('chat_id', String(chatId))
+        .eq('telegram_bot', 'dev')
+        .maybeSingle()
+      if (!conn?.user_id) return null
+      const { data } = await supabase
+        .from('notification_settings')
+        .upsert(
+          { user_id: conn.user_id, ...patch, updated_at: new Date().toISOString() },
+          { onConflict: 'user_id' }
+        )
+        .select('enabled, mode, digest_mode')
+        .single()
+      return data || null
+    },
+    getDeliveryHealth: async (now: Date) => {
+      const since24h = new Date(now.getTime() - 24 * 3600 * 1000).toISOString()
+      const [sent24Res, latestRes] = await Promise.all([
+        supabase.from('sent_alerts').select('id', { count: 'exact', head: true }).gte('sent_at', since24h),
+        supabase.from('sent_alerts').select('sent_at').order('sent_at', { ascending: false }).limit(1),
+      ])
+      return {
+        sent24h: sent24Res.count || 0,
+        lastSentAt: latestRes.data?.[0]?.sent_at || null,
+      }
+    },
     getJobHealth: async () => {
       const { data } = await supabase
         .from('job_health')
@@ -430,8 +476,10 @@ Deno.serve(async (request) => {
     },
     handleUserCallbackFn: ({ data, chatId }) =>
       handleUserCallback({ data, chatId, store: userStore }),
-    handleDevCallbackFn: ({ text }) =>
-      handleDevCommand({ text, store: devStore }),
+    handleDevCallbackFn: ({ text, data, chatId }) =>
+      data
+        ? handleDevCallback({ data, chatId, store: devStore })
+        : handleDevCommand({ text, chatId, store: devStore }),
     onUnauthorizedDevAttempt: ({ update: badUpdate }: { update: any }) => {
       const chatKey =
         badUpdate?.message?.chat?.id ??
@@ -466,11 +514,20 @@ Deno.serve(async (request) => {
         lookupConnectionStatus: async ({ chatId, bot: lookupBot }) => {
           const { data, error } = await supabase
             .from('telegram_connections')
-            .select('active')
+            .select('user_id, active')
             .eq('chat_id', chatId)
             .eq('telegram_bot', lookupBot)
             .maybeSingle()
-          return { connection: data || null, error }
+          let displayName = null
+          if (!error && data?.user_id) {
+            const { data: prof } = await supabase
+              .from('profiles')
+              .select('display_name')
+              .eq('id', data.user_id)
+              .maybeSingle()
+            displayName = prof?.display_name || null
+          }
+          return { connection: data || null, displayName, error }
         },
         lookupLinkCodeOwner: async (code) => {
           const { data, error } = await supabase
@@ -490,14 +547,23 @@ Deno.serve(async (request) => {
             .maybeSingle()
           return { isAdmin: Boolean(data), error }
         },
-        consumeLinkCode: async ({ code, chatId, username, bot: codeBot }) => {
+        consumeLinkCode: async ({ code, chatId, bot: codeBot }) => {
           const { data, error } = await supabase.rpc('consume_telegram_link_code', {
             p_code: code,
             p_chat_id: chatId,
-            p_username: username,
+            p_username: null,
             p_telegram_bot: codeBot,
           })
-          return { userId: data || null, error }
+          let displayName = null
+          if (!error && data) {
+            const { data: prof } = await supabase
+              .from('profiles')
+              .select('display_name')
+              .eq('id', data)
+              .maybeSingle()
+            displayName = prof?.display_name || null
+          }
+          return { userId: data || null, displayName, error }
         },
         deactivateConnection: async ({ chatId, bot: stopBot }) => {
           const { error } = await supabase
@@ -509,8 +575,8 @@ Deno.serve(async (request) => {
         },
         handleUserCommandFn: ({ text, chatId }) =>
           handleUserCommand({ text, chatId, store: userStore }),
-        handleDevCommandFn: ({ text }) =>
-          handleDevCommand({ text, store: devStore }),
+        handleDevCommandFn: ({ text, chatId, displayName }) =>
+          handleDevCommand({ text, chatId, displayName, store: devStore }),
       })
     },
   })

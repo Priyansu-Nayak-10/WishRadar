@@ -56,8 +56,7 @@ export default function TelegramCard({
               <span className="live-dot live-dot--amber" aria-hidden="true" />
               <div>
                 <p className="telegram-connected-text">
-                  Alerts paused for <strong>@{connection.username || 'your Telegram account'}</strong>
-                  {botHandle ? <> via <strong>{botHandle}</strong></> : null}
+                  Alerts paused{botHandle ? <> on <strong>{botHandle}</strong></> : null}
                 </p>
                 <span className="telegram-connected-hint">
                   {connection.inactive_reason
@@ -101,8 +100,7 @@ export default function TelegramCard({
               <span className="live-dot live-dot--green" aria-hidden="true" />
               <div>
                 <p className="telegram-connected-text">
-                  Connected to <strong>@{connection.username || 'your Telegram account'}</strong>
-                  {botHandle ? <> via <strong>{botHandle}</strong></> : null}
+                  Connected to <strong>{botHandle || `@${DEFAULT_BOT_USERNAME}`}</strong>
                 </p>
                 <span className="telegram-connected-hint">You will receive instant alerts based on your preferences below.</span>
               </div>
@@ -119,22 +117,8 @@ export default function TelegramCard({
         ) : (
           <div className="telegram-disconnected-box">
             <p className="telegram-intro-text">
-              Connect your Telegram account to get notified whenever high-value deals or free games drop.
+              Connect your Telegram account in one click to receive instant alerts based on your preferences.
             </p>
-            <div className="telegram-steps-list">
-              <div className="telegram-step-item">
-                <span className="step-num">1</span>
-                <span>Click &quot;Connect Telegram&quot; below to generate a secure 15-minute link</span>
-              </div>
-              <div className="telegram-step-item">
-                <span className="step-num">2</span>
-                <span>Open the link in Telegram and press <strong>/start</strong></span>
-              </div>
-              <div className="telegram-step-item">
-                <span className="step-num">3</span>
-                <span>Done! Your alerts will start arriving automatically</span>
-              </div>
-            </div>
 
             <div className="telegram-action-row">
               <button
@@ -143,7 +127,7 @@ export default function TelegramCard({
                 onClick={onConnect}
                 disabled={loading}
               >
-                {loading ? 'Creating link...' : 'Connect Telegram'}
+                {loading ? 'Opening Telegram...' : 'Connect Telegram'}
               </button>
               {telegramLink && (
                 <a
