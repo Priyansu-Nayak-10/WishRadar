@@ -1,49 +1,25 @@
 {
-  "generatedAt": "2026-12-27T00:28:14.409Z",
+  "generatedAt": "2026-12-27T06:16:07.877Z",
   "sources": [
-    "IGN",
-    "Rock Paper Shotgun",
-    "Nintendo Everything",
-    "Eurogamer",
-    "Pocket Gamer",
     "GameSpot",
-    "Insider Gaming",
+    "Eurogamer",
+    "Rock Paper Shotgun",
     "GamesRadar+",
-    "GamesIndustry.biz",
+    "IGN",
     "PC Gamer",
     "VGC",
-    "Gematsu",
+    "Nintendo Everything",
+    "Pocket Gamer",
+    "Insider Gaming",
+    "GamesIndustry.biz",
     "Kotaku",
-    "Push Square",
+    "Gematsu",
     "Nintendo Life",
+    "Pure Xbox",
     "Polygon",
-    "Pure Xbox"
+    "Push Square"
   ],
   "articles": [
-    {
-      "id": "e159a7874d1e91cd",
-      "title": "The Best Thing About GTA 6 Is That It Sounds Like Home",
-      "link": "https://www.gamespot.com/articles/the-best-thing-about-gta-6-is-that-it-sounds-like-home/",
-      "source": "GameSpot",
-      "publishedAt": "2026-12-26T19:00:00.000Z",
-      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/GTA-6-Best-Of.jpg?w=300",
-      "summary": "This story is part of GameSpot’s Best Of 2026 celebration , in which we look back on our favorite games, moments, characters, and more. \"We got El Alfa in GTA…",
-      "platforms": [],
-      "topicKey": "gta-6",
-      "coverageCount": 4,
-      "outlets": [
-        "GameSpot",
-        "GamesRadar+",
-        "Kotaku",
-        "Push Square",
-        "Insider Gaming"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
     {
       "id": "a6c1772f05d15912",
       "title": "List of all prices for Nintendo Switch 2 Upgrade Packs",
@@ -72,14 +48,16 @@
       "stale": false
     },
     {
-      "id": "0faedb8e1822fc8f",
-      "title": "Feature: Four Swords, Four Nights, For Glory - Finally Tackling Nintendo's Wildest Zelda Adventure As Intended",
-      "link": "https://www.nintendolife.com/features/four-swords-four-nights-for-glory-finally-tackling-nintendos-wildest-zelda-adventure-as-intended",
+      "id": "f3499aa54e9d1680",
+      "title": "Zelda Producer Eiji Aonuma Says Switch 2 \"Still Has A Lot Of Untapped Potential\"",
+      "link": "https://www.nintendolife.com/news/2026/12/zelda-producer-eiji-aonuma-says-switch-2-still-has-a-lot-of-untapped-potential",
       "source": "Nintendo Life",
-      "publishedAt": "2026-12-26T18:00:00.000Z",
-      "image": "https://images.nintendolife.com/e575c660934a3/large.jpg",
-      "summary": "The Adventure of Link cables. About this time last year, the Nintendo Life team unleashed their 2026 predictions into the world, and under ‘Switch Online…",
-      "platforms": [],
+      "publishedAt": "2026-12-27T06:00:00.000Z",
+      "image": "https://images.nintendolife.com/83cd0a40c9885/large.jpg",
+      "summary": "He's already thinking about how to \"further leverage its capabilities\". Nintendo has already demonstrated what the Switch 2 is capable of, but it's reportedly…",
+      "platforms": [
+        "Switch"
+      ],
       "topicKey": "zelda",
       "coverageCount": 3,
       "outlets": [
@@ -88,11 +66,63 @@
         "Nintendo Everything"
       ],
       "topics": [
+        "rumours-leaks",
+        "gaming-tech"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "e210940a66bd9e63",
+      "title": "Square Enix on what to expect from the ending of Final Fantasy 7 Revelation ending",
+      "link": "https://nintendoeverything.com/square-enix-on-what-to-expect-from-the-ending-of-final-fantasy-7-revelation-ending/",
+      "source": "Nintendo Everything",
+      "publishedAt": "2026-12-26T23:00:38.000Z",
+      "image": "https://nintendoeverything.com/wp-content/uploads/Final-Fantasy-7-Revelation-ending.jpg",
+      "summary": "Square Enix has shared a few words about what to expect from the ending of Final Fantasy 7 Revelation. There’s a lot at stake here. It goes without saying…",
+      "platforms": [
+        "Switch"
+      ],
+      "topicKey": "final-fantasy",
+      "coverageCount": 3,
+      "outlets": [
+        "Eurogamer",
+        "GamesRadar+",
+        "Kotaku",
+        "Nintendo Everything"
+      ],
+      "topics": [
         "news"
       ],
       "platformGroups": [
         "console"
       ],
+      "stale": false
+    },
+    {
+      "id": "e159a7874d1e91cd",
+      "title": "The Best Thing About GTA 6 Is That It Sounds Like Home",
+      "link": "https://www.gamespot.com/articles/the-best-thing-about-gta-6-is-that-it-sounds-like-home/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-26T19:00:00.000Z",
+      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/GTA-6-Best-Of.jpg?w=300",
+      "summary": "This story is part of GameSpot’s Best Of 2026 celebration , in which we look back on our favorite games, moments, characters, and more. \"We got El Alfa in GTA…",
+      "platforms": [],
+      "topicKey": "gta-6",
+      "coverageCount": 3,
+      "outlets": [
+        "GameSpot",
+        "GamesRadar+",
+        "Kotaku",
+        "Push Square",
+        "Insider Gaming"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
       "stale": false
     },
     {
@@ -118,25 +148,28 @@
       "stale": false
     },
     {
-      "id": "5194fbd86f8d6962",
-      "title": "Final Fantasy 7 Revelation’s Director Waxes Nostalgic About Working On Final Fantasy 13: ‘I Look At It And Think How Good The Real-Time Visuals Are’",
-      "link": "https://kotaku.com/final-fantasy-7-revelations-director-waxes-nostalgic-about-working-on-final-fantasy-13-i-look-at-it-and-think-how-good-the-real-time-visuals-are-2001013006",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-26T15:19:01.000Z",
-      "image": "https://kotaku.com/app/uploads/2021/06/b37aab25d1904a9112059350a592dac6-1280x720.jpg",
-      "summary": "Naoki Hamaguchi talks about how things have changed since the PS3 era",
+      "id": "acf644a092fc3d87",
+      "title": "The Lord Of The Rings Journeys Into Fortnite's Next Update",
+      "link": "https://www.nintendolife.com/news/2026/12/the-lord-of-the-rings-journeys-into-fortnites-next-update",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-27T01:00:00.000Z",
+      "image": "https://images.nintendolife.com/d9d840401e03d/large.jpg",
+      "summary": "One crossover to rule them all. Following the release of the first trailer for The Lord of The Rings: The Hunt for Gollum recently, Epic's popular…",
       "platforms": [],
-      "topicKey": "final-fantasy",
+      "topicKey": "fortnite",
       "coverageCount": 2,
       "outlets": [
         "Eurogamer",
-        "GamesRadar+",
-        "Kotaku"
+        "Kotaku",
+        "Nintendo Life"
       ],
       "topics": [
-        "news"
+        "updates-patches",
+        "announcements"
       ],
-      "platformGroups": [],
+      "platformGroups": [
+        "console"
+      ],
       "stale": false
     },
     {
@@ -156,6 +189,51 @@
       ],
       "topics": [
         "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "61f9b9854a8b4514",
+      "title": "Mega Man Team Hopes To Celebrate Series' 40th Anniversary With \"Lots Of Good News\"",
+      "link": "https://www.nintendolife.com/news/2026/12/mega-man-team-hopes-to-celebrate-series-40th-anniversary-with-lots-of-good-news",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-27T02:00:00.000Z",
+      "image": "https://images.nintendolife.com/fc4a4c5ba828e/large.jpg",
+      "summary": "So, Dual Override and...? The Mega Man series is gearing up for its 40th anniversary in 2027, and as part of the celebrations, Capcom is releasing the…",
+      "platforms": [],
+      "topicKey": "celebrate-hopes-man-mega-series-team",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Life"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "abeda1985bfc6a88",
+      "title": "Activision Shares Statement As Call Of Duty Struggles Against Tough Competition",
+      "link": "https://www.nintendolife.com/news/2026/12/activision-shares-statement-as-call-of-duty-struggles-against-tough-competition",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-24T10:45:00.000Z",
+      "image": "https://images.nintendolife.com/c941a9e5781ec/large.jpg",
+      "summary": "I COD believe it. Recent figures from analytics company Circana reveal that Call of Duty: Modern Warfare 4 is currently the fifth best-selling game of 2026…",
+      "platforms": [],
+      "topicKey": "call-of-duty",
+      "coverageCount": 2,
+      "outlets": [
+        "Push Square",
+        "Nintendo Life"
+      ],
+      "topics": [
+        "announcements"
       ],
       "platformGroups": [
         "console"
@@ -243,51 +321,6 @@
       ],
       "topics": [
         "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "b03ab8e6f8e4e563",
-      "title": "Feature: Thank You, Mum, For The Last Ocarina Of Time",
-      "link": "https://www.nintendolife.com/features/thank-you-mum-for-the-last-ocarina-of-time",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-26T20:00:00.000Z",
-      "image": "https://images.nintendolife.com/84d5909e113fd/large.jpg",
-      "summary": "And other legendary adventures. Over the holiday season, we're republishing some of the best articles from Nintendo Life writers and contributors from 2026…",
-      "platforms": [],
-      "topicKey": "feature-last-mum-ocarina-thank-time",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Life"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "abeda1985bfc6a88",
-      "title": "Activision Shares Statement As Call Of Duty Struggles Against Tough Competition",
-      "link": "https://www.nintendolife.com/news/2026/12/activision-shares-statement-as-call-of-duty-struggles-against-tough-competition",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-24T10:45:00.000Z",
-      "image": "https://images.nintendolife.com/c941a9e5781ec/large.jpg",
-      "summary": "I COD believe it. Recent figures from analytics company Circana reveal that Call of Duty: Modern Warfare 4 is currently the fifth best-selling game of 2026…",
-      "platforms": [],
-      "topicKey": "call-of-duty",
-      "coverageCount": 2,
-      "outlets": [
-        "Push Square",
-        "Nintendo Life"
-      ],
-      "topics": [
-        "announcements"
       ],
       "platformGroups": [
         "console"
@@ -432,47 +465,6 @@
       "platformGroups": [
         "pc"
       ],
-      "stale": false
-    },
-    {
-      "id": "04ba9288a3fbcc84",
-      "title": "8 Must-Play JRPGs For People With Real-Life Schedules",
-      "link": "https://www.polygon.com/low-commitment-jrpgs/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-26T16:41:42.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/08/chained-echoes-key-art-cropped.png",
-      "summary": "Busy schedule, long JRPG backlog? These eight games fit short sessions with chapter breaks, adjustable battles, and easy saves.",
-      "platforms": [],
-      "topicKey": "jrpgs-life-must-people-play-real",
-      "coverageCount": 1,
-      "outlets": [
-        "Polygon"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "5aac6fae3a42d484",
-      "title": "007 First Light Underwent A Major Late-Development Overhaul After Disappointing Feedback",
-      "link": "https://www.polygon.com/007-first-light-development-overhaul/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-26T16:36:33.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/05/007-first-light-cast-cameos-patrick-gibson.jpg",
-      "summary": "The social-focused gameplay sections of 007 First Light gave IO Interactive some trouble before launch, the studio told Polygon in an interview.",
-      "platforms": [],
-      "topicKey": "007-first-late-light-major-underwent",
-      "coverageCount": 1,
-      "outlets": [
-        "Polygon"
-      ],
-      "topics": [
-        "esports",
-        "industry-developers"
-      ],
-      "platformGroups": [],
       "stale": false
     },
     {
@@ -636,28 +628,6 @@
       ],
       "platformGroups": [
         "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "99d03134eedc0fec",
-      "title": "Feature: Nintendo Life's Alternative Game Awards 2026",
-      "link": "https://www.nintendolife.com/features/nintendo-lifes-alternative-game-awards-2026",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-26T15:00:00.000Z",
-      "image": "https://images.nintendolife.com/5394b86b5c843/large.jpg",
-      "summary": "Odds and nods. It's time for Nintendo Life's round-up of scrappy, underdog awards for Switch video games of 2026. We've slimmed things down this year, so if…",
-      "platforms": [],
-      "topicKey": "2026-alternative-awards-feature-lifes-nintendo",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Life"
-      ],
-      "topics": [
-        "events"
-      ],
-      "platformGroups": [
         "console"
       ],
       "stale": false
@@ -955,28 +925,6 @@
       "stale": false
     },
     {
-      "id": "33835eb3741e0afa",
-      "title": "Feature: Going Platinum: I Don't Really Know Why I Bothered with Sonic Frontiers",
-      "link": "https://www.pushsquare.com/features/going-platinum-i-dont-really-know-why-i-bothered-with-sonic-frontiers",
-      "source": "Push Square",
-      "publishedAt": "2026-12-26T20:00:00.000Z",
-      "image": null,
-      "summary": "But I did. Platinum Trophy #42: Sonic Frontiers Date Earned: 25th November 2022 Read the full article on pushsquare.com",
-      "platforms": [],
-      "topicKey": "dont-feature-going-know-platinum-really",
-      "coverageCount": 1,
-      "outlets": [
-        "Push Square"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
       "id": "292bade2f0d61c4b",
       "title": "The second RPS Christmas Cracker 2026",
       "link": "https://www.rockpapershotgun.com/the-second-rps-christmas-cracker-2026",
@@ -1018,6 +966,28 @@
         "news"
       ],
       "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "33835eb3741e0afa",
+      "title": "Feature: Going Platinum: I Don't Really Know Why I Bothered with Sonic Frontiers",
+      "link": "https://www.pushsquare.com/features/going-platinum-i-dont-really-know-why-i-bothered-with-sonic-frontiers",
+      "source": "Push Square",
+      "publishedAt": "2026-12-26T20:00:00.000Z",
+      "image": null,
+      "summary": "But I did. Platinum Trophy #42: Sonic Frontiers Date Earned: 25th November 2022 Read the full article on pushsquare.com",
+      "platforms": [],
+      "topicKey": "dont-feature-going-know-platinum-really",
+      "coverageCount": 1,
+      "outlets": [
+        "Push Square"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
       "stale": false
     },
     {
@@ -1133,6 +1103,58 @@
         "news"
       ],
       "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "0694ff4318625118",
+      "title": "Mr. Crab finally scuttles onto Android after 13 years",
+      "link": "https://www.pocketgamer.com/mr-crab/android-launch/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-26T05:00:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-20919-1798243190/mr-crab-android-launch-header.jpg",
+      "summary": "It's only taken 13 wee years, but Mr. Crab is finally out on Android. Illusion Labs' one-touch platformer came to iOS all the way back in April 2013, and it's…",
+      "platforms": [
+        "Mobile"
+      ],
+      "topicKey": "android-crab-finally-mr-onto-scuttles",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "9bd78f4a652778b9",
+      "title": "Melty Blood: Type Lumina shipments and digital sales top 800,000",
+      "link": "https://www.gematsu.com/2026/12/melty-blood-type-lumina-shipments-and-digital-sales-top-800000",
+      "source": "Gematsu",
+      "publishedAt": "2026-12-26T04:29:04.000Z",
+      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Melty-Blood-Type-Lumina-Sales_12-25-26.jpg",
+      "summary": "Total shipments and digital sales for Melty Blood: Type Lumina have surpassed 800,000 units worldwide, …",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
+      "topicKey": "blood-digital-lumina-melty-shipments-type",
+      "coverageCount": 1,
+      "outlets": [
+        "Gematsu"
+      ],
+      "topics": [
+        "industry-developers"
+      ],
+      "platformGroups": [
+        "pc",
         "console"
       ],
       "stale": false
