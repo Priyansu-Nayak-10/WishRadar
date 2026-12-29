@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T06:18:01.720Z",
+  "generatedAt": "2026-12-29T12:14:51.414Z",
   "sources": [
     "IGN",
     "PC Gamer",
@@ -11,39 +11,43 @@
     "Nintendo Everything",
     "Pocket Gamer",
     "Insider Gaming",
-    "Gematsu",
+    "Polygon",
     "GamesIndustry.biz",
     "Push Square",
+    "Gematsu",
     "Kotaku",
     "Nintendo Life",
-    "Polygon",
     "Pure Xbox"
   ],
   "articles": [
     {
-      "id": "80aed76ddf378a21",
-      "title": "Actor Sues Rockstar Games, Alleges Dev Used His Likeness for GTA 6 Character Boobie",
-      "link": "https://www.ign.com/articles/actor-sues-rockstar-games-alleges-dev-used-his-likeness-for-gta-6-character-boobie",
-      "source": "IGN",
-      "publishedAt": "2026-12-29T00:02:58.000Z",
-      "image": "https://assets-prd.ignimgs.com/2026/12/28/boobie-1798502014225.png",
-      "summary": "Actor George Anthony Richardson has sued Rockstar Games, alleging the developer used his likeness in GTA 6 for Boobie.",
+      "id": "8bf6d615047ce4dc",
+      "title": "Rockstar Adds Highly Requested 'Vignette Removal' To GTA 6, But There's A Snag",
+      "link": "https://www.purexbox.com/news/2026/12/rockstar-adds-highly-requested-vignette-removal-to-gta-6-but-theres-a-snag",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-29T12:00:00.000Z",
+      "image": "https://images.purexbox.com/04085b8856af0/large.jpg",
+      "summary": "Datamine reveals it's there, but where? Rockstar Games looks set to add a filter toggle to remove that pesky vignette, finally letting GTA 6 players turn off…",
       "platforms": [],
       "topicKey": "gta-6",
-      "coverageCount": 6,
+      "coverageCount": 8,
       "outlets": [
         "IGN",
         "GameSpot",
+        "Eurogamer",
         "Polygon",
         "GamesRadar+",
         "Kotaku",
+        "Pure Xbox",
         "Insider Gaming"
       ],
       "topics": [
-        "industry-developers",
-        "controversies"
+        "rumours-leaks",
+        "announcements"
       ],
-      "platformGroups": [],
+      "platformGroups": [
+        "console"
+      ],
       "stale": false
     },
     {
@@ -77,38 +81,66 @@
       "stale": false
     },
     {
-      "id": "2f664602bad2b572",
-      "title": "Final Fantasy Tactics: Ivalice Chronicles Team To Unveil New Content In 2027",
-      "link": "https://www.nintendolife.com/news/2026/12/final-fantasy-tactics-ivalice-chronicles-team-to-unveil-new-content-in-2027",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-29T05:00:00.000Z",
-      "image": "https://images.nintendolife.com/af18023b04130/large.jpg",
-      "summary": "\"Please look forward to it!\". We heard earlier this year how the Final Fantasy Tactics: The Ivalice Chronicles team was considering future game updates for…",
-      "platforms": [],
+      "id": "a8ef395c9f7fc5fe",
+      "title": "Final Fantasy 7 dev says its \"cartoonish\" villains have arguably started to appear in the real world",
+      "link": "https://www.gamesradar.com/games/final-fantasy/final-fantasy-7s-cartoonish-villain-characters-have-arguably-started-to-appear-in-the-real-world-since-its-release-29-years-ago-dev-says/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-29T10:00:00.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/PZ62m93d2f8xdpSFLozSEi-1920-80.jpg",
+      "summary": "\"Seeing some of these ideas that were explored in the original game actually turn into reality, I feel a little bit of fear, you know?\"",
+      "platforms": [
+        "PC",
+        "PlayStation",
+        "Xbox",
+        "Switch"
+      ],
       "topicKey": "final-fantasy",
-      "coverageCount": 3,
+      "coverageCount": 4,
       "outlets": [
         "Eurogamer",
         "VGC",
+        "GamesRadar+",
         "Nintendo Life",
         "Nintendo Everything"
       ],
       "topics": [
-        "announcements"
+        "news"
       ],
       "platformGroups": [
+        "pc",
         "console"
       ],
       "stale": false
     },
     {
-      "id": "e309a2200a75bbe1",
-      "title": "The future of Fallout and The Elder Scrolls: Everything Bethesda announced in 2026",
-      "link": "https://www.pcgamer.com/games/the-elder-scrolls/the-future-of-fallout-and-the-elder-scrolls-everything-bethesda-announced-in-2026/",
-      "source": "PC Gamer",
-      "publishedAt": "2026-12-28T14:00:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/TvTPgEAXgr8ggfDf64AoBf-1920-80.jpg",
-      "summary": "How many Fallout games are in development, and how far along is The Elder Scrolls 6: Sentinel?",
+      "id": "05e4910b8483db1b",
+      "title": "Resident Evil Requiem Producer Wants to Tell the Stories of More Characters From the Franchise",
+      "link": "https://www.polygon.com/resident-evil-requiem-producer-new-characters/",
+      "source": "Polygon",
+      "publishedAt": "2026-12-29T11:00:20.000Z",
+      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/03/nvidia-dlss-5-reveal-_-resident-evil-requiem-0-14-screenshot.jpeg",
+      "summary": "Producer Masato Kumazawa envisions a future where the stories of new characters bring out the appeal of Resident Evil.",
+      "platforms": [],
+      "topicKey": "resident-evil",
+      "coverageCount": 2,
+      "outlets": [
+        "VGC",
+        "Polygon"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "9e5d37d8d273f04c",
+      "title": "Everybody's favorite DualSense imitator has a new colorway based on a Fallout New Vegas mod",
+      "link": "https://www.gamesradar.com/hardware/gaming-controllers/everybodys-favorite-dualsense-imitator-has-a-new-colorway-based-on-a-fallout-new-vegas-mod-and-you-get-a-free-copy-of-the-game-if-you-buy-it/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-29T11:00:00.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/ngD7voTE4mbyfgCMdLfJf6-1920-80.jpg",
+      "summary": "Hyperkin's latest Competitor controller gets you a free copy of a 16-year-old Fallout game.",
       "platforms": [],
       "topicKey": "fallout",
       "coverageCount": 2,
@@ -117,10 +149,99 @@
         "GamesRadar+"
       ],
       "topics": [
-        "announcements"
+        "gaming-tech",
+        "community"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "119957f372436be9",
+      "title": "PC Gamer Hardware Awards: The best gaming mouse of 2026 is... the Razer Viper V4 Pro",
+      "link": "https://www.pcgamer.com/hardware/gaming-mice/pc-gamer-hardware-awards-the-best-gaming-mouse-of-2026-is-the-razer-viper-v4-pro/",
+      "source": "PC Gamer",
+      "publishedAt": "2026-12-29T12:00:00.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/4qjbkPSeRAALzmWpRbFwB7-1920-80.png",
+      "summary": "There are plenty of contenders for the best gaming mouse released this year, but this Razer one is almost flawless.",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "awards-best-gamer-hardware-mouse-pc",
+      "coverageCount": 1,
+      "outlets": [
+        "PC Gamer"
+      ],
+      "topics": [
+        "gaming-tech"
       ],
       "platformGroups": [
         "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "af56c910a2b39087",
+      "title": "Opinion: Metroid Prime 4 Does This One Thing Better Than Any Other Nintendo Game",
+      "link": "https://www.nintendolife.com/features/opinion-metroid-prime-4-does-this-one-thing-better-than-any-other-nintendo-game",
+      "source": "Nintendo Life",
+      "publishedAt": "2026-12-29T12:00:00.000Z",
+      "image": "https://images.nintendolife.com/d62809ea0d92c/large.jpg",
+      "summary": "Remappy days. Over the holiday season, we're republishing some of the best articles from Nintendo Life writers and contributors from 2026 . This article was…",
+      "platforms": [],
+      "topicKey": "metroid-prime-4",
+      "coverageCount": 1,
+      "outlets": [
+        "Nintendo Life"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "829c6f0e5a966915",
+      "title": "Fresh Pokémon Winds and Waves Leak Sparks Debate About Combat System Despite Appearing to Come From a Years Old Build",
+      "link": "https://www.ign.com/articles/pokemon-winds-and-waves-gameplay-leak-controversy",
+      "source": "IGN",
+      "publishedAt": "2026-12-29T11:34:51.000Z",
+      "image": "https://assets-prd.ignimgs.com/2026/12/29/pokemonwindswaves-15-1798543760644.jpg",
+      "summary": "Pokémon fans are reacting to fresh Winds and Waves leaks that were shared online over the holidays, although they revolve around an old build of the game.",
+      "platforms": [],
+      "topicKey": "fresh-leak-mon-pok-waves-winds",
+      "coverageCount": 1,
+      "outlets": [
+        "IGN"
+      ],
+      "topics": [
+        "rumours-leaks"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "4e1029bba5b02df4",
+      "title": "Three Xbox Games Release Today, Including One That Resembles OG Xbox Title 'Ghost Master' (December 29)",
+      "link": "https://www.purexbox.com/news/2026/12/three-xbox-games-release-today-including-one-that-resembles-og-xbox-title-ghost-master-december-29",
+      "source": "Pure Xbox",
+      "publishedAt": "2026-12-29T11:00:00.000Z",
+      "image": "https://images.purexbox.com/b24ddf1197a14/large.jpg",
+      "summary": "Happy Ghoul Year! Welcome back to another daily roundup of all the new Xbox releases! There aren't many days left in the year, and unsurprisingly there aren't…",
+      "platforms": [
+        "Xbox"
+      ],
+      "topicKey": "including-one-release-three-today-xbox",
+      "coverageCount": 1,
+      "outlets": [
+        "Pure Xbox"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
       ],
       "stale": false
     },
@@ -138,6 +259,30 @@
       "outlets": [
         "PC Gamer",
         "Kotaku"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "pc"
+      ],
+      "stale": false
+    },
+    {
+      "id": "b67b7a073d5eaf6d",
+      "title": "The fifth RPS Christmas Cracker 2026",
+      "link": "https://www.rockpapershotgun.com/the-fifth-rps-christmas-cracker-2026",
+      "source": "Rock Paper Shotgun",
+      "publishedAt": "2026-12-29T10:00:00.000Z",
+      "image": "https://assetsio.gnwcdn.com/2026-Advent-Calendar-header.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "summary": "In this strange twilight. 'twixt Yuletide and the next star voyage, the RPS treehouse hurriedly conspires. Quills scratch and parchments spill as its panicked…",
+      "platforms": [
+        "PC"
+      ],
+      "topicKey": "2026-christmas-cracker-fifth-rps",
+      "coverageCount": 1,
+      "outlets": [
+        "Rock Paper Shotgun"
       ],
       "topics": [
         "news"
@@ -170,25 +315,154 @@
       "stale": false
     },
     {
-      "id": "d97fb6f86b5db0b8",
-      "title": "Opinion: 2026's Best Zelda Game Isn't Even A Zelda Game",
-      "link": "https://www.nintendolife.com/features/opinion-2026s-best-zelda-game-isnt-even-a-zelda-game",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-27T14:00:00.000Z",
-      "image": "https://images.nintendolife.com/e283c9640eac4/large.jpg",
-      "summary": "Midna the Hollower. In 2026, we celebrated Zelda 's 40th anniversary, and honestly, I expected Nintendo to make a bigger deal of it. Sure, we got a…",
+      "id": "596332af5c2d5169",
+      "title": "Here Are The Games We’re Looking Forward To In 2027",
+      "link": "https://www.gamespot.com/articles/most-anticipated-games-2027/",
+      "source": "GameSpot",
+      "publishedAt": "2026-12-29T09:00:00.000Z",
+      "image": "https://www.gamespot.com/wp-content/uploads/2026/12/2027-Games-1.jpg?w=300",
+      "summary": "2026's release calendar was dominated by one huge name, but despite Grand Theft Auto 6 feeling like it would overshadow many other releases, especially in the…",
       "platforms": [],
-      "topicKey": "zelda",
-      "coverageCount": 2,
+      "topicKey": "2027-forward-looking",
+      "coverageCount": 1,
       "outlets": [
-        "Eurogamer",
-        "Nintendo Life"
+        "GameSpot"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "53901b8ec8eb9b72",
+      "title": "In gaming, \"all roads lead\" from Nintendo's Shigeru Miyamoto, says ex-PlayStation boss",
+      "link": "https://www.gamesradar.com/platforms/nintendo/in-gaming-all-roads-lead-from-nintendos-shigeru-miyamoto-says-ex-playstation-boss-an-inspiration-to-everybody-in-the-industry/",
+      "source": "GamesRadar+",
+      "publishedAt": "2026-12-29T09:00:00.000Z",
+      "image": "https://cdn.mos.cms.futurecdn.net/aKqKP4PbnisvkEf4NMiAim-1920-80.jpg",
+      "summary": "Shawn Layden has \"no notes\" about him being the inaugural recipient of the D.I.C.E. Legend Award",
+      "platforms": [
+        "PlayStation"
+      ],
+      "topicKey": "ex-lead-miyamoto-nintendos-roads-shigeru",
+      "coverageCount": 1,
+      "outlets": [
+        "GamesRadar+"
       ],
       "topics": [
         "news"
       ],
       "platformGroups": [
         "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "4307e61de9d3f05c",
+      "title": "Daily free Monopoly Go dice links (December 2026)",
+      "link": "https://www.pocketgamer.com/monopoly-go/free-dice/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-29T07:55:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-35270-1681285191/monopoly-go-ios-android-launch-cover.jpg",
+      "summary": "To quickly upgrade your board and collect tons of money, it's safe to say you need A LOT of dice. We are updating a list of free dice links for Monopoly Go…",
+      "platforms": [],
+      "topicKey": "daily-dice-free-go-links-monopoly",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "f08f81245846cb8c",
+      "title": "Bingo Blitz free credits daily links (December 2026)",
+      "link": "https://www.pocketgamer.com/bingo-blitz/free-credits/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-29T07:01:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/ra-96137-1701168380/bingoblitz-artwork.jpg",
+      "summary": "There's a reason the simple and engaging game of Bingo has remained so popular throughout the years. This extends to mobile and other platforms, with the…",
+      "platforms": [],
+      "topicKey": "bingo-blitz-credits-daily-free-links",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "6d0c08f0132934dd",
+      "title": "Today's Coin Master free spins & coins links (December 2026)",
+      "link": "https://www.pocketgamer.com/coin-master/free-spins/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-29T06:30:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-31930-1611427130/coin%20master%20ios%20android%20free%20spins.jpg",
+      "summary": "December 29th, 2026 - Updated links, added new ones With a player base of millions, this is a game that doesn't shy away from giving out free rewards! With…",
+      "platforms": [],
+      "topicKey": "coin-coins-free-master-spins-todays",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
+      "id": "17bd31ba87849b32",
+      "title": "NYT Connections Hints Today (#1297)—Answers for Tuesday, December 29",
+      "link": "https://insider-gaming.com/nyt-connections-hints-solutions-december-29-1297/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-29T12:00:40.000Z",
+      "image": "https://insider-gaming.com/wp-content/uploads/2025/09/nyt-connections-today-answers.png",
+      "summary": "Welcome to another NYT Connections guide! In this handy walkthrough, you'll find the best NYT Connections hints, answers, and tips anywhere.",
+      "platforms": [],
+      "topicKey": "1297-answers-connections-hints-nyt-today",
+      "coverageCount": 1,
+      "outlets": [
+        "Insider Gaming"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "594e51c2068cbc2d",
+      "title": "Love and Deepspace, Goddess of Victory Nikke, Bleach Brave Souls - We've Gacha Covered",
+      "link": "https://www.pocketgamer.com/weve-gacha-covered/december-29th-2026/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-29T05:00:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-38509-1798519312/gacha-roundup-122926.jpg",
+      "summary": "Love 'em or hate 'em, gacha RPGs are everywhere - so much so that they dominate our mailboxes on most days since they're just filled to the brim with all…",
+      "platforms": [],
+      "topicKey": "bleach-deepspace-goddess-love-nikke-victory",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
       ],
       "stale": false
     },
@@ -210,6 +484,30 @@
         "reviews"
       ],
       "platformGroups": [],
+      "stale": false
+    },
+    {
+      "id": "2aaa42c70a4f4e2d",
+      "title": "Game of the Year: Khayl's Top 5 PS5 Games of 2026",
+      "link": "https://www.pushsquare.com/features/game-of-the-year-khayls-top-5-ps5-games-of-2026",
+      "source": "Push Square",
+      "publishedAt": "2026-12-29T11:00:00.000Z",
+      "image": null,
+      "summary": "James bonding. Our individual Game of the Year articles allow our lovely team of writers and editors to share their own personal PS5 picks for 2026. Today…",
+      "platforms": [
+        "PlayStation"
+      ],
+      "topicKey": "2026-khayls-ps5-top-year",
+      "coverageCount": 1,
+      "outlets": [
+        "Push Square"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
       "stale": false
     },
     {
@@ -237,6 +535,54 @@
       "stale": false
     },
     {
+      "id": "739993cdd216ebcd",
+      "title": "Feature: 60+ PS5 Games to Buy in PS Store's Massive January Sale (North America/Europe)",
+      "link": "https://www.pushsquare.com/features/60plus-ps5-games-to-buy-in-ps-stores-massive-january-sale-north-americaeurope",
+      "source": "Push Square",
+      "publishedAt": "2026-12-29T10:30:00.000Z",
+      "image": null,
+      "summary": "Prepare those wallets. The January sale on PS Store is now live, and as you'd expect, it's a big one. Running now through to 9th January 2027, thousands of…",
+      "platforms": [
+        "PlayStation"
+      ],
+      "topicKey": "60-buy-feature-ps-ps5-stores",
+      "coverageCount": 1,
+      "outlets": [
+        "Push Square"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "4452a561f77c6c28",
+      "title": "Today's Mobile Legends: Bang Bang redeem codes (December 2026)",
+      "link": "https://www.pocketgamer.com/mobile-legends-bang-bang/redeem-codes/",
+      "source": "Pocket Gamer",
+      "publishedAt": "2026-12-29T02:55:00.000Z",
+      "image": "https://media.pocketgamer.com/artwork/na-32225-1606569916/mobile%20legends%20bang%20bang%20ios%20android%20nana.JPG",
+      "summary": "Updated on December 29th, 2026 - Checked for new codes Do you like free in-game loot and useful freebies that don't require you to do pretty much anything to…",
+      "platforms": [
+        "Mobile"
+      ],
+      "topicKey": "bang-codes-legends-mobile-redeem-todays",
+      "coverageCount": 1,
+      "outlets": [
+        "Pocket Gamer"
+      ],
+      "topics": [
+        "news"
+      ],
+      "platformGroups": [
+        "mobile"
+      ],
+      "stale": false
+    },
+    {
       "id": "85d5451f8a461f05",
       "title": "Dragon Ball FighterZ Continues The Fight In 2027 With A New Balance Patch",
       "link": "https://www.nintendolife.com/news/2026/12/dragon-ball-fighterz-continues-the-fight-in-2027-with-a-new-balance-patch",
@@ -256,6 +602,31 @@
       ],
       "platformGroups": [
         "console"
+      ],
+      "stale": false
+    },
+    {
+      "id": "ee64186cc094c3d6",
+      "title": "What Were The Most-Watched Esports Tournaments in 2026?",
+      "link": "https://insider-gaming.com/most-watched-esports-tournaments-2026/",
+      "source": "Insider Gaming",
+      "publishedAt": "2026-12-29T09:00:00.000Z",
+      "image": "https://insider-gaming.com/wp-content/uploads/2026/12/55653124078_4c47e0b674_k.jpg",
+      "summary": "Esports Charts has revealed the most-watched esports tournaments in 2026, with MLBB, League of Legends, and Counter-Strike 2 leading the way",
+      "platforms": [
+        "Mobile"
+      ],
+      "topicKey": "2026-esports-tournaments-watched",
+      "coverageCount": 1,
+      "outlets": [
+        "Insider Gaming"
+      ],
+      "topics": [
+        "esports",
+        "announcements"
+      ],
+      "platformGroups": [
+        "mobile"
       ],
       "stale": false
     },
@@ -508,26 +879,6 @@
       "stale": false
     },
     {
-      "id": "50b9f959d0706e76",
-      "title": "Mixtape's Soundtrack Is Licensed in Perpetuity, and Artists Licensed Songs 'for Pennies'",
-      "link": "https://www.polygon.com/mixtape-licensing-johnny-galvatron-interview/",
-      "source": "Polygon",
-      "publishedAt": "2026-12-28T19:00:21.000Z",
-      "image": "https://static0.polygonimages.com/wordpress/wp-content/uploads/2026/05/mixtape.jpg",
-      "summary": "Mixtape director Johnny Galvatron explains the \"generous\" licensing deals that made the hit indie possible.",
-      "platforms": [],
-      "topicKey": "artists-licensed-mixtapes-perpetuity-songs-soundtrack",
-      "coverageCount": 1,
-      "outlets": [
-        "Polygon"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
       "id": "704a8595339e4171",
       "title": "KOTOR 2 lead calls the Star Wars RPG's release \"miserable\" because it was \"an unfinished product\"",
       "link": "https://www.gamesradar.com/games/rpg/star-wars-knights-of-the-old-republic-2-lead-disregards-lucasfilm-praise-because-releasing-an-unfinished-product-that-makes-a-lot-of-money-is-not-a-victory/",
@@ -726,30 +1077,6 @@
       "stale": false
     },
     {
-      "id": "4a70aa99843d038f",
-      "title": "Steam \"feels very one-dimensional and detrimental to niche work,\" explains indie dev",
-      "link": "https://www.gamesradar.com/games/steam-feels-very-one-dimensional-and-detrimental-to-niche-work-explains-indie-dev-who-says-publishing-his-open-world-game-on-valves-store-was-absolutely-dreadful/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-28T16:44:35.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/MzGJuvr4FP7WqVy7gvgnA8-1920-80.jpg",
-      "summary": "\"I wanted to see if a game like this can find its audience organically\"",
-      "platforms": [
-        "PC"
-      ],
-      "topicKey": "detrimental-dimensional-feels-niche-one-steam",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [
-        "pc"
-      ],
-      "stale": false
-    },
-    {
       "id": "708fbd098815e87d",
       "title": "It might not be the best gaming mouse to launch in 2026, but my heart is with the Logitech G Pro X2 Superstrike and its revolutionary analog click tech",
       "link": "https://www.pcgamer.com/hardware/gaming-mice/it-might-not-be-the-best-gaming-mouse-to-launch-in-2026-but-my-heart-is-with-the-logitech-g-pro-x2-superstrike-and-its-revolutionary-analog-click-tech/",
@@ -809,348 +1136,6 @@
         "news"
       ],
       "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "72e4f55dca3ae767",
-      "title": "Warhounds Dev Cuts Xbox Version From 100GB To 18GB In Major Christmas Update",
-      "link": "https://www.purexbox.com/news/2026/12/warhounds-dev-cuts-xbox-version-from-100gb-to-18gb-in-major-christmas-update",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-28T15:30:00.000Z",
-      "image": "https://images.purexbox.com/b923340c2502c/large.jpg",
-      "summary": "\"Our team has identified and fixed an important problem\". Last week, we highlighted a game called Warhounds in our daily Xbox releases roundup as an…",
-      "platforms": [
-        "Xbox"
-      ],
-      "topicKey": "100gb-cuts-dev-version-warhounds-xbox",
-      "coverageCount": 1,
-      "outlets": [
-        "Pure Xbox"
-      ],
-      "topics": [
-        "esports",
-        "updates-patches"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "e0d4be73feda380e",
-      "title": "Sony Updates PlayStation Privacy Policy To Retroactively Allow For The ‘Developing And Training’ Of AI, And Users Seemingly Can’t Opt Out",
-      "link": "https://kotaku.com/sony-updates-playstation-privacy-policy-to-retroactively-allow-for-the-developing-and-training-of-ai-and-users-seemingly-cant-opt-out-2001014144",
-      "source": "Kotaku",
-      "publishedAt": "2026-12-28T15:00:02.000Z",
-      "image": "https://kotaku.com/app/uploads/2026/12/Playstation-Logo-1280x720.jpeg",
-      "summary": "PlayStation account-holders reportedly began receiving the updated Privacy Policy email on December 26th, even though it actually went into effect on…",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "allow-playstation-policy-privacy-retroactively-sony",
-      "coverageCount": 1,
-      "outlets": [
-        "Kotaku"
-      ],
-      "topics": [
-        "rumours-leaks"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "9bfd76999b9eec54",
-      "title": "\"We prefer to keep ownership over it”: Divinity, 007 First Light, and Control devs on the power of custom game engines",
-      "link": "https://www.gamesradar.com/games/we-prefer-to-keep-ownership-over-it-divinity-007-first-light-and-control-devs-on-the-power-of-custom-game-engines/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-28T15:00:00.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/xV5cJVBezzJhcTNCn9yzb9-1920-80.jpg",
-      "summary": "Unreal, Unity, or an engine of your own making? Devs weigh in on the tools of the trade in the age of off-the-shelf convenience",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox"
-      ],
-      "topicKey": "007-divinity-first-keep-ownership-prefer",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "920b011b85e962f9",
-      "title": "Feature: The Best Hidden Gems & Underrated Switch 1 & 2 Games Of 2026",
-      "link": "https://www.nintendolife.com/features/the-best-hidden-gems-and-underrated-switch-1-and-2-games-of-2026",
-      "source": "Nintendo Life",
-      "publishedAt": "2026-12-28T15:00:00.000Z",
-      "image": "https://images.nintendolife.com/01ee3b917f751/large.jpg",
-      "summary": "Just below the surface. The sheer number of games releasing in 2026 made it harder than ever to keep up with the good stuff, even if you only play a specific…",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "best-feature-gems-hidden-switch-underrated",
-      "coverageCount": 1,
-      "outlets": [
-        "Nintendo Life"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "f44a205dafe3448e",
-      "title": "Concerns over Ocarina of Time's action focus didn't faze Nintendo thanks to Mario 64's popularity",
-      "link": "https://www.gamesradar.com/games/the-legend-of-zelda/concerns-that-zelda-ocarina-of-time-is-too-much-like-super-mario-didnt-bother-nintendo-one-bit-nearly-28-years-ago-look-how-popular-mario-64-has-been/",
-      "source": "GamesRadar+",
-      "publishedAt": "2026-12-28T14:43:01.000Z",
-      "image": "https://cdn.mos.cms.futurecdn.net/XYjxDjpkawuzruukHTdyqR-1920-80.jpg",
-      "summary": "\"As with all games in the Zelda series, Ocarina of Time is a nontraditional RPG\"",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "action-concerns-didnt-focus-ocarina-times",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesRadar+"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "7fe143dcb574164f",
-      "title": "The Awakener: Battle Tendency now available for PS5",
-      "link": "https://www.gematsu.com/2026/12/the-awakener-battle-tendency-now-available-for-ps5",
-      "source": "Gematsu",
-      "publishedAt": "2026-12-28T14:27:52.000Z",
-      "image": "https://www.gematsu.com/wp-content/uploads/2026/12/Awakener-Battle-Tendency-PS5_12-28-26.jpg",
-      "summary": "Hack-and-slash action RPG The Awakener: Battle Tendency is now available for PlayStation 5 via PlayStation …",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "available-awakener-battle-ps5-tendency",
-      "coverageCount": 1,
-      "outlets": [
-        "Gematsu"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "e3fd00bdcd6c2a65",
-      "title": "Feature: The Top 10 Xbox Game Pass Titles Of 2026, As Determined By Your Votes",
-      "link": "https://www.purexbox.com/features/the-top-10-xbox-game-pass-titles-of-2026-as-determined-by-your-votes",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-28T14:00:00.000Z",
-      "image": "https://images.purexbox.com/dc43da87943aa/large.jpg",
-      "summary": "You voted, we've got the results! A few days ago, we asked you to vote on your favourite Xbox Game Pass titles of 2026 , made up of a list of 74 games plus an…",
-      "platforms": [
-        "Xbox"
-      ],
-      "topicKey": "10-feature-pass-titles-top-xbox",
-      "coverageCount": 1,
-      "outlets": [
-        "Pure Xbox"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "29bdb5bfe9a2ac08",
-      "title": "PlayStation UK tells fans to throw away their PS5 boxes and gets corrected by its own returns policy",
-      "link": "https://www.eurogamer.net/playstation-uk-ps5-box-throw-away-returns-policy",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-28T12:51:00.000Z",
-      "image": "https://assetsio.gnwcdn.com/sony-ps5-discs.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "PlayStation UK has found itself corrected by its own returns policy after telling fans it's okay to throw away their PS5 boxes.",
-      "platforms": [
-        "PlayStation"
-      ],
-      "topicKey": "away-fans-playstation-tells-throw-uk",
-      "coverageCount": 1,
-      "outlets": [
-        "Eurogamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "f34b5ff5851ef982",
-      "title": "68 Arcade Archives Games Have Been Released For Xbox Series X|S In 2026",
-      "link": "https://www.purexbox.com/news/2026/12/68-arcade-archives-games-have-been-released-for-xbox-series-xs-in-2026",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-28T12:30:00.000Z",
-      "image": "https://images.purexbox.com/6698162ad8e83/large.jpg",
-      "summary": "And Hamster Corporation is holding a sale to celebrate! Every now and again, we like to highlight the Arcade Archives games that release on Xbox , mainly…",
-      "platforms": [
-        "Xbox"
-      ],
-      "topicKey": "xbox-series",
-      "coverageCount": 1,
-      "outlets": [
-        "Pure Xbox"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "304bc5a25002dc8f",
-      "title": "Game Freak says Pokémon Winds and Waves development is \"going strong\" as gameplay leaks over Christmas",
-      "link": "https://www.eurogamer.net/pokemon-winds-waves-development-going-strong-gameplay-leak",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-28T12:20:10.000Z",
-      "image": "https://assetsio.gnwcdn.com/pokemon-winds-waves-starters.jpg?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "Game Freak has revealed development on Pok&eacute;mon Winds and Waves is \"still going strong\" but did not firm up either game's existing 2027 window.",
-      "platforms": [
-        "Switch"
-      ],
-      "topicKey": "development-freak-mon-pok-waves-winds",
-      "coverageCount": 1,
-      "outlets": [
-        "Eurogamer"
-      ],
-      "topics": [
-        "announcements"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "d17e6902d5383bae",
-      "title": "Three EA Games Are Leaving Xbox Game Pass Ultimate In Early 2027",
-      "link": "https://www.purexbox.com/news/2026/12/three-ea-games-are-leaving-xbox-game-pass-ultimate-in-early-2027",
-      "source": "Pure Xbox",
-      "publishedAt": "2026-12-28T11:10:00.000Z",
-      "image": "https://images.purexbox.com/90a4984c93529/large.jpg",
-      "summary": "Our first departure confirmations for next year. We've still got a few days to go until we lose our final batch of Xbox Game Pass titles for December 2026…",
-      "platforms": [
-        "Xbox"
-      ],
-      "topicKey": "ea-leaving-pass-three-ultimate-xbox",
-      "coverageCount": 1,
-      "outlets": [
-        "Pure Xbox"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "a8a7316ddbb1bfc0",
-      "title": "Fuse Games head Matt Webster on how Star Wars: Galactic Racer was made using distributed development | Best of 2026",
-      "link": "https://www.gamesindustry.biz/fuse-games-head-matt-webster-on-how-star-wars-galactic-racer-was-made-using-distributed-development-best-of-2026",
-      "source": "GamesIndustry.biz",
-      "publishedAt": "2026-12-28T11:01:00.000Z",
-      "image": "https://assetsio.gnwcdn.com/Star-Wars_-Galactic-Racer-Launch-Screenshot-3.png?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "GamesIndustry.biz spoke to some of the industry's most high profile figures in 2026, so to end the year, we're spotlighting some of the best features…",
-      "platforms": [],
-      "topicKey": "fuse-head-matt-star-wars-webster",
-      "coverageCount": 1,
-      "outlets": [
-        "GamesIndustry.biz"
-      ],
-      "topics": [
-        "industry-developers"
-      ],
-      "platformGroups": [],
-      "stale": false
-    },
-    {
-      "id": "acde237eb57f471f",
-      "title": "Kingdom Hearts 4 will finish development and launch in 2027, says co-director",
-      "link": "https://www.eurogamer.net/kingdom-hearts-4-2027-gold-master-yasue",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-28T10:59:30.000Z",
-      "image": "https://assetsio.gnwcdn.com/Screenshot-2026-08-15-at-12.15.57.png?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "It's happening: Kingdom Hearts 4 co-director Tai Yasue has confirmed that 2027 will be the year the hugely anticipated game will finally launch.",
-      "platforms": [
-        "PC",
-        "PlayStation",
-        "Xbox",
-        "Switch"
-      ],
-      "topicKey": "2027-development-finish-hearts-kingdom-launch",
-      "coverageCount": 1,
-      "outlets": [
-        "Eurogamer"
-      ],
-      "topics": [
-        "announcements"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
-      "stale": false
-    },
-    {
-      "id": "e8863b258b30998c",
-      "title": "My best gaming moment in 2026 was bullying a sweet old man in his home, via Zero Parades: For Dead Spies",
-      "link": "https://www.eurogamer.net/zero-parades-for-dead-spies-best-of-2026",
-      "source": "Eurogamer",
-      "publishedAt": "2026-12-28T10:00:00.000Z",
-      "image": "https://assetsio.gnwcdn.com/zero-parades-face-wallpaper-cropped.png?width=690&quality=85&format=jpg&auto=webp",
-      "summary": "As 2026 draws to a close, Eurogamer is celebrating another stellar year of releases with a look at some of our favourite video game moments from the last 12…",
-      "platforms": [
-        "PC",
-        "PlayStation"
-      ],
-      "topicKey": "2026-best-bullying-moment-my-sweet",
-      "coverageCount": 1,
-      "outlets": [
-        "Eurogamer"
-      ],
-      "topics": [
-        "news"
-      ],
-      "platformGroups": [
-        "pc",
-        "console"
-      ],
       "stale": false
     }
   ]
