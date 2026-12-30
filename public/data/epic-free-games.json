@@ -1,21 +1,8 @@
 {
-  "generatedAt": "2026-12-30T15:07:20.401Z",
+  "generatedAt": "2026-12-30T16:07:21.217Z",
   "source": "Epic Games Store",
   "sourceUrl": "https://store.epicgames.com/free-games",
   "current": [
-    {
-      "id": "6530149f2d574e2a923fe059027e1473",
-      "namespace": "d5241c76f178492ea1540fce45616757",
-      "title": "The Survivalists",
-      "description": "The Survivalists",
-      "slug": "holidaysale-mysterygame14-2026",
-      "image": "https://cdn1.epicgames.com/spt-assets/461d258b51204df48ff688cd5a1dcf76/the-survivalists-fldzj.png",
-      "startDate": "2026-12-29T16:00:00.000Z",
-      "endDate": "2026-12-30T16:00:00.000Z",
-      "worth": null
-    }
-  ],
-  "upcoming": [
     {
       "id": "59e442a7230d4f5ea04d51c79d4eda1e",
       "namespace": "d5241c76f178492ea1540fce45616757",
@@ -25,6 +12,19 @@
       "image": "https://cdn1.epicgames.com/spt-assets/5511fb078e7a4e948cb979268b3628e3/another-crabs-treasure-18jae.jpg",
       "startDate": "2026-12-30T16:00:00.000Z",
       "endDate": "2026-12-31T16:00:00.000Z",
+      "worth": null
+    }
+  ],
+  "upcoming": [
+    {
+      "id": "bc46e442de0b4d2aaf317a947e1c0ce1",
+      "namespace": "d5241c76f178492ea1540fce45616757",
+      "title": "Mystery Game 16 - Holiday Sale 2026",
+      "description": "Mystery Game 16 - Holiday Sale 2026",
+      "slug": "holidaysale-mysterygame16-2026",
+      "image": "https://cdn1.epicgames.com/offer/d5241c76f178492ea1540fce45616757/free-games-teaser-2560x1440_2560x1440-22f2e717cf57489bb6d4ec544532dcf5",
+      "startDate": "2026-12-31T16:00:00.000Z",
+      "endDate": "2027-01-07T16:00:00.000Z",
       "worth": null
     }
   ]
